@@ -22,10 +22,10 @@ const LEVEL_DB := [-80.0, -18.0, -11.0, -6.0]
 const LEVEL_NAMES := ["Off", "Low", "Medium", "High"]
 const DIRS := ["res://", "user://"]
 const EXTS := ["ogg", "mp3", "wav"]
-const MUSIC_FILES := {"title": "titulo", "decks": "mazos", "battle": "duelo", "win": "victoria", "lose": "derrota"}
+const MUSIC_FILES := {"start": "inicio", "title": "titulo", "decks": "mazos", "battle": "duelo", "win": "victoria", "lose": "derrota"}
 ## Pistas que se repiten. "battle" elige al azar entre duelo, duelo2, duelo3... en cada duelo.
 ## musica/<pista>.json (tools/armar_musica.py) dice desde dónde se repite: {"loop_offset": segundos}.
-const LOOPING := ["title", "decks", "battle"]
+const LOOPING := ["start", "title", "decks", "battle"]
 const SFX_NAMES := ["move", "ok", "back", "error", "coin", "heads", "tails", "draw", "shuffle", "trainer",
 		"energy", "evolve", "evolved", "ko", "prize", "turn", "win", "lose",
 		"hit_Fire", "hit_Water", "hit_Grass", "hit_Lightning", "hit_Psychic", "hit_Fighting",
@@ -193,6 +193,8 @@ func music(name: String) -> void:
 	if name == _current_music:
 		return
 	_current_music = name
+	var was_playing := _music_player.playing
+	var was_pos := _music_player.get_playback_position()
 	_music_player.stop()
 	if name == "":
 		return
@@ -205,13 +207,17 @@ func music(name: String) -> void:
 			_music[name] = custom
 		elif name in ["title", "battle"]:
 			_music[name] = _build_music(name)
-		elif name == "decks":           # sin música propia del editor: la del título
+		elif name in ["decks", "start"]:     # sin música propia (editor, pantalla de inicio): la del título
 			var t := _load_track("titulo", true)
 			_custom_music[name] = t != null
 			_music[name] = t if t != null else _build_music("title")
 		else:
 			_music[name] = null          # victoria/derrota: sin archivo, alcanza con el efecto
 	_music_loops = name in LOOPING
+	if _music[name] != null and _music_player.stream == _music[name] and was_playing:
+		_music_player.play(was_pos)      # la misma pista (inicio sin música propia → título): sigue sin cortar
+		set_levels(sfx_level, music_level)
+		return
 	_music_player.stream = _music[name]
 	set_levels(sfx_level, music_level)    # el volumen depende de si es tuya o generada
 	var wait := _music_held()

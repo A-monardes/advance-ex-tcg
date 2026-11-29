@@ -2,6 +2,7 @@ MÚSICA PROPIA
 =============
 Archivos (sirve .ogg, .mp3 o .wav):
 
+  inicio.ogg     pantalla de inicio ("PRESS START"). Si no está, suena la del título
   titulo.ogg     pantalla de título y menús
   mazos.ogg      editor de mazos (si no está, suena la del título)
   duelo.ogg      durante la partida. Si hay más (duelo2.ogg, duelo3.ogg...), cada duelo
@@ -15,6 +16,8 @@ Busca dónde vuelve a empezar la canción, corta la primera vuelta, funde la uni
 duelo2.json con el punto desde donde se repite ("loop_offset", en segundos: la
 introducción suena solo la primera vez). Lo mejor es grabar dos vueltas completas.
 Si detecta mal la vuelta: --lag <segundos>. Para victoria y derrota: --sin-loop.
+Si las vueltas no son idénticas y el salto se nota: --inicio <segundos> (el punto al que
+vuelve, dentro de la parte que se repite) junto con --lag.
 
 Si un archivo no está, se usa la música de relleno que genera el juego.
 También podés ponerlos en la carpeta de datos del juego, en user://musica/.

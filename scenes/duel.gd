@@ -235,6 +235,7 @@ var ko_anim: Array = []       # [{"p", "slot", "id", "name", "t"}]
 var check_anim: Array = []    # daño de veneno/quemadura entre turnos, después del ataque: [{"p", "mon", "kind", "dmg", "t"}]
 var bench_fx: Array = []      # daño a la Banca: un estallido sobre cada carta: [{"p", "mon", "dmg", "t", "col", "rock"}]
 var checkup_seen := 0
+var notes_seen := 0       # avisos del motor ya puestos en pantalla (game.notes)
 var hp_hold := {}             # Pokémon -> PS que se siguen mostrando hasta que se vea su daño de veneno/quemadura
 var ko_seen := 0
 var banner := {}              # cartel de cambio de turno: {"p", "turn", "t"}
@@ -461,6 +462,7 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	ko_seen = game.ko_log.size()
 	check_anim = []
 	checkup_seen = game.checkup_log.size()
+	notes_seen = game.notes.size()
 	hp_hold = {}
 	ex_shine = {}
 	ex_seen = {}
@@ -923,7 +925,9 @@ func _rebuild_menu() -> void:
 				if not groups.has(gk):
 					var a2: Dictionary = a.duplicate(true)
 					a2["p"].erase("pick")
-					groups[gk] = {"label": game.describe(a2) + " · search deck", "deck_group": {}}
+					var gpile := gk.get_slice("|", 0)
+					groups[gk] = {"label": game.describe(a2) + (" · search deck" if gpile == "deck" else " · discard pile"),
+							"deck_group": {}, "pile": gpile}
 					menu_items.append(groups[gk])
 				groups[gk]["deck_group"][a["p"]["pick"]] = a
 				continue
@@ -945,8 +949,7 @@ func _deck_pick_key(a: Dictionary) -> String:
 	if not a.has("p") or not a["p"] is Dictionary or not a["p"].has("pick") or not a["t"] in ["trainer", "power"]:
 		return ""
 	var me := game.players[human]
-	if not me.deck.has(str(a["p"]["pick"])):
-		return ""
+	var pick := str(a["p"]["pick"])
 	var txt := ""
 	if a["t"] == "trainer":
 		txt = str(CardDB.get_card(me.hand[a["h"]]).get("text", ""))
@@ -955,11 +958,16 @@ func _deck_pick_key(a: Dictionary) -> String:
 		for ab in (holder.abilities() if holder != null else []):
 			if ab.get("name", "") == a["n"]:
 				txt = str(ab.get("text", ""))
-	if not txt.to_lower().contains("search your deck"):
+	var pile := ""
+	if me.deck.has(pick) and txt.to_lower().contains("search your deck"):
+		pile = "deck"
+	elif me.discard.has(pick) and txt.to_lower().contains("discard pile"):
+		pile = "discard"
+	if pile == "":
 		return ""
 	var a2: Dictionary = a.duplicate(true)
 	a2["p"].erase("pick")
-	return str(a2)
+	return pile + "|" + str(a2)
 
 
 func _label(a: Dictionary) -> String:
@@ -1211,7 +1219,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				menu_level = "list"
 		elif item.has("deck_group"):
 			# Buscar en el mazo: se elige mirando el mazo entero
-			search = {"kind": "menu", "map": item["deck_group"], "skip": -1, "prompt": str(item["label"]).trim_suffix(" · search deck")}
+			search = {"kind": "menu", "map": item["deck_group"], "skip": -1, "pile": item.get("pile", "deck"),
+					"prompt": str(item["label"]).trim_suffix(" · search deck").trim_suffix(" · discard pile")}
 			setup_screen = "search"
 			setup_cursor = 0
 			snd.play("ok")
@@ -1814,15 +1823,17 @@ func _setup_hand_ok() -> bool:
 ## Abre sola la pantalla que corresponda (se llama cuando no hay animaciones).
 func _check_setup_screen() -> bool:
 	# Psychic Vision y compañía: la mano del rival, en la misma ventana que los mulligans
-	if not game.peek_hand.is_empty():
-		if int(game.peek_hand["p"]) == human:
+	# (de a una: si ya hay una ventana abierta, la siguiente espera; las que mira el rival se descartan)
+	while not game.peek_hand.is_empty() and setup_screen == "":
+		var ph: Dictionary = game.peek_hand
+		game.peek_hand = game.peek_extra.pop_front() if not game.peek_extra.is_empty() else {}
+		if int(ph["p"]) == human:
 			setup_screen = "peek"
-			peek_cards = game.peek_hand["cards"]
-			peek_what = str(game.peek_hand.get("what", "hand"))
-			peek_label = str(game.peek_hand.get("label", ""))
+			peek_cards = ph["cards"]
+			peek_what = str(ph.get("what", "hand"))
+			peek_label = str(ph.get("label", ""))
 			setup_cursor = 0
 			mull_page = 0
-		game.peek_hand = {}
 	# Elegir sin mirar una carta de la mano del rival (Surprise...): sus cartas boca abajo
 	if setup_screen == "" and game.phase == "choice" and _blind_choice():
 		setup_screen = "peek"
@@ -1871,7 +1882,7 @@ func _check_setup_screen() -> bool:
 ## Una página por mulligan: primero los tuyos, después los del rival.
 func _mull_pages() -> Array:
 	if setup_screen == "search":
-		return [{"p": human, "i": 0, "n": 1, "cards": []}]
+		return [{"p": 1 - human if search.get("pile", "") == "opp_discard" else human, "i": 0, "n": 1, "cards": []}]
 	if setup_screen == "peek":
 		return [{"p": human if peek_what == "own" else 1 - human, "i": 0, "n": 1, "cards": peek_cards}]
 	var pages: Array = []
@@ -1931,7 +1942,8 @@ func _search_from_choice() -> Dictionary:
 	var pc := game.pending_choice()
 	if pc.get("kind", "") != "ask" or int(pc.get("p", -1)) != human or not pc.get("deck_search", false):
 		return {}
-	var deck: Array = game.players[human].deck
+	var pile := str(pc.get("pile", "deck"))
+	var deck: Array = _pile_cards(pile)
 	var mp := {}
 	var skip := -1
 	for i in pc["options"].size():
@@ -1944,13 +1956,21 @@ func _search_from_choice() -> Dictionary:
 				mp[id] = i
 		else:
 			return {}
-	return {} if mp.is_empty() else {"kind": "ask", "map": mp, "skip": skip, "prompt": str(pc.get("prompt", ""))}
+	return {} if mp.is_empty() else {"kind": "ask", "map": mp, "skip": skip, "prompt": str(pc.get("prompt", "")), "pile": pile}
+
+
+## Las cartas de una pila: tu mazo, tu pila de descarte o la del rival.
+func _pile_cards(pile: String) -> Array:
+	match pile:
+		"discard": return game.players[human].discard
+		"opp_discard": return game.players[1 - human].discard
+	return game.players[human].deck
 
 
 ## Tu mazo para la búsqueda: primero las que se pueden elegir (en color), después el resto
 ## apagado (Pokémon, Entrenadores, Energías), y "OK" si se puede no elegir.
 func _search_rows() -> Array:
-	var deck: Array = game.players[human].deck.duplicate()
+	var deck: Array = _pile_cards(str(search.get("pile", "deck"))).duplicate()
 	var key := func(id: String) -> String:
 		var k := 0 if CardDB.is_pokemon(id) else (1 if CardDB.is_trainer(id) else 2)
 		return "%d%s" % [k, CardDB.card_name(id)]
@@ -2146,7 +2166,15 @@ func _draw_setup_screen() -> void:
 		tab = ("Your mulligan" if mine else "Opponent's mulligan") + (" %d/%d ▲▼" % [mull_page + 1, pages.size()] if pages.size() > 1 else "")
 		if setup_screen == "search":
 			var n_ok := rows.filter(func(r): return r.has("id") and not r.get("dim", false)).size()
-			tab = "%s · %d of %d" % [search.get("prompt", "Search"), n_ok, game.players[human].deck.size()]
+			var pile_n: String = {"discard": "Discard pile", "opp_discard": "Opponent's discard pile"}.get(str(search.get("pile", "deck")), "")
+			tab = "%s · %d of %d" % [search.get("prompt", "Search"), n_ok, _pile_cards(str(search.get("pile", "deck"))).size()]
+			if pile_n != "" and not str(search.get("prompt", "")).to_lower().contains("discard"):
+				# De qué pila salen, si entra en la pestaña (si no, solo el pedido)
+				var full := pile_n + " · " + tab
+				if _text_w(full) + 14 <= W - 8:
+					tab = full
+				elif _text_w(tab) + 14 > W - 8:
+					tab = "%s · %d of %d" % [pile_n, n_ok, _pile_cards(str(search.get("pile", "deck"))).size()]
 		if setup_screen == "peek":
 			var pcx := _peek_choice()
 			if not pcx.is_empty():
@@ -2486,7 +2514,7 @@ func _editor_sound(k: int, echo: bool) -> void:
 ## Música según la pantalla: título/editor, duelo, y al terminar la de victoria o derrota.
 func _update_music() -> void:
 	if mode != "duel" or game == null:
-		snd.music("decks" if mode == "editor" else "title")
+		snd.music("decks" if mode == "editor" else ("start" if mode == "title" and title_attract else "title"))
 		return
 	if game.phase != "over":
 		snd.music("battle")

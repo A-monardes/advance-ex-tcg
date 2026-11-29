@@ -10,6 +10,8 @@ Uso: python3 tools/armar_musica.py archivo.wav nombre [--dest musica] [--lag seg
   --lag: si el loop detectado sale mal, el largo de una vuelta a mano. Pasa cuando la canción
          tiene dos mitades muy parecidas: detecta la mitad y la música "se corta antes".
          Ej.: el primer duelo detectaba 57 s y la canción entera dura 113,9 s.
+  --inicio: el segundo al que vuelve la música, a mano (tiene que estar dentro de la parte
+         que se repite). Sirve si las vueltas no son idénticas: más adentro, mejor empalme.
   --sin-loop: para pistas que suenan una sola vez (victoria, derrota).
 Necesita ffmpeg y numpy. El archivo original lo mejor es que tenga dos vueltas completas.
 """
@@ -40,7 +42,7 @@ def spectro(mono, sr):
     return S, sr / hop
 
 
-def find_loop(st, lag_hint=None):
+def find_loop(st, lag_hint=None, start_hint=None):
     sr = 11025
     x = np.interp(np.arange(0, len(st), SR / sr), np.arange(len(st)), st.mean(1)).astype(np.float32)
     S, fps = spectro(x, sr)
@@ -60,7 +62,16 @@ def find_loop(st, lag_hint=None):
     sim = (S[:len(S) - Lf] * S[Lf:]).sum(1)
     k = int(fps)
     sm = np.convolve(sim, np.ones(k) / k, "same")
-    start = max(0.0, (np.argmax(sm > 0.6 * sm.max()) / fps) - 0.5)
+    # El comienzo va un segundo ADENTRO de la parte que se repite (no antes): si el salto cae
+    # en la introducción, al volver suena medio segundo de intro y se nota que corta antes.
+    start = (np.argmax(sm > 0.85 * sm.max()) / fps) + 1.0
+    if start_hint is not None:
+        start = start_hint
+    if lag_hint and start_hint is not None:
+        # las dos cosas a mano: se usan tal cual (si las vueltas no son idénticas, afinar
+        # con la onda puede mover el largo para peor)
+        print("  loop: empieza en %.3f s, vuelta de %.4f s (a mano)" % (start, L))
+        return start, L, 0.0
     # afinar el largo con la onda, justo después del comienzo del loop
     a = int((start + 1.0) * sr)
     w = 2 * sr
@@ -88,6 +99,9 @@ def main():
         i = args.index("--dest"); dest = args[i + 1]; del args[i:i + 2]
     if "--lag" in args:
         i = args.index("--lag"); lag = float(args[i + 1]); del args[i:i + 2]
+    inicio = None
+    if "--inicio" in args:
+        i = args.index("--inicio"); inicio = float(args[i + 1]); del args[i:i + 2]
     if "--sin-loop" in args:
         args.remove("--sin-loop"); once = True
     if len(args) != 2:
@@ -98,7 +112,7 @@ def main():
     if once:
         out = st
     else:
-        start, L, corr = find_loop(st, lag)
+        start, L, corr = find_loop(st, lag, inicio)
         # Si la grabación no se repite exacta (onda poco parecida), la unión se funde más largo.
         fade = FADE if corr > 0.8 else 0.15
         start = max(start, fade + 0.05)       # hace falta un poquito antes del comienzo para fundir

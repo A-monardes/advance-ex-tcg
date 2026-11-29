@@ -60,6 +60,11 @@ func _draw_textbox() -> void:
 		return
 	if not d.check_anim.is_empty() and d.anim.is_empty() and d.coin_anim.is_empty() and d.evo_anim.is_empty():
 		var ck: Dictionary = d.check_anim[0]
+		if ck["kind"] == "note":
+			var who0 := "" if ck["p"] == d.human else "Foe's "
+			d._text_scroll(Vector2(x, y), who0 + str(ck["l1"]), d.C_TEXT, tw, "chk")
+			d._text_scroll(Vector2(x, y + d.LINE), str(ck["l2"]), d.C_DIM, tw, "chk2")
+			return
 		if ck["kind"] == "body":
 			var src: PokemonInPlay = ck["mon"]
 			var tg: PokemonInPlay = ck["target"]

@@ -61,6 +61,7 @@ func _quiet() -> void:
 			v.clear()
 	scene.intro = ""
 	scene.game.peek_hand = {}      # cartas que miró la IA jugando por vos (no son de esta captura)
+	scene.game.peek_extra.clear()
 	scene.setup_screen = ""
 	scene.info_lines = []
 	scene.info_stack.clear()

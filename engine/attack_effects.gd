@@ -1789,12 +1789,19 @@ static func resolve(g: Game, attacker: PokemonInPlay, attack: Dictionary, target
 			base += int(attacker.flags.get("next_bonus_all", 0))
 	var ctx := {"coins": [], "heads": 0, "flips": 0, "did": false, "opt": opt, "dmg": base, "base": base,
 			"ignore": {}, "target": target, "dealt": 0, "attack": attack}
+	var ran := 0            # efectos que se aplicaron
+	var unmet: Array = []   # condiciones del estado de la mesa que no se cumplieron (no monedas)
 
 	for op in ops:
-		if _phase(op) != "pre" or not _cond_ok(g, op, ctx, me, opp, attacker, defender):
+		if _phase(op) != "pre":
 			continue
+		if not _cond_ok(g, op, ctx, me, opp, attacker, defender):
+			_note_unmet(op, unmet)
+			continue
+		ran += 1
 		if _pre(g, op, ctx, me, opp, attacker, defender) == false:
 			g.log_msg("  The attack does nothing.")
+			_no_effect(g, me, attacker, attack, "")
 			return
 	defender = opp.active    # puede haber cambiado (ataques que traen a un Pokémon de la Banca)
 
@@ -1802,9 +1809,92 @@ static func resolve(g: Game, attacker: PokemonInPlay, attack: Dictionary, target
 		ctx["dealt"] = g.deal_attack_damage(attacker, defender, ctx["dmg"], true, ctx["ignore"])
 
 	for op in ops:
-		if _phase(op) != "post" or not _cond_ok(g, op, ctx, me, opp, attacker, defender):
+		if _phase(op) != "post":
 			continue
+		if not _cond_ok(g, op, ctx, me, opp, attacker, defender):
+			_note_unmet(op, unmet)
+			continue
+		ran += 1
 		_post(g, op, ctx, me, opp, attacker, defender)
+	# Sin daño y sin ningún efecto porque no se cumplió lo que pide el texto: se avisa por qué
+	if ran == 0 and int(ctx["dmg"]) <= 0 and not unmet.is_empty():
+		_no_effect(g, me, attacker, attack, _unmet_reason(unmet[0], attacker))
+
+
+## Condiciones que dependen de la mesa (no de monedas ni de opciones del jugador).
+const _COIN_CONDS := ["heads", "tails", "did", "any_heads", "all_heads", "all_tails", "any_tails", "heads_at_least", "def_ko"]
+
+
+static func _note_unmet(op: Dictionary, unmet: Array) -> void:
+	var c: String = op.get("c", "")
+	if c == "" or c in _COIN_CONDS or op.get("optional", false):
+		return
+	unmet.append(op)
+
+
+## Por qué no hizo nada: la condición del texto, en palabras.
+static func _unmet_reason(op: Dictionary, a: PokemonInPlay) -> String:
+	var c: String = op.get("c", "")
+	var nm := a.display_name()
+	match c:
+		"opp_evolved": return "the opponent has no Evolved Pokémon in play"
+		"opp_ex": return "the opponent has no Pokémon-ex in play"
+		"opp_no_ex": return "the opponent has a Pokémon-ex in play"
+		"opp_no_stage2": return "the opponent has a Stage 2 Pokémon in play"
+		"def_ex": return "the Defending Pokémon isn't a Pokémon-ex"
+		"def_not_ex": return "the Defending Pokémon is a Pokémon-ex"
+		"def_evolved": return "the Defending Pokémon isn't an Evolved Pokémon"
+		"def_basic": return "the Defending Pokémon isn't a Basic Pokémon"
+		"def_stage2": return "the Defending Pokémon isn't a Stage 2 Pokémon"
+		"def_damaged": return "the Defending Pokémon has no damage counters"
+		"def_undamaged": return "the Defending Pokémon already has damage counters"
+		"def_status": return "the Defending Pokémon has no Special Condition"
+		"def_cond": return "the Defending Pokémon isn't %s" % str(op.get("cond", "")).capitalize()
+		"def_not_cond": return "the Defending Pokémon is already %s" % str(op.get("cond", "")).capitalize()
+		"def_special": return "the Defending Pokémon has no Special Energy"
+		"def_ability": return "the Defending Pokémon has no Poké-Power or Poké-Body"
+		"def_body": return "the Defending Pokémon has no Poké-Body"
+		"def_type": return "the Defending Pokémon isn't %s" % str(op.get("type", ""))
+		"def_delta": return "the Defending Pokémon isn't a δ Pokémon"
+		"def_dark": return "the Defending Pokémon isn't a Darkness or Dark Pokémon"
+		"def_team": return "the Defending Pokémon isn't a %s Pokémon" % str(op.get("team", ""))
+		"def_name": return "the Defending Pokémon isn't %s" % str(op.get("name", ""))
+		"def_resist": return "the Defending Pokémon has no Resistance"
+		"def_fewer_hp": return "the Defending Pokémon doesn't have fewer HP left than %s" % nm
+		"self_damaged": return "%s has no damage counters" % nm
+		"self_cond": return "%s isn't %s" % [nm, str(op.get("cond", "")).capitalize()]
+		"self_card": return "%s doesn't have %s attached" % [nm, str(op.get("name", ""))]
+		"self_etype": return "%s doesn't have enough %s Energy" % [nm, str(op.get("etype", ""))]
+		"self_energy_min", "self_types_min", "has_basic_types": return "%s doesn't have the Energy it needs" % nm
+		"evolved_from": return "%s didn't evolve from %s" % [nm, str(op.get("name", ""))]
+		"stadium": return "%s isn't in play" % str(op.get("name", ""))
+		"any_stadium": return "there is no Stadium in play"
+		"my_stadium": return "you don't have a Stadium in play"
+		"opp_stadium": return "the opponent doesn't have a Stadium in play"
+		"holon_stadium": return "there is no Holon Stadium in play"
+		"more_prizes": return "you don't have more Prize cards left than the opponent"
+		"fewer_prizes": return "you don't have fewer Prize cards left than the opponent"
+		"opp_prizes_min", "opp_prizes_eq": return "the opponent's Prize cards don't match"
+		"more_hand": return "you don't have more cards in hand than the opponent"
+		"same_hand": return "your hand isn't the same size as the opponent's"
+		"hand_lt", "hand_min": return "your hand doesn't have the right number of cards"
+		"no_bench": return "you have Benched Pokémon"
+		"fewer_bench": return "you don't have fewer Benched Pokémon than the opponent"
+		"opp_count_min": return "the opponent doesn't have enough Pokémon in play"
+		"named_min": return "you don't have enough %s in play" % str(op.get("name", "")).replace("NAME", nm)
+		"supporter_in_play": return "you haven't played a Supporter card this turn"
+		"ko_last_turn": return "none of your Pokémon was Knocked Out last turn"
+		"last_stand": return "it only works with 1 Prize left and 1 Pokémon in play"
+		"less_energy", "same_energy", "diff_energy", "less_total_energy": return "the Energy counts don't match"
+	return "what the attack needs isn't true right now"
+
+
+## El ataque no hizo nada: queda en el registro y la mesa lo avisa.
+static func _no_effect(g: Game, me: PlayerState, a: PokemonInPlay, attack: Dictionary, why: String) -> void:
+	if why != "":
+		g.log_msg("  No effect: %s." % why)
+	g.notes.append({"p": me.index, "mon": a, "l1": "%s had no effect." % attack.get("name", "The attack"),
+			"l2": (why.substr(0, 1).to_upper() + why.substr(1) + ".") if why != "" else ""})
 
 
 static func _phase(op: Dictionary) -> String:
@@ -3705,7 +3795,7 @@ static func _attach_next(g: Game, me: PlayerState, a: PokemonInPlay, op: Diction
 	for c in energies:
 		var val := _energy_ai(a, c)
 		if to_self:
-			opts.append({"label": CardDB.card_name(c), "s": -2, "id": c, "ai": val})
+			opts.append({"label": CardDB.card_name(c), "id": c, "ai": val})
 			continue
 		for s in me.slots():
 			if op["to"] == "bench" and s == -1:
@@ -3717,7 +3807,7 @@ static func _attach_next(g: Game, me: PlayerState, a: PokemonInPlay, op: Diction
 	var prompt := "Attach which Energy?" if to_self \
 		else "Attach %s to..." % ("Energy" if energies.size() > 1 else CardDB.card_name(energies[0]))
 	g.ask(me.index, prompt, opts, func(o):
-		put.call(a if int(o["s"]) == -2 else me.slot(o["s"]), o["id"])
+		put.call(a if int(o.get("s", -2)) == -2 else me.slot(o["s"]), o["id"])
 		_attach_next(g, me, a, op, pile, pred, left - 1))
 
 

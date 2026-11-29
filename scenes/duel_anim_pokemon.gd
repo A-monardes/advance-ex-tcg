@@ -177,6 +177,12 @@ func _collect_checkup() -> void:
 			d.check_anim.append({"kind": "body", "bkind": "generic", "p": pl.index, "mon": h, "target": null, "wtype": "", "dmg": 0,
 					"src": " / ".join(names.map(func(ab): return ab["name"])), "text": str(names[0].get("text", "")) if not names.is_empty() else "", "t": 0.0})
 		d._bodies_pending = []
+	if d.game.notes.size() > d.notes_seen and d.anim.is_empty() and d.coin_anim.is_empty():
+		# Avisos (un ataque que no hizo nada y por qué): se leen en el cuadro de texto
+		for n in d.game.notes.slice(d.notes_seen):
+			if d.animations_on:
+				d.check_anim.append({"kind": "note", "p": n["p"], "mon": n["mon"], "l1": n["l1"], "l2": n["l2"], "dmg": 0, "t": 0.0})
+		d.notes_seen = d.game.notes.size()
 	if d.game.checkup_log.size() <= d.checkup_seen:
 		return
 	var batch: Array = d.game.checkup_log.slice(d.checkup_seen)
@@ -208,6 +214,7 @@ const CHECK_TIME := 1.1
 const STADIUM_CHECK_TIME := 1.8
 const BODY_CHECK_TIME := 2.0      # aviso de un Poké-Body (o carta) que cambió el golpe
 const C_BODY := Color("#9058e0")
+const NOTE_TIME := 2.6           # aviso de un ataque que no hizo nada
 
 ## Cómo se ve el daño de cada Estadio: color, efecto sobre cada Pokémon, partículas que
 ## cruzan la mesa (o "" si no hay) y sonido.
@@ -221,10 +228,10 @@ const STADIUM_FX := {
 func _update_check(delta: float) -> void:
 	var c: Dictionary = d.check_anim[0]
 	var stadium: bool = c["kind"] == "stadium"
-	if c["kind"] == "body":
+	if c["kind"] in ["body", "note"]:
 		if float(c["t"]) == 0.0:
-			d.snd.play("shine")
-		c["t"] = float(c["t"]) + delta / BODY_CHECK_TIME
+			d.snd.play("shine" if c["kind"] == "body" else "error")
+		c["t"] = float(c["t"]) + delta / (BODY_CHECK_TIME if c["kind"] == "body" else NOTE_TIME)
 		if float(c["t"]) >= 1.0:
 			d.check_anim.pop_front()
 			if d.check_anim.is_empty():
@@ -272,6 +279,9 @@ func _draw_check() -> void:
 	if c["kind"] == "body":
 		_draw_body_check(c)
 		return
+	if c["kind"] == "note":
+		_draw_note_check(c)
+		return
 	var m: PokemonInPlay = c["mon"]
 	var pl: PlayerState = d.game.players[c["p"]]
 	var r := _check_rect(pl, m)
@@ -281,6 +291,24 @@ func _draw_check() -> void:
 		d.draw_rect(r, Color(col, 0.45))
 	var tc := Color("#fcd0ff") if c["kind"] == "poison" else Color("#ffe8a8")
 	_draw_check_number(r, t, int(c["dmg"]), col, tc)
+
+
+## Aviso de "no hizo nada": el atacante titila en gris y arriba aparece "No effect".
+func _draw_note_check(c: Dictionary) -> void:
+	var m: PokemonInPlay = c["mon"]
+	var pl: PlayerState = d.game.players[c["p"]]
+	if m == null or not pl.all_in_play().has(m):
+		return
+	var r := _check_rect(pl, m)
+	var t: float = c["t"]
+	if t < 0.35 and int(t * 16.0) % 2 == 0:
+		d.draw_rect(r, Color(0.55, 0.55, 0.6, 0.5))
+	var txt := "No effect"
+	var w: float = d._text_w(txt)
+	var a := clampf((1.0 - t) * 5.0, 0.0, 1.0)
+	var p := (r.get_center() + Vector2(-w / 2.0, -6.0 - minf(t, 0.3) * 20.0)).round()
+	d.draw_rect(Rect2(p + Vector2(-3, -1), Vector2(w + 6, 12)), Color(0.15, 0.15, 0.2, 0.8 * a))
+	d._text(p, txt, Color(0.92, 0.92, 0.96, a))
 
 
 func _draw_check_number(r: Rect2, t: float, dmg: int, col: Color, tc: Color) -> void:

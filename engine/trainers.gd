@@ -1331,16 +1331,10 @@ static func _ask_repeat(g: Game, me: PlayerState, times: int, prompt: String, pr
 
 
 ## Elegir varias cartas del mazo de a una, con opción "Listo".
-static func _pick_sequence(g: Game, me: PlayerState, prompt: String, max_n: int, cands_fn: Callable, picked: Array, show := "-") -> void:
-	if show == "-":
-		# "...show them to your opponent": al terminar, el rival ve las cartas elegidas
-		show = ""
-		if playing != "" and str(CardDB.get_card(playing).get("text", "")).contains("show them to your opponent"):
-			show = CardDB.card_name(playing)
+static func _pick_sequence(g: Game, me: PlayerState, prompt: String, max_n: int, cands_fn: Callable, picked: Array, show := "") -> void:
+	# (lo que dice "show them to your opponent" se lo muestra Game al terminar la carta)
 	var finish := func() -> void:
 		g.shuffle(me.deck)
-		if show != "" and not picked.is_empty():
-			g.reveal_cards(1 - me.index, picked, "shown", show)
 	var cands: Array = cands_fn.call(picked) if picked.size() < max_n else []
 	if cands.is_empty():
 		last_src = []
@@ -1370,8 +1364,7 @@ static func _energy_recycle(g: Game, me: PlayerState) -> void:
 			if me.discard.has(o["id"]):
 				me.discard.erase(o["id"])
 				me.hand.append(o["id"])
-				g.log_msg("  Puts %s into the hand." % CardDB.card_name(o["id"]))
-				g.reveal_cards(1 - me.index, [o["id"]], "shown", "Energy Recycle System"))
+				g.log_msg("  Puts %s into the hand." % CardDB.card_name(o["id"])))
 	var to_deck := func() -> void:
 		var moved: Array = []
 		chain(g, me.index, "Energy Recycle System: Energy to your deck", 3,
@@ -1383,8 +1376,7 @@ static func _energy_recycle(g: Game, me: PlayerState) -> void:
 						moved.append(id),
 				func():
 					g.shuffle(me.deck)
-					g.log_msg("  Shuffles %d basic Energy into the deck." % moved.size())
-					g.reveal_cards(1 - me.index, moved, "shown", "Energy Recycle System"))
+					g.log_msg("  Shuffles %d basic Energy into the deck." % moved.size()))
 	if n_basics < 3:
 		to_hand.call()
 		return

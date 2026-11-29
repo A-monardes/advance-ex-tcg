@@ -39,9 +39,11 @@ var body_events: Array = []     # [PokemonInPlay, nombre]: Poké-Bodies que actu
 var coin_log: Array[bool] = []  # todas las monedas tiradas (para la animación)
 var coin_reasons: Array[String] = []
 var deck_log: Array = []        # [{"k": "shuffle"|"draw", "p", "ids"}] para las animaciones
+var peek_extra: Array = []      # las que siguen después de peek_hand
 var peek_hand := {}            # mano del rival que alguien acaba de mirar: {"p": quién mira, "cards"}
 var stadium_muted := false     # el Estadio se apaga para la misma prueba
 var muted_bodies: Array = []   # Poké-Bodies que se apagan para probar si cambian algo (ver bodies_in_effect)
+var notes: Array = []           # [{"p", "mon", "l1", "l2"}] avisos para la pantalla (un ataque que no hizo nada y por qué)
 var checkup_log: Array = []     # [{"p", "mon", "kind", "dmg"}] daño de veneno/quemadura entre turnos (para la mesa)
 var checkup_mark := -1           # cuántos body_events había al empezar el chequeo (los de antes son del ataque)
 var _pre_attack_damage := {}     # Pokémon rival -> daño antes del ataque en curso (KO de un golpe)
@@ -760,11 +762,95 @@ func _can_play_trainer(me: PlayerState, id: String) -> bool:
 # ===========================================================================
 
 func apply(a: Dictionary) -> void:
+	_begin_show(a)
 	_apply(a)
+	_end_show()
 	if _sudden_pending:
 		_sudden_pending = false
 		_start_sudden_death()
 		changed.emit()
+
+
+## "...show it to your opponent": mientras se resuelve una carta que lo dice, se recuerda la mano
+## y la pila de descarte de quien la usa; al terminar (sin elecciones pendientes) lo que
+## entró a la mano o salió del descarte al mazo es lo que se le muestra al rival.
+var _show_ctx := {}
+static var _show_re: RegEx = null
+
+
+func _shows(text: String) -> bool:
+	if _show_re == null:
+		_show_re = RegEx.create_from_string("(?i)show (it|them|that card|those cards|the cards?)\\b")
+	return _show_re.search(text) != null
+
+
+func _begin_show(a: Dictionary) -> void:
+	if not _show_ctx.is_empty() or phase in ["setup", "over"]:
+		return
+	var me := current_player()
+	var text := ""
+	var src := ""
+	match a["t"]:
+		"trainer":
+			var id: String = me.hand[a["h"]]
+			text = str(CardDB.get_card(id).get("text", ""))
+			src = CardDB.card_name(id)
+		"power":
+			if a.get("p", {}).get("stadium", false):
+				text = str(CardDB.get_card(stadium).get("text", ""))
+				src = stadium_name()
+			else:
+				for ab in me.slot(a["s"]).abilities():
+					if ab["name"] == a["n"]:
+						text = str(ab.get("text", ""))
+				src = str(a["n"])
+		"attack":
+			var at: PokemonInPlay = me.active
+			var atks: Array = at.data().get("attacks", []) if at != null else []
+			if at != null and int(a["a"]) < atks.size():
+				text = str(atks[int(a["a"])].get("text", ""))
+				src = str(atks[int(a["a"])].get("name", ""))
+		"evolve", "bench":
+			# Poderes que se activan al jugar la carta (Evolutionary Call, Support Navigation...)
+			var id2: String = me.hand[a["h"]]
+			for ab in CardDB.get_card(id2).get("abilities", []):
+				if ab.get("kind", "") == "Poké-Power" and _shows(str(ab.get("text", ""))):
+					text = str(ab["text"])
+					src = str(ab["name"])
+	if text == "" or not _shows(text):
+		return
+	_show_ctx = {"p": me.index, "src": src, "hand": me.hand.duplicate(), "discard": me.discard.duplicate(),
+			"prizes": me.prizes.duplicate()}
+
+
+func _end_show() -> void:
+	if _show_ctx.is_empty() or phase == "choice":
+		return
+	var me := players[_show_ctx["p"]]
+	var shown: Array = []
+	# Lo nuevo en la mano (sin contar los Premios que se tomaron)
+	var before: Array = _show_ctx["hand"].duplicate()
+	var prizes_taken: Array = _show_ctx["prizes"].duplicate()
+	for c in me.prizes:
+		prizes_taken.erase(c)
+	for c in me.hand:
+		if before.has(c):
+			before.erase(c)
+		elif prizes_taken.has(c):
+			prizes_taken.erase(c)
+		else:
+			shown.append(c)
+	# Lo que salió de la pila de descarte hacia el mazo (Power Circulation, Energy Charge...)
+	var now_discard: Array = me.discard.duplicate()
+	for c in _show_ctx["discard"]:
+		if now_discard.has(c):
+			now_discard.erase(c)
+		elif me.deck.has(c) and not shown.has(c):
+			shown.append(c)
+	var src: String = _show_ctx["src"]
+	_show_ctx = {}
+	if not shown.is_empty():
+		reveal_cards(1 - me.index, shown, "shown", src)
 
 
 func _apply(a: Dictionary) -> void:
@@ -1347,9 +1433,23 @@ func ask(player_index: int, prompt: String, options: Array, cb: Callable) -> voi
 	if options.is_empty():
 		return
 	var c := {"p": player_index, "kind": "ask", "prompt": prompt, "options": options, "cb": cb}
-	# Búsqueda en el mazo (las opciones salen de su mazo): la pantalla muestra el mazo entero
+	# Las opciones salieron de una pila de cartas (el mazo o una pila de descarte): la pantalla
+	# muestra la pila entera
 	if is_same(Trainers.last_src, players[player_index].deck):
 		c["deck_search"] = true
+		c["pile"] = "deck"
+	elif is_same(Trainers.last_src, players[player_index].discard):
+		c["deck_search"] = true
+		c["pile"] = "discard"
+	elif is_same(Trainers.last_src, players[1 - player_index].discard):
+		c["deck_search"] = true
+		c["pile"] = "opp_discard"
+	elif prompt.to_lower().contains("discard pile"):
+		# Candidatos filtrados aparte: si todos están en tu pila de descarte, es esa pila
+		var ids: Array = options.map(func(o): return str(o.get("id", "-"))).filter(func(i): return i != "")
+		if not ids.is_empty() and ids.all(func(i): return players[player_index].discard.has(i)):
+			c["deck_search"] = true
+			c["pile"] = "discard"
 	Trainers.last_src = []
 	if _ctx[0] or _ctx[1]:
 		c["ctx"] = _ctx.duplicate()      # la respuesta se resuelve con los Activos en el mismo orden
@@ -1381,7 +1481,11 @@ func reveal_cards(viewer: int, cards: Array, what := "hand", label := "") -> voi
 		log_msg("  Looks at the top %d card%s of the deck." % [cards.size(), "" if cards.size() == 1 else "s"])
 	else:
 		log_msg("  Looks at the opponent's %s (%d card%s)." % ["hand" if what == "hand" else "deck", cards.size(), "" if cards.size() == 1 else "s"])
-	peek_hand = {"p": viewer, "cards": cards.duplicate(), "what": what, "label": label}
+	var ph := {"p": viewer, "cards": cards.duplicate(), "what": what, "label": label}
+	if peek_hand.is_empty():
+		peek_hand = ph
+	else:
+		peek_extra.append(ph)       # la pantalla las muestra de a una
 
 
 ## La elección pendiente (o {} si no hay).
