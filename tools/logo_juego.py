@@ -318,6 +318,7 @@ def carteles():
     """Los carteles del duelo (turno, KO, resultado), con las letras del título."""
     for nombre, texto, paleta in [("turno_tuyo", "YOUR TURN!", ORO), ("turno_rival", "OPPONENT'S TURN", PLATA),
             ("muerte_subita", "SUDDEN DEATH!", ORO), ("ko", "KNOCKED OUT!", ROJO), ("ko_premios", "2 PRIZES!", ORO),
+            ("ko_ohko", "ONE HIT KO!", ORO),
             ("ganaste", "YOU WON!", ORO), ("perdiste", "YOU LOST...", PLATA), ("empate", "DRAW", PLATA)]:
         w, m = palabra(texto, paleta, esp=1, letra=glifo_medio, sesgo=4)
         img, _ = con_bordes(w, m, pad=2)

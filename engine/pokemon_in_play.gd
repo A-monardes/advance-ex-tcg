@@ -100,8 +100,9 @@ func name_has(s: String) -> bool:
 
 
 ## Un Pokémon LV.X sobre un Básico sigue sin evolucionar: el nivel no es una Fase.
+## El Fósil de abajo (Helix Fossil, Claw Fossil...) sí cuenta: Omanyte sobre él está evolucionado.
 func is_evolved() -> bool:
-	return cards.filter(func(c): return CardDB.is_pokemon(c) and not CardDB.is_level_up(c)).size() > 1
+	return cards.filter(func(c): return (CardDB.is_pokemon(c) or CardDB.is_fossil(c)) and not CardDB.is_level_up(c)).size() > 1
 
 
 ## Quita la carta de Evolución de Fase más alta (desevolucionar). Si arriba hay un LV.X,

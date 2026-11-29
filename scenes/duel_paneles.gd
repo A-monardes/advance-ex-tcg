@@ -94,7 +94,7 @@ func _draw_textbox() -> void:
 		return
 	if not d.ko_anim.is_empty() and d.anim.is_empty() and d.coin_anim.is_empty() and d.evo_anim.is_empty():
 		d._text_scroll(Vector2(x, y), "%s was" % d.ko_anim[0]["name"], d.C_TEXT, tw, "ko")
-		d._text(Vector2(x, y + d.LINE), "Knocked Out!", d.C_TEXT)
+		d._text(Vector2(x, y + d.LINE), "Knocked Out in one hit!" if d.ko_anim[0].get("ohko", false) else "Knocked Out!", d.C_TEXT)
 		return
 	if d.anim_cartas._prize_showing() and d.prize_anim[0].get("choose", false):
 		var pc: Dictionary = d.prize_anim[0]
@@ -138,6 +138,11 @@ func _draw_textbox() -> void:
 		return
 	if not d.evo_anim.is_empty():
 		var e: Dictionary = d.evo_anim["list"][d.evo_anim["i"]]
+		if d.evo_anim.has("note_t"):
+			# Poder que no se activó por evolucionar en la Banca
+			d._text_scroll(Vector2(x, y), "%s doesn't activate on the Bench." % e["note"], d.C_TEXT, tw, "evo2")
+			d._text_scroll(Vector2(x, y + d.LINE), "Only when evolving the Active Pokémon.", d.C_DIM, tw, "evo3")
+			return
 		d._text_scroll(Vector2(x, y), "%s is evolving!" % e["from"], d.C_TEXT, tw, "evo0")
 		if d.evo_anim["t"] >= d.EVO_FLASH:
 			d._text_scroll(Vector2(x, y + d.LINE), "It evolved into %s!" % e["to"], d.C_TEXT, tw, "evo1")
@@ -181,6 +186,13 @@ func _draw_command_menu() -> void:
 		if label == "End turn":
 			label = "End turn"
 		d._text(Vector2(ox, oy), label, d.C_TEXT)
+		if label == "Poké-Power" and d.stadium_ready:
+			# Hay un Estadio para usar (aunque también haya Poké-Powers): el cartelito "S"
+			var chip := Rect2(ox + d._text_w(label) - 4, oy - 3, 7, 7)     # arriba a la derecha, como un exponente
+			d.draw_rect(chip.grow(1), d.C_INK)
+			d.draw_rect(chip, d.TAB_COLORS["power"][0])
+			d.draw_rect(Rect2(chip.position.x, chip.position.y, chip.size.x, 1), d.TAB_COLORS["power"][1])
+			d.imagenes._draw_tiny(chip.position + Vector2(2, 1), "S", Color.WHITE)
 		if i == d.cursor:
 			d._text(Vector2(ox - 8, oy), "▶", d.C_TEXT)
 
@@ -200,11 +212,21 @@ func _draw_list_menu() -> void:
 	for i in range(d.scroll, mini(d.scroll + d.MENU_LINES, d.menu_items.size())):
 		var ly = y + (i - d.scroll) * d.LINE
 		d._stripe(Rect2(4, ly - 1, left.size.x - 8, d.LINE), i)
+		var lx := 17.0
+		var ia: Dictionary = d.menu_items[i].get("action", {})
+		if ia.get("t", "") == "power" and ia.get("s", 0) == Trainers.STADIUM_SLOT:
+			# El efecto del Estadio: con un cartelito rojo adelante (no es de un Pokémon)
+			var chip := Rect2(17, ly + 1, 9, 8)
+			d.draw_rect(chip.grow(1), d.C_INK)
+			d.draw_rect(chip, d.TAB_COLORS["power"][0])
+			d.draw_rect(Rect2(chip.position.x, chip.position.y, chip.size.x, 1), d.TAB_COLORS["power"][1])
+			d.imagenes._draw_tiny(chip.position + Vector2(3, 2), "S", Color.WHITE)
+			lx = 29.0
 		if i == d.cursor:
 			d._text(Vector2(8, ly), "▶", d.C_TEXT)
-			d._text_scroll(Vector2(17, ly), d.menu_items[i]["label"], d.C_TEXT, left.size.x - 32, "menu")
+			d._text_scroll(Vector2(lx, ly), d.menu_items[i]["label"], d.C_TEXT, left.size.x - 15 - lx, "menu")
 		else:
-			d._text_fit(Vector2(17, ly), d.menu_items[i]["label"], d.C_TEXT, left.size.x - 32)
+			d._text_fit(Vector2(lx, ly), d.menu_items[i]["label"], d.C_TEXT, left.size.x - 15 - lx)
 	if d.scroll > 0:
 		d._text(Vector2(left.end.x - 11, y - 2), "▲", d.C_DIM)
 	if d.scroll + d.MENU_LINES < d.menu_items.size():
@@ -564,6 +586,8 @@ func _menu_targets() -> Array:
 			var p: Dictionary = a["p"]
 			var power: bool = a["t"] == "power"
 			var name = CardDB.card_name(d.game.players[me].hand[a["h"]]) if not power else str(a["n"])
+			if p.has("fp"):        # Shady Move / Chaos Move: el contador sale de uno y va a otro (de cualquier lado)
+				return [[p["fp"], p["fs"], "source"], [p["tp"], p["ts"], "target"]]
 			var from_slot: bool = p.has("from") and typeof(p["from"]) == TYPE_INT
 			if from_slot and p.has("to"):
 				return [[me, p["from"], "source"], [me, p["to"], "target"]]

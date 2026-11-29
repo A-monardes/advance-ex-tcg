@@ -209,6 +209,13 @@ var hand_cursor := 0
 # Pantallas de la preparación: "mull" (las manos de los mulligans, la tuya y la del rival)
 # y "hand" (tu mano, para poner el Activo y la Banca). X la cierra y M la vuelve a abrir.
 var setup_screen := ""
+var peek_cards: Array = []     # la mano del rival que se está mirando (setup_screen "peek")
+var peek_what := "hand"        # "hand", "deck" (arriba del mazo rival), "own" (arriba del tuyo) o "shown" (te las muestra el rival)
+var peek_label := ""          # carta que hizo mostrar las cartas (con "shown")
+# Buscar en tu mazo (setup_screen "search"): {"kind": "ask" | "menu", "map": {carta: opción o
+# jugada}, "skip": opción de no elegir (-1), "prompt"}. _search_skip: la elección que cerraste con X.
+var search := {}
+var _search_skip = null
 var setup_cursor := 0
 var mull_page := 0
 var _mull_shown := false
@@ -874,6 +881,8 @@ func _check_recovered(piles: Array) -> void:
 
 func _rebuild_menu() -> void:
 	paneles._atk_bodies.clear()
+	stadium_ready = mode == "duel" and game != null and game.phase == "main" and game.actor() == human \
+			and game.legal_actions().any(func(x): return x["t"] == "power" and x.get("s", 0) == Trainers.STADIUM_SLOT)
 	bodies_now = game.bodies_in_effect() if mode == "duel" and game != null and game.phase == "main" \
 			and game.actor() == human and animations_on else {}
 	menu_items.clear()
@@ -905,9 +914,20 @@ func _rebuild_menu() -> void:
 		cursor = 1
 		return
 	if menu_level == "list":
+		var groups := {}           # búsquedas en el mazo: una sola opción que abre el mazo
 		for a in actions:
-			if CATEGORY.get(a["t"], "") == category:
-				menu_items.append({"label": _label(a), "action": a})
+			if CATEGORY.get(a["t"], "") != category:
+				continue
+			var gk := _deck_pick_key(a)
+			if gk != "":
+				if not groups.has(gk):
+					var a2: Dictionary = a.duplicate(true)
+					a2["p"].erase("pick")
+					groups[gk] = {"label": game.describe(a2) + " · search deck", "deck_group": {}}
+					menu_items.append(groups[gk])
+				groups[gk]["deck_group"][a["p"]["pick"]] = a
+				continue
+			menu_items.append({"label": _label(a), "action": a})
 		if not menu_items.is_empty():
 			return
 		menu_level = "root"
@@ -917,6 +937,29 @@ func _rebuild_menu() -> void:
 	for c in CATEGORY_ORDER:
 		if cats.has(c):
 			menu_items.append({"label": c, "category": c})
+
+
+## Jugadas que buscan una carta de tu mazo y la eligen en el menú (Energy Search, Poké Ball...):
+## la clave para juntarlas en una sola opción, o "" si no es una de esas.
+func _deck_pick_key(a: Dictionary) -> String:
+	if not a.has("p") or not a["p"] is Dictionary or not a["p"].has("pick") or not a["t"] in ["trainer", "power"]:
+		return ""
+	var me := game.players[human]
+	if not me.deck.has(str(a["p"]["pick"])):
+		return ""
+	var txt := ""
+	if a["t"] == "trainer":
+		txt = str(CardDB.get_card(me.hand[a["h"]]).get("text", ""))
+	else:
+		var holder := me.slot(int(a.get("s", -1))) if int(a.get("s", -1)) != Trainers.STADIUM_SLOT else null
+		for ab in (holder.abilities() if holder != null else []):
+			if ab.get("name", "") == a["n"]:
+				txt = str(ab.get("text", ""))
+	if not txt.to_lower().contains("search your deck"):
+		return ""
+	var a2: Dictionary = a.duplicate(true)
+	a2["p"].erase("pick")
+	return str(a2)
 
 
 func _label(a: Dictionary) -> String:
@@ -966,6 +1009,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if title_view == "format":
 			fmt_menu.input(k, accept and not event.echo, k in [KEY_X, KEY_ESCAPE, KEY_BACKSPACE] and not event.echo)
 			return
+		if not info_lines.is_empty():      # la ficha de una carta (desde la lista de un mazo)
+			fichas._info_keys(k, accept, back, event.echo)
+			return
 		titulo._title_input(k, accept and not event.echo)
 		return
 	if mode == "campaign":
@@ -1005,6 +1051,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			coin_anim["per"] = minf(coin_anim["per"], COIN_FAST)   # Z acelera las monedas
 		return
 	if not evo_anim.is_empty():
+		if accept and not event.echo and evo_anim.has("note_t"):
+			evo_anim["note_t"] = anim_pokemon.EVO_NOTE_TIME     # Z cierra el aviso
 		return
 	if not vs_anim.is_empty():
 		if accept and not event.echo:
@@ -1161,6 +1209,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				category = item["category"]
 				menu_level = "list"
+		elif item.has("deck_group"):
+			# Buscar en el mazo: se elige mirando el mazo entero
+			search = {"kind": "menu", "map": item["deck_group"], "skip": -1, "prompt": str(item["label"]).trim_suffix(" · search deck")}
+			setup_screen = "search"
+			setup_cursor = 0
+			snd.play("ok")
+			return
 		elif item.has("confirm"):
 			menu_level = "root"
 			if item["confirm"]:
@@ -1234,6 +1289,8 @@ func _draw_net_overlay() -> void:
 func _draw_screen() -> void:
 	if mode == "title":
 		titulo._draw_title()
+		if not info_lines.is_empty():
+			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
 		return
 	if mode == "editor":
 		editor.draw()
@@ -1303,6 +1360,7 @@ func _draw_screen() -> void:
 		paneles._draw_results()
 		return
 	mesa._draw_stadium_tab()
+	anim_pokemon._draw_ko_overlay()
 	paneles._draw_prize_hint()
 	paneles._draw_prize_view()
 	paneles._draw_textbox()
@@ -1720,6 +1778,7 @@ var _stage_cache := {}
 const TAB_COLORS := {"body": [Color("#3c9848"), Color("#78d080")], "power": [Color("#d03828"), Color("#f88868")],
 		"off": [Color("#8c8c94"), Color("#b0b0b8")]}
 var _body_pops: Array = []     # en cola: [jugador, nombre]
+var stadium_ready := false     # en tu turno: el Estadio tiene un efecto que podés usar ahora (cartel rojo)
 var bodies_now := {}           # en tu turno: Pokémon cuyo Poké-Body cambia algo ahora (late su pestaña)
 var _bodies_pending: Array = []   # Pokémon de la Banca cuyo Poké-Body cambió el ataque en curso ("stadium": el Estadio)
 var _body_pop := {}            # el que se ve: {"p", "name", "t"}
@@ -1754,6 +1813,38 @@ func _setup_hand_ok() -> bool:
 
 ## Abre sola la pantalla que corresponda (se llama cuando no hay animaciones).
 func _check_setup_screen() -> bool:
+	# Psychic Vision y compañía: la mano del rival, en la misma ventana que los mulligans
+	if not game.peek_hand.is_empty():
+		if int(game.peek_hand["p"]) == human:
+			setup_screen = "peek"
+			peek_cards = game.peek_hand["cards"]
+			peek_what = str(game.peek_hand.get("what", "hand"))
+			peek_label = str(game.peek_hand.get("label", ""))
+			setup_cursor = 0
+			mull_page = 0
+		game.peek_hand = {}
+	# Elegir sin mirar una carta de la mano del rival (Surprise...): sus cartas boca abajo
+	if setup_screen == "" and game.phase == "choice" and _blind_choice():
+		setup_screen = "peek"
+		peek_what = "blind"
+		peek_cards = []
+		setup_cursor = 0
+		mull_page = 0
+	if setup_screen == "peek":
+		return true
+	# Buscar en el mazo: se abre sola cuando lo que hay que elegir sale de tu mazo
+	if setup_screen == "" and game.phase == "choice":
+		var sc := _search_from_choice()
+		if not sc.is_empty() and not is_same(game.pending_choice(), _search_skip):
+			search = sc
+			setup_screen = "search"
+			setup_cursor = 0
+			return true
+	if setup_screen == "search":
+		if search.get("kind", "") == "ask" and _search_from_choice().is_empty():
+			setup_screen = ""
+		else:
+			return true
 	if game.phase != "setup" or intro != "":
 		if setup_screen != "":
 			setup_screen = ""
@@ -1779,12 +1870,122 @@ func _check_setup_screen() -> bool:
 
 ## Una página por mulligan: primero los tuyos, después los del rival.
 func _mull_pages() -> Array:
+	if setup_screen == "search":
+		return [{"p": human, "i": 0, "n": 1, "cards": []}]
+	if setup_screen == "peek":
+		return [{"p": human if peek_what == "own" else 1 - human, "i": 0, "n": 1, "cards": peek_cards}]
 	var pages: Array = []
 	for pi in [human, 1 - human]:
 		var hands: Array = game.players[pi].mull_hands
 		for i in hands.size():
 			pages.append({"p": pi, "i": i, "n": hands.size(), "cards": hands[i]})
 	return pages
+
+
+## Hay que elegir sin mirar una carta de la mano del rival (opciones con "blind").
+func _blind_choice() -> bool:
+	if game.phase != "choice":
+		return false
+	var pc := game.pending_choice()
+	return pc.get("kind", "") == "ask" and int(pc.get("p", -1)) == human and not pc["options"].is_empty() \
+			and pc["options"].all(func(o): return o.has("blind"))
+
+
+## Si lo que hay que elegir ahora son cartas de la mano del rival (Carry Off, Push Aside...):
+## {"map": {carta: opción}, "skip": opción de "Done"/no elegir o -1}. Si no, {}.
+func _peek_choice() -> Dictionary:
+	if peek_what in ["deck", "shown", "picked"] or game.phase != "choice":
+		return {}
+	var pc := game.pending_choice()
+	if pc.get("kind", "") != "ask" or int(pc.get("p", -1)) != human:
+		return {}
+	if peek_what == "blind":
+		if not _blind_choice():
+			return {}
+		var bm := {}
+		for i in pc["options"].size():
+			bm["#%d" % i] = i
+		return {"map": bm, "skip": -1, "prompt": str(pc.get("prompt", ""))}
+	# La mano del rival, o las de arriba de tu mazo que estás mirando (PokéNav, Wishing Star...)
+	var hand: Array = game.players[1 - human].hand if peek_what == "hand" else peek_cards
+	var mp := {}
+	var skip := -1
+	for i in pc["options"].size():
+		var o: Dictionary = pc["options"][i]
+		var id := str(o.get("id", "-"))
+		if id == "":
+			skip = i
+		elif hand.has(id) and o.size() <= 3:      # solo {label, id, ai}: elegir esa carta y nada más
+			if not mp.has(id):
+				mp[id] = i
+		else:
+			return {}
+	return {} if mp.is_empty() else {"map": mp, "skip": skip, "prompt": str(pc.get("prompt", ""))}
+
+
+## Si hay que elegir cartas de tu mazo (Game.ask con "deck_search"): lo mismo que
+## _peek_choice pero con tu mazo. {} si no.
+func _search_from_choice() -> Dictionary:
+	if game.phase != "choice":
+		return {}
+	var pc := game.pending_choice()
+	if pc.get("kind", "") != "ask" or int(pc.get("p", -1)) != human or not pc.get("deck_search", false):
+		return {}
+	var deck: Array = game.players[human].deck
+	var mp := {}
+	var skip := -1
+	for i in pc["options"].size():
+		var o: Dictionary = pc["options"][i]
+		var id := str(o.get("id", "-"))
+		if id == "":
+			skip = i
+		elif deck.has(id) and o.size() <= 3:
+			if not mp.has(id):
+				mp[id] = i
+		else:
+			return {}
+	return {} if mp.is_empty() else {"kind": "ask", "map": mp, "skip": skip, "prompt": str(pc.get("prompt", ""))}
+
+
+## Tu mazo para la búsqueda: primero las que se pueden elegir (en color), después el resto
+## apagado (Pokémon, Entrenadores, Energías), y "OK" si se puede no elegir.
+func _search_rows() -> Array:
+	var deck: Array = game.players[human].deck.duplicate()
+	var key := func(id: String) -> String:
+		var k := 0 if CardDB.is_pokemon(id) else (1 if CardDB.is_trainer(id) else 2)
+		return "%d%s" % [k, CardDB.card_name(id)]
+	deck.sort_custom(func(a, b): return key.call(a) < key.call(b))
+	var mp: Dictionary = search.get("map", {})
+	var rows: Array = []
+	for id in deck:
+		if mp.has(id):
+			rows.append({"id": id})
+	for id in deck:
+		if not mp.has(id):
+			rows.append({"id": id, "dim": true})
+	if int(search.get("skip", -1)) >= 0:
+		rows.append({"done": true})
+	return rows
+
+
+## Lo que muestra la ventana de las cartas del rival: su mano (si hay que elegir, la de ahora,
+## con las que no se pueden elegir apagadas, y "OK" si se puede no elegir) o lo que se miró.
+func _peek_rows() -> Array:
+	var pc := _peek_choice()
+	var rows: Array = []
+	if pc.is_empty():
+		for id in peek_cards:
+			rows.append({"id": id})
+		return rows
+	if peek_what == "blind":
+		for i in pc["map"].size():
+			rows.append({"id": "#%d" % i, "dim": false})
+		return rows
+	for id in (game.players[1 - human].hand if peek_what == "hand" else peek_cards):
+		rows.append({"id": id, "dim": not pc["map"].has(id)})
+	if pc["skip"] >= 0:
+		rows.append({"done": true})
+	return rows
 
 
 ## Filas de la pantalla de la mano: tus cartas y, cuando ya hay Activo, "Done".
@@ -1813,14 +2014,57 @@ func _setup_action_for(id: String) -> Dictionary:
 
 
 func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
-	var mull := setup_screen == "mull"
+	var mull := setup_screen in ["mull", "peek", "search"]
 	var pages := _mull_pages()
 	var rows: Array = []
-	if mull:
+	if setup_screen == "search":
+		rows = _search_rows()
+		if back and not echo:
+			snd.play("back")
+			if search.get("kind", "") == "ask":
+				_search_skip = game.pending_choice()      # queda la lista de siempre
+			setup_screen = ""
+			search = {}
+			_rebuild_menu()
+			return
+		if accept and k != KEY_C and not rows.is_empty():
+			var rs: Dictionary = rows[clampi(setup_cursor, 0, rows.size() - 1)]
+			if rs.get("done", false) or not rs.get("dim", false):
+				snd.play("ok")
+				var kind: String = search.get("kind", "")
+				var pick = search["skip"] if rs.get("done", false) else search["map"][rs["id"]]
+				setup_screen = ""
+				search = {}
+				setup_cursor = 0
+				if kind == "ask":
+					_do({"t": "choose", "i": pick})
+				else:
+					menu_level = "root"
+					category = ""
+					_do(pick)
+				_rebuild_menu()
+				return
+	elif setup_screen == "peek":
+		rows = _peek_rows()
+	elif mull:
 		for id in pages[mull_page]["cards"]:
 			rows.append({"id": id})
 	else:
 		rows = _setup_rows()
+	if setup_screen == "peek" and accept and k != KEY_C and not rows.is_empty():
+		# Elegir una carta de la mano del rival (o "OK" para no elegir)
+		var pc := _peek_choice()
+		var row0: Dictionary = rows[clampi(setup_cursor, 0, rows.size() - 1)]
+		if not pc.is_empty() and (row0.get("done", false) or not row0.get("dim", true)):
+			snd.play("ok")
+			if peek_what == "own" and not row0.get("done", false):
+				peek_cards.erase(row0["id"])       # la que te llevaste ya no está arriba del mazo
+			_do({"t": "choose", "i": pc["skip"] if row0.get("done", false) else pc["map"][row0["id"]]})
+			setup_cursor = 0
+			if _peek_choice().is_empty():
+				setup_screen = ""          # listo (si sigue otra elección de la mano, queda abierta)
+			_rebuild_menu()
+			return
 	if k == KEY_LEFT or k == KEY_RIGHT:
 		snd.play("move")
 		setup_cursor = clampi(setup_cursor + (1 if k == KEY_RIGHT else -1), 0, maxi(0, rows.size() - 1))
@@ -1864,7 +2108,7 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 		else:
 			snd.play("back")          # la Banca ya está llena
 			return
-	if (info or accept) and row.has("id"):
+	if (info or accept) and row.has("id") and not str(row["id"]).begins_with("#"):
 		snd.play("ok")
 		var entries: Array = []
 		for r in rows:
@@ -1880,7 +2124,7 @@ const SETUP_TILES := 8      # cartas a la vista en la ventana de la preparación
 ## Ventana chica abajo (donde va el texto), como la de los sobres: tu mano en una fila de
 ## cartitas, y arriba la mesa a la vista con el lugar donde va a caer el Básico titilando.
 func _draw_setup_screen() -> void:
-	var mull := setup_screen == "mull"
+	var mull := setup_screen in ["mull", "peek", "search"]
 	var me := game.players[human]
 	var rows: Array = []
 	var tab := ""
@@ -1892,9 +2136,31 @@ func _draw_setup_screen() -> void:
 		mull_page = clampi(mull_page, 0, pages.size() - 1)
 		var pg: Dictionary = pages[mull_page]
 		mine = pg["p"] == human
-		for id in pg["cards"]:
-			rows.append({"id": id})
+		if setup_screen == "search":
+			rows = _search_rows()
+		elif setup_screen == "peek":
+			rows = _peek_rows()
+		else:
+			for id in pg["cards"]:
+				rows.append({"id": id})
 		tab = ("Your mulligan" if mine else "Opponent's mulligan") + (" %d/%d ▲▼" % [mull_page + 1, pages.size()] if pages.size() > 1 else "")
+		if setup_screen == "search":
+			var n_ok := rows.filter(func(r): return r.has("id") and not r.get("dim", false)).size()
+			tab = "%s · %d of %d" % [search.get("prompt", "Search"), n_ok, game.players[human].deck.size()]
+		if setup_screen == "peek":
+			var pcx := _peek_choice()
+			if not pcx.is_empty():
+				tab = pcx["prompt"]
+			elif peek_what == "deck":
+				tab = "Opponent's deck · top %d" % peek_cards.size()
+			elif peek_what == "shown":
+				tab = "%s · opponent shows %d" % [peek_label, peek_cards.size()] if peek_label != "" else "The opponent shows %d" % peek_cards.size()
+			elif peek_what == "own":
+				tab = "Top %d of your deck" % peek_cards.size()
+			elif peek_what == "picked":
+				tab = "The card you chose"
+			else:
+				tab = "Opponent's hand · %d cards" % peek_cards.size()
 	else:
 		rows = _setup_rows()
 		tab = "Your hand · Bench %d/%d" % [me.bench.size(), game.rules.bench_size]
@@ -1918,7 +2184,13 @@ func _draw_setup_screen() -> void:
 			else:
 				hint = "C: info"
 	else:
-		hint = "X: OK"
+		hint = "Z: info · X: OK" if setup_screen == "peek" else "X: OK"
+		if setup_screen == "search":
+			hint = "Z: OK" if sel.get("done", false) else ("C: info · X: back" if sel.get("dim", false) else "Z: choose · X: back")
+		if setup_screen == "peek" and not _peek_choice().is_empty():
+			hint = "Z: OK" if sel.get("done", false) else ("C: info" if sel.get("dim", false) else "Z: choose · C: info")
+			if peek_what == "blind":
+				hint = "Z: choose"
 	# Pestaña con el título, sobre la ventana
 	var tw := _text_w(tab) + 14
 	var tr := Rect2(W - 4 - tw, BOX_Y - 11, tw, 12)
@@ -1947,9 +2219,12 @@ func _draw_setup_screen() -> void:
 			var id: String = r["id"]
 			draw_rect(cell, C_INK)
 			draw_rect(cell.grow(-1), Color("#f8f8e8"))
-			imagenes._draw_card_image(Rect2(cell.position + Vector2(2, 2), Vector2(22, 22)), id)
-			if not mull and not CardDB.is_basic_pokemon(id):
-				draw_rect(cell.grow(-1), Color(0.1, 0.1, 0.15, 0.5))     # no se puede poner ahora
+			if id.begins_with("#"):
+				anim_cartas._draw_card_back(Rect2(cell.position + Vector2(2, 2), Vector2(22, 22)))     # boca abajo
+			else:
+				imagenes._draw_card_image(Rect2(cell.position + Vector2(2, 2), Vector2(22, 22)), id)
+			if (not mull and not CardDB.is_basic_pokemon(id)) or r.get("dim", false):
+				draw_rect(cell.grow(-1), Color(0.1, 0.1, 0.15, 0.5))     # no se puede poner (o elegir) ahora
 		if i == setup_cursor:
 			_outline(cell.grow(1), Color("#f85838") if on else Color("#f8d030"))
 			_outline(cell.grow(2), Color(0, 0, 0, 0.4))
@@ -1960,7 +2235,9 @@ func _draw_setup_screen() -> void:
 	# Debajo: la carta marcada y qué hace Z
 	var y := BOX_Y + 34
 	var hw := _text_w(hint)
-	if sel.has("id"):
+	if sel.has("id") and str(sel["id"]).begins_with("#"):
+		_text(Vector2(9, y), "Face-down card %d of %d" % [int(str(sel["id"]).substr(1)) + 1, rows.size()], C_TEXT)
+	elif sel.has("id"):
 		var sid: String = sel["id"]
 		var line := CardDB.card_name(sid) + " · " + paneles._card_kind(sid)
 		if CardDB.is_pokemon(sid):

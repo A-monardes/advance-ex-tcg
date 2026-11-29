@@ -39,10 +39,12 @@ var body_events: Array = []     # [PokemonInPlay, nombre]: Poké-Bodies que actu
 var coin_log: Array[bool] = []  # todas las monedas tiradas (para la animación)
 var coin_reasons: Array[String] = []
 var deck_log: Array = []        # [{"k": "shuffle"|"draw", "p", "ids"}] para las animaciones
+var peek_hand := {}            # mano del rival que alguien acaba de mirar: {"p": quién mira, "cards"}
 var stadium_muted := false     # el Estadio se apaga para la misma prueba
 var muted_bodies: Array = []   # Poké-Bodies que se apagan para probar si cambian algo (ver bodies_in_effect)
 var checkup_log: Array = []     # [{"p", "mon", "kind", "dmg"}] daño de veneno/quemadura entre turnos (para la mesa)
 var checkup_mark := -1           # cuántos body_events había al empezar el chequeo (los de antes son del ataque)
+var _pre_attack_damage := {}     # Pokémon rival -> daño antes del ataque en curso (KO de un golpe)
 var ko_log: Array = []          # [{"p", "slot", "id", "name"}] Pokémon fuera de combate, para la animación
 var prize_log: Array = []       # [{"p", "id", "n", "of", "left", "pick"}] Premios tomados, para la animación
 ## Jugadores que eligen qué Premio tomar (como en las reglas reales). La pantalla lo
@@ -624,6 +626,13 @@ func _attack_actions(me: PlayerState, opp: PlayerState) -> Array:
 					for k in n + 1:
 						out.append({"t": "attack", "a": i, "tg": tg, "opt": k})
 					continue
+				if AttackEffects.target_only_optional(parsed):
+					# "Puede cambiar al Defensor" (Lure Poison...): sin cambiar va una sola vez, sin objetivo
+					if tg == targets[0]:
+						out.append({"t": "attack", "a": i, "tg": -2, "opt": false})
+					if tg != -2:
+						out.append({"t": "attack", "a": i, "tg": tg, "opt": true})
+					continue
 				out.append({"t": "attack", "a": i, "tg": tg, "opt": false})
 				if parsed["optional"]:
 					out.append({"t": "attack", "a": i, "tg": tg, "opt": true})
@@ -923,8 +932,14 @@ func _begin_turn() -> void:
 
 
 func _attack(index: int, target: int, opt, ctx = null) -> void:
+	# Daño de los Pokémon rivales antes del golpe: si uno con la vida completa queda KO, es un
+	# KO de un golpe (la pantalla lo festeja aparte)
+	_pre_attack_damage = {}
+	for mon in other(current_player()).all_in_play():
+		_pre_attack_damage[mon] = mon.damage
 	with_ctx(ctx, func(): _resolve_attack(index, target, opt))
 	_check_knockouts()
+	_pre_attack_damage = {}
 	if phase == "over":
 		return
 	_prune_choices()
@@ -1099,7 +1114,8 @@ func _check_knockouts() -> void:
 			log_msg("%s is Knocked Out!" % mon.display_name())
 			if mon.flags.get("hit_turn", -1) == turn_number and current != p.index:
 				p.flags["ko_by_attack_turn"] = turn_number
-			ko_log.append({"p": p.index, "slot": s, "id": mon.top(), "name": mon.display_name()})
+			ko_log.append({"p": p.index, "slot": s, "id": mon.top(), "name": mon.display_name(),
+					"ohko": current != p.index and int(_pre_attack_damage.get(mon, -1)) == 0})
 			var cards := mon.all_cards()
 			if CardDB.card_name(mon.tool) == "Time Shard" and current != p.index and mon.flags.get("hit_turn", -1) == turn_number:
 				# Time Shard: hasta 2 Energías básicas vuelven a la mano
@@ -1331,6 +1347,10 @@ func ask(player_index: int, prompt: String, options: Array, cb: Callable) -> voi
 	if options.is_empty():
 		return
 	var c := {"p": player_index, "kind": "ask", "prompt": prompt, "options": options, "cb": cb}
+	# Búsqueda en el mazo (las opciones salen de su mazo): la pantalla muestra el mazo entero
+	if is_same(Trainers.last_src, players[player_index].deck):
+		c["deck_search"] = true
+	Trainers.last_src = []
 	if _ctx[0] or _ctx[1]:
 		c["ctx"] = _ctx.duplicate()      # la respuesta se resuelve con los Activos en el mismo orden
 	if _insert_pos >= 0:
@@ -1347,6 +1367,21 @@ func queue_choice(player_index: int, kind: String) -> void:
 		_insert_pos += 1
 	else:
 		_choices.append(c)
+
+
+## Alguien mira cartas ocultas: la mano del rival ("hand"), las de arriba de su mazo ("deck") o
+## las de arriba del propio ("own"), la primera arriba, o las que el rival te muestra ("shown"). Queda en el registro y en peek_hand,
+## para que la pantalla de quien mira las muestre.
+func reveal_cards(viewer: int, cards: Array, what := "hand", label := "") -> void:
+	if what == "picked":    # la carta que elegiste sin mirar de la mano del rival
+		pass
+	elif what == "shown":     # el rival te muestra lo que buscó ("...show them to your opponent")
+		log_msg("  Shows the opponent: %s." % ", ".join(cards.map(func(c): return CardDB.card_name(c))))
+	elif what == "own":
+		log_msg("  Looks at the top %d card%s of the deck." % [cards.size(), "" if cards.size() == 1 else "s"])
+	else:
+		log_msg("  Looks at the opponent's %s (%d card%s)." % ["hand" if what == "hand" else "deck", cards.size(), "" if cards.size() == 1 else "s"])
+	peek_hand = {"p": viewer, "cards": cards.duplicate(), "what": what, "label": label}
 
 
 ## La elección pendiente (o {} si no hay).
@@ -1707,6 +1742,11 @@ func _describe_raw(a: Dictionary) -> String:
 			var p: Dictionary = a["p"]
 			if a["n"] == Abilities.DISCARD_FOSSIL:
 				return s + " (" + slot_name(me, a["s"]) + ")"
+			if p.has("fp"):
+				# Mover un contador de daño (Shady Move, Chaos Move): de quién a quién, de qué lado
+				var side := func(pi: int, si: int) -> String:
+					return ("" if pi == me.index else "Foe ") + slot_name(players[pi], si)
+				return "%s: %s → %s" % [s, side.call(p["fp"], p["fs"]), side.call(p["tp"], p["ts"])]
 			if p.has("pick"):
 				s += " (" + CardDB.card_name(p["pick"]) + ")"
 			if p.has("tg"):
@@ -1740,7 +1780,7 @@ func _describe_raw(a: Dictionary) -> String:
 				s = "%s: %s" % [atk["name"], under_atk["name"]] + s.substr(atk["name"].length())
 				if a["opt"].get("gm_opt", false):
 					s += " (+option)"
-			elif a.get("opt", false):
+			elif a.get("opt", false) and not AttackEffects.target_only_optional(AttackEffects.parse(me.active.top(), atk)):
 				s += " (+option)"
 			return s
 		"end": return "End turn"
@@ -1823,8 +1863,12 @@ func bodies_in_effect() -> Dictionary:
 		if changed:
 			out[h] = true
 	if stadium != "":
+		# (sin contar la jugada del propio Estadio: que se pueda usar se muestra aparte)
+		var no_st := func(lst: Array) -> String:
+			return str(lst.filter(func(x): return not (x["t"] == "power" and x.get("s", 0) == Trainers.STADIUM_SLOT)))
+		var base_no_st: String = no_st.call(legal_actions())
 		stadium_muted = true
-		var changed_st := str(legal_actions()) != base_actions
+		var changed_st: bool = no_st.call(legal_actions()) != base_no_st
 		stadium_muted = false
 		if not changed_st:
 			for a in attacks:

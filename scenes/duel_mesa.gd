@@ -344,7 +344,7 @@ func _active_body_names(m: PokemonInPlay) -> Array:
 			continue
 		if ab.get("kind", "") != "Poké-Body":
 			continue
-		if str(ab.get("text", "")).to_lower().contains("on your bench"):
+		if str(ab.get("text", "")).to_lower().contains(" is on your bench"):     # "As long as X is on your Bench"
 			continue
 		out.append([nm, Abilities.body(d.game, m, nm), "body"])
 	return out
@@ -494,13 +494,35 @@ func _layout_stadium_tab() -> void:
 func _draw_stadium_tab() -> void:
 	if d._stadium_layout.is_empty() or d.anim.get("scene", false):
 		return            # (durante la mini pelea no: la mesa queda tapada)
+	if d.anim_pokemon._ko_title_showing():
+		return            # el cartel de KNOCKED OUT! ocupa el medio de la mesa
 	var r: Rect2 = d._stadium_layout["rect"]
 	var txt: String = d._stadium_layout["txt"]
 	d.draw_rect(Rect2(r.position + Vector2(2, 2), r.size), Color("#283858"))
 	d.draw_rect(r, d.C_INK)
-	d.draw_rect(r.grow(-1), Color("#c08030"))
-	d.draw_rect(Rect2(r.position.x + 1, r.position.y + 1, r.size.x - 2, 1), Color("#f0c070"))
+	# Rojo como un Poké-Power listo si en tu turno podés usar su efecto; si no, naranja
+	var cols: Array = d.TAB_COLORS["power"] if d.stadium_ready else [Color("#c08030"), Color("#f0c070")]
+	d.draw_rect(r.grow(-1), cols[0])
+	d.draw_rect(Rect2(r.position.x + 1, r.position.y + 1, r.size.x - 2, 1), cols[1])
 	d._text_scroll(r.position + Vector2(6, 1), txt, Color.WHITE, r.size.x - 10, "stadium_tab")
+	if d.stadium_ready and d.animations_on:
+		_draw_tab_shine(r, 0.9)
+
+
+## El destello que cruza una pestaña cada tanto (el de los Poké-Bodies y Poké-Powers listos).
+func _draw_tab_shine(tab: Rect2, phase_off: float) -> void:
+	var ph = fmod(Clock.ms() / 1000.0 + phase_off, 2.5) / 0.7
+	if ph >= 1.0:
+		return
+	var bx = tab.position.x - 8 + ph * (tab.size.x + 16)
+	for yy in int(tab.size.y - 2):
+		var x = bx - yy * 0.5
+		var r1 = Rect2(x, tab.position.y + 1 + yy, 5, 1).intersection(tab.grow(-1))
+		if r1.size.x > 0:
+			d.draw_rect(r1, Color(1, 1, 1, 0.85))
+		var r2 = Rect2(x + 7, tab.position.y + 1 + yy, 2, 1).intersection(tab.grow(-1))
+		if r2.size.x > 0:
+			d.draw_rect(r2, Color(1, 1, 1, 0.5))
 
 
 ## Arriba del cuadro de info (tu Activo) o abajo (el del rival). Verde si funciona; gris,

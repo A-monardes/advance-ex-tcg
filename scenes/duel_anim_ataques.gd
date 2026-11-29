@@ -103,7 +103,9 @@ func _start_attack_anim_raw(action: Dictionary, coins_shown: int = 0) -> void:
 		"seed": randi(),
 		"dur": d.ANIM_TIME, "impact": d.ANIM_IMPACT,
 		"poison": str(atk.get("text", "")).contains("Poisoned"),
-		"weak": target != null and target == def.active and not Abilities.ignores_weakness(d.game, target) \
+		# (los ataques sin daño base, como los que solo ponen contadores, no aplican Debilidad)
+		"weak": target != null and target == def.active and str(atk.get("damage_text", "")) != "" \
+				and not Abilities.ignores_weakness(d.game, target) \
 				and att.active.types().any(func(ty): return ty in Abilities.weakness_types(d.game, target)),
 	}
 	# Algunos Pokémon tienen su propia animación (scenes/special_fx.gd), pero solo cuando le
@@ -113,7 +115,7 @@ func _start_attack_anim_raw(action: Dictionary, coins_shown: int = 0) -> void:
 	# Con la escena de batalla activada, el ataque al Activo se ve como en los juegos de GBA
 	# (tiene prioridad sobre la animación especial de rivales).
 	var hits_active: bool = d.mode == "duel" and target != null and target == def.active \
-			and str(atk.get("damage_text", "")) != ""     # los ataques que son solo efectos, en la mesa
+			and (str(atk.get("damage_text", "")) != "" or MiniBattle.places_counters(str(atk.get("text", ""))))     # los ataques que son solo efectos, en la mesa
 	# En la mini pelea también se ven los ataques que solo dejan un estado al Activo rival
 	var status_only: bool = d.mode == "duel" and target != null and target == def.active \
 			and str(atk.get("damage_text", "")) == "" and MiniBattle.leaves_status(str(atk.get("text", "")))
@@ -371,6 +373,13 @@ const WEAK_STOP := 0.14      # golpe a la debilidad: segundos que se congela el 
 
 ## Temblor de toda la mesa en los golpes fuertes.
 func _table_shake() -> Vector2:
+	if d.anim.is_empty() and not d.ko_anim.is_empty() and d.ko_anim[0].get("ohko", false) and d.check_anim.is_empty() \
+			and d.coin_anim.is_empty() and d.evo_anim.is_empty():
+		# KO de un golpe: la mesa tiembla fuerte cuando entra el cartel
+		var kt: float = float(d.ko_anim[0]["t"])
+		if kt >= 0.2 and kt < 0.4:
+			var amp := 3.0 * (1.0 - (kt - 0.2) / 0.2)
+			return Vector2(roundf(sin(kt * 140.0) * amp), roundf(cos(kt * 110.0) * amp * 0.6))
 	if d.anim.get("scene", false):
 		return MiniBattle.quake(d.anim) if d.anim.get("mini", false) else Vector2.ZERO
 	var weak: bool = not d.anim.is_empty() and d.anim.get("weak", false) and int(d.anim.get("dmg", 0)) > 0

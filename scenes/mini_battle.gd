@@ -189,6 +189,13 @@ static func heals_self(text: String, mon_name: String) -> bool:
 	return rx.search(text) != null
 
 
+## ¿El ataque pone contadores de daño en el Pokémon Defensor (sin hacerle "daño": no aplica
+## Debilidad ni Resistencia)? Se ve como un golpe igual.
+static func places_counters(text: String) -> bool:
+	var rx := RegEx.create_from_string("(?i)damage counters? on (the Defending Pok.mon|your opponent's Active Pok.mon|each of your opponent's Pok.mon)")
+	return rx.search(text) != null
+
+
 ## ¿El texto del ataque deja un estado especial al Pokémon Defensor?
 static func leaves_status(text: String) -> bool:
 	var rx := RegEx.create_from_string("Defending Pok.mon is now (Asleep|Confused|Paralyzed|Poisoned|Burned)")
@@ -365,7 +372,7 @@ static func setup(a: Dictionary, att: PlayerState, def: PlayerState, atk: Dictio
 	var asp := folder(att.active.top())
 	var dsp := folder(def.active.top())
 	var typ: String = a.get("type", "Colorless")
-	var status: bool = str(atk.get("damage_text", "")) == ""     # ataque que solo deja un estado (o solo cura)
+	var status: bool = str(atk.get("damage_text", "")) == "" and not places_counters(str(atk.get("text", "")))     # ataque que solo deja un estado (o solo cura)
 	var heal_only: bool = status and not leaves_status(str(atk.get("text", "")))
 	var pick := choose(asp, CardDB.card_name(att.active.top()).trim_suffix(" ex"), str(atk.get("name", "")), typ, status)
 	var kind: String = "" if heal_only else pick[0]

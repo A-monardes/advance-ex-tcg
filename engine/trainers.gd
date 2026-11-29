@@ -183,11 +183,9 @@ static func options(g: Game, me: PlayerState, hand_idx: int) -> Array:
 							if b != a:
 								out.append({"from": a, "e": e, "to": b})
 		"Energy Recycle System":
-			var basics := me.discard.filter(func(c): return CardDB.is_basic_energy(c))
-			for pick in _distinct(me.discard, func(c): return CardDB.is_basic_energy(c)):
-				out.append({"mode": "hand", "pick": pick})
-			if basics.size() >= 3:
-				out.append({"mode": "deck"})
+			# Una sola jugada: al jugarla se elige el efecto y después las cartas
+			if me.discard.any(func(c): return CardDB.is_basic_energy(c)):
+				out.append({})
 		"Pokémon Reversal":
 			# ecard1-146 / ex6-97 / ex10-88: vos elegís el Pokémon de la Banca; ex1-87: elige el rival
 			if str(CardDB.get_card(id).get("text", "")).contains("your opponent switches"):
@@ -379,7 +377,18 @@ static func options(g: Game, me: PlayerState, hand_idx: int) -> Array:
 # Efectos
 # ===========================================================================
 
+## Entrenador que se está resolviendo (para saber si la búsqueda se le muestra al rival).
+static var playing := ""
+
+
 static func play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> void:
+	var before := playing
+	playing = card_id
+	_play(g, me, card_id, prm)
+	playing = before
+
+
+static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> void:
 	var opp := g.other(me)
 	var n := CardDB.card_name(card_id)
 	if n in TOOLS:
@@ -416,6 +425,7 @@ static func play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> 
 			var top: Array = []
 			for i in mini(2, me.deck.size()):
 				top.append(me.deck.pop_back())
+			g.reveal_cards(me.index, top, "own")
 			g.ask(me.index, "Pokédex HANDY910is: card to your hand", _card_options(_distinct(top, func(_c): return true), false), func(o):
 				var rest := top.duplicate()
 				rest.erase(o["id"])
@@ -439,7 +449,9 @@ static func play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> 
 		"Master Ball":
 			var top: Array = me.deck.slice(maxi(0, me.deck.size() - 7))
 			var cands := _distinct(top, func(c): return CardDB.is_pokemon(c) and not CardDB.is_fossil(c))
-			g.log_msg("  Looks at the top %d cards." % top.size())
+			var shown: Array = top.duplicate()
+			shown.reverse()
+			g.reveal_cards(me.index, shown, "own")
 			if cands.is_empty():
 				g.shuffle(me.deck)
 			else:
@@ -533,6 +545,9 @@ static func play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> 
 		"Forest Guardian":
 			g.shuffle(me.deck)
 			var top: Array = me.deck.slice(maxi(0, me.deck.size() - 7))
+			var shown: Array = top.duplicate()
+			shown.reverse()
+			g.reveal_cards(me.index, shown, "own")
 			g.ask(me.index, "Forest Guardian: choose 1 card", _card_options(top, true), func(o):
 				_deck_to_hand(g, me, o["id"]))
 		"Juggler":
@@ -553,6 +568,9 @@ static func play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> 
 						elif thrown.size() == 2:
 							me.draw(5))
 		"Seer":
+			var seen: Array = me.deck.slice(maxi(0, me.deck.size() - 6))
+			seen.reverse()
+			g.reveal_cards(me.index, seen, "own")
 			var found := 0
 			for i in range(me.deck.size() - 1, maxi(-1, me.deck.size() - 7), -1):
 				if CardDB.is_basic_energy(me.deck[i]):
@@ -625,13 +643,7 @@ static func play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> 
 			from.energy.remove_at(prm["e"])
 			me.slot(prm["to"]).energy.append(e)
 		"Energy Recycle System":
-			if prm["mode"] == "hand":
-				me.discard.erase(prm["pick"])
-				me.hand.append(prm["pick"])
-			else:
-				for i in 3:
-					me.deck.append(Abilities._take(me.discard, func(c): return CardDB.is_basic_energy(c)))
-				g.shuffle(me.deck)
+			_energy_recycle(g, me)
 		"Pokémon Reversal":
 			if g.flip():
 				if prm.has("b"):
@@ -698,9 +710,18 @@ static func play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> 
 				return Trainers._distinct(me.deck, func(c): return CardDB.is_basic_energy(c) and CardDB.basic_energy_type(c) not in types)
 			_pick_sequence(g, me, "Energy (different types)", 3, fn, [])
 		"Lanette's Net Search":
+			# Hasta 3 tipos en total y sin repetir: un Pokémon de dos tipos cuenta como 2
+			# (PUI, dic. 2004: Groudon de Team Magma + Jirachi serían 4 tipos, no se puede)
 			var fn := func(picked: Array) -> Array:
-				var types := picked.map(func(c): return Trainers._first_type(c))
-				return Trainers._distinct(me.deck, func(c): return CardDB.is_basic_pokemon(c) and not CardDB.is_baby(c) and Trainers._first_type(c) not in types)
+				var used := {}
+				for pc in picked:
+					for t in CardDB.types(pc):
+						used[t] = true
+				return Trainers._distinct(me.deck, func(c):
+					if not CardDB.is_basic_pokemon(c) or CardDB.is_baby(c):
+						return false
+					var ts := CardDB.types(c)
+					return not ts.any(func(t): return used.has(t)) and used.size() + ts.size() <= 3)
 			_pick_sequence(g, me, "Basic Pokémon (different types)", 3, fn, [])
 		"Team Aqua Conspirator", "Team Magma Conspirator":
 			var team := "Team Aqua" if n.begins_with("Team Aqua") else "Team Magma"
@@ -973,7 +994,7 @@ static func play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> 
 			for i in min(3, me.deck.size()):
 				top.append(me.deck[me.deck.size() - 1 - i])
 			var ok := top.filter(func(c): return CardDB.is_pokemon(c) or CardDB.is_energy(c))
-			g.log_msg("  Looks at: " + ", ".join(top.map(func(c): return CardDB.card_name(c))))
+			g.reveal_cards(me.index, top, "own")
 			if not ok.is_empty():
 				g.ask(me.index, "PokéNav: choose 1", _card_options(ok, false), func(o):
 					var i := me.deck.rfind(o["id"])
@@ -1247,7 +1268,11 @@ static func _candy_fits(evo_id: String, basic: PokemonInPlay) -> bool:
 	return stage1 != "" and CardDB.evolves_onto(stage1, basic.display_name())
 
 
+static var last_src: Array = []     # de dónde salieron los últimos candidatos (Game.ask ve si es el mazo)
+
+
 static func _distinct(cards: Array, pred: Callable) -> Array:
+	last_src = cards
 	var seen := {}
 	for c in cards:
 		if pred.call(c):
@@ -1306,21 +1331,70 @@ static func _ask_repeat(g: Game, me: PlayerState, times: int, prompt: String, pr
 
 
 ## Elegir varias cartas del mazo de a una, con opción "Listo".
-static func _pick_sequence(g: Game, me: PlayerState, prompt: String, max_n: int, cands_fn: Callable, picked: Array) -> void:
+static func _pick_sequence(g: Game, me: PlayerState, prompt: String, max_n: int, cands_fn: Callable, picked: Array, show := "-") -> void:
+	if show == "-":
+		# "...show them to your opponent": al terminar, el rival ve las cartas elegidas
+		show = ""
+		if playing != "" and str(CardDB.get_card(playing).get("text", "")).contains("show them to your opponent"):
+			show = CardDB.card_name(playing)
+	var finish := func() -> void:
+		g.shuffle(me.deck)
+		if show != "" and not picked.is_empty():
+			g.reveal_cards(1 - me.index, picked, "shown", show)
 	var cands: Array = cands_fn.call(picked) if picked.size() < max_n else []
 	if cands.is_empty():
-		g.shuffle(me.deck)
+		last_src = []
+		finish.call()
 		return
 	var opts := _card_options(cands, false)
 	opts.append({"label": "Done", "id": "", "ai": 0.0})
 	g.ask(me.index, "%s (%d/%d)" % [prompt, picked.size() + 1, max_n], opts, func(o):
 		if o["id"] == "":
-			g.shuffle(me.deck)
+			finish.call()
 			return
 		me.deck.erase(o["id"])
 		me.hand.append(o["id"])
 		g.log_msg("  Searches for %s." % CardDB.card_name(o["id"]))
-		Trainers._pick_sequence(g, me, prompt, max_n, cands_fn, picked + [o["id"]]))
+		Trainers._pick_sequence(g, me, prompt, max_n, cands_fn, picked + [o["id"]], show))
+
+
+## Energy Recycle System: elegís el efecto (1 Energía básica a la mano, o 3 al mazo) y
+## después cuáles. Las elegidas se le muestran al rival.
+static func _energy_recycle(g: Game, me: PlayerState) -> void:
+	var basic := func(c): return CardDB.is_basic_energy(c)
+	var n_basics := me.discard.filter(basic).size()
+	if n_basics == 0:
+		return
+	var to_hand := func() -> void:
+		g.ask(me.index, "Energy Recycle System: Energy to your hand", _card_options(_distinct(me.discard, basic), false), func(o):
+			if me.discard.has(o["id"]):
+				me.discard.erase(o["id"])
+				me.hand.append(o["id"])
+				g.log_msg("  Puts %s into the hand." % CardDB.card_name(o["id"]))
+				g.reveal_cards(1 - me.index, [o["id"]], "shown", "Energy Recycle System"))
+	var to_deck := func() -> void:
+		var moved: Array = []
+		chain(g, me.index, "Energy Recycle System: Energy to your deck", 3,
+				func(_picked): return _distinct(me.discard, basic), false,
+				func(id):
+					if me.discard.has(id):
+						me.discard.erase(id)
+						me.deck.append(id)
+						moved.append(id),
+				func():
+					g.shuffle(me.deck)
+					g.log_msg("  Shuffles %d basic Energy into the deck." % moved.size())
+					g.reveal_cards(1 - me.index, moved, "shown", "Energy Recycle System"))
+	if n_basics < 3:
+		to_hand.call()
+		return
+	g.ask(me.index, "Energy Recycle System: choose the effect", [
+			{"label": "1 Energy to hand", "mode": "hand", "ai": 1.0 if me.hand.filter(basic).is_empty() else 0.5},
+			{"label": "3 Energy to deck", "mode": "deck", "ai": 0.6}], func(o):
+		if o["mode"] == "hand":
+			to_hand.call()
+		else:
+			to_deck.call())
 
 
 ## Archie y Maxie: el Pokémon entra a la Banca "como si fuera Básico".
@@ -1443,7 +1517,9 @@ static func _holon_supporter(g: Game, me: PlayerState, opp: PlayerState, n: Stri
 		"Holon Lass":
 			var n_look := me.prizes.size() + opp.prizes.size()
 			var top: Array = me.deck.slice(maxi(0, me.deck.size() - n_look))
-			g.log_msg("  Looks at the top %d cards." % top.size())
+			var shown: Array = top.duplicate()
+			shown.reverse()
+			g.reveal_cards(me.index, shown, "own")
 			chain(g, me.index, "Holon Lass: Energy to your hand", 99,
 					func(picked):
 						var left: Array = top.duplicate()

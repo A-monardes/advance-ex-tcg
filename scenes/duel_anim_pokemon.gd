@@ -27,9 +27,27 @@ func _check_evolutions() -> void:
 		d.evo_anim = {"list": list, "i": 0, "t": 0.0}
 
 
+const EVO_NOTE_TIME := 2.6   # segundos del aviso después de evolucionar
+
+
 func _update_evo(delta: float) -> void:
-	d.evo_anim["t"] += delta / d.EVO_TIME
+	if d.evo_anim.has("note_t"):
+		# Aviso después de la evolución (p.ej. un poder que solo se activa en el Activo)
+		d.evo_anim["note_t"] += delta
+		if d.evo_anim["note_t"] < EVO_NOTE_TIME:
+			return
+		d.evo_anim.erase("note_t")
+		d.evo_anim["t"] = 1.0
+	else:
+		d.evo_anim["t"] += delta / d.EVO_TIME
 	if d.evo_anim["t"] >= 1.0:
+		var cur: Dictionary = d.evo_anim["list"][d.evo_anim["i"]]
+		if cur.has("note") and cur["p"] == d.human and not d.evo_anim.get("noted", false):
+			d.evo_anim["noted"] = true
+			d.evo_anim["note_t"] = 0.0
+			d.evo_anim["t"] = 1.0
+			return
+		d.evo_anim["noted"] = false
 		d.evo_anim["t"] = 0.0
 		d.evo_anim["i"] += 1
 		if d.evo_anim["i"] >= d.evo_anim["list"].size():
@@ -49,7 +67,7 @@ func _slot_rect(player: int, slot: int) -> Rect2:
 
 
 func _draw_evo() -> void:
-	if d.evo_anim.is_empty():
+	if d.evo_anim.is_empty() or d.evo_anim.has("note_t"):
 		return
 	var e: Dictionary = d.evo_anim["list"][d.evo_anim["i"]]
 	var pl: PlayerState = d.game.players[e["p"]]
@@ -367,7 +385,6 @@ func _draw_ko() -> void:
 				d.draw_rect(r, d.C_TEXT, false)
 		if active:
 			d._text_fit(panel.position + Vector2(7, 1), k["name"], d.C_TEXT, panel.size.x - 10)
-		_draw_ko_title(t, CardDB.is_ex(k["id"]))
 		return
 	# Se hunde y se desvanece
 	var u := (t - 0.35) / 0.65
@@ -390,12 +407,23 @@ func _draw_ko() -> void:
 			d.draw_rect(Rect2(px, portrait.end.y - u * (10.0 + (i % 3) * 6.0), 1.5, 1.5), Color(1, 1, 1, a))
 	if CardDB.is_ex(k["id"]):
 		_draw_ex_ko_banner(u, panel.get_center() if portrait.size.x <= 0 else portrait.get_center())
-	_draw_ko_title(t, CardDB.is_ex(k["id"]))
+
+
+func _ko_title_showing() -> bool:
+	return not d.ko_anim.is_empty() and d.check_anim.is_empty() and d.anim.is_empty() and d.coin_anim.is_empty() \
+			and d.evo_anim.is_empty() and float(d.ko_anim[0]["t"]) >= 0.2
+
+
+## El cartel "KNOCKED OUT!" va encima de todo lo de la mesa (también de la pestaña del Estadio).
+func _draw_ko_overlay() -> void:
+	if d.ko_anim.is_empty() or not d.check_anim.is_empty() or not d.anim.is_empty() or not d.coin_anim.is_empty() or not d.evo_anim.is_empty():
+		return
+	_draw_ko_title(d.ko_anim[0]["t"], CardDB.is_ex(d.ko_anim[0]["id"]), d.ko_anim[0].get("ohko", false))
 
 
 ## "KNOCKED OUT!" con las letras del título: entra de golpe (grande y se achica) en el
 ## medio de la mesa; si era un ex, abajo aparece "2 PRIZES!".
-func _draw_ko_title(t: float, ex: bool) -> void:
+func _draw_ko_title(t: float, ex: bool, ohko := false) -> void:
 	var t0 := 0.2
 	if t < t0:
 		return
@@ -403,12 +431,33 @@ func _draw_ko_title(t: float, ex: bool) -> void:
 	var fade = clampf((1.0 - k) / 0.12, 0.0, 1.0)
 	var cy = d.BOX_Y / 2.0 - (6.0 if ex else 0.0)
 	var band_h := 44.0 if ex else 28.0
-	d.draw_rect(Rect2(0, cy - 14, d.W, band_h), Color(0.08, 0.02, 0.02, 0.55 * fade))
-	d.draw_rect(Rect2(0, cy - 14, d.W, 1), Color("#f85838", 0.9 * fade))
-	d.draw_rect(Rect2(0, cy - 14 + band_h - 1, d.W, 1), Color("#f85838", 0.9 * fade))
-	_draw_pop_art("ko", Vector2(d.W / 2.0, cy), k / 0.1, fade)
+	var edge := Color("#f8d030") if ohko else Color("#f85838")
+	if ohko:
+		# KO de un golpe: destello blanco, rayos que salen del medio y la franja dorada
+		d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(1, 1, 1, clampf(1.0 - k / 0.12, 0.0, 1.0) * 0.85))
+		_draw_ohko_rays(Vector2(d.W / 2.0, cy + band_h / 2.0 - 14), k, fade)
+	d.draw_rect(Rect2(0, cy - 14, d.W, band_h), Color(0.08, 0.02, 0.02, 0.55 * fade) if not ohko else Color(0.16, 0.06, 0.0, 0.65 * fade))
+	d.draw_rect(Rect2(0, cy - 14, d.W, 1), Color(edge, 0.9 * fade))
+	d.draw_rect(Rect2(0, cy - 14 + band_h - 1, d.W, 1), Color(edge, 0.9 * fade))
+	if ohko:
+		# Destellos que recorren la franja
+		for i in 3:
+			var sx := fmod(k * 260.0 + i * 90.0, d.W + 40.0) - 20.0
+			d.draw_rect(Rect2(sx, cy - 14, 2, band_h), Color(1, 0.95, 0.7, 0.5 * fade))
+	_draw_pop_art("ko_ohko" if ohko else "ko", Vector2(d.W / 2.0, cy), k / 0.1, fade)
 	if ex:
 		_draw_pop_art("ko_premios", Vector2(d.W / 2.0, cy + 18), (k - 0.25) / 0.1, fade)
+
+
+## Rayos dorados que salen del centro de la mesa (KO de un golpe).
+func _draw_ohko_rays(c: Vector2, k: float, fade: float) -> void:
+	var n := 14
+	for i in n:
+		var ang := TAU * i / n + k * 0.6
+		var r0 := 18.0 + k * 40.0
+		var r1 := r0 + 30.0 + (i % 3) * 14.0
+		var a := Vector2(cos(ang), sin(ang) * 0.55)
+		d.draw_line(c + a * r0, c + a * r1, Color(1.0, 0.85, 0.3, 0.55 * fade * clampf(k * 6.0, 0.0, 1.0)), 2.0)
 
 
 ## Dibuja un cartel de ui/ centrado en c: con p de 0 a 1 entra de golpe (de grande a su
@@ -741,8 +790,16 @@ func _check_bench_hits(before: Dictionary) -> void:
 			n += 1
 			if first_hit < 0 and not d._bench_shot.is_empty() and pi != int(d._bench_shot["att"]):
 				first_hit = d.game.players[pi].bench.find(m)
+	# El que quedó Fuera de Combate ya no está en la Banca: el disparo va a donde estaba
+	if first_hit < 0 and not d._bench_shot.is_empty():
+		var opi := 1 - int(d._bench_shot["att"])
+		var old_list: Array = before["bench"][opi].keys()
+		for i in old_list.size():
+			if not d.game.players[opi].bench.has(old_list[i]):
+				first_hit = i
+				break
 	# Ataque que solo le pegó a la Banca: ahora sí, el disparo hacia la carta
-	if not d._bench_shot.is_empty() and d.game.pending_choice_kind() == "":
+	if not d._bench_shot.is_empty() and d.game.pending_choice_kind() in ["", "prize"]:
 		if first_hit >= 0:
 			_start_bench_shot(first_hit)
 		d._bench_shot = {}

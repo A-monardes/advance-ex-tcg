@@ -127,11 +127,17 @@ func _duel_setup_input(k: int, accept: bool, n: int) -> void:
 
 func _free_popup_input(k: int, accept: bool, n: int) -> void:
 	if k in [KEY_X, KEY_ESCAPE, KEY_BACKSPACE]:
-		d.free_popup = ""
+		# Desde la lista de cartas se vuelve a la de mazos; desde las otras, a la pantalla
+		d.free_popup = _dv.get("from", "") if d.free_popup == "deck_cards" else ""
 		d.snd.play("back")
 		return
 	match d.free_popup:
+		"deck_cards":
+			_deck_cards_input(k, accept)
 		"deck_me", "deck_opp":
+			if k == KEY_C:
+				_open_deck_cards(d.deck_names()[d.popup_cursor])
+				return
 			if k == KEY_UP or k == KEY_DOWN:
 				d.popup_cursor = (d.popup_cursor + (1 if k == KEY_DOWN else -1) + n) % n
 				d.popup_scroll = clampi(d.popup_scroll, d.popup_cursor - FD_LIST_ROWS + 1, d.popup_cursor)
@@ -267,6 +273,9 @@ func _draw_duel_setup() -> void:
 	match d.free_popup:
 		"deck_me", "deck_opp":
 			_fd_deck_window(names, r)
+		"deck_cards":
+			_fd_deck_window(names, r)
+			_draw_deck_cards()
 		"diff":
 			_fd_diff_window()
 		"battle":
@@ -685,6 +694,10 @@ func _draw_title() -> void:
 		var hint := "▲▼◀▶ move · Z open · X back"
 		if d.free_popup != "":
 			hint = "◀▶ choose · Z select · X back" if d.free_popup == "battle" else "▲▼ choose · Z select · X back"
+			if d.free_popup in ["deck_me", "deck_opp"]:
+				hint = "▲▼ choose · Z select · C cards · X back"
+			elif d.free_popup == "deck_cards":
+				hint = "▲▼ move · Z card info · X back"
 		elif d.free_cell == 3:
 			hint = "Z: all formats (Official / Custom)"
 		elif d.free_cell == 5:
@@ -773,3 +786,116 @@ func _pb_corners(r: Rect2) -> void:
 			d.draw_rect(Rect2(vx - 1, y - 1, 4, arm + 2), Color.WHITE)
 			d.draw_rect(Rect2(x, hy, arm, 2), PB_CORNER)
 			d.draw_rect(Rect2(vx, y, 2, arm), PB_CORNER)
+
+
+# ===========================================================================
+# Lista de cartas de un mazo (desde la elección de mazo, con C)
+# ===========================================================================
+# Pokémon, Entrenadores y Energías con cuántas hay de cada una; a la derecha, el arte y los
+# datos de la que está marcada.
+
+var _dv := {}       # {"name", "from", "lines": [[cant, id] o ["", título]], "cur", "scroll"}
+const DV_ROWS := 9
+
+
+func _open_deck_cards(deck_name: String) -> void:
+	var counts := {}
+	var order: Array = []
+	for id in Decks.get_deck(deck_name):
+		if not counts.has(id):
+			counts[id] = 0
+			order.append(id)
+		counts[id] += 1
+	var lines: Array = []
+	for grp in [["POKEMON", func(id): return CardDB.is_pokemon(id)], ["TRAINERS", func(id): return CardDB.is_trainer(id)],
+			["ENERGY", func(id): return CardDB.is_energy(id)]]:
+		var ids: Array = order.filter(grp[1])
+		if ids.is_empty():
+			continue
+		var tot := 0
+		for id in ids:
+			tot += int(counts[id])
+		lines.append(["", "%s  %d" % [grp[0], tot]])
+		for id in ids:
+			lines.append([int(counts[id]), id])
+	_dv = {"name": deck_name, "from": d.free_popup, "lines": lines, "cur": 1, "scroll": 0}
+	d.free_popup = "deck_cards"
+	d.snd.play("ok")
+
+
+func _deck_cards_input(k: int, accept: bool = false) -> void:
+	var lines: Array = _dv["lines"]
+	if accept:
+		# Z: la ficha completa (la misma del duelo y el editor); con ◀▶ las demás cartas del mazo
+		var entries: Array = []
+		var idx: Array = []
+		for i in lines.size():
+			if str(lines[i][0]) != "":
+				var cid: String = lines[i][1]
+				entries.append(func(): return d.fichas._card_lines(cid, null))
+				idx.append(i)
+		d.fichas._open_info(entries, idx.find(_dv["cur"]), func(j: int):
+			_dv["cur"] = idx[j]
+			_dv["scroll"] = clampi(_dv["scroll"], idx[j] - DV_ROWS + 1, idx[j]))
+		d.snd.play("ok")
+		return
+	if k != KEY_UP and k != KEY_DOWN:
+		return
+	var step := 1 if k == KEY_DOWN else -1
+	var c: int = _dv["cur"]
+	for _i in lines.size():
+		c = (c + step + lines.size()) % lines.size()
+		if str(lines[c][0]) != "":          # los títulos no se eligen
+			break
+	_dv["cur"] = c
+	# que se vea también el título de su grupo si entra
+	_dv["scroll"] = clampi(_dv["scroll"], c - DV_ROWS + 1, maxi(0, c - (1 if c > 0 and str(lines[c - 1][0]) == "" else 0)))
+	d.snd.play("move")
+
+
+func _draw_deck_cards() -> void:
+	var win := Rect2(8, 16, d.W - 16, 128)
+	d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0, 0, 0, 0.35))
+	d.draw_rect(win.grow(1), PB_INK)
+	var inner := _pb_box(win, _dv["name"], true)
+	var lines: Array = _dv["lines"]
+	var lw := 136.0
+	for row in DV_ROWS:
+		var i: int = _dv["scroll"] + row
+		if i >= lines.size():
+			break
+		var y := inner.position.y + 1 + row * 11
+		var ln: Array = lines[i]
+		if str(ln[0]) == "":
+			d.imagenes._draw_tiny(Vector2(inner.position.x + 3, y + 3), str(ln[1]), Color("#806000"))
+			d.draw_rect(Rect2(inner.position.x + 3 + str(ln[1]).length() * 4 + 2, y + 5, lw - str(ln[1]).length() * 4 - 8, 1), Color("#c0b080"))
+			continue
+		var r := Rect2(inner.position.x + 1, y - 1, lw, 11)
+		if i == _dv["cur"]:
+			d.draw_rect(r, Color("#f8f0a0"))
+			_pb_corners(r)
+		d._text(Vector2(inner.position.x + 4, y), "%d" % int(ln[0]), Color("#c03028"))
+		d._text_fit(Vector2(inner.position.x + 16, y), CardDB.card_name(ln[1]), d.C_TEXT, lw - 18)
+	if _dv["scroll"] > 0:
+		d._text(Vector2(inner.position.x + lw - 6, inner.position.y - 1), "▲", d.C_DIM)
+	if _dv["scroll"] + DV_ROWS < lines.size():
+		d._text(Vector2(inner.position.x + lw - 6, inner.position.y + DV_ROWS * 11 - 9), "▼", d.C_DIM)
+	# A la derecha: la carta marcada
+	var id: String = lines[_dv["cur"]][1]
+	var rx := inner.position.x + lw + 6
+	var rw := inner.end.x - rx - 2
+	var ir := Rect2(roundf(rx + (rw - 64) / 2.0), inner.position.y + 1, 64, 64)
+	d.draw_rect(ir.grow(1), d.C_INK)
+	d.imagenes._draw_card_image(ir, id)
+	var nm := CardDB.card_name(id)
+	d._text_fit(Vector2(rx, ir.end.y + 3), nm, d.C_TEXT, rw)
+	var sub := ""
+	if CardDB.is_pokemon(id):
+		var types := CardDB.types(id)
+		sub = "%s · %d HP" % [types[0] if not types.is_empty() else "", CardDB.hp(id)]
+	elif CardDB.is_energy(id):
+		sub = "Energy"
+	else:
+		sub = "Trainer"
+	d.imagenes._draw_tiny(Vector2(rx, ir.end.y + 16), sub.to_upper(), d.C_DIM)
+	d.imagenes._draw_tiny(Vector2(rx, ir.end.y + 24), str(id).to_upper(), d.C_DIM)

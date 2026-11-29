@@ -990,6 +990,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			var top: Array = []
 			for i in mini(5 if _ability_text(p, "Terraforming").contains("top 5") else 4, me.deck.size()):
 				top.append(me.deck.pop_back())
+			g.reveal_cards(me.index, top, "own")
 			_rearrange(g, me, top, [])
 		"Soothing Aroma":
 			if g.flip():
@@ -1083,6 +1084,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 		"Dark Moon":
 			var n_max := Energy.count_named(p, "Darkness Energy")
 			var taken: Array = []
+			g.reveal_cards(me.index, opp.hand)
 			Trainers.chain(g, me.index, "Dark Moon: card to shuffle into the deck", n_max,
 					func(picked):
 						var left: Array = opp.hand.duplicate()
@@ -1125,7 +1127,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 		"Carry Off":
 			if g.flip():
 				var cands := _distinct(opp.hand, func(c): return CardDB.is_pokemon(c))
-				g.log_msg("  Looks at the opponent's hand.")
+				g.reveal_cards(me.index, opp.hand)
 				g.ask(me.index, "Carry Off: card to shuffle into the opponent's deck", Trainers._card_options(cands, false), func(o):
 					if o["id"] in opp.hand:
 						opp.hand.erase(o["id"])
@@ -1258,6 +1260,9 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			me.draw(opp.hand.size())
 		"Wishing Star":
 			var top: Array = me.deck.slice(maxi(0, me.deck.size() - 5))
+			var shown: Array = top.duplicate()
+			shown.reverse()
+			g.reveal_cards(me.index, shown, "own")
 			g.ask(me.index, "Wishing Star: choose 1 card", Trainers._card_options(top, true), func(o):
 				var i := me.deck.rfind(o["id"])
 				if i != -1:
@@ -1293,7 +1298,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 					me.deck.append(o["id"])
 					g.log_msg("  Puts a card on top of the deck."))
 		"Night Vision":
-			g.log_msg("  Opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+			g.reveal_cards(me.index, opp.hand)
 		"Fan Action":
 			g.queue_choice(opp.index, "switch")
 		"Magnetic Reversal":
@@ -1361,6 +1366,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			var top: Array = []
 			for i in mini(4, me.deck.size()):
 				top.append(me.deck[me.deck.size() - 1 - i])
+			g.reveal_cards(me.index, top, "own")
 			g.ask(me.index, "Delta Control: choose 1 card", Trainers._card_options(top, true), func(o):
 				var i := me.deck.rfind(o["id"])
 				if i != -1:
@@ -1403,6 +1409,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			var top: Array = []
 			for i in mini(2, me.deck.size()):
 				top.append(me.deck.pop_back())
+			g.reveal_cards(me.index, top, "own")
 			_rearrange(g, me, top, [])
 		"BOUNCE":
 			if g.flip():
@@ -1453,6 +1460,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			var top: Array = []
 			for i in mini(3, me.deck.size()):
 				top.append(me.deck.pop_back())
+			g.reveal_cards(me.index, top, "own")
 			g.ask(me.index, "Burning Head: card to your hand", Trainers._card_options(Trainers._distinct(top, func(_c): return true), false), func(o):
 				var rest := top.duplicate()
 				rest.erase(o["id"])
@@ -1524,7 +1532,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			me.discard.erase(prm["pick"])
 			me.hand.append(prm["pick"])
 		"Psychic Vision":
-			g.log_msg("  Opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+			g.reveal_cards(me.index, opp.hand)
 		"Driving Howl":
 			g.queue_choice(opp.index, "switch")
 		"Excavate":
@@ -1554,7 +1562,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			me.turn_flags["end_turn_after"] = true
 		"Sharing":
 			me.turn_flags["used_Sharing"] = true
-			g.log_msg("  Opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+			g.reveal_cards(me.index, opp.hand)
 			if prm.has("id") and opp.hand.has(prm["id"]):
 				g.log_msg("  Uses the effect of %s." % CardDB.card_name(prm["id"]))
 				Trainers.play(g, me, prm["id"], prm["tp"])
@@ -1697,6 +1705,7 @@ static func _take(pile: Array[String], pred: Callable) -> String:
 
 
 static func _distinct(cards: Array[String], pred: Callable) -> Array:
+	Trainers.last_src = cards
 	var seen := {}
 	for c in cards:
 		if pred.call(c):
@@ -2542,6 +2551,11 @@ static func on_evolve_from_hand(g: Game, me: PlayerState, p: PokemonInPlay, slot
 		if ab["kind"] != "Poké-Power" or n not in EVOLVE_TRIGGER or power_blocked(g, me, p):
 			continue
 		if n not in EVOLVE_ANYWHERE and not PlayerState.is_active_slot(slot):
+			# Evolucionó en la Banca: el poder no se activa. Se avisa (registro y cartel de la evolución).
+			var why := "%s only works when evolving the Active Pokémon." % n
+			g.log_msg("  " + why)
+			if not g.evolve_log.is_empty() and g.evolve_log[-1]["mon"] == p:
+				g.evolve_log[-1]["note"] = n
 			continue
 		if n == "Froth":
 			g.log_msg("%s uses Froth." % p.display_name())
@@ -2566,7 +2580,7 @@ static func _evolve_power(g: Game, me: PlayerState, p: PokemonInPlay, n: String)
 	var opp := g.other(me)
 	match n:
 		"Gleam Eyes":     # Luxray: mira la mano rival; un Básico de ahí a su Banca y lo cambia por el Defensor
-			g.log_msg("  Looks at the opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+			g.reveal_cards(me.index, opp.hand)
 			var cands := _distinct(opp.hand, func(c): return CardDB.is_basic_pokemon(c))
 			if cands.is_empty() or opp.bench.size() >= g.rules.bench_size or opp.active == null:
 				return
@@ -2587,7 +2601,7 @@ static func _evolve_power(g: Game, me: PlayerState, p: PokemonInPlay, n: String)
 			var top: Array[String] = []
 			for i in mini(5, me.deck.size()):
 				top.append(me.deck.pop_back())
-			g.log_msg("  Looks at the top %d cards: %s." % [top.size(), ", ".join(top.map(func(c): return CardDB.card_name(c)))])
+			g.reveal_cards(me.index, top, "own")
 			var en := top.filter(func(c): return CardDB.is_energy(c))
 			var rest := top.filter(func(c): return not CardDB.is_energy(c))
 			me.discard.append_array(rest)

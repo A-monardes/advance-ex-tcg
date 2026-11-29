@@ -2247,7 +2247,7 @@ static func _formula_value(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerS
 		"opp_discard_special":
 			return opp.discard.filter(func(c): return CardDB.is_energy(c) and not CardDB.is_basic_energy(c)).size()
 		"opp_hand_trainers":
-			g.log_msg("  Looks at the opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+			g.reveal_cards(me.index, opp.hand)
 			return opp.hand.filter(func(c): return CardDB.is_trainer(c)).size()
 		"my_evolved": return me.all_in_play().filter(func(p): return p.is_evolved()).size()
 		"named_in_play":
@@ -2499,7 +2499,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 					a.damage += 10
 					g.log_msg("  Puts 1 damage counter on %s." % a.display_name()))
 		"scam":
-			g.log_msg("  Looks at the opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+			g.reveal_cards(me.index, opp.hand)
 			for i in opp.hand.size():
 				if CardDB.is_supporter(opp.hand[i]):
 					var c: String = opp.hand[i]
@@ -2522,7 +2522,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				Abilities._ask_energy_off(g, me, opp, d, "Energy to return to the opponent's hand", true)
 		"opp_hand_pick":
 			if not opp.hand.is_empty():
-				g.log_msg("  Looks at the opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+				g.reveal_cards(me.index, opp.hand)
 				g.ask(me.index, "Choose a card to discard", Trainers._card_options(opp.hand, true), func(o):
 					opp.hand.erase(o["id"])
 					opp.discard.append(o["id"]))
@@ -2743,16 +2743,31 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 		"recover":
 			_ask_recover(g, me, op["filter"], op["n"])
 		"opp_hand_random":
+			# Se elige sin mirar: las cartas del rival boca abajo, mezcladas (la posición no dice nada)
 			if not opp.hand.is_empty():
-				var i := g.rng.randi_range(0, opp.hand.size() - 1)
-				var c: String = opp.hand[i]
-				opp.hand.remove_at(i)
-				if op["to"] == "deck":
-					opp.deck.append(c)
-					g.shuffle(opp.deck)
-				else:
-					opp.discard.append(c)
-				g.log_msg("  The opponent loses %s from their hand." % CardDB.card_name(c))
+				var order: Array = range(opp.hand.size())
+				for j in range(order.size() - 1, 0, -1):
+					var r := g.rng.randi_range(0, j)
+					var tmp = order[j]
+					order[j] = order[r]
+					order[r] = tmp
+				var opts: Array = []
+				for k in order.size():
+					opts.append({"label": "Card %d" % (k + 1), "blind": order[k], "ai": g.rng.randf()})
+				var to: String = op["to"]
+				g.ask(me.index, "Choose a card (face down)", opts, func(o):
+					var i: int = o["blind"]
+					if i >= opp.hand.size():
+						return
+					var c: String = opp.hand[i]
+					opp.hand.remove_at(i)
+					if to == "deck":
+						opp.deck.append(c)
+						g.shuffle(opp.deck)
+					else:
+						opp.discard.append(c)
+					g.log_msg("  The opponent loses %s from their hand." % CardDB.card_name(c))
+					g.reveal_cards(me.index, [c], "picked"))
 		"discard_stadium":
 			g.discard_stadium()
 		"attach":
@@ -2861,9 +2876,12 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 			var evo2 := Abilities._take(me.hand, func(c): return CardDB.card_name(c) == op["name"] and CardDB.evolves_from(c) != "")
 			if evo2 != "":
 				g.evolve(me, a, evo2)
-		"peek_opp":
-			pass      # mirar el mazo del rival no cambia nada para la IA ni la partida
+		"peek_opp":     # mirar las de arriba del mazo rival: no cambia nada, solo se muestran
+			var top: Array = opp.deck.slice(maxi(0, opp.deck.size() - int(op.get("n", 3))))
+			top.reverse()
+			g.reveal_cards(me.index, top, "deck")
 		"opp_hand_to_deck":
+			g.reveal_cards(me.index, opp.hand)
 			var pred2 := _search_pred(op["filter"], a, [])
 			if op["filter"] == "energy":
 				pred2 = func(c): return CardDB.is_energy(c)
@@ -2918,8 +2936,10 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 					g.deal_attack_damage(a, t, op["n"], false, {})
 		"top_pick":
 			var top: Array = me.deck.slice(maxi(0, me.deck.size() - op["n"]))
+			var shown: Array = top.duplicate()
+			shown.reverse()
+			g.reveal_cards(me.index, shown, "own")
 			if op.has("filter"):
-				g.log_msg("  Looks at the top %d cards." % top.size())
 				top = top.filter(_search_pred(op["filter"], a, []))
 				if top.is_empty():
 					g.shuffle(me.deck)
@@ -3000,7 +3020,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				g.log_msg("  Discards %s from the opponent's deck." % CardDB.card_name(c))
 		"push_aside":
 			if not opp.hand.is_empty():
-				g.log_msg("  Looks at the opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+				g.reveal_cards(me.index, opp.hand)
 				var cands := Trainers._distinct(opp.hand, func(c): return CardDB.is_pokemon(c) and not CardDB.is_fossil(c))     # EX: "Basic Pokémon or Evolution card" incluye los LV.X
 				if not cands.is_empty():
 					g.ask(me.index, "Push Aside: card to the bottom of the opponent's deck", Trainers._card_options(cands, false), func(o):
@@ -3171,7 +3191,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 						g.log_msg("  %s returns to the hand." % CardDB.card_name(c)))
 		"unown_e":
 			if opp.bench.size() < g.rules.bench_size:
-				g.log_msg("  Looks at the opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+				g.reveal_cards(me.index, opp.hand)
 				var basics := Trainers._distinct(opp.hand, func(c): return CardDB.is_basic_pokemon(c))
 				if not basics.is_empty():
 					g.ask(me.index, "Hidden Power: Basic Pokémon to bring out", Trainers._card_options(basics, false), func(o):
@@ -3461,7 +3481,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				ctx["did"] = true
 				g.log_msg("  %s returns to the hand." % CardDB.card_name(e9))
 		"opp_hand_discard":
-			g.log_msg("  Looks at the opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+			g.reveal_cards(me.index, opp.hand)
 			var tr := Trainers._distinct(opp.hand, func(c): return CardDB.is_trainer(c) and (op["filter"] != "supporter" or CardDB.is_supporter(c)))
 			if not tr.is_empty():
 				g.ask(me.index, "Choose a card to discard", Trainers._card_options(tr, false), func(o):
@@ -3625,6 +3645,17 @@ static func _strip_trainers(owner: PlayerState, p: PokemonInPlay) -> void:
 		p.tm = ""
 
 
+## Lo opcional del ataque es solo elegir un Pokémon del rival (p.ej. "you may switch the
+## Defending Pokémon with 1 of your opponent's Benched Pokémon"): sin esa opción el objetivo no importa.
+static func target_only_optional(parsed: Dictionary) -> bool:
+	var any := false
+	for op in parsed["ops"]:
+		if op.has("needs") != op.get("optional", false):
+			return false
+		any = any or op.has("needs")
+	return any
+
+
 static func _attach(g: Game, me: PlayerState, a: PokemonInPlay, op: Dictionary) -> void:
 	var et: String = op["etype"]
 	var pile: Array[String] = me.hand if op["from"] == "hand" else (me.discard if op["from"] == "discard" else me.deck)
@@ -3641,39 +3672,64 @@ static func _attach(g: Game, me: PlayerState, a: PokemonInPlay, op: Dictionary) 
 	var n_att = op["n"]
 	if n_att is String and n_att == "opp_taken":
 		n_att = maxi(0, g.rules.prizes - g.other(me).prizes.size())
-	for i in int(n_att):
-		var e := Abilities._take(pile, pred)
-		if e == "":
-			break
-		if op["to"] == "self":
-			a.energy.append(e)
-			if op["from"] == "hand":
-				Abilities.on_energy_from_hand(g, me, a, e)
-		else:
-			# La carta vuelve a la pila hasta que se elige (así nunca queda "en el aire").
-			pile.append(e)
-			var opts: Array = []
-			var energies: Array = [e]
-			if op["from"] == "hand":    # de la mano: el jugador elige cuál
-				energies = Trainers._distinct(pile, pred)
-			for c in energies:
-				for s in me.slots():
-					if op["to"] == "bench" and s == -1:
-						continue
-					var lbl := me.slot(s).display_name()
-					if energies.size() > 1:
-						lbl = "%s → %s" % [CardDB.card_name(c).replace(" Energy", ""), lbl]
-					opts.append({"label": lbl, "s": s, "id": c, "ai": 1.0 if s == -1 else 0.5})
-			var from_hand: bool = op["from"] == "hand"
-			g.ask(me.index, "Attach %s to..." % ("Energy" if energies.size() > 1 else CardDB.card_name(e)), opts, func(o):
-				var t := me.slot(o["s"])
-				if t != null and pile.has(o["id"]):
-					pile.erase(o["id"])
-					t.energy.append(o["id"])
-					if from_hand:
-						Abilities.on_energy_from_hand(g, me, t, o["id"]))
+	_attach_next(g, me, a, op, pile, pred, int(n_att))
 	if op["from"] == "deck":
 		g.shuffle(me.deck)
+
+
+## Une una Energía y sigue con la próxima. Si en la pila hay distintas Energías válidas, el
+## jugador elige cuál (y, si el ataque lo permite, a qué Pokémon); la siguiente se pregunta
+## recién después de resolver esta, así nunca se elige dos veces la misma carta.
+static func _attach_next(g: Game, me: PlayerState, a: PokemonInPlay, op: Dictionary, pile: Array[String], pred: Callable, left: int) -> void:
+	if left <= 0:
+		return
+	var energies: Array = Trainers._distinct(pile, pred)
+	if energies.is_empty():
+		Trainers.last_src = []
+		return
+	var from_hand: bool = op["from"] == "hand"
+	var to_self: bool = op["to"] == "self"
+	var put := func(t: PokemonInPlay, e: String) -> void:
+		if t == null or not pile.has(e):
+			return
+		pile.erase(e)
+		t.energy.append(e)
+		if from_hand:
+			Abilities.on_energy_from_hand(g, me, t, e)
+	if to_self and energies.size() == 1:
+		Trainers.last_src = []
+		put.call(a, energies[0])
+		_attach_next(g, me, a, op, pile, pred, left - 1)
+		return
+	var opts: Array = []
+	for c in energies:
+		var val := _energy_ai(a, c)
+		if to_self:
+			opts.append({"label": CardDB.card_name(c), "s": -2, "id": c, "ai": val})
+			continue
+		for s in me.slots():
+			if op["to"] == "bench" and s == -1:
+				continue
+			var lbl := me.slot(s).display_name()
+			if energies.size() > 1:
+				lbl = "%s → %s" % [CardDB.card_name(c).replace(" Energy", ""), lbl]
+			opts.append({"label": lbl, "s": s, "id": c, "ai": val + (1.0 if s == -1 else 0.5)})
+	var prompt := "Attach which Energy?" if to_self \
+		else "Attach %s to..." % ("Energy" if energies.size() > 1 else CardDB.card_name(energies[0]))
+	g.ask(me.index, prompt, opts, func(o):
+		put.call(a if int(o["s"]) == -2 else me.slot(o["s"]), o["id"])
+		_attach_next(g, me, a, op, pile, pred, left - 1))
+
+
+## Preferencia de la IA: la Energía cuyo tipo pide algún ataque del Pokémon.
+static func _energy_ai(a: PokemonInPlay, e: String) -> float:
+	var t := CardDB.basic_energy_type(e)
+	if t == "":
+		return 1.0
+	for at in CardDB.get_card(a.top()).get("attacks", []):
+		if t in at.get("cost", []):
+			return 2.0
+	return 1.0
 
 
 static func _search_pred(filter: String, a: PokemonInPlay, picked: Array) -> Callable:
@@ -3833,7 +3889,7 @@ static func _use_supporter(g: Game, me: PlayerState, opp: PlayerState, op: Dicti
 	if op["from"] == "played":      # Magby (Detour): el Partidario que jugaste este turno
 		src = [me.turn_flags.get("supporter_id", "")].filter(func(c): return c != "")
 	if op["from"] == "opp_hand":
-		g.log_msg("  Looks at the opponent's hand: " + ", ".join(opp.hand.map(func(c): return CardDB.card_name(c))))
+		g.reveal_cards(me.index, opp.hand)
 	var opts: Array = []
 	for id in Trainers._distinct(src, func(c): return CardDB.is_supporter(c) and Trainers.is_implemented(c)):
 		# Las opciones del Supporter se calculan como si estuviera en tu mano (y se saca enseguida).
