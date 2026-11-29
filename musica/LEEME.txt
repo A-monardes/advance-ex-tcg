@@ -7,6 +7,7 @@ Archivos (sirve .ogg, .mp3 o .wav):
   mazos.ogg      editor de mazos (si no está, suena la del título)
   duelo.ogg      durante la partida. Si hay más (duelo2.ogg, duelo3.ogg...), cada duelo
                  elige una al azar.
+  tutorial.ogg   durante las lecciones del tutorial (si no está, la de duelo)
   victoria.ogg   al ganar (opcional, suena una vez)
   derrota.ogg    al perder (opcional, suena una vez)
 
@@ -21,3 +22,9 @@ vuelve, dentro de la parte que se repite) junto con --lag.
 
 Si un archivo no está, se usa la música de relleno que genera el juego.
 También podés ponerlos en la carpeta de datos del juego, en user://musica/.
+
+Versión web: cada pista con introducción también va partida en <pista>_intro.ogg y
+<pista>_vuelta.ogg (los arma tools/armar_musica.py). En el navegador suena la intro una vez
+y después se repite la vuelta entera, tocada por el navegador: así la música no se corta
+cuando el juego tarda en dibujar algo. Para partir una pista ya armada:
+  python3 tools/armar_musica.py --partir musica/duelo.ogg

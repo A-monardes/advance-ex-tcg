@@ -456,32 +456,38 @@ func _remove_holo_sparkles(src: Image) -> Image:
 		h = maxi(1, int(h * sc))
 		img.resize(w, h, Image.INTERPOLATE_BILINEAR)
 	# Mediana 5x5 por brillo: se queda con el píxel "del medio" de cada vecindad, así los
-	# puntitos sueltos desaparecen y los bordes del dibujo se mantienen.
-	var px: Array[Color] = []
+	# puntitos sueltos desaparecen y los bordes del dibujo se mantienen. Sobre los bytes
+	# (con el mismo brillo que daba get_pixel) para que no tarde tanto al abrir cada carta.
+	var data := img.get_data()
+	var dec: PackedFloat32Array = d.mesa._byte_floats()
 	var lum := PackedInt32Array()
-	px.resize(w * h)
 	lum.resize(w * h)
-	for y in h:
-		for x in w:
-			var c = img.get_pixel(x, y)
-			px[y * w + x] = c
-			lum[y * w + x] = int((c.r * 0.3 + c.g * 0.59 + c.b * 0.11) * 4095.0)
-	var out = img.duplicate() as Image
+	for i in w * h:
+		var o: int = i * 4
+		lum[i] = int((dec[data[o]] * 0.3 + dec[data[o + 1]] * 0.59 + dec[data[o + 2]] * 0.11) * 4095.0)
+	var outd := data.duplicate()
 	var keys := PackedInt64Array()
 	keys.resize(25)
+	var cols := PackedInt32Array()           # columna (con el borde repetido) de x-2 .. x+2
+	cols.resize(5)
 	for y in h:
+		var rows := [clampi(y - 2, 0, h - 1) * w, clampi(y - 1, 0, h - 1) * w, y * w, clampi(y + 1, 0, h - 1) * w, clampi(y + 2, 0, h - 1) * w]
 		for x in w:
+			for k in 5:
+				cols[k] = clampi(x + k - 2, 0, w - 1)
 			var n := 0
-			for dy in range(-2, 3):
-				var row = clampi(y + dy, 0, h - 1) * w
-				for dx in range(-2, 3):
-					var i = row + clampi(x + dx, 0, w - 1)
+			for row in rows:
+				for k in 5:
+					var i: int = row + cols[k]
 					keys[n] = lum[i] * 1048576 + i      # brillo y, abajo, de qué píxel es
 					n += 1
 			keys.sort()
-			var m: Color = px[keys[12] % 1048576]
-			m.a = px[y * w + x].a
-			out.set_pixel(x, y, m)
+			var sp: int = (keys[12] % 1048576) * 4
+			var o: int = (y * w + x) * 4
+			outd[o] = data[sp]
+			outd[o + 1] = data[sp + 1]
+			outd[o + 2] = data[sp + 2]
+	var out := Image.create_from_data(w, h, false, Image.FORMAT_RGBA8, outd)
 	return out
 
 
@@ -643,9 +649,22 @@ func _card_texture(id: String, size: int) -> Texture2D:
 	if img != null:
 		var small = _gba_style(_square_crop(id, img), size)
 		tex = ImageTexture.create_from_image(small)
-		_build_cosmos("c|" + key, id, small)
+		if _is_holo_card(id):
+			_cosmos_src[key] = small       # el brillo se arma recién cuando se dibuja con brillo
 	d._sprites[key] = tex
 	return tex
+
+
+## Imagen chica de cada carta holo, para armar su brillo "cosmos" la primera vez que hace falta
+## (en el editor no se dibuja: así abrir una carta holo no tarda el doble).
+var _cosmos_src := {}
+
+func _card_cosmos(id: String, size: int) -> Dictionary:
+	var key := "%s|%d" % [id, size]
+	if _cosmos_src.has(key):
+		_build_cosmos("c|" + key, id, _cosmos_src[key])
+		_cosmos_src.erase(key)
+	return d._cosmos.get("c|" + key, {})
 
 
 func _gba_style(src: Image, size: int = d.PORTRAIT) -> Image:
@@ -659,16 +678,44 @@ func _gba_style(src: Image, size: int = d.PORTRAIT) -> Image:
 	out.fill(Color(0, 0, 0, 0))
 	out.blit_rect(img, Rect2i(0, 0, w, h), Vector2i((size - w) / 2, (size - h) / 2))
 	var rad := _corner_radius(size)
+	# Colores de 15 bits y esquinas redondeadas, sobre los bytes (get_pixel/set_pixel uno por
+	# uno era lo más lento al abrir cada carta)
+	var data := out.get_data()
+	var lut := _snap_lut()
 	for y in size:
+		var edge_y := y < rad or y >= size - rad
 		for x in size:
-			var c = out.get_pixel(x, y)
-			if c.a < 0.5 or _outside_round(x, y, size, rad):
-				out.set_pixel(x, y, Color(0, 0, 0, 0))
+			var o := (y * size + x) * 4
+			if data[o + 3] < 128 or (edge_y and (x < rad or x >= size - rad) and _outside_round(x, y, size, rad)):
+				data[o] = 0
+				data[o + 1] = 0
+				data[o + 2] = 0
+				data[o + 3] = 0
 			else:
-				out.set_pixel(x, y, Color(snappedf(c.r, 1.0 / 31.0), snappedf(c.g, 1.0 / 31.0), snappedf(c.b, 1.0 / 31.0), 1.0))
+				data[o] = lut[data[o]]
+				data[o + 1] = lut[data[o + 1]]
+				data[o + 2] = lut[data[o + 2]]
+				data[o + 3] = 255
+	out.set_data(size, size, false, Image.FORMAT_RGBA8, data)
 	if size <= 64:
 		d.mesa._reduce_palette(out, 24)
 	return out
+
+
+## Byte de un canal -> el mismo byte llevado a 5 bits (lo que daba snappedf(c, 1/31) con
+## get_pixel/set_pixel: se calcula una vez con la misma Image para que sea idéntico).
+static var _lut := PackedByteArray()
+
+func _snap_lut() -> PackedByteArray:
+	if _lut.is_empty():
+		var one := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		_lut.resize(256)
+		for v in 256:
+			one.set_pixel(0, 0, Color8(v, 0, 0, 255))
+			var c := one.get_pixel(0, 0)
+			one.set_pixel(0, 0, Color(snappedf(c.r, 1.0 / 31.0), 0, 0, 1.0))
+			_lut[v] = one.get_data()[0]
+	return _lut
 
 
 ## Emblemas originales por tipo (formas geométricas simples).
@@ -739,17 +786,42 @@ func _draw_card_image(r: Rect2, id: String, rev: bool = false) -> void:
 		return      # en las animaciones que achican la carta hasta desaparecer
 	if rev or (d.mode == "duel" and d.reverse_ids.has(id)):
 		_draw_reverse(r.grow(3), r, id)
-	if sz > 12:
-		sz = int(ceil(sz / 8.0)) * 8    # tamaños redondeados: no se rehace la imagen en cada cuadro de una animación
+	sz = _tex_size(sz)
 	var tex = _card_texture(id, sz)
 	_round_box(r, _card_bg(id).darkened(0.45))
 	if tex != null:
 		d.draw_texture_rect(tex, r, false)
 		if not d.mode in ["editor", "title"]:     # en el editor y al elegir mazo el brillo distrae
-			_draw_holo(r, id, r.size.x < 20, d._cosmos.get("c|%s|%d" % [id, sz], {}))
+			_draw_holo(r, id, r.size.x < 20, _card_cosmos(id, sz))
 	else:
 		_draw_card_icon(r.grow(-r.size.x * 0.17), id)
 	_round_box(r, Color(0, 0, 0, 0), d.C_TEXT)
+
+
+## Tamaños redondeados: no se rehace la imagen en cada cuadro de una animación.
+func _tex_size(sz: int) -> int:
+	return int(ceil(sz / 8.0)) * 8 if sz > 12 else sz
+
+
+## Como _draw_card_image, para un lugar donde la carta cambia seguido (el cursor del editor
+## recorriendo la lista): si la imagen de esa carta todavía no está armada, se muestra su
+## ícono hasta que la carta queda quieta un momento. Armar cada imagen lleva su tiempo, y
+## hacerlo con cada carta que pasa trababa el juego (y la música en la web).
+const LAZY_MS := 150
+var _lazy := {}        # lugar -> [carta, desde cuándo está]
+
+func _draw_card_image_lazy(slot: String, r: Rect2, id: String, rev: bool = false) -> void:
+	var st = _lazy.get(slot)
+	if st == null or st[0] != id:
+		st = [id, Clock.ms()]
+		_lazy[slot] = st
+	var sz := _tex_size(int(r.size.x))
+	if Clock.frozen < 0 and not d._sprites.has("%s|%d" % [id, sz]) and Clock.ms() - int(st[1]) < LAZY_MS:
+		_round_box(r, _card_bg(id).darkened(0.45))
+		_draw_card_icon(r.grow(-r.size.x * 0.17), id)
+		_round_box(r, Color(0, 0, 0, 0), d.C_TEXT)
+		return
+	_draw_card_image(r, id, rev)
 
 
 func _card_bg(id: String) -> Color:

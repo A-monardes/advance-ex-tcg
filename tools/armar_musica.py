@@ -15,6 +15,11 @@ Uso: python3 tools/armar_musica.py archivo.wav nombre [--dest musica] [--lag seg
   --fundido: segundos de fundido en la unión (si las vueltas no son idénticas, un fundido largo
          mezcla dos versiones y suena "desfasado": mejor corto y en un momento de silencio).
   --sin-loop: para pistas que suenan una sola vez (victoria, derrota).
+Si la pista tiene introducción, además deja <nombre>_intro.ogg y <nombre>_vuelta.ogg: la
+versión web toca la intro una vez y después repite la vuelta entera (en el navegador la
+música no puede volver a la mitad de un archivo sin cortarse cuando el juego se traba).
+
+Para partir una pista ya armada (sin el original): python3 tools/armar_musica.py --partir musica/duelo.ogg
 Necesita ffmpeg y numpy. El archivo original lo mejor es que tenga dos vueltas completas.
 """
 import json
@@ -92,8 +97,37 @@ def find_loop(st, lag_hint=None, start_hint=None):
     return start, L, best[0]
 
 
+def write_ogg(pcm, path):
+    tmp = path + ".raw"
+    (np.clip(pcm, -1, 1) * 32767).astype(np.int16).tofile(tmp)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", tmp,
+                    "-c:a", "libvorbis", "-q:a", "5", path])
+    os.remove(tmp)
+
+
+def write_parts(pcm, offset, dest, name):
+    """<nombre>_intro.ogg (lo que suena una vez) y <nombre>_vuelta.ogg (lo que se repite)."""
+    s = int(round(offset * SR))
+    if s <= 0:
+        return
+    write_ogg(pcm[:s], os.path.join(dest, name + "_intro.ogg"))
+    write_ogg(pcm[s:], os.path.join(dest, name + "_vuelta.ogg"))
+    print("  -> %s_intro.ogg (%.2f s) + %s_vuelta.ogg (%.2f s)" % (name, s / SR, name, (len(pcm) - s) / SR))
+
+
+def partir(path):
+    base = os.path.splitext(path)[0]
+    with open(base + ".json") as fh:
+        offset = float(json.load(fh).get("loop_offset", 0.0))
+    write_parts(load(path, SR), offset, os.path.dirname(path) or ".", os.path.basename(base))
+
+
 def main():
     args = sys.argv[1:]
+    if args and args[0] == "--partir":
+        for p in args[1:]:
+            partir(p)
+        return
     dest = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "musica")
     lag = None
     once = False
@@ -140,12 +174,10 @@ def main():
         gain *= 0.95 / peak
     out = np.clip(out * gain, -1, 1)
     os.makedirs(dest, exist_ok=True)
-    tmp = os.path.join(dest, "_tmp.raw")
-    (out * 32767).astype(np.int16).tofile(tmp)
     path = os.path.join(dest, name + ".ogg")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", tmp,
-                    "-c:a", "libvorbis", "-q:a", "5", path])
-    os.remove(tmp)
+    write_ogg(out, path)
+    if info.get("loop_offset", 0) > 0:
+        write_parts(out, info["loop_offset"], dest, name)
     with open(os.path.join(dest, name + ".json"), "w") as fh:
         json.dump(info, fh)
     print("  -> %s (%.1f s) %s" % (os.path.relpath(path), len(out) / SR, info))

@@ -237,7 +237,7 @@ func _draw_duel_setup() -> void:
 		var ir := Rect2(inn.end.x - 27, inn.position.y + 1, 26, 26)
 		d.draw_rect(ir.grow(1), d.C_INK)
 		if cover != "":
-			d.imagenes._draw_card_image(ir, cover)
+			d.imagenes._draw_card_image_lazy("fd_%d" % i, ir, cover)
 	var dbox := Rect2(4, top + 88, x1 - 4, bot - top - 88)
 	var din := _fd_box(dbox, "DIFFICULTY", 2)
 	var lv = "%d · %s" % [d.ai_level, SimpleAI.LEVEL_NAMES[d.ai_level - 1]]
@@ -492,7 +492,7 @@ func _fd_deck_window(names: Array, r: RuleSet) -> void:
 	var cover = _deck_cover(sel)
 	if cover != "":
 		d.draw_rect(ir.grow(1), d.C_INK)
-		d.imagenes._draw_card_image(ir, cover)
+		d.imagenes._draw_card_image_lazy("deck_sel", ir, cover)
 	var legal_sel = d._deck_legal(sel, r)
 	var lt: String = "LEGAL" if legal_sel else "NOT LEGAL"
 	d.imagenes._draw_tiny(Vector2(roundf(ir.get_center().x - (lt.length() * 4 - 1) / 2.0), ir.end.y + 4), lt,

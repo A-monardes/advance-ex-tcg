@@ -1157,9 +1157,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_net_close()
 				_go(func(): mode = "title")
 		return
-	if setup_screen != "":
-		_setup_input(k, accept and not event.echo, back and not event.echo, event.echo)
-		return
+	# La mano y la mesa van antes que las ventanas de cartas: se pueden mirar en medio de una
+	# elección (PokéNav, buscar en el mazo...) y al cerrarlas vuelve la ventana
 	if pile_view != "":
 		_nav_sound(k, false, back and not event.echo)
 		paneles._hand_input(k, accept and not event.echo, back)
@@ -1167,6 +1166,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if board_view:
 		_nav_sound(k, false, back and not event.echo)
 		paneles._board_input(k, accept and not event.echo, back, event.echo)
+		return
+	if setup_screen != "":
+		if not event.echo and k == KEY_B:
+			snd.play("ok")
+			board_view = true
+			board_sel = [human, -1]
+			return
+		if not event.echo and (k == KEY_D or (k == KEY_M and setup_screen != "hand")):
+			snd.play("ok")
+			pile_view = "hand" if k == KEY_M else "discard"
+			pile_side = 0
+			hand_cursor = 0
+			return
+		_setup_input(k, accept and not event.echo, back and not event.echo, event.echo)
 		return
 	if not prize_view.is_empty() and prize_view["open"]:
 		paneles._prize_view_input(k, accept and not event.echo, (back or k == KEY_R) and not event.echo)
@@ -1426,7 +1439,7 @@ func _draw_screen() -> void:
 		anim_cartas._draw_slid(anim_cartas._slide_off("log") * H, paneles._draw_full_log)
 	if pile_view != "":
 		anim_cartas._draw_slid(anim_cartas._slide_off("hand") * H, paneles._draw_hand)
-	if setup_screen != "" and move_anim.is_empty() and deck_anim.is_empty():
+	if setup_screen != "" and move_anim.is_empty() and deck_anim.is_empty() and not board_view and pile_view == "":
 		_draw_setup_screen()
 	if not info_lines.is_empty():
 		anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
@@ -2138,12 +2151,11 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 	if echo:
 		return
 	if back:
+		if not mull:
+			return                    # la preparación se hace en esta pantalla (no hay otro menú)
 		snd.play("back")
 		setup_screen = ""
-		if mull:
-			setup_cursor = 0          # sigue la preparación
-		else:
-			_setup_closed = true      # al menú de siempre (M la vuelve a abrir)
+		setup_cursor = 0          # sigue la preparación
 		_rebuild_menu()
 		return
 	if rows.is_empty():
@@ -2264,6 +2276,14 @@ func _draw_setup_screen() -> void:
 	draw_rect(tr, C_INK)
 	draw_rect(tr.grow(-1), C_MINE_BG.darkened(0.1) if mine else C_OPP_BG.darkened(0.1))
 	_text(Vector2(tr.position.x + 7, tr.position.y + 1), tab, C_TEXT)
+	# A la izquierda, si entra: con qué teclas se mira la mesa y la mano sin cerrar la ventana
+	var keys_tab := "B table" if setup_screen == "hand" or mull and setup_screen == "mull" else "B table · M hand"
+	var kw := _text_w(keys_tab) + 12
+	if kw + 6 < tr.position.x:
+		var kr := Rect2(4, BOX_Y - 11, kw, 12)
+		draw_rect(kr, C_INK)
+		draw_rect(kr.grow(-1), Color("#e8e8e0"))
+		_text(Vector2(kr.position.x + 6, kr.position.y + 1), keys_tab, C_DIM)
 	var box := Rect2(0, BOX_Y, W, H - BOX_Y)
 	_frame(box)
 	# Fila de cartitas
@@ -2562,7 +2582,7 @@ func _update_music() -> void:
 		snd.music("decks" if mode == "editor" else ("start" if mode == "title" and title_attract else "title"))
 		return
 	if game.phase != "over":
-		snd.music("battle")
+		snd.music("tutorial" if tutorial.active else "battle")
 		return
 	# Fin de la partida: cuando terminan las animaciones pendientes (el último Premio, el KO)
 	if over_sound_done or not (anim.is_empty() and ko_anim.is_empty() and check_anim.is_empty() and prize_anim.is_empty() and coin_anim.is_empty()):

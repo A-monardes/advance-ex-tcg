@@ -752,6 +752,9 @@ func _board_info(pl: int, slot: int) -> Array:
 	if mon == null:
 		return ["(There's no Pokémon here anymore.)"]
 	var mine: bool = pl == d.human
+	if d.mesa._face_down(mon):
+		return [{"section": "FOE " + d.fichas._place_name(slot).to_upper(), "bg": d.C_OPP_BG},
+				"Face-down Pokémon. It will be revealed when both players finish the setup."]
 	d.info_attach = [pl, slot]
 	var lines: Array = [{"section": ("YOUR " if mine else "FOE ") + d.fichas._place_name(slot).to_upper(),
 			"bg": d.C_MINE_BG if mine else d.C_OPP_BG}]

@@ -228,7 +228,74 @@ func _gba_art(src: Image, w: int, h: int) -> Image:
 
 
 ## Reduce la imagen a n colores (corte por la mediana) de 15 bits.
+## Mismo resultado que la versión directa, pero más rápida: el rango de cada caja se calcula
+## una sola vez (al crearla) y cada color distinto busca su par en la paleta una sola vez.
 func _reduce_palette(img: Image, n: int) -> void:
+	if img.get_format() != Image.FORMAT_RGBA8:
+		_reduce_palette_slow(img, n)
+		return
+	# Sobre los bytes: cada byte se pasa al mismo valor que daría get_pixel
+	var data := img.get_data()
+	var dec := _byte_floats()
+	var px: Array = []
+	var keys := PackedInt32Array()          # el color de cada píxel opaco (rgb en un entero), -1 = transparente
+	keys.resize(data.size() / 4)
+	for i in keys.size():
+		var o := i * 4
+		if data[o + 3] > 127:
+			px.append(Color(dec[data[o]], dec[data[o + 1]], dec[data[o + 2]]))
+			keys[i] = (data[o] << 16) | (data[o + 1] << 8) | data[o + 2]
+		else:
+			keys[i] = -1
+	if px.is_empty():
+		return
+	var pal := _median_cut(px, n)
+	var probe := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+	var pal_bytes: Array = []                # cada color de la paleta como lo guarda set_pixel
+	for q in pal:
+		probe.set_pixel(0, 0, q)
+		pal_bytes.append(probe.get_data())
+	var near := {}        # color (entero rgb) -> índice del más cercano de la paleta
+	for i in keys.size():
+		var key := keys[i]
+		if key < 0:
+			continue
+		var bi = near.get(key)
+		if bi == null:
+			var c := Color(dec[key >> 16], dec[(key >> 8) & 255], dec[key & 255])
+			bi = 0
+			var bd := 9.0
+			for qi in pal.size():
+				var q := pal[qi]
+				var dd_ = (c.r - q.r) * (c.r - q.r) + (c.g - q.g) * (c.g - q.g) + (c.b - q.b) * (c.b - q.b)
+				if dd_ < bd:
+					bd = dd_
+					bi = qi
+			near[key] = bi
+		var pb: PackedByteArray = pal_bytes[bi]
+		var o := i * 4
+		data[o] = pb[0]
+		data[o + 1] = pb[1]
+		data[o + 2] = pb[2]
+		data[o + 3] = pb[3]
+	img.set_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, data)
+
+
+## Byte -> el float que devuelve get_pixel para ese byte.
+static var _dec := PackedFloat32Array()
+
+func _byte_floats() -> PackedFloat32Array:
+	if _dec.is_empty():
+		var one := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		_dec.resize(256)
+		for v in 256:
+			one.set_data(1, 1, false, Image.FORMAT_RGBA8, PackedByteArray([v, 0, 0, 255]))
+			_dec[v] = one.get_pixel(0, 0).r
+	return _dec
+
+
+## La versión directa, para imágenes que no son RGBA8.
+func _reduce_palette_slow(img: Image, n: int) -> void:
 	var px: Array = []
 	for y in img.get_height():
 		for x in img.get_width():
@@ -237,25 +304,24 @@ func _reduce_palette(img: Image, n: int) -> void:
 				px.append(c)
 	if px.is_empty():
 		return
+	var pal := _median_cut(px, n)
+	_map_to_palette(img, pal)
+
+
+## Corte por la mediana: n colores de 15 bits.
+func _median_cut(px: Array, n: int) -> Array[Color]:
 	var boxes: Array = [px]
+	var spans: Array = [_box_span(px)]      # [rango, canal] de cada caja
 	while boxes.size() < n:
 		var bi := -1
 		var best := 0.0
 		var chan := 0
 		for i in boxes.size():
-			var b: Array = boxes[i]
-			if b.size() < 2:
-				continue
-			for k in 3:
-				var lo := 1.0
-				var hi := 0.0
-				for c: Color in b:
-					lo = minf(lo, c[k])
-					hi = maxf(hi, c[k])
-				if hi - lo > best:
-					best = hi - lo
-					bi = i
-					chan = k
+			var sp: Array = spans[i]
+			if sp[0] > best:
+				best = sp[0]
+				bi = i
+				chan = sp[1]
 		if bi < 0:
 			break
 		var box: Array = boxes[bi]
@@ -264,6 +330,8 @@ func _reduce_palette(img: Image, n: int) -> void:
 		var mid := box.size() / 2
 		boxes[bi] = box.slice(0, mid)
 		boxes.append(box.slice(mid))
+		spans[bi] = _box_span(boxes[bi])
+		spans.append(_box_span(boxes[-1]))
 	var pal: Array[Color] = []
 	for b: Array in boxes:
 		var sum := Vector3.ZERO
@@ -271,19 +339,47 @@ func _reduce_palette(img: Image, n: int) -> void:
 			sum += Vector3(c.r, c.g, c.b)
 		sum /= b.size()
 		pal.append(Color(snappedf(sum.x, 1.0 / 31.0), snappedf(sum.y, 1.0 / 31.0), snappedf(sum.z, 1.0 / 31.0)))
+	return pal
+
+
+func _map_to_palette(img: Image, pal: Array[Color]) -> void:
+	var near := {}        # color -> el más cercano de la paleta
 	for y in img.get_height():
 		for x in img.get_width():
 			var c = img.get_pixel(x, y)
 			if c.a <= 0.5:
 				continue
-			var bestc := pal[0]
-			var bd := 9.0
-			for q in pal:
-				var dd_ = (c.r - q.r) * (c.r - q.r) + (c.g - q.g) * (c.g - q.g) + (c.b - q.b) * (c.b - q.b)
-				if dd_ < bd:
-					bd = dd_
-					bestc = q
+			var bestc = near.get(c)
+			if bestc == null:
+				bestc = pal[0]
+				var bd := 9.0
+				for q in pal:
+					var dd_ = (c.r - q.r) * (c.r - q.r) + (c.g - q.g) * (c.g - q.g) + (c.b - q.b) * (c.b - q.b)
+					if dd_ < bd:
+						bd = dd_
+						bestc = q
+				near[c] = bestc
 			img.set_pixel(x, y, bestc)
+
+
+## El canal con más rango de una caja de colores: [rango, canal]. Una caja de menos de 2
+## colores no se corta (rango 0). En un empate gana el primer canal, como antes.
+func _box_span(b: Array) -> Array:
+	if b.size() < 2:
+		return [0.0, 0]
+	var lo := [1.0, 1.0, 1.0]
+	var hi := [0.0, 0.0, 0.0]
+	for c: Color in b:
+		lo[0] = minf(lo[0], c.r); hi[0] = maxf(hi[0], c.r)
+		lo[1] = minf(lo[1], c.g); hi[1] = maxf(hi[1], c.g)
+		lo[2] = minf(lo[2], c.b); hi[2] = maxf(hi[2], c.b)
+	var best := 0.0
+	var chan := 0
+	for k in 3:
+		if hi[k] - lo[k] > best:
+			best = hi[k] - lo[k]
+			chan = k
+	return [best, chan]
 
 
 ## Activo en la mesa: el retrato cuadrado solo, sin marco de carta.
@@ -319,6 +415,7 @@ func _draw_big_card(r: Rect2, m: PokemonInPlay) -> void:
 		d.draw_rect(er, d.C_INK)
 		d._text(er.position + Vector2(1, -2), "ex", d.C_LIGHT)
 	_draw_body_pop_portrait(q, m)
+	_draw_markers(m, q.position + Vector2(-5, -5))
 
 
 # ===========================================================================
@@ -661,6 +758,46 @@ func _draw_bench_cards(p: PlayerState) -> void:
 		_draw_mini_card(r, p.bench[i])
 		if not _face_down(p.bench[i]):
 			d.anim_ataques._draw_bench_status(p, i, r)
+			_draw_markers(p.bench[i], Vector2(r.get_center().x - 8, r.position.y - 9).floor())
+
+
+# ===========================================================================
+# Marcas sobre los Pokémon: Imprison (Gardevoir ex δ) y Shock-wave (Tyranitar ex δ)
+# ===========================================================================
+const MARKERS := ["imprison", "shock_wave"]       # flag del Pokémon = nombre del archivo
+const MARKER_DIR := "res://ui/marcas/"
+var _marker_tex := {}
+
+## Las marcas que tiene el Pokémon, una al lado de la otra desde `at` (esquina de arriba a la izquierda).
+func _draw_markers(m: PokemonInPlay, at: Vector2) -> void:
+	if m == null or _face_down(m):
+		return
+	var x := 0.0
+	for k in MARKERS:
+		if not m.flags.get(k, false):
+			continue
+		var tex := _marker(k)
+		if tex != null:
+			d.draw_texture(tex, at + Vector2(x, 0))
+			x += 11
+		else:      # sin el archivo: un círculo del color de la marca
+			d.draw_circle(at + Vector2(x + 7, 7), 6, d.C_INK)
+			d.draw_circle(at + Vector2(x + 7, 7), 5, Color("#f8a8c8") if k == "imprison" else Color("#f8d848"))
+			x += 11
+
+
+func _marker(k: String) -> Texture2D:
+	if not _marker_tex.has(k):
+		var p := MARKER_DIR + k + ".png"
+		var tex: Texture2D = null
+		if ResourceLoader.exists(p):
+			tex = load(p)
+		elif ImgLoad.exists(p):
+			var img := ImgLoad.load(p)
+			if img != null and not img.is_empty():
+				tex = ImageTexture.create_from_image(img)
+		_marker_tex[k] = tex
+	return _marker_tex[k]
 
 
 ## Recuadro con nombre, barra de PS, condiciones y Energías (como en las batallas de GBA).
@@ -996,6 +1133,7 @@ func _dbl_actives(p: PlayerState) -> Array:
 
 
 func _draw_doubles_board(opp: PlayerState, me: PlayerState) -> void:
+	var bench_marks: Array = []       # [Pokémon, dónde] de las marcas de la Banca
 	for pl: PlayerState in [opp, me]:
 		var mine = pl == me
 		# Banca: 4 lugares, el número de PS adentro de la carta (no hay lugar abajo)
@@ -1003,6 +1141,7 @@ func _draw_doubles_board(opp: PlayerState, me: PlayerState) -> void:
 			var r = _dbl_bench_rect(pl.index, i)
 			if i < pl.bench.size():
 				_draw_mini_card(r, pl.bench[i], true)
+				bench_marks.append([pl.bench[i], Vector2(r.get_center().x - 8, r.position.y - 9).floor()])
 			else:
 				d._outline(r, d.C_LINE if mine else Color("#c87060"))
 		# Premios, mazo, mano y descarte al lado de la Banca
@@ -1023,8 +1162,12 @@ func _draw_doubles_board(opp: PlayerState, me: PlayerState) -> void:
 			var ir = _dbl_info_rect(pl.index, i)
 			_draw_compact_info(Rect2(ir.position + d.anim_pokemon._hp_shake(m), ir.size), m, mine)
 			_draw_compact_card(Rect2(cr.position + off, cr.size), m)
+			_draw_markers(m, (cr.position + off + Vector2(-5, -5)).floor())
 			d.anim_ataques._draw_status_fx(pl, m, Rect2(cr.position + off + Vector2(2, 2), Vector2(22, 22)))
 		d.anim_ataques._draw_hit_flash(pl)
+		for bm in bench_marks:       # encima de los cuadros de los Activos, que tapan la Banca
+			_draw_markers(bm[0], bm[1])
+		bench_marks.clear()
 	if d.game.stadium != "":
 		_draw_stadium_card_at(d.game.stadium, Vector2(112, 1))
 	# Acción marcada en el menú: el Activo propio que actúa (amarillo) y el del rival que

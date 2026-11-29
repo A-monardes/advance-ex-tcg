@@ -12,7 +12,10 @@ extends RefCounted
 ## El rival sigue su "plan" (patrones en orden) y, si ninguno sirve, juega la IA.
 
 const DATA_PATH := "res://data/tutorial.json"
-const SPRITE_PATH := "res://ui/tutorial/lanette.png"
+const SPRITE_DIR := "res://ui/tutorial/"
+## Poses de Lanette (archivo lanette_<pose>.png; "" es la base). Un paso puede pedir una con
+## "pose" (texto, o una lista con una por cada parte separada por "|"); si no, se alternan solas.
+const POSES_AUTO := ["", "sonrisa"]
 const TYPE_SPEED := 50.0          # letras por segundo
 const BOX_TOP := Rect2(0, 0, 240, 48)
 const BOX_BOTTOM := Rect2(0, 112, 240, 48)
@@ -36,7 +39,8 @@ var typed := 0.0
 var did := false                   # la jugada pedida ya se hizo
 var plan: Array = []               # jugadas que le quedan al rival
 var t := 0.0
-var _tex: Texture2D
+var _texs: Dictionary = {}        # pose -> textura
+var page_part: Array = []          # página -> parte del texto ("|")
 var done: Dictionary = {}          # lecciones terminadas (id -> true)
 
 
@@ -141,10 +145,13 @@ func _start_step() -> void:
 ## "|" fuerza una página nueva.
 func _paginate(text: String) -> Array:
 	var out: Array = []
-	for part in text.split("|"):
-		var lines: Array = d._wrap(part.strip_edges(), TEXT_W)
+	page_part = []
+	var parts := text.split("|")
+	for n in parts.size():
+		var lines: Array = d._wrap(parts[n].strip_edges(), TEXT_W)
 		for k in range(0, lines.size(), 2):
 			out.append(lines.slice(k, k + 2))
+			page_part.append(n)
 	return out
 
 
@@ -382,11 +389,34 @@ func draw() -> void:
 	if not s.has("do") and _page_done() and int(t * 2.5) % 2 == 0:
 		d._text(Vector2(TEXT_X + TEXT_W - 4, box.end.y - 14), "▼", d.C_DIM)
 	# Lanette, de cuerpo entero, a la derecha (sale un poco del cuadro)
-	if _tex == null and ResourceLoader.exists(SPRITE_PATH):
-		_tex = load(SPRITE_PATH)
-	if _tex == null and FileAccess.file_exists(SPRITE_PATH):
-		_tex = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(SPRITE_PATH)))
-	if _tex != null:
-		var bob := 1.0 if (pages.size() > 0 and not _page_done() and int(t * 8.0) % 2 == 0) else 0.0
-		var top := box.position.y + 4.0 if box == BOX_TOP else box.end.y - _tex.get_height() - 2.0
-		d.draw_texture(_tex, Vector2(box.end.x - _tex.get_width() - 2, top - bob))
+	var tex := _pose_tex(_pose(k))
+	if tex != null:
+		var top := box.position.y + 4.0 if box == BOX_TOP else box.end.y - tex.get_height() - 2.0
+		d.draw_texture(tex, Vector2(box.end.x - tex.get_width() - 2, top))
+
+
+## La pose de la página k del paso actual.
+func _pose(k: int) -> String:
+	var s := step()
+	var part: int = page_part[k] if k < page_part.size() else 0
+	if s.has("pose"):
+		var p = s["pose"]
+		if p is Array:
+			return str(p[mini(part, p.size() - 1)]) if not p.is_empty() else ""
+		return str(p)
+	return POSES_AUTO[(i + part) % POSES_AUTO.size()]
+
+
+func _pose_tex(pose: String) -> Texture2D:
+	if _texs.has(pose):
+		return _texs[pose]
+	var path := SPRITE_DIR + ("lanette.png" if pose == "" else "lanette_%s.png" % pose)
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path)
+	elif FileAccess.file_exists(path):
+		tex = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(path)))
+	if tex == null and pose != "":
+		tex = _pose_tex("")
+	_texs[pose] = tex
+	return tex

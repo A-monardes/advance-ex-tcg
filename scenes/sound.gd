@@ -1,7 +1,7 @@
 extends Node
 ## Sonido estilo 8 bits, generado por código al empezar (no usa archivos de audio).
 ##   play("move")          efecto corto
-##   music("title")        música en bucle ("title", "battle", "win", "lose" o "" para parar)
+##   music("title")        música en bucle ("title", "battle", "tutorial", "win", "lose" o "" para parar)
 ##   set_levels(sfx, mus)  0 apagado · 1 bajo · 2 medio · 3 alto
 ##
 ## TUS PROPIOS ARCHIVOS (reemplazan a los generados):
@@ -22,10 +22,10 @@ const LEVEL_DB := [-80.0, -18.0, -11.0, -6.0]
 const LEVEL_NAMES := ["Off", "Low", "Medium", "High"]
 const DIRS := ["res://", "user://"]
 const EXTS := ["ogg", "mp3", "wav"]
-const MUSIC_FILES := {"start": "inicio", "title": "titulo", "decks": "mazos", "battle": "duelo", "win": "victoria", "lose": "derrota"}
+const MUSIC_FILES := {"start": "inicio", "tutorial": "tutorial", "title": "titulo", "decks": "mazos", "battle": "duelo", "win": "victoria", "lose": "derrota"}
 ## Pistas que se repiten. "battle" elige al azar entre duelo, duelo2, duelo3... en cada duelo.
 ## musica/<pista>.json (tools/armar_musica.py) dice desde dónde se repite: {"loop_offset": segundos}.
-const LOOPING := ["start", "title", "decks", "battle"]
+const LOOPING := ["start", "tutorial", "title", "decks", "battle"]
 const SFX_NAMES := ["move", "ok", "back", "error", "coin", "heads", "tails", "draw", "shuffle", "trainer",
 		"energy", "evolve", "evolved", "ko", "prize", "turn", "win", "lose",
 		"hit_Fire", "hit_Water", "hit_Grass", "hit_Lightning", "hit_Psychic", "hit_Fighting",
@@ -57,6 +57,14 @@ var _music_loops := true
 var _next := 0
 var _last_played := {}       # nombre -> tiempo (s)
 var _rng := RandomNumberGenerator.new()
+## En el navegador (sin hilos) la música que mezcla Godot se corta cada vez que un cuadro
+## tarda; como "muestra" la toca el navegador y no se corta, pero ahí Godot 4.3 ignora
+## loop_offset y la vuelta empezaría desde el principio, con la introducción. Por eso cada pista
+## con introducción viene partida en <pista>_intro y <pista>_vuelta (tools/armar_musica.py):
+## suena la intro una vez y después la vuelta, que se repite entera.
+var _web := OS.has_feature("web")
+var _loop_part := {}         # intro -> vuelta (solo en la web)
+var _needs_stream := {}      # pistas con intro pero sin partir: en la web van mezcladas por Godot
 var _hit_files := {}         # golpes de sonidos/golpes/: nombre -> AudioStream (o null si no está)
 var custom_weak := false     # hay sonidos/golpes/super_efectivo
 var _variants := {}          # nombre -> [AudioStream] (VARIANTS)
@@ -69,10 +77,6 @@ func _ready() -> void:
 		add_child(p)
 		_players.append(p)
 	_music_player = AudioStreamPlayer.new()
-	if OS.has_feature("web"):
-		# En el navegador Godot 4.3 reproduce como "muestra" y ahí ignora loop_offset (vuelve al
-		# principio de la pista, con la introducción): la música va como en la versión de escritorio
-		_music_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(_music_player)
 	_music_player.finished.connect(_on_music_finished)
 	_build_sfx()
@@ -209,8 +213,8 @@ func music(name: String) -> void:
 		_custom_music[name] = custom != null
 		if custom != null:
 			_music[name] = custom
-		elif name in ["title", "battle"]:
-			_music[name] = _build_music(name)
+		elif name in ["title", "battle", "tutorial"]:     # tutorial sin pista propia: la de duelo armada
+			_music[name] = _build_music("battle" if name == "tutorial" else name)
 		elif name in ["decks", "start"]:     # sin música propia (editor, pantalla de inicio): la del título
 			var t := _load_track("titulo", true)
 			_custom_music[name] = t != null
@@ -218,11 +222,12 @@ func music(name: String) -> void:
 		else:
 			_music[name] = null          # victoria/derrota: sin archivo, alcanza con el efecto
 	_music_loops = name in LOOPING
-	if _music[name] != null and _music_player.stream == _music[name] and was_playing:
+	var cur := _music_player.stream
+	if _music[name] != null and (cur == _music[name] or cur == _loop_part.get(_music[name])) and was_playing:
 		_music_player.play(was_pos)      # la misma pista (inicio sin música propia → título): sigue sin cortar
 		set_levels(sfx_level, music_level)
 		return
-	_music_player.stream = _music[name]
+	_set_music_stream(_music[name])
 	set_levels(sfx_level, music_level)    # el volumen depende de si es tuya o generada
 	var wait := _music_held()
 	if wait > 0.0:
@@ -262,14 +267,33 @@ func _load_track(base: String, looping: bool) -> AudioStream:
 			if info is Dictionary:
 				offset = float(info.get("loop_offset", 0.0))
 			break
+	if _web and offset > 0.0:
+		var intro := _load_file("musica/" + base + "_intro")
+		var vuelta := _load_file("musica/" + base + "_vuelta")
+		if intro != null and vuelta != null:
+			_set_loop(intro, false, 0.0)
+			_set_loop(vuelta, true, 0.0)
+			_loop_part[intro] = vuelta
+			return intro
+		_needs_stream[st] = true
+	_set_loop(st, true, offset)
+	return st
+
+
+func _set_loop(st: AudioStream, on: bool, offset: float) -> void:
 	if st is AudioStreamOggVorbis or st is AudioStreamMP3:
-		st.loop = true
+		st.loop = on
 		st.loop_offset = offset
 	elif st is AudioStreamWAV:
-		st.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		st.loop_mode = AudioStreamWAV.LOOP_FORWARD if on else AudioStreamWAV.LOOP_DISABLED
 		st.loop_begin = int(offset * st.mix_rate)
 		st.loop_end = int(st.get_length() * st.mix_rate)
-	return st
+
+
+func _set_music_stream(st: AudioStream) -> void:
+	if _web:
+		_music_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM if _needs_stream.has(st) else AudioServer.PLAYBACK_TYPE_SAMPLE
+	_music_player.stream = st
 
 
 func has_custom_music(name: String) -> bool:
@@ -278,6 +302,8 @@ func has_custom_music(name: String) -> bool:
 
 func _on_music_finished() -> void:
 	if _music_loops and _current_music != "" and music_level > 0:
+		if _loop_part.has(_music_player.stream):       # terminó la intro: sigue la vuelta
+			_set_music_stream(_loop_part[_music_player.stream])
 		_music_player.play()
 
 

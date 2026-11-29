@@ -749,7 +749,7 @@ func _draw_deck_panel(r: Rect2, deck_name_shown: String, deck: Array, desc: Stri
 	var ir := Rect2(r.position.x + 6, r.position.y + 6, 40, 40)
 	d.draw_rect(ir.grow(1), d.C_INK)
 	if cover != "":
-		d.imagenes._draw_card_image(ir, cover)
+		d.imagenes._draw_card_image_lazy("ed_cover", ir, cover)
 	var tx := ir.end.x + 5
 	d._text_fit(Vector2(tx, r.position.y + 5), deck_name_shown, d.C_TEXT, r.end.x - tx - 4)
 	var info := _deck_info(deck)
@@ -934,7 +934,7 @@ func _draw_edit() -> void:
 		var isz := 56.0
 		var ir := Rect2(side.position.x + (side.size.x - isz) / 2.0, side.position.y + 5, isz, isz)
 		d.draw_rect(ir.grow(1), d.C_INK)
-		d.imagenes._draw_card_image(ir, id_sel)     # sin reverse holo: el brillo queda para los duelos
+		d.imagenes._draw_card_image_lazy("ed_card", ir, id_sel)     # sin reverse holo: el brillo queda para los duelos
 		var ty := ir.end.y + 4
 		d._text_fit(Vector2(side.position.x + 6, ty), d.paneles._card_kind(id_sel), d.C_TEXT, side.size.x - 10)
 		if CardDB.is_pokemon(id_sel):

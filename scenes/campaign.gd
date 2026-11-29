@@ -550,7 +550,7 @@ func _draw_packs() -> void:
 	var side = Rect2(126, 20, d.W - 126, 140)
 	d._frame(side)
 	if last != "":
-		d.imagenes._draw_card_image(Rect2(side.position.x + (side.size.x - d.MENU_IMG) / 2.0, 28, d.MENU_IMG, d.MENU_IMG), last, last_rev)
+		d.imagenes._draw_card_image_lazy("camp_side", Rect2(side.position.x + (side.size.x - d.MENU_IMG) / 2.0, 28, d.MENU_IMG, d.MENU_IMG), last, last_rev)
 		d._text_scroll(Vector2(side.position.x + 9, 74), CardDB.card_name(last), d.C_TEXT, side.size.x - 18, "pack_name")
 		var rr: String = RARITY_ES.get(st.rarity.get(last, ""), "")
 		if last_rev:

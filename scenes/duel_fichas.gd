@@ -21,7 +21,7 @@ func _info_for_cursor() -> Array:
 			lines.append({"section": "YOUR ACTIVE", "bg": d.C_MINE_BG})
 			lines.append_array(_card_lines(me.active.top(), me.active))
 		var opp = d.game.players[1 - d.human]
-		if opp.active != null:
+		if opp.active != null and not d.mesa._face_down(opp.active):     # (boca abajo en la preparación: no)
 			lines.append({"section": "OPPONENT'S ACTIVE", "bg": d.C_OPP_BG})
 			lines.append_array(_card_lines(opp.active.top(), opp.active))
 		if d.game.stadium != "":
@@ -906,6 +906,10 @@ func _draw_board_details(box: Rect2, x: float, y: float) -> void:
 	var w = box.size.x - 18 - d.MENU_IMG - 6
 	if mon == null:
 		d._text(Vector2(x, y), "There's no Pokémon here.", d.C_TEXT)
+	elif d.mesa._face_down(mon):
+		# Preparación: el del rival sigue boca abajo hasta que terminen los dos
+		d._text(Vector2(x, y), "Face-down Pokémon", d.C_TEXT)
+		d._text_scroll(Vector2(x, y + d.LINE), "Opponent's · " + _place_name(d.board_sel[1]) + " · revealed after the setup", d.C_TEXT, w, "b1" + str(d.board_sel))
 	else:
 		d.imagenes._draw_card_image(Rect2(box.end.x - 4 - d.MENU_IMG, box.position.y + 4, d.MENU_IMG, d.MENU_IMG), mon.top())
 		d._text_scroll(Vector2(x, y), "%s  %d/%d HP" % [mon.display_name(), maxi(0, mon.hp_left()), mon.max_hp()], d.C_TEXT, w, "b0" + str(d.board_sel))
