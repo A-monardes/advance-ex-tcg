@@ -1,0 +1,227 @@
+{
+  "_ayuda": "Lecciones del tutorial (scenes/tutorial.gd). Mazos en el orden en que se roban: primero la mano (7), después los Premios y después lo que se roba cada turno. Textos en inglés: '|' empieza una página nueva.",
+  "lessons": [
+    {
+      "id": "basics",
+      "name": "The basics",
+      "about": "Active and Bench, Energy, attacks, Weakness, Knock Outs and Prize cards.",
+      "prizes": 2,
+      "coins": [
+        true,
+        true
+      ],
+      "me": {
+        "deck": [
+          "ex1-73",
+          "ex1-108",
+          "ex1-73",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108"
+        ]
+      },
+      "rival": {
+        "deck": [
+          "ex1-76",
+          "ex1-104",
+          "ex1-76",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104"
+        ],
+        "plan": [
+          {
+            "t": "setup_active",
+            "card": "Treecko"
+          },
+          {
+            "t": "setup_bench",
+            "card": "Treecko"
+          },
+          {
+            "t": "setup_done"
+          },
+          {
+            "t": "energy",
+            "card": "Grass Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 0
+          },
+          {
+            "t": "energy",
+            "card": "Grass Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 0
+          }
+        ]
+      },
+      "steps": [
+        {
+          "when": "call",
+          "say": "Oh, hello. I'm Lanette. I designed the Pokémon Storage System you use on the PC.|You want to learn how a duel works, don't you? A simple deduction... you did choose the tutorial, after all.|Please don't worry. I've prepared this duel carefully, so nothing can go wrong.|First, a coin flip decides who goes first. Please call it."
+        },
+        {
+          "when": "call",
+          "do": {
+            "t": "call"
+          },
+          "done": "not_call",
+          "say": "Choose Heads or Tails."
+        },
+        {
+          "when": "setup",
+          "say": "You won the flip, so you'll go first.|These are your first 7 cards. Every duel begins with a Basic Pokémon in the Active spot. That's the one that fights."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_active",
+            "card": "Torchic"
+          },
+          "say": "Please choose Torchic and press Z to make it your Active Pokémon."
+        },
+        {
+          "when": "setup",
+          "say": "Your other Basic Pokémon can wait on your Bench, up to 5 of them. Think of it as a well-organized Box."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_bench",
+            "card": "Torchic"
+          },
+          "say": "Now place the other Torchic on your Bench."
+        },
+        {
+          "when": "setup",
+          "say": "The rest of your hand stays secret. Those Fire Energy cards are what your Pokémon use to attack."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_done"
+          },
+          "say": "Choose OK when you're ready."
+        },
+        {
+          "when": "my_turn",
+          "say": "Both players are set. Each of you placed Prize cards aside, face down. They're next to your Bench.|Each time you Knock Out one of your opponent's Pokémon, you take a Prize card. Take them all, and you win.|A real duel uses 6 Prize cards each. For this lesson, I've set it to 2."
+        },
+        {
+          "when": "my_turn",
+          "say": "It's your turn. Once per turn, you may attach one Energy card from your hand to one of your Pokémon."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fire Energy",
+            "tg": -1
+          },
+          "say": "Please choose Energy and attach a Fire Energy to Torchic."
+        },
+        {
+          "when": "my_turn",
+          "say": "Every attack has an Energy cost. Peck needs 1 Colorless Energy, and any type of Energy can pay for it.|Attacking ends your turn, so it's always the last thing you do. Now, let's use Peck."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Choose Attack, then Peck."
+        },
+        {
+          "when": "idle",
+          "say": "Did you notice? Peck does 10 damage, yet Treecko took 20.|Treecko is weak to Fire. Weakness doubles the damage from attacks of that type.|Resistance works the other way: it reduces the damage. You can check both on any card with C.|Now it's your opponent's turn. Let's observe."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "say": "Treecko attacked Torchic for 10. Damage stays on a Pokémon until it's healed or Knocked Out.|At the start of each turn, you draw a card. Let's power up Torchic."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fire Energy",
+            "tg": -1
+          },
+          "say": "Please attach another Fire Energy to Torchic."
+        },
+        {
+          "when": "my_turn",
+          "say": "With 2 Energy, Torchic can use Fireworks. It does 30... 60, with Weakness. A simple calculation.|Fireworks asks for a coin flip. If it's tails, you discard a Fire Energy. Let's see."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 1
+          },
+          "say": "Attack with Fireworks."
+        },
+        {
+          "when": "prize",
+          "say": "Treecko's HP reached zero. It's Knocked Out, and it goes to the discard pile.|So you take a Prize card."
+        },
+        {
+          "when": "prize",
+          "do": {
+            "t": "prize"
+          },
+          "done": "no_prize",
+          "say": "Please choose one of your Prize cards."
+        },
+        {
+          "when": "idle",
+          "say": "One more Prize card, and the duel is yours. Your opponent must now move a Benched Pokémon to the Active spot.|It's their turn again."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "say": "Torchic still has both Energy cards attached, so it can use Fireworks again."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 1
+          },
+          "say": "Finish with Fireworks."
+        },
+        {
+          "when": "over",
+          "end": true,
+          "say": "Another Knock Out. That was your last Prize card... which means you've won.|There are two other ways to win: if your opponent has no Pokémon left in play, or if they can't draw a card at the start of their turn.|That covers the basics. Next time: Evolution and Trainer cards. I'll have everything ready.|...Oh, and if my explanations felt a little cluttered, please keep that between us."
+        }
+      ]
+    }
+  ]
+}

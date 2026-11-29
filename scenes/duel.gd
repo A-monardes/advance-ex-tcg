@@ -151,8 +151,8 @@ var over_sound_done := false
 var editor                   # editor de mazos (scenes/deck_editor.gd)
 var title_msg := ""
 var title_row := 0           # fila elegida en el menú principal (ver _draw_title)
-const TITLE_ITEMS := ["Campaign", "Options", "Edit decks", "Free duel", "Online duel"]
-const TITLE_ROWS := 5
+const TITLE_ITEMS := ["Campaign", "Tutorial", "Options", "Edit decks", "Free duel", "Online duel"]
+const TITLE_ROWS := 6
 var free_cell := 5           # casilla elegida en el duelo libre (title_view "duel"; ver FREE_MOVES)
 var free_popup := ""         # ventana abierta en el duelo libre: deck_me, deck_opp, diff, battle
 var popup_cursor := 0
@@ -276,6 +276,8 @@ const SWAP_TIME := 0.65      # retirarse / pasar al puesto Activo
 var _sprites := {}           # id de carta -> Texture2D (o null si no hay imagen)
 
 
+var tutorial                    # el tutorial (scenes/tutorial.gd): lecciones guiadas por Lanette
+var tutorial_row := 0          # lección elegida en la lista
 var title_attract := false      # la escena animada con "PRESS START" (solo al abrir el juego)
 var title_scene := TitleScene.new()
 var _attract_t := 0.0
@@ -286,8 +288,9 @@ func _ready() -> void:
 	title_scene.pick()          # sin escenas propias (como en la web) queda solo el fondo y el logo
 	title_attract = true        # siempre: ahí va el aviso de proyecto de fans
 	if not CAMPAIGN_ON:
-		title_row = TITLE_ROWS - 1        # "Free duel"
+		title_row = TITLE_ITEMS.find("Free duel")
 	font = _load_pixel_font()
+	tutorial = load("res://scenes/tutorial.gd").new(self)
 	_load_settings()
 	CardDB.load_db()
 	editor = DeckEditorScript.new(self)
@@ -429,9 +432,15 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	var rules := format_rules() if campaign_rival == "" else RuleSet.from_season(season_idx)
 	if doubles_mode and campaign_rival == "":
 		rules = RuleSet.make_doubles(rules)
+	var in_tutorial: bool = tutorial != null and tutorial.active
+	if in_tutorial:
+		rules = tutorial.rules()
 	game = Game.new(mine, theirs, seed_value, rules)
+	if in_tutorial:
+		tutorial.prepare(game)        # mazos en orden, monedas fijas
 	# Elegís qué Premio tomar (reglas reales). En línea eligen los dos, cada uno en su compu.
-	game.prize_pick = [true, true] if net != null else [human == 0, human == 1]
+	if not in_tutorial:
+		game.prize_pick = [true, true] if net != null else [human == 0, human == 1]
 	pmd_web.want_cards(mine + theirs)          # web: baja los sprites de PMD de los dos mazos
 	snd.jingle(["comenzar_partida"])      # la música del duelo arranca cuando termina
 	game.log_msg(intro_line)
@@ -619,6 +628,8 @@ func _process(delta_real: float) -> void:
 	_update_music()
 	if mode == "duel":
 		_anim_sounds()
+		if _tutorial_on():
+			tutorial.update(delta)
 	mesa._update_body_pop(delta)
 	if not power_anim.is_empty():
 		anim_cartas._update_power(delta)
@@ -665,15 +676,31 @@ func _process(delta_real: float) -> void:
 		pass
 	elif mode == "duel" and game.pending_choice_kind() == "prize" and game.actor() == human:
 		anim_cartas._ensure_prize_picker()
-	elif mode == "duel" and game.phase != "over" and game.actor() != human and not board_view and intro == "" and not paused and setup_screen == "":
+	elif mode == "duel" and game.phase != "over" and game.actor() != human and not board_view and intro == "" and not paused and setup_screen == "" \
+			and not (_tutorial_on() and tutorial.talking()):       # el rival espera mientras habla Lanette
 		if net != null:
 			_net_remote_step()
 		else:
 			ai_timer -= delta
 			if ai_timer <= 0.0:
 				ai_timer = AI_DELAY
-				_do(ai.choose(game))
+				var planned = tutorial.rival_action(game) if _tutorial_on() else null
+				_do(planned if planned != null else ai.choose(game))
 	queue_redraw()
+
+
+## ¿Estamos en una lección del tutorial?
+func _tutorial_on() -> bool:
+	return tutorial != null and tutorial.active and mode == "duel"
+
+
+## La mesa está quieta: no hay animaciones, monedas, carteles ni pantallas encima.
+func _board_idle() -> bool:
+	return anim.is_empty() and energy_anim.is_empty() and ko_anim.is_empty() and check_anim.is_empty() \
+			and coin_anim.is_empty() and evo_anim.is_empty() and deck_anim.is_empty() and banner.is_empty() \
+			and vs_anim.is_empty() and trainer_anim.is_empty() and power_anim.is_empty() and move_anim.is_empty() \
+			and rival_intro.is_empty() and intro != "coin" and (prize_anim.is_empty() or anim_cartas._prize_showing() and prize_anim[0].get("choose", false)) \
+			and _trans.is_empty()
 
 
 ## Mandás tu acción: su número en la lista de acciones posibles (las dos partidas tienen la
@@ -741,6 +768,11 @@ func _net_close() -> void:
 ## después pasa lo que tenga que pasar: el resultado se calcula antes en una copia de la
 ## partida (el motor es determinista, así que las monedas de la copia son las reales).
 func _do(action: Dictionary) -> void:
+	if _tutorial_on() and game.actor() == human and net == null:
+		if not tutorial.allows(action):
+			snd.play("error")         # en el tutorial solo se hace lo que pide Lanette
+			return
+		tutorial.on_action(action)
 	if net != null and game.actor() == human:
 		_net_send_action(action)
 	if not animations_on:
@@ -900,6 +932,8 @@ func _rebuild_menu() -> void:
 	if game.pending_choice_kind() == "prize":
 		return            # se elige en el selector de Premios
 	var actions := game.legal_actions()
+	if _tutorial_on():
+		actions = actions.filter(tutorial.allows)      # solo lo que pide Lanette
 	if game.phase != "main":
 		menu_level = "list"
 		for a in actions:
@@ -1045,6 +1079,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if k == KEY_P and not event.echo and game.phase != "over" and intro == "":
 		paneles._open_pause()
+		return
+	if _tutorial_on() and tutorial.talking():
+		tutorial.input(accept and not event.echo)     # Lanette habla: Z sigue
 		return
 	if not power_anim.is_empty():
 		if accept and not event.echo:
@@ -1271,6 +1308,8 @@ func _draw() -> void:
 			BattleScene.draw(self, anim)
 	if mode == "duel" and net != null:
 		_draw_net_overlay()
+	if mode == "duel" and _tutorial_on():
+		tutorial.draw()
 	_draw_trans()
 	if gallery_id != "":
 		fichas._draw_gallery()
@@ -2256,6 +2295,8 @@ func _draw_setup_screen() -> void:
 		if i == setup_cursor:
 			_outline(cell.grow(1), Color("#f85838") if on else Color("#f8d030"))
 			_outline(cell.grow(2), Color(0, 0, 0, 0.4))
+		elif setup_screen == "hand" and _tutorial_on() and tutorial.highlight_row(r):
+			tutorial.draw_highlight(cell)       # la carta que pide Lanette
 	if top > 0:
 		_text(Vector2(1, BOX_Y + 12), "◀", C_DIM)
 	if top + SETUP_TILES < rows.size():
@@ -2376,6 +2417,9 @@ func _load_settings() -> void:
 			battle_mode = 1 if bool(cfg.get_value("graficos", "batallas", true)) else 0
 		border_on = bool(cfg.get_value("graficos", "marco", true))
 		ai_level = clampi(int(cfg.get_value("juego", "dificultad", 3)), 1, 5)
+		if tutorial != null:
+			for id in cfg.get_value("tutorial", "hechas", []):
+				tutorial.done[str(id)] = true
 		var sid := str(cfg.get_value("juego", "temporada", RuleSet.SEASONS[0]["id"]))
 		for i in RuleSet.SEASONS.size():
 			if RuleSet.SEASONS[i]["id"] == sid:
@@ -2424,6 +2468,7 @@ func _save_settings() -> void:
 	cfg.set_value("juego", "temporada_hasta", format_upto)
 	cfg.set_value("sonido", "efectos", sfx_level)
 	cfg.set_value("sonido", "musica", music_level)
+	cfg.set_value("tutorial", "hechas", tutorial.done.keys() if tutorial != null else [])
 	cfg.save(SETTINGS_PATH)
 
 

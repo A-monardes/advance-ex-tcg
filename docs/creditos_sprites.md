@@ -58,3 +58,7 @@ Los Pokémon ★ se ven shiny en la pelea. Esos sprites son de [SpriteCollab](ht
 | SilverDeoxys563 | https://www.reddit.com/user/SilverDeoxys563 | Charizard, Pikachu |
 | Tacocoa | <@234720295292895232> | Flareon, Regice |
 | YoukaiMinori | <@91001329228464128> | Treecko |
+
+## Lanette (guía del tutorial)
+
+El sprite de Lanette que acompaña el tutorial (`ui/tutorial/lanette.png`) es un trabajo de fan hecho por **kyledove**. Se usa con crédito; el juego lo muestra también en la pantalla de las lecciones.

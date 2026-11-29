@@ -200,6 +200,8 @@ func _draw_command_menu() -> void:
 			d.imagenes._draw_tiny(chip.position + Vector2(2, 1), "S", Color.WHITE)
 		if i == d.cursor:
 			d._text(Vector2(ox - 8, oy), "▶", d.C_TEXT)
+		if d._tutorial_on() and d.tutorial.highlight_item(d.menu_items[i]):
+			d.tutorial.draw_highlight(Rect2(ox - 9, oy - 1, 52, lh))     # lo que pide Lanette
 
 
 ## Listas (ataques, cartas, elecciones): opciones a la izquierda y detalles a la derecha.
@@ -232,6 +234,8 @@ func _draw_list_menu() -> void:
 			d._text_scroll(Vector2(lx, ly), d.menu_items[i]["label"], d.C_TEXT, left.size.x - 15 - lx, "menu")
 		else:
 			d._text_fit(Vector2(lx, ly), d.menu_items[i]["label"], d.C_TEXT, left.size.x - 15 - lx)
+		if d._tutorial_on() and d.tutorial.highlight_item(d.menu_items[i]):
+			d.tutorial.draw_highlight(Rect2(5, ly - 1, left.size.x - 10, d.LINE - 1))
 	if d.scroll > 0:
 		d._text(Vector2(left.end.x - 11, y - 2), "▲", d.C_DIM)
 	if d.scroll + d.MENU_LINES < d.menu_items.size():
@@ -919,6 +923,11 @@ func _pause_input(k: int, accept: bool, back: bool) -> void:
 			d.quit_yes = not d.quit_yes
 			d.snd.play("move")
 		elif accept:
+			if d.quit_yes and d._tutorial_on():
+				d.paused = false
+				d.tutorial.quit()          # en el tutorial: volver a la lista de lecciones
+				d.snd.play("back")
+				return
 			if d.quit_yes:
 				d.paused = false
 				if d.net != null:
@@ -994,7 +1003,8 @@ func _draw_pause() -> void:
 		d._stripe(Rect2(r.position.x + 4, y - 1, r.size.x - 8, 11), i)
 		if sel:
 			d._text(Vector2(r.position.x + 8, y), "▶", d.C_TEXT)
-		d._text(Vector2(r.position.x + 17, y), d.PAUSE_ITEMS[i], Color("#c03028") if i == 7 else d.C_TEXT)
+		var plabel: String = d.PAUSE_ITEMS[i] if not (i == 7 and d._tutorial_on()) else "Quit lesson"
+		d._text(Vector2(r.position.x + 17, y), plabel, Color("#c03028") if i == 7 else d.C_TEXT)
 		var v = _pause_value(i)
 		if v != "":
 			var vs = ("◀ " + v + " ▶") if sel else v
@@ -1002,7 +1012,7 @@ func _draw_pause() -> void:
 	if d.pause_view == "quit":
 		var q := Rect2(30, 122, 180, 36)
 		d._frame(q)
-		d._text(Vector2(q.position.x + 9, q.position.y + 4), "Concede? You lose this game.", d.C_TEXT)
+		d._text(Vector2(q.position.x + 9, q.position.y + 4), "Leave this lesson?" if d._tutorial_on() else "Concede? You lose this game.", d.C_TEXT)
 		d._text(Vector2(q.position.x + 30, q.position.y + 17), "No", d.C_TEXT)
 		d._text(Vector2(q.position.x + 100, q.position.y + 17), "Yes", d.C_TEXT)
 		d._text(Vector2(q.position.x + (92 if d.quit_yes else 22), q.position.y + 17), "▶", d.C_TEXT)

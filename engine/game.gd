@@ -39,6 +39,11 @@ var body_events: Array = []     # [PokemonInPlay, nombre]: Poké-Bodies que actu
 var coin_log: Array[bool] = []  # todas las monedas tiradas (para la animación)
 var coin_reasons: Array[String] = []
 var deck_log: Array = []        # [{"k": "shuffle"|"draw", "p", "ids"}] para las animaciones
+## Tutorial: partida armada de antemano. El mazo queda en el orden dado (barajar no lo mueve),
+## la moneda inicial la gana forced_first y las monedas salen de forced_coins mientras haya.
+var fixed_order := false
+var forced_first := -1
+var forced_coins: Array = []
 var peek_extra: Array = []      # las que siguen después de peek_hand
 var peek_hand := {}            # mano del rival que alguien acaba de mirar: {"p": quién mira, "cards"}
 var stadium_muted := false     # el Estadio se apaga para la misma prueba
@@ -100,6 +105,9 @@ func clone(viewer: int = -1, sim_seed: int = 0) -> Game:
 			c.rng.seed = sim_seed
 		else:
 			c.rng.randomize()
+	if not hide:
+		c.fixed_order = fixed_order
+		c.forced_coins = forced_coins.duplicate()     # la vista previa de las monedas sale igual
 	c.current = current
 	c.first_player = first_player
 	c.coin_winner = coin_winner
@@ -299,6 +307,8 @@ func start() -> void:
 	for p in players:
 		shuffle(p.deck)
 	coin_winner = 0 if rng.randi() % 2 == 0 else 1
+	if forced_first >= 0:
+		coin_winner = forced_first
 	if rules.coin_winner_chooses and ask_first:
 		log_msg("Opening coin flip: Player %d wins and chooses who goes first." % (coin_winner + 1))
 		phase = "first"
@@ -1402,6 +1412,8 @@ func log_msg(s: String) -> void:
 ## reason: "" (normal), "burn" (quemadura) o "sleep" (despertarse). Solo cambia la animación.
 func flip(reason: String = "") -> bool:
 	var heads := rng.randi() % 2 == 0
+	if not forced_coins.is_empty():
+		heads = bool(forced_coins.pop_front())
 	coin_log.append(heads)
 	coin_reasons.append(reason)
 	log_msg("  Coin: " + ("HEADS" if heads else "TAILS"))
@@ -1420,6 +1432,8 @@ func shuffle(arr: Array[String]) -> void:
 	for p in players:
 		if is_same(arr, p.deck):
 			deck_log.append({"k": "shuffle", "p": p.index})
+	if fixed_order:
+		return
 	for i in range(arr.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
 		var tmp := arr[i]

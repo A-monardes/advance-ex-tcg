@@ -12,6 +12,8 @@ Uso: python3 tools/armar_musica.py archivo.wav nombre [--dest musica] [--lag seg
          Ej.: el primer duelo detectaba 57 s y la canción entera dura 113,9 s.
   --inicio: el segundo al que vuelve la música, a mano (tiene que estar dentro de la parte
          que se repite). Sirve si las vueltas no son idénticas: más adentro, mejor empalme.
+  --fundido: segundos de fundido en la unión (si las vueltas no son idénticas, un fundido largo
+         mezcla dos versiones y suena "desfasado": mejor corto y en un momento de silencio).
   --sin-loop: para pistas que suenan una sola vez (victoria, derrota).
 Necesita ffmpeg y numpy. El archivo original lo mejor es que tenga dos vueltas completas.
 """
@@ -99,6 +101,9 @@ def main():
         i = args.index("--dest"); dest = args[i + 1]; del args[i:i + 2]
     if "--lag" in args:
         i = args.index("--lag"); lag = float(args[i + 1]); del args[i:i + 2]
+    fundido = None
+    if "--fundido" in args:
+        i = args.index("--fundido"); fundido = float(args[i + 1]); del args[i:i + 2]
     inicio = None
     if "--inicio" in args:
         i = args.index("--inicio"); inicio = float(args[i + 1]); del args[i:i + 2]
@@ -115,6 +120,8 @@ def main():
         start, L, corr = find_loop(st, lag, inicio)
         # Si la grabación no se repite exacta (onda poco parecida), la unión se funde más largo.
         fade = FADE if corr > 0.8 else 0.15
+        if fundido is not None:
+            fade = fundido
         start = max(start, fade + 0.05)       # hace falta un poquito antes del comienzo para fundir
         s = int(round(start * SR))
         e = int(round((start + L) * SR))

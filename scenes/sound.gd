@@ -69,6 +69,10 @@ func _ready() -> void:
 		add_child(p)
 		_players.append(p)
 	_music_player = AudioStreamPlayer.new()
+	if OS.has_feature("web"):
+		# En el navegador Godot 4.3 reproduce como "muestra" y ahí ignora loop_offset (vuelve al
+		# principio de la pista, con la introducción): la música va como en la versión de escritorio
+		_music_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(_music_player)
 	_music_player.finished.connect(_on_music_finished)
 	_build_sfx()

@@ -42,6 +42,9 @@ func _title_input(k: int, accept: bool) -> void:
 	if d.title_view == "duel":
 		_duel_setup_input(k, accept, n)
 		return
+	if d.title_view == "tutorial":
+		_tutorial_input(k, accept)
+		return
 	if d.title_view == "online":
 		return       # la maneja online.input (necesita el evento entero para escribir)
 	match k:
@@ -53,8 +56,8 @@ func _title_input(k: int, accept: bool) -> void:
 			d.snd.play("move")
 	if not accept:
 		return
-	match d.title_row:
-		0:
+	match d.TITLE_ITEMS[d.title_row]:
+		"Campaign":
 			if not d.CAMPAIGN_ON:
 				d.snd.play("error")
 				return
@@ -62,21 +65,27 @@ func _title_input(k: int, accept: bool) -> void:
 			d._go(func():
 				d.mode = "campaign"
 				d.campaign.open())
-		1:
+		"Tutorial":
+			if d.tutorial.lessons.is_empty():
+				d.snd.play("error")
+				return
+			d.snd.play("ok")
+			d.title_view = "tutorial"
+		"Options":
 			d.snd.play("ok")
 			d.title_view = "options"
 			d.opt_cursor = 0
-		2:
+		"Edit decks":
 			d.snd.play("ok")
 			d._go(func():
 				d.mode = "editor"
 				d.editor.open())
-		3:
+		"Free duel":
 			d.snd.play("ok")
 			d.title_view = "duel"
 			d.free_cell = 5                   # el cursor arranca en "Start duel!"
 			d.free_popup = ""
-		4:
+		"Online duel":
 			d.snd.play("ok")
 			d.title_view = "online"
 			d.online.open()
@@ -651,11 +660,13 @@ func _draw_title() -> void:
 		return
 	if d.title_view == "duel":
 		_draw_duel_setup()
+	elif d.title_view == "tutorial":
+		_draw_tutorial_list()
 	elif d.title_view == "online":
 		d.online.draw()
 	else:
 		# Menú principal: caja de Pinball con su pestaña y la flechita amarilla
-		var panel := Rect2(62, 52, 116, 78)
+		var panel := Rect2(62, 50, 116, 90)
 		d.draw_rect(panel.grow(2), Color(0, 0, 0, 0.25))
 		var inner := _pb_box(panel, "MENU", true)
 		for i in d.TITLE_ROWS:
@@ -686,10 +697,13 @@ func _draw_title() -> void:
 					else (d.arte.batch_text() if d.arte.batch_text() != "" else "Get all"))
 			var vs = ("◀ " + v + " ▶") if sel and i < 6 else (("Z " + v) if sel else v)
 			d._text(Vector2(o.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
-	if d.title_view in ["options", "duel", "online", "format"]:
+	if d.title_view in ["options", "duel", "online", "format", "tutorial"]:
 		d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)          # la ayuda va sobre una franja negra
 	if d.title_msg != "":
 		d._text_scroll(Vector2(6, 149), d.title_msg, Color("#f8a090"), 228, "title_msg")
+	elif d.title_view == "tutorial":
+		d._text(Vector2(6, 149), "▲▼ choose · Z start · X back", d.C_LIGHT)
+		d._text(Vector2(d.W - 6 - d._text_w("Lanette by kyledove"), 149), "Lanette by kyledove", Color("#8890a0"))
 	elif d.title_view == "duel":
 		var hint := "▲▼◀▶ move · Z open · X back"
 		if d.free_popup != "":
@@ -899,3 +913,47 @@ func _draw_deck_cards() -> void:
 		sub = "Trainer"
 	d.imagenes._draw_tiny(Vector2(rx, ir.end.y + 16), sub.to_upper(), d.C_DIM)
 	d.imagenes._draw_tiny(Vector2(rx, ir.end.y + 24), str(id).to_upper(), d.C_DIM)
+
+
+
+# ===========================================================================
+# Tutorial: la lista de lecciones
+# ===========================================================================
+
+func _tutorial_input(k: int, accept: bool) -> void:
+	var n: int = d.tutorial.lessons.size()
+	match k:
+		KEY_UP:
+			d.tutorial_row = (d.tutorial_row + n - 1) % n
+			d.snd.play("move")
+		KEY_DOWN:
+			d.tutorial_row = (d.tutorial_row + 1) % n
+			d.snd.play("move")
+		KEY_X, KEY_ESCAPE, KEY_BACKSPACE:
+			d.title_view = ""
+			d.snd.play("back")
+	if accept:
+		d.snd.play("ok")
+		var idx: int = d.tutorial_row
+		d._go(func(): d.tutorial.start(idx), "battle")
+
+
+func _draw_tutorial_list() -> void:
+	_pb_bg([Color("#58b0e8"), Color("#3890d0")])
+	_pb_title(12, "TUTORIAL")
+	var o := Rect2(14, 28, d.W - 28, 108)
+	var oi := _pb_box(o, "LESSONS", true)
+	var ls: Array = d.tutorial.lessons
+	for i in ls.size():
+		var y := oi.position.y + 3 + i * 14
+		var sel: bool = i == d.tutorial_row
+		if sel:
+			_pb_corners(Rect2(o.position.x + 5, y - 1, o.size.x - 10, 11))
+		d._text(Vector2(o.position.x + 10, y), "%d  %s" % [i + 1, str(ls[i].get("name", ""))], Color("#c03028") if sel else d.C_TEXT)
+		if d.tutorial.done.has(str(ls[i].get("id", ""))):
+			d._text(Vector2(o.end.x - 16, y), "✓", Color("#38a048"))
+	# Qué enseña la lección elegida
+	if d.tutorial_row < ls.size():
+		var about := str(ls[d.tutorial_row].get("about", ""))
+		var yy := oi.position.y + 3 + maxi(ls.size(), 4) * 14 + 2
+		d._text_wrap(Vector2(o.position.x + 10, yy), about, o.size.x - 20, d.C_DIM)
