@@ -327,7 +327,13 @@ func _deal(first: int) -> void:
 			p.mulligans += 1
 			p.mull_hands.append(p.hand.duplicate())     # se muestra al rival antes de barajar
 			log_msg("Player %d has no Basic Pokémon: mulligan." % (p.index + 1))
-			p.deck.append_array(p.hand)
+			if fixed_order:
+				# mazo en orden (tutorial): la mano vuelve abajo, así la próxima es otra
+				var rest := p.deck.duplicate()
+				p.deck.assign(p.hand)
+				p.deck.append_array(rest)
+			else:
+				p.deck.append_array(p.hand)
 			p.hand.clear()
 			shuffle(p.deck)
 			p.draw(rules.hand_size)

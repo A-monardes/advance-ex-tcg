@@ -640,6 +640,8 @@ func _play(seed_value: int, da: int, db: int, random_actions: bool) -> Game:
 	var pick := RandomNumberGenerator.new()
 	pick.seed = seed_value
 	g.start()
+	# cuántas cartas tiene cada mazo (un mazo propio a medio armar puede tener menos de 60)
+	g.set_meta("total", [deck(da).size(), deck(db).size()])
 	var steps := 0
 	var steps_this_turn := 0
 	var last_turn := 0
@@ -674,7 +676,11 @@ func _check_invariants(g: Game, seed_value: int) -> void:
 			n += m.all_cards().size()
 		if g.stadium != "" and g.stadium_owner == p.index:
 			n += 1
-		if n != 60:
+		if p.flags.has("set_aside"):       # Supreme Command: apartadas hasta el turno siguiente
+			n += p.flags["set_aside"][0].size()
+		# Mientras un efecto espera una elección, las cartas que está mostrando (las de arriba del
+		# mazo, por ejemplo) no están en ninguna zona: se cuentan cuando la elección termina.
+		if n != int(g.get_meta("total", [60, 60])[p.index]) and g.phase != "choice":
 			check(false, "el jugador %d tiene %d cartas en total (semilla %d)" % [p.index + 1, n, seed_value])
 		if g.phase != "over" and g.phase != "setup" and p.active == null and g.pending_choice_kind() != "promote":
 			check(false, "jugador %d sin Activo fuera de una elección (semilla %d)" % [p.index + 1, seed_value])

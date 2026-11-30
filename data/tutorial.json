@@ -1,6 +1,397 @@
 {
-  "_ayuda": "Lecciones del tutorial (scenes/tutorial.gd). Mazos en el orden en que se roban: primero la mano (7), después los Premios y después lo que se roba cada turno. Textos en inglés: '|' empieza una página nueva.",
+  "_ayuda": "Lecciones del tutorial (scenes/tutorial.gd). Mazos en el orden en que se roban: primero la mano (7), después los Premios y después lo que se roba cada turno. Textos en inglés: '|' empieza una página nueva. Cada oración empieza en un renglón nuevo. \"first\": quién empieza (0 vos, 1 el rival). \"coins\": las monedas en el orden en que salen (también las del chequeo entre turnos).",
   "lessons": [
+    {
+      "id": "table",
+      "name": "Reading the table",
+      "about": "What everything on the table means, and how to look at cards, your hand and the discard piles.",
+      "prizes": 6,
+      "first": 0,
+      "coins": [],
+      "me": {
+        "deck": [
+          "ex2-38",
+          "ex2-53",
+          "ex1-67",
+          "ex1-91",
+          "ex1-104",
+          "ex1-104",
+          "ex1-107",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104"
+        ],
+        "plan": [
+          {
+            "t": "setup_active",
+            "card": "Illumise"
+          },
+          {
+            "t": "setup_bench",
+            "card": "Volbeat"
+          },
+          {
+            "t": "setup_bench",
+            "card": "Ralts"
+          },
+          {
+            "t": "setup_done"
+          }
+        ]
+      },
+      "rival": {
+        "deck": [
+          "ex8-97",
+          "ex1-53",
+          "ex1-107",
+          "ex1-107",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109"
+        ],
+        "plan": [
+          {
+            "t": "setup_active",
+            "card": "Deoxys ex"
+          },
+          {
+            "t": "setup_bench",
+            "card": "Electrike"
+          },
+          {
+            "t": "setup_done"
+          }
+        ]
+      },
+      "board": {
+        "turn": 3,
+        "stadium": "ex3-85",
+        "discard0": [
+          "ex1-91",
+          "ex1-104"
+        ],
+        "discard1": [
+          "ex1-109"
+        ],
+        "mons": [
+          {
+            "p": 0,
+            "energy": [
+              "ex1-104",
+              "ex1-104"
+            ],
+            "damage": 20,
+            "poison": 1
+          },
+          {
+            "p": 0,
+            "slot": 0,
+            "energy": [
+              "ex1-104"
+            ]
+          },
+          {
+            "p": 0,
+            "slot": 1,
+            "energy": [
+              "ex1-107"
+            ],
+            "tool": "ex1-85"
+          },
+          {
+            "p": 1,
+            "energy": [
+              "ex1-107",
+              "ex1-107"
+            ],
+            "damage": 30,
+            "flags": {
+              "imprison": true
+            }
+          },
+          {
+            "p": 1,
+            "slot": 0,
+            "energy": [
+              "ex1-109"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "say": "Oh, hello. I'm Lanette.|Professor Birch asked me to help him turn real Pokémon into cards. Every attack had to work the way it does in a real battle, and organizing that much data is my specialty.|So when he needed someone to teach the game... he asked me again.|I designed the Pokémon Storage System you use on the PC.|You want to learn how to duel, don't you? A simple deduction... you did choose the tutorial, after all.|Before your first duel, let me show you how to read the table. A duel shows a lot at once, but everything has its place."
+        },
+        {
+          "say": "The blue side is yours. The red side is your opponent's.",
+          "point": [
+            [
+              2,
+              58,
+              236,
+              52
+            ]
+          ],
+          "box": "top"
+        },
+        {
+          "say": "This is your Active Pokémon, the one that fights.",
+          "point": [
+            [
+              2,
+              61,
+              47,
+              47
+            ]
+          ],
+          "box": "top"
+        },
+        {
+          "say": "Its name, its HP bar, and the HP it has left. The colored stripe tells you its type.",
+          "point": [
+            [
+              52,
+              71,
+              77,
+              38
+            ]
+          ],
+          "box": "top"
+        },
+        {
+          "say": "These symbols are the Energy attached to it.",
+          "point": [
+            [
+              57,
+              98,
+              19,
+              8
+            ]
+          ],
+          "box": "top"
+        },
+        {
+          "say": "If it has a Special Condition, an icon appears here. Illumise is Poisoned.",
+          "point": [
+            [
+              57,
+              91,
+              21,
+              7
+            ]
+          ],
+          "box": "top"
+        },
+        {
+          "say": "Benched Pokémon are shown as small cards. The dots at the bottom are their Energy, and the number below is their HP.",
+          "point": [
+            [
+              131,
+              79,
+              20,
+              33
+            ]
+          ],
+          "box": "top"
+        },
+        {
+          "say": "A tiny card in the corner is a Pokémon Tool.",
+          "point": [
+            [
+              162,
+              79,
+              10,
+              9
+            ]
+          ],
+          "box": "top"
+        },
+        {
+          "say": "These squares are the Prize cards. Each Knock Out takes one away.",
+          "point": [
+            [
+              4,
+              36,
+              24,
+              19
+            ],
+            [
+              190,
+              59,
+              24,
+              19
+            ]
+          ]
+        },
+        {
+          "say": "Cards in the deck, in the hand, and in the discard pile.",
+          "point": [
+            [
+              33,
+              36,
+              15,
+              19
+            ],
+            [
+              219,
+              59,
+              15,
+              19
+            ]
+          ]
+        },
+        {
+          "say": "A green tab means a Poké-Body or Poké-Power. It turns gray when it's blocked, or already used this turn.",
+          "point": [
+            [
+              55,
+              59,
+              74,
+              11
+            ],
+            [
+              115,
+              46,
+              65,
+              10
+            ]
+          ]
+        },
+        {
+          "say": "The Stadium in play, if there is one.",
+          "point": [
+            [
+              54,
+              42,
+              54,
+              12
+            ]
+          ]
+        },
+        {
+          "say": "\"ex\" means a Pokémon-ex. Knocking it Out is worth 2 Prize cards.",
+          "point": [
+            [
+              152,
+              7,
+              13,
+              10
+            ]
+          ]
+        },
+        {
+          "say": "Some cards leave markers on a Pokémon. You can read what they do with C.",
+          "point": [
+            [
+              188,
+              0,
+              17,
+              14
+            ]
+          ]
+        },
+        {
+          "say": "And these are your actions for the turn.",
+          "point": [
+            [
+              2,
+              114,
+              236,
+              44
+            ]
+          ],
+          "box": "top"
+        },
+        {
+          "do": {
+            "t": "look"
+          },
+          "done": "info",
+          "say": "Press C to look at a card. X takes you back."
+        },
+        {
+          "do": {
+            "t": "look"
+          },
+          "done": "board",
+          "say": "Press B to look around the table. X takes you back."
+        },
+        {
+          "do": {
+            "t": "look"
+          },
+          "done": "hand",
+          "say": "Press M to see your hand."
+        },
+        {
+          "do": {
+            "t": "look"
+          },
+          "done": "discard",
+          "say": "Press D to see the discard piles."
+        },
+        {
+          "do": {
+            "t": "look"
+          },
+          "done": "log",
+          "say": "Tab shows a log of everything that happened. Press it again to close it."
+        },
+        {
+          "say": "That's everything. A well-organized table is like a well-organized Box: you always know where to look.",
+          "end": true
+        }
+      ]
+    },
     {
       "id": "basics",
       "name": "The basics",
@@ -86,7 +477,7 @@
       "steps": [
         {
           "when": "call",
-          "say": "Oh, hello. I'm Lanette. I designed the Pokémon Storage System you use on the PC.|You want to learn how a duel works, don't you? A simple deduction... you did choose the tutorial, after all.|Please don't worry. I've prepared this duel carefully, so nothing can go wrong.|First, a coin flip decides who goes first. Please call it."
+          "say": "Welcome back.|Now that you know your way around the table, let's play your first duel.|Please don't worry. I've prepared this duel carefully, so nothing can go wrong.|First, a coin flip decides who goes first. Please call it."
         },
         {
           "when": "call",
@@ -220,6 +611,1391 @@
           "when": "over",
           "end": true,
           "say": "Another Knock Out. That was your last Prize card... which means you've won.|There are two other ways to win: if your opponent has no Pokémon left in play, or if they can't draw a card at the start of their turn.|That covers the basics. Next time: Evolution and Trainer cards. I'll have everything ready.|...Oh, and if my explanations felt a little cluttered, please keep that between us."
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "name": "Your turn, step by step",
+      "about": "Supporters and Items, evolving, retreating, Resistance, and damage counters.",
+      "prizes": 1,
+      "first": 1,
+      "coins": [
+        false,
+        false
+      ],
+      "me": {
+        "deck": [
+          "ex2-62",
+          "ex2-87",
+          "ex1-34",
+          "ex1-91",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-67",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107"
+        ]
+      },
+      "rival": {
+        "deck": [
+          "ex1-56",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105"
+        ],
+        "plan": [
+          {
+            "t": "setup_active",
+            "card": "Makuhita"
+          },
+          {
+            "t": "setup_done"
+          },
+          {
+            "t": "energy",
+            "card": "Fighting Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 0
+          },
+          {
+            "t": "energy",
+            "card": "Fighting Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 1
+          },
+          {
+            "t": "energy",
+            "card": "Fighting Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "when": "call",
+          "say": "Welcome back.|Today I'll show you everything you can do during a turn.|First, the coin flip, as always."
+        },
+        {
+          "when": "call",
+          "do": {
+            "t": "call"
+          },
+          "done": "not_call",
+          "say": "Choose Heads or Tails."
+        },
+        {
+          "when": "setup",
+          "say": "This time, your opponent goes first. Let's see how your Duskull handles it."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_active",
+            "card": "Duskull"
+          },
+          "say": "Please make Duskull your Active Pokémon."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_done"
+          },
+          "say": "Choose OK when you're ready."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Did you see that? Makuhita's attack did no damage at all.|Duskull has Resistance to Fighting. Resistance reduces the damage from attacks of that type by 30.|Ten minus thirty... nothing left, naturally."
+        },
+        {
+          "when": "my_turn",
+          "say": "Now, the cards in your hand. Trainer cards come in a few kinds.|A Supporter is the strongest kind, so you may only play one per turn.|And that one... is mine.|Lanette's Net Search finds up to 3 Basic Pokémon in your deck. I designed it the same way I designed the Storage System: you ask for what you need, and it's there."
+        },
+        {
+          "do": {
+            "t": "trainer",
+            "card": "Lanette's Net Search"
+          },
+          "say": "Play Lanette's Net Search and take Ralts."
+        },
+        {
+          "when": "idle",
+          "say": "Your opponent gets to see what you took. That's only fair."
+        },
+        {
+          "do": {
+            "t": "bench",
+            "card": "Ralts"
+          },
+          "say": "Put Ralts on your Bench."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Psychic Energy",
+            "tg": -1
+          },
+          "say": "Attach a Psychic Energy to Duskull."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Now use Haunt."
+        },
+        {
+          "when": "idle",
+          "say": "Look at Makuhita. That little mark is a damage counter. Each one means 10 damage.|When a Pokémon has as many counters as its HP, it's Knocked Out.|Now, Makuhita is weak to Psychic... yet it only took 10.|Haunt doesn't do damage. It puts a damage counter directly on the Pokémon.|Weakness and Resistance only change the damage an attack does, so they don't apply here.|The same goes for attacks that hit the Bench: Weakness and Resistance only count against the Active Pokémon."
+        },
+        {
+          "when": "idle",
+          "say": "Duskull reminds me of something.|When I was testing the Storage System, data kept vanishing from one of the test Boxes. Everyone blamed my code.|I checked every line, three times. Then I found small marks in the logs... always at night.|A Duskull had slipped in with a transfer and made Box 13 its home.|I let it stay. It's quieter than most of my colleagues."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Resistance again. Makuhita isn't having a good day.|Ralts has been on your Bench since your last turn, so it can evolve now.|A Pokémon can't evolve the same turn it was put into play."
+        },
+        {
+          "do": {
+            "t": "evolve",
+            "card": "Kirlia"
+          },
+          "say": "Play Kirlia on top of Ralts."
+        },
+        {
+          "when": "idle",
+          "say": "Kirlia keeps Ralts's Energy and damage.|Now, Duskull can't hurt Makuhita much. Let's switch them.|Retreating moves your Active Pokémon to the Bench. You pay for it by discarding Energy equal to its Retreat Cost.|You can only retreat once per turn."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Psychic Energy",
+            "tg": 0
+          },
+          "say": "Attach a Psychic Energy to Kirlia on your Bench."
+        },
+        {
+          "do": {
+            "t": "retreat"
+          },
+          "say": "Now Retreat Duskull."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Attack with Removal Beam."
+        },
+        {
+          "when": "idle",
+          "say": "Removal Beam does 10 damage... and Makuhita took 20.|This time it's real damage, so Weakness doubles it.|Haunt and Removal Beam both said \"10.\" The difference was in the words."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Kirlia has 2 damage counters.|Item cards have no limit: you can play as many as you like."
+        },
+        {
+          "do": {
+            "t": "trainer",
+            "card": "Potion"
+          },
+          "say": "Use Potion on Kirlia."
+        },
+        {
+          "when": "idle",
+          "say": "Potion removes 2 damage counters. Counters can be put on, and counters can be taken off."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Psychic Energy",
+            "tg": -1
+          },
+          "say": "Attach your Psychic Energy to Kirlia."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Finish with Removal Beam."
+        },
+        {
+          "when": "over",
+          "end": true,
+          "say": "Makuhita is Knocked Out. Well done.|Next time, I'll show you what happens when a Pokémon isn't feeling well."
+        }
+      ]
+    },
+    {
+      "id": "conditions",
+      "name": "Special Conditions",
+      "about": "The five Special Conditions, the Pokémon Checkup, and how to cure them.",
+      "prizes": 2,
+      "first": 0,
+      "coins": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "me": {
+        "deck": [
+          "ex2-38",
+          "ex2-53",
+          "ex2-86",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104"
+        ]
+      },
+      "rival": {
+        "deck": [
+          "ex3-12",
+          "ex1-53",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108"
+        ],
+        "plan": [
+          {
+            "t": "setup_active",
+            "card": "Torkoal"
+          },
+          {
+            "t": "setup_bench",
+            "card": "Electrike"
+          },
+          {
+            "t": "setup_done"
+          },
+          {
+            "t": "energy",
+            "card": "Fire Energy",
+            "tg": -1
+          },
+          {
+            "t": "end"
+          },
+          {
+            "t": "energy",
+            "card": "Fire Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 1
+          },
+          {
+            "t": "energy",
+            "card": "Fire Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 1
+          },
+          {
+            "t": "energy",
+            "card": "Fire Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 0
+          }
+        ]
+      },
+      "steps": [
+        {
+          "when": "call",
+          "say": "Hello again.|Today's lesson is about Special Conditions.|Some attacks don't just do damage: they leave a Pokémon asleep, confused, poisoned...|There are five in total. Your Illumise knows a few tricks."
+        },
+        {
+          "when": "call",
+          "do": {
+            "t": "call"
+          },
+          "done": "not_call",
+          "say": "Choose Heads or Tails."
+        },
+        {
+          "when": "setup",
+          "say": "You go first today."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_active",
+            "card": "Illumise"
+          },
+          "say": "Please make Illumise your Active Pokémon."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_done"
+          },
+          "say": "Choose OK when you're ready."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Grass Energy",
+            "tg": -1
+          },
+          "say": "Attach a Grass Energy to Illumise."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Now use Chaotic Noise."
+        },
+        {
+          "when": "idle",
+          "say": "Tails, so Torkoal is now Asleep. See how its card turned sideways?|An Asleep Pokémon can't attack or retreat.|Between turns, its owner flips a coin. Heads, it wakes up. Tails, it keeps sleeping."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Those flips happened between turns.|After every turn, the game checks each Special Condition. We call it the Pokémon Checkup.|Torkoal slept through its turn, and then it woke up."
+        },
+        {
+          "do": {
+            "t": "bench",
+            "card": "Volbeat"
+          },
+          "say": "Put Volbeat on your Bench."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Grass Energy",
+            "tg": -1
+          },
+          "say": "Attach a Grass Energy to Illumise."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Use Chaotic Noise again."
+        },
+        {
+          "when": "idle",
+          "say": "Heads: Torkoal is Confused.|A Confused Pokémon must flip a coin when it attacks.|If it's tails, the attack fails, and it puts 3 damage counters on itself."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Tails. Torkoal hurt itself instead.|Counters again... and no Weakness involved, of course.|Special Conditions are useful on their own, but some attacks also feed on them.|Look at Pester. It does 20 more damage if the Defending Pokémon has a Special Condition."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Grass Energy",
+            "tg": -1
+          },
+          "say": "Attach a Grass Energy to Illumise."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 1
+          },
+          "say": "Use Pester."
+        },
+        {
+          "when": "idle",
+          "say": "Forty damage. Torkoal is still Confused, too.|Conditions don't go away on their own."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "This time it worked. Illumise is Burned.|A Burned Pokémon flips a coin during every Checkup. If it's tails, it gets 2 damage counters.|Tails, so two counters. We'd better do something about that."
+        },
+        {
+          "when": "my_turn",
+          "say": "There are three ways to remove Special Conditions.|Evolving the Pokémon. Using a card that heals them, like Double Full Heal.|Or moving the Pokémon to the Bench. Benched Pokémon can't have Special Conditions."
+        },
+        {
+          "when": "my_turn",
+          "say": "I had a similar question when I built the Storage System.|What happens to a Pokémon that's deposited while it's Poisoned?|I spent weeks running tests. In the end, the transfer itself resets its condition.|When I told Bill, he laughed.|You know Bill, don't you? Of course you do. Every PC you've used runs on his work.|He said I could have just asked Nurse Joy.|...He wasn't wrong."
+        },
+        {
+          "do": {
+            "t": "retreat"
+          },
+          "say": "Retreat Illumise and send out Volbeat."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Grass Energy",
+            "tg": -1
+          },
+          "say": "Attach a Grass Energy to Volbeat."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Use Toxic Vibration."
+        },
+        {
+          "when": "idle",
+          "say": "Torkoal is now Poisoned... and still Confused.|A Poisoned Pokémon takes 1 damage counter during every Checkup. Let's watch."
+        },
+        {
+          "when": "prize",
+          "say": "Poison did the rest. One small counter, at exactly the right time."
+        },
+        {
+          "when": "prize",
+          "do": {
+            "t": "prize"
+          },
+          "done": "no_prize",
+          "say": "Take your Prize card."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Volbeat is Paralyzed. A Paralyzed Pokémon can't attack or retreat.|Unlike Sleep, there's no coin flip: it recovers at the end of its owner's next turn.|Which means you'd lose this turn. Unless...|Remember the third way?"
+        },
+        {
+          "do": {
+            "t": "trainer",
+            "card": "Double Full Heal"
+          },
+          "say": "Play Double Full Heal."
+        },
+        {
+          "when": "idle",
+          "end": true,
+          "say": "All of Volbeat's Special Conditions are gone.|Asleep, Confused and Paralyzed replace each other. Poisoned and Burned can stay together with any of them.|You've seen all five now. That's all for Special Conditions.|Next time, the more advanced rules. Some of my favorite research is involved."
+        }
+      ]
+    },
+    {
+      "id": "special",
+      "name": "Special cards",
+      "about": "Stadiums, Poké-Powers and Pokémon-ex.",
+      "prizes": 1,
+      "first": 0,
+      "coins": [],
+      "me": {
+        "deck": [
+          "ex5-30",
+          "ex8-97",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex3-85",
+          "ex5-26",
+          "ex8-98",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108",
+          "ex1-108"
+        ]
+      },
+      "rival": {
+        "deck": [
+          "ex1-76",
+          "ex3-86",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104",
+          "ex1-104"
+        ],
+        "plan": [
+          {
+            "t": "setup_active",
+            "card": "Treecko"
+          },
+          {
+            "t": "setup_done"
+          },
+          {
+            "t": "trainer",
+            "card": "Low Pressure System"
+          },
+          {
+            "t": "energy",
+            "card": "Grass Energy",
+            "tg": -1
+          },
+          {
+            "t": "end"
+          },
+          {
+            "t": "energy",
+            "card": "Grass Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 0
+          }
+        ]
+      },
+      "steps": [
+        {
+          "when": "call",
+          "say": "Welcome back.|Today, the cards that make this game interesting.|Some of them, I helped design. Some of them, I helped discover."
+        },
+        {
+          "when": "call",
+          "do": {
+            "t": "call"
+          },
+          "done": "not_call",
+          "say": "Choose Heads or Tails."
+        },
+        {
+          "when": "setup",
+          "say": "You go first."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_active",
+            "card": "Castform"
+          },
+          "say": "Please make Castform your Active Pokémon."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_done"
+          },
+          "say": "Choose OK when you're ready."
+        },
+        {
+          "do": {
+            "t": "bench",
+            "card": "Deoxys ex"
+          },
+          "say": "Put Deoxys ex on your Bench."
+        },
+        {
+          "when": "idle",
+          "say": "Notice the \"ex\" in its name. Pokémon-ex are stronger than regular Pokémon.|But if one is Knocked Out, your opponent takes 2 Prize cards instead of 1.|Keep it safe."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fire Energy",
+            "tg": -1
+          },
+          "say": "Attach a Fire Energy to Castform."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Use Forecast."
+        },
+        {
+          "when": "idle",
+          "say": "That's a Stadium card. A Stadium stays in play and affects both players.|High Pressure System lowers the Retreat Cost of Fire and Water Pokémon."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Your opponent played their own Stadium.|Only one Stadium can be in play at a time. The new one replaces the old one.|Low Pressure System gives Grass and Lightning Pokémon 10 more HP. Treecko is a little sturdier now."
+        },
+        {
+          "when": "my_turn",
+          "say": "Castform has a Poké-Power.|A Poké-Power is an ability you choose to use, during your turn, before you attack.|Temperamental Weather swaps Castform for another of its forms in your deck. Energy and damage stay with it."
+        },
+        {
+          "do": {
+            "t": "power",
+            "s": -1
+          },
+          "say": "Use Temperamental Weather and choose Sunny Castform."
+        },
+        {
+          "when": "idle",
+          "say": "Castform changes with the weather. The Weather Institute never fully understood why.|I compared its data with records of another Pokémon: Deoxys. The patterns matched.|Both reshape themselves to fit their surroundings.|I was the first to notice. ...I'm rather proud of that one.|Your Deoxys ex has the same kind of power."
+        },
+        {
+          "do": {
+            "t": "power",
+            "s": 0
+          },
+          "say": "Use Form Change on Deoxys ex."
+        },
+        {
+          "when": "idle",
+          "say": "Poké-Powers can be used from the Bench, too, unless the card says otherwise.|But a Pokémon with a Special Condition can't use them."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fire Energy",
+            "tg": -1
+          },
+          "say": "Attach a Fire Energy to Sunny Castform."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Use Sunshine to get High Pressure System back."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "do": {
+            "t": "trainer",
+            "card": "High Pressure System"
+          },
+          "say": "Play High Pressure System."
+        },
+        {
+          "when": "idle",
+          "say": "Low Pressure System is discarded, so Treecko loses its extra HP.|Sunburn burns the Defending Pokémon when High Pressure System is in play."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fire Energy",
+            "tg": -1
+          },
+          "say": "Attach a Fire Energy to Sunny Castform."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 1
+          },
+          "say": "Use Sunburn."
+        },
+        {
+          "when": "over",
+          "end": true,
+          "say": "Weather, Stadiums, and a little research. That's how I like to win.|Next time, the last lesson: the rarest cards I know."
+        }
+      ]
+    },
+    {
+      "id": "rare",
+      "name": "Rare cards",
+      "about": "Poké-Bodies, Rare Candy, Pokémon Tools and δ Pokémon.",
+      "prizes": 1,
+      "first": 0,
+      "coins": [
+        false
+      ],
+      "me": {
+        "deck": [
+          "ex14-64",
+          "ex2-88",
+          "ex14-2",
+          "ex3-83",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105"
+        ]
+      },
+      "rival": {
+        "deck": [
+          "ex2-72",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109"
+        ],
+        "plan": [
+          {
+            "t": "setup_active",
+            "card": "Pikachu"
+          },
+          {
+            "t": "setup_done"
+          },
+          {
+            "t": "energy",
+            "card": "Lightning Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 0
+          },
+          {
+            "t": "energy",
+            "card": "Lightning Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 0
+          }
+        ]
+      },
+      "steps": [
+        {
+          "when": "call",
+          "say": "Hello again. This is our last lesson.|Today, some of the rarest cards I know.|And a Pokémon that shouldn't exist... at least, according to my data."
+        },
+        {
+          "when": "call",
+          "do": {
+            "t": "call"
+          },
+          "done": "not_call",
+          "say": "Choose Heads or Tails."
+        },
+        {
+          "when": "setup",
+          "say": "You go first."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_active",
+            "card": "Squirtle"
+          },
+          "say": "Please make Squirtle your Active Pokémon."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_done"
+          },
+          "say": "Choose OK when you're ready."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fighting Energy",
+            "tg": -1
+          },
+          "say": "Attach a Fighting Energy to Squirtle."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Use Bubblebeam."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Pikachu's attack should have done 20, with Weakness. Squirtle only took 10.|That's Solid Shell, Squirtle's Poké-Body.|A Poké-Power is something you choose to use. A Poké-Body works on its own, all the time, as long as the Pokémon is in play."
+        },
+        {
+          "when": "my_turn",
+          "say": "Normally, Squirtle would evolve into Wartortle first, and then into Blastoise.|Rare Candy lets you skip a step. It evolves a Basic Pokémon straight into its Stage 2.|You can't use it on your first turn, or on a Pokémon you put into play this turn."
+        },
+        {
+          "do": {
+            "t": "trainer",
+            "card": "Rare Candy"
+          },
+          "say": "Play Rare Candy and evolve Squirtle into Blastoise δ."
+        },
+        {
+          "when": "idle",
+          "say": "Look at its type. Fighting and Metal. A Blastoise that isn't Water.|The \"δ\" means Delta Species: Pokémon whose types changed in an unusual way.|They evolve from regular Pokémon, like any other."
+        },
+        {
+          "when": "idle",
+          "say": "Some time ago, someone sent me a file from a place called Holon.|Every Pokémon in it had the wrong types. My first thought was a corrupted file.|I checked it. It wasn't.|Some things can't be deduced from the data you have. You have to go and see them.|I've been meaning to go for months. There's always one more thing to check first."
+        },
+        {
+          "when": "idle",
+          "say": "Blastoise δ also has a Poké-Body: Shield Veil. Your Active Pokémon has no Weakness.|Let's add one more thing. Pokémon Tools are Trainer cards you attach to a Pokémon. A Pokémon can only hold one."
+        },
+        {
+          "do": {
+            "t": "trainer",
+            "card": "Buffer Piece"
+          },
+          "say": "Attach Buffer Piece to Blastoise δ."
+        },
+        {
+          "when": "idle",
+          "say": "Buffer Piece reduces the damage your Pokémon takes by 20, during your opponent's next turn. Then it's discarded."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fighting Energy",
+            "tg": -1
+          },
+          "say": "Attach a Fighting Energy to Blastoise δ."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Use Enraged Linear Attack on Pikachu."
+        },
+        {
+          "when": "idle",
+          "say": "Ten damage for each counter on Blastoise, and Pikachu is weak to Fighting.|Your Pokémon's damage can become your strength."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Scratch would have done 20 to a Pokémon weak to Lightning. Shield Veil removed the Weakness...|...and Buffer Piece took care of the rest. No damage at all.|Its job is done, so it was discarded."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fighting Energy",
+            "tg": -1
+          },
+          "say": "Attach a Fighting Energy to Blastoise δ."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Finish with Enraged Linear Attack."
+        },
+        {
+          "when": "over",
+          "end": true,
+          "say": "A Fighting-type Blastoise. Pikachu never saw it coming.|That's everything I have to teach you.|You learned quickly. I could tell from the first lesson... a simple deduction.|Oh, and one more thing. I've finally decided to go to Holon.|A colleague of mine will take over your lessons while I'm away. He's very... enthusiastic.|Good luck in your duels."
+        }
+      ]
+    },
+    {
+      "id": "fossils",
+      "host": "celio",
+      "name": "Fossils and special Energy",
+      "about": "Mulligans, Fossils, and Special Energy cards.",
+      "prizes": 1,
+      "first": 0,
+      "coins": [
+        false
+      ],
+      "me": {
+        "deck": [
+          "ex1-56",
+          "ex2-90",
+          "ex2-27",
+          "ex1-95",
+          "ex4-88",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105"
+        ]
+      },
+      "rival": {
+        "deck": [
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-53",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109",
+          "ex1-109"
+        ],
+        "plan": [
+          {
+            "t": "setup_active",
+            "card": "Electrike"
+          },
+          {
+            "t": "setup_done"
+          },
+          {
+            "t": "energy",
+            "card": "Lightning Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 0
+          }
+        ]
+      },
+      "steps": [
+        {
+          "when": "call",
+          "say": "Hi there! I'm Celio. I run the PC network on One Island, in the Sevii Islands.|Lanette finally left for Holon, so she asked me to cover for her.|I'm no Lanette... but I'll do my best!|Let's start with the coin flip."
+        },
+        {
+          "when": "call",
+          "do": {
+            "t": "call"
+          },
+          "done": "not_call",
+          "say": "Choose Heads or Tails."
+        },
+        {
+          "when": "mull_shown",
+          "say": "Huh, your opponent's hand has no Basic Pokémon.|That's a mulligan: they show you their hand, shuffle it back, and draw 7 new cards.|For each mulligan, you may draw 1 extra card."
+        },
+        {
+          "when": "mull_draw",
+          "do": {
+            "t": "mull_draw",
+            "n": 1
+          },
+          "say": "Draw the extra card."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_active",
+            "card": "Makuhita"
+          },
+          "say": "Make Makuhita your Active Pokémon."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_done"
+          },
+          "say": "Choose OK when you're ready."
+        },
+        {
+          "when": "my_turn",
+          "say": "See that Claw Fossil? It's a Trainer card, but you play it as if it were a Basic Pokémon.|It has 40 HP, no attacks, and it can't retreat. Special Conditions don't affect it.|If it's Knocked Out, your opponent doesn't take a Prize card.|And you can discard it whenever you like, before you attack."
+        },
+        {
+          "do": {
+            "t": "bench",
+            "card": "Claw Fossil"
+          },
+          "say": "Put Claw Fossil on your Bench."
+        },
+        {
+          "when": "idle",
+          "say": "Now, Special Energy. Basic Energy just gives you Energy, but Special Energy cards do something more.|Rainbow Energy counts as every type... but your Pokémon takes 1 damage counter when you attach it."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Rainbow Energy",
+            "tg": -1
+          },
+          "say": "Attach Rainbow Energy to Makuhita."
+        },
+        {
+          "when": "idle",
+          "say": "Special parts for special jobs. I learned that the hard way.|When I tried to connect my network with Hoenn's, nothing worked.|I needed two gems, a Ruby and a Sapphire, to make the link.|A Trainer brought them to me, and that's how my system and Lanette's got connected.|I still owe that Trainer one."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0
+          },
+          "say": "Use Slap Push."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Fossils evolve like any Basic Pokémon. Claw Fossil evolves into Anorith."
+        },
+        {
+          "do": {
+            "t": "evolve",
+            "card": "Anorith"
+          },
+          "say": "Evolve Claw Fossil into Anorith."
+        },
+        {
+          "when": "idle",
+          "say": "Double Rainbow Energy counts as 2 Energy of every type!|But it only works on Evolved Pokémon that aren't Pokémon-ex. And that Pokémon's attacks do 10 less damage."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Double Rainbow Energy",
+            "tg": 0
+          },
+          "say": "Attach Double Rainbow Energy to Anorith."
+        },
+        {
+          "do": {
+            "t": "retreat"
+          },
+          "say": "Retreat Makuhita."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 1
+          },
+          "say": "Use Pierce."
+        },
+        {
+          "when": "over",
+          "end": true,
+          "say": "30, doubled by Weakness, is 60. Double Rainbow takes 10 off after that: 50!|Oh, and one more thing: Metal Energy reduces the damage done to Metal Pokémon.|Check what every Special Energy says.|Next time, double battles. My favorite!"
+        }
+      ]
+    },
+    {
+      "id": "doubles",
+      "host": "celio",
+      "name": "Double battles",
+      "about": "Two Active Pokémon on each side: attacks, targets, Checkups and replacements.",
+      "prizes": 2,
+      "first": 0,
+      "doubles": true,
+      "coins": [
+        true,
+        false
+      ],
+      "me": {
+        "deck": [
+          "ex1-56",
+          "ex1-67",
+          "ex2-62",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105",
+          "ex1-105"
+        ]
+      },
+      "rival": {
+        "deck": [
+          "ex2-69",
+          "ex1-53",
+          "ex1-79",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107",
+          "ex1-107"
+        ],
+        "plan": [
+          {
+            "t": "setup_active",
+            "card": "Natu"
+          },
+          {
+            "t": "setup_active2",
+            "card": "Electrike"
+          },
+          {
+            "t": "setup_bench",
+            "card": "Zigzagoon"
+          },
+          {
+            "t": "setup_done"
+          },
+          {
+            "t": "energy",
+            "card": "Psychic Energy",
+            "tg": -1
+          },
+          {
+            "t": "attack",
+            "a": 1,
+            "who": 0
+          }
+        ]
+      },
+      "steps": [
+        {
+          "when": "call",
+          "say": "Welcome back! Today's my favorite lesson: double battles.|Each player has two Active Pokémon instead of one. Your Bench is smaller, though: only 4."
+        },
+        {
+          "when": "call",
+          "say": "You know, double battles are a Hoenn thing.|Where I'm from, in Kanto and the Sevii Islands, Trainers always battle one on one.|When I first linked my network to Hoenn's, I saw the battle records and thought it was a bug.|Two Pokémon at once? On both sides?|I checked the data three times... Lanette would have been proud.|Now I can't stop watching them."
+        },
+        {
+          "when": "call",
+          "do": {
+            "t": "call"
+          },
+          "done": "not_call",
+          "say": "Choose Heads or Tails."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_active",
+            "card": "Makuhita"
+          },
+          "say": "Make Makuhita your first Active Pokémon."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_active2",
+            "card": "Ralts"
+          },
+          "say": "Make Ralts your second Active Pokémon."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_bench",
+            "card": "Duskull"
+          },
+          "say": "Put Duskull on your Bench."
+        },
+        {
+          "when": "setup",
+          "do": {
+            "t": "setup_done"
+          },
+          "say": "Choose OK when you're ready."
+        },
+        {
+          "when": "my_turn",
+          "say": "You have two Active Pokémon, but you still get only one attack per turn.|You choose which of your Pokémon attacks, and which of your opponent's Active Pokémon it hits.|The arrows on the table show who's attacking whom.|Electrike is weak to Fighting."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fighting Energy",
+            "tg": -1
+          },
+          "say": "Attach a Fighting Energy to Makuhita."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 0,
+            "who": 0,
+            "at": 1
+          },
+          "say": "Use Slap Push on Electrike."
+        },
+        {
+          "when": "idle",
+          "say": "Twenty damage! Weakness works the same as always."
+        },
+        {
+          "wait": "my_turn"
+        },
+        {
+          "when": "my_turn",
+          "say": "Ouch. \"Each Defending Pokémon\" means both of your Active Pokémon. They both fell Asleep.|Did you see the Checkup? Each Pokémon flipped its own coin.|Makuhita woke up, but Ralts is still Asleep.|Special Conditions affect each Pokémon separately."
+        },
+        {
+          "do": {
+            "t": "energy",
+            "card": "Fighting Energy",
+            "tg": -1
+          },
+          "say": "Attach a Fighting Energy to Makuhita."
+        },
+        {
+          "do": {
+            "t": "attack",
+            "a": 1,
+            "who": 0,
+            "at": 1
+          },
+          "say": "Use Lunge Out on Electrike."
+        },
+        {
+          "when": "prize",
+          "do": {
+            "t": "prize"
+          },
+          "done": "no_prize",
+          "say": "Take your Prize card."
+        },
+        {
+          "when": "replaced",
+          "say": "When an Active Pokémon is Knocked Out, its owner replaces it with one from the Bench."
+        },
+        {
+          "when": "replaced",
+          "end": true,
+          "say": "If there's no Pokémon on the Bench, the other Active Pokémon just fights alone.|And if one of your Active spots is ever empty, you can fill it from your Bench during your turn.|One last thing: you can still retreat only once per turn, even with two Active Pokémon.|That's all for double battles! Thanks for putting up with me instead of Lanette.|I hear she's having a great time in Holon. I'll ask her to send pictures!"
         }
       ]
     }

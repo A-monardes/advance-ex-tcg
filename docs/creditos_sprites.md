@@ -59,6 +59,6 @@ Los Pokémon ★ se ven shiny en la pelea. Esos sprites son de [SpriteCollab](ht
 | Tacocoa | <@234720295292895232> | Flareon, Regice |
 | YoukaiMinori | <@91001329228464128> | Treecko |
 
-## Lanette (guía del tutorial)
+## Lanette y Celio (guías del tutorial)
 
-El sprite de Lanette que acompaña el tutorial (`ui/tutorial/lanette.png`) es un trabajo de fan hecho por **kyledove**. Se usa con crédito; el juego lo muestra también en la pantalla de las lecciones.
+Los sprites de Lanette (`ui/tutorial/lanette.png` y sus poses `lanette_2.png` a `lanette_5.png`) y de Celio (`ui/tutorial/celio.png` y `celio_2.png`) que acompañan el tutorial son trabajos de fan hechos por **kyledove**. Se usa con crédito; el juego lo muestra también en la pantalla de las lecciones.

@@ -30,8 +30,22 @@ func _run() -> void:
 				ok = true
 				break
 			var s: Dictionary = tut.step()
+			if scene.setup_screen == "mull" and not tut.talking() and frame % 6 == 0:
+				_key(scene, KEY_X)          # cerrar la mano del mulligan del rival
 			if not tut.started:
 				continue
+			var g: Game = scene.game
+			if g != null and g.phase == "choice" and g.actor() == scene.human and g.pending_choice_kind() != "prize" \
+					and scene._board_idle() and not tut.talking():
+				var acts: Array = g.legal_actions()
+				if not acts.is_empty():
+					scene._do(acts[0])       # elecciones de las cartas: la primera opción
+				continue
+			if not tut.step().has("do") and frame % 6 == 3:
+				if not scene.info_lines.is_empty() or scene.board_view or scene.pile_view != "":
+					_key(scene, KEY_X)
+				elif scene.show_log:
+					_key(scene, KEY_TAB)
 			if tut.talking():
 				if frame % 4 == 0:
 					_key(scene, KEY_Z)
@@ -42,6 +56,14 @@ func _run() -> void:
 			if p is Dictionary and p.get("t", "") == "call":
 				if scene.intro == "call":
 					scene._opening_call(true)
+			elif p is Dictionary and p.get("t", "") == "look":
+				# pasos de "mirá": se aprieta la tecla que abre esa pantalla
+				if frame % 6 == 0:
+					var keys := {"info": KEY_C, "board": KEY_B, "hand": KEY_M, "discard": KEY_D, "log": KEY_TAB}
+					if not scene.info_lines.is_empty() or scene.board_view or scene.pile_view != "":
+						_key(scene, KEY_X)        # primero se cierra la pantalla anterior
+					else:
+						_key(scene, keys[str(s.get("done", "info"))])
 			elif p is Dictionary and p.get("t", "") == "prize":
 				if scene.anim_cartas._prize_showing() and scene.prize_anim[0].get("choose", false):
 					scene.paneles._pick_prize(0)
@@ -52,8 +74,13 @@ func _run() -> void:
 							break
 						scene._do(a)
 						break
-		print("lección %d (%s): %s" % [li + 1, tut.lessons[li].get("id", ""), "ok" if ok else "TRABADA en el paso %d" % tut.i])
+		var g2: Game = scene.game
+		if OS.get_environment("TUT_LOG") != "":
+			print("\n".join(g2.log_lines))
+		print("lección %d (%s): %s · turno %d, fase %s, PS: %s" % [li + 1, tut.lessons[li].get("id", ""), "ok" if ok else "TRABADA en el paso %d %s" % [tut.i, str(tut.step()).left(90)],
+				g2.turn_number, g2.phase, str([g2.players[0].active.display_name() + " " + str(g2.players[0].active.damage) if g2.players[0].active else "-", g2.players[1].active.display_name() + " " + str(g2.players[1].active.damage) if g2.players[1].active else "-"])])
 		if not ok:
+			print("   screen ", scene.setup_screen, " bonus ", g2.players[0].mull_bonus, " idle ", scene._board_idle(), " intro ", scene.intro, " started ", tut.started, " actor ", g2.actor(), " choices ", str(g2._choices).left(300), " hand ", g2.players[0].hand)
 			fails += 1
 			tut.active = false
 		scene.mode = "title"

@@ -932,7 +932,7 @@ func _rebuild_menu() -> void:
 	if game.pending_choice_kind() == "prize":
 		return            # se elige en el selector de Premios
 	var actions := game.legal_actions()
-	if _tutorial_on():
+	if _tutorial_on() and not tutorial.shows_menu():
 		actions = actions.filter(tutorial.allows)      # solo lo que pide Lanette
 	if game.phase != "main":
 		menu_level = "list"

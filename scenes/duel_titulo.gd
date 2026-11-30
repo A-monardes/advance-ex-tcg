@@ -703,7 +703,7 @@ func _draw_title() -> void:
 		d._text_scroll(Vector2(6, 149), d.title_msg, Color("#f8a090"), 228, "title_msg")
 	elif d.title_view == "tutorial":
 		d._text(Vector2(6, 149), "▲▼ choose · Z start · X back", d.C_LIGHT)
-		d._text(Vector2(d.W - 6 - d._text_w("Lanette by kyledove"), 149), "Lanette by kyledove", Color("#8890a0"))
+		d._text(Vector2(d.W - 6 - d._text_w("Sprites by kyledove"), 149), "Sprites by kyledove", Color("#8890a0"))
 	elif d.title_view == "duel":
 		var hint := "▲▼◀▶ move · Z open · X back"
 		if d.free_popup != "":
@@ -944,16 +944,25 @@ func _draw_tutorial_list() -> void:
 	var o := Rect2(14, 28, d.W - 28, 108)
 	var oi := _pb_box(o, "LESSONS", true)
 	var ls: Array = d.tutorial.lessons
-	for i in ls.size():
-		var y := oi.position.y + 3 + i * 14
+	# Entran 4 renglones: si hay más lecciones, la lista se desplaza con el cursor
+	const ROWS := 4
+	var first := clampi(d.tutorial_row - ROWS + 1, 0, maxi(0, ls.size() - ROWS)) if d.tutorial_row >= ROWS else 0
+	for r in mini(ROWS, ls.size()):
+		var i := first + r
+		var y := oi.position.y + 3 + r * 14
 		var sel: bool = i == d.tutorial_row
 		if sel:
 			_pb_corners(Rect2(o.position.x + 5, y - 1, o.size.x - 10, 11))
 		d._text(Vector2(o.position.x + 10, y), "%d  %s" % [i + 1, str(ls[i].get("name", ""))], Color("#c03028") if sel else d.C_TEXT)
 		if d.tutorial.done.has(str(ls[i].get("id", ""))):
 			d._text(Vector2(o.end.x - 16, y), "✓", Color("#38a048"))
-	# Qué enseña la lección elegida
+	if first > 0:
+		d._text(Vector2(o.end.x - 26, oi.position.y - 9), "▲", d.C_DIM)
+	if first + ROWS < ls.size():
+		d._text(Vector2(o.end.x - 26, oi.position.y + 3 + ROWS * 14 - 5), "▼", d.C_DIM)
+	# Qué enseña la lección elegida (y quién la da)
 	if d.tutorial_row < ls.size():
-		var about := str(ls[d.tutorial_row].get("about", ""))
-		var yy := oi.position.y + 3 + maxi(ls.size(), 4) * 14 + 2
+		var l: Dictionary = ls[d.tutorial_row]
+		var about := "%s: %s" % [str(l.get("host", "lanette")).capitalize(), str(l.get("about", ""))]
+		var yy := oi.position.y + 3 + ROWS * 14 + 2
 		d._text_wrap(Vector2(o.position.x + 10, yy), about, o.size.x - 20, d.C_DIM)

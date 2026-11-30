@@ -404,7 +404,7 @@ static func _build() -> void:
 	_k("This attack does (\\d+) damage and the Defending Pokémon is now " + ST + "\\.",
 		func(m): return [{"k": "set_base", "n": int(m.get_string(1))}, {"k": "status", "conds": [_st(m, 2)], "who": "def"}])
 	_k("This attack does (\\d+) damage to each Defending Pokémon, and each Defending Pokémon is now " + ST + "\\.",
-		func(m): return [{"k": "set_base", "n": int(m.get_string(1))}, {"k": "status", "conds": [_st(m, 2)], "who": "def"}])
+		func(m): return [{"k": "set_base", "n": int(m.get_string(1))}, {"k": "status", "conds": [_st(m, 2)], "who": "def", "each": true}])
 	_k("This attack's damage (?:isn't|is not) affected by ([^.]+)\\.",
 		func(m):
 			var s: String = m.get_string(1)
@@ -469,7 +469,8 @@ static func _build() -> void:
 		func(m): return {"k": "formula", "f": "opp_energy", "n": int(m.get_string(2)), "mode": "plus"})
 	# Condiciones especiales
 	_k("(?:The|Each) Defending Pokémon is now " + ST + "(?: and " + ST + ")?\\.",
-		func(m): return {"k": "status", "conds": [_st(m, 1)] + ([_st(m, 2)] if m.get_string(2) != "" else []), "who": "def"})
+		func(m): return {"k": "status", "conds": [_st(m, 1)] + ([_st(m, 2)] if m.get_string(2) != "" else []), "who": "def",
+				"each": m.get_string(0).begins_with("Each")})
 	_k("The Defending Pokémon is now " + ST + ", and can't retreat until the end of your opponent's next turn\\.",
 		func(m): return [{"k": "status", "conds": [_st(m, 1)], "who": "def"}, {"k": "flag_def", "flag": "cant_retreat"}])
 	_k("Both (?:NAME and the Defending Pokémon|the Defending Pokémon and NAME) are now " + ST + "\\.",
@@ -2417,6 +2418,12 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 			if op["who"] == "self":
 				for c in op["conds"]:
 					g.try_condition(a, c)
+			elif op.get("each", false) and g.is_doubles():
+				# "Each Defending Pokémon": en dobles, los dos Activos del rival
+				for x: PokemonInPlay in opp.actives():
+					if not Abilities.blocks_effects(g, a, x):
+						for c in op["conds"]:
+							g.try_condition(x, c)
 			elif d != null and not blocked:
 				for c in op["conds"]:
 					g.try_condition(d, c)

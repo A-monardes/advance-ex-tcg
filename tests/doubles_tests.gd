@@ -19,6 +19,7 @@ func _init() -> void:
 	test_knockout_and_promote()
 	test_retreat_once()
 	test_checkup_both()
+	test_each_defending_status()
 	test_switch_choice()
 	test_send_out()
 	test_powers_second_active()
@@ -243,6 +244,19 @@ func test_checkup_both() -> void:
 	check(opp.active.damage == d1 + 10 and opp.active2.damage == d2 + 10, "los dos Activos envenenados reciben daño")
 
 
+func test_each_defending_status() -> void:
+	print("\"Each Defending Pokémon is now Asleep\": los dos Activos del rival")
+	var g := board(["ex2-69"], ["ex1-56", "ex1-67"])      # Natu (Soothing Wave) contra dos
+	var me := g.current_player()
+	var opp := g.opponent_player()
+	me.active.energy.append("ex1-107")
+	var atk = g.legal_actions().filter(func(x): return x["t"] == "attack" and x["a"] == 1)
+	check(not atk.is_empty(), "Natu puede usar Soothing Wave")
+	if not atk.is_empty():
+		g.apply(atk[0])
+		check(opp.active.rotation == "asleep" and opp.active2.rotation == "asleep", "los dos quedan dormidos (%s, %s)" % [opp.active.rotation, opp.active2.rotation])
+
+
 func test_switch_choice() -> void:
 	print("Cambiar: el jugador elige cuál de sus Activos")
 	var g := board(["ex1-73", "ex1-27"], ["ex1-13", "ex1-59"])
@@ -350,7 +364,11 @@ func _invariants(g: Game, seed_value: int) -> void:
 			n += m.all_cards().size()
 		if g.stadium != "" and g.stadium_owner == p.index:
 			n += 1
-		if n != 60:
+		if p.flags.has("set_aside"):       # Supreme Command: apartadas hasta el turno siguiente
+			n += p.flags["set_aside"][0].size()
+		# Mientras un efecto espera una elección, las cartas que está mostrando (las de arriba del
+		# mazo, por ejemplo) no están en ninguna zona: se cuentan cuando la elección termina.
+		if n != 60 and g.phase != "choice":
 			check(false, "el jugador %d tiene %d cartas en total (semilla %d)" % [p.index + 1, n, seed_value])
 		if p.bench.size() > 4:
 			check(false, "Banca de más de 4 en dobles (semilla %d)" % seed_value)

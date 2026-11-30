@@ -13,9 +13,10 @@ extends RefCounted
 
 const DATA_PATH := "res://data/tutorial.json"
 const SPRITE_DIR := "res://ui/tutorial/"
-## Poses de Lanette (archivo lanette_<pose>.png; "" es la base). Un paso puede pedir una con
+## Poses de quien enseña (<anfitrión>_<n>.png; "" es la base). Un paso puede pedir una con
 ## "pose" (texto, o una lista con una por cada parte separada por "|"); si no, se alternan solas.
-const POSES_AUTO := ["", "sonrisa"]
+const MAX_POSES := 9          # <anfitrión>.png es la pose base; <anfitrión>_2.png ... _9.png, las demás
+var _poses := {}               # anfitrión -> poses que tiene ("", "2", "3", ...)
 const TYPE_SPEED := 50.0          # letras por segundo
 const BOX_TOP := Rect2(0, 0, 240, 48)
 const BOX_BOTTOM := Rect2(0, 112, 240, 48)
@@ -65,15 +66,83 @@ func start(idx: int) -> void:
 	var mine := _deck(lesson["me"]["deck"])
 	var theirs := _deck(lesson["rival"]["deck"])
 	d.campaign_rival = ""
-	d.doubles_mode = false
 	d._begin_duel(mine, theirs, 1, "Tutorial: %s" % lesson.get("name", ""))
+	if lesson.has("board"):
+		_build_board(lesson["board"])
 	_next()
+
+
+## Lección sin duelo: la mesa ya armada a mitad de partida. Se juega sola la preparación
+## (con el plan de cada lado, terminando cada turno) hasta el turno pedido y después se
+## acomoda lo que diga "board": Energías, daño, Estados, Herramientas, marcas, Estadio...
+func _build_board(b: Dictionary) -> void:
+	var g: Game = d.game
+	var plans := [lesson["me"].get("plan", []).duplicate(true), plan]
+	var ai := SimpleAI.new(1, 1)
+	var guard := 0
+	while guard < 400 and g.phase != "over" and not (g.phase == "main" and g.actor() == d.human and g.turn_number >= int(b.get("turn", 3))):
+		guard += 1
+		var who := g.actor()
+		var a = null
+		var pl: Array = plans[who]
+		while a == null and not pl.is_empty():
+			for la in g.legal_actions():
+				if _match(pl[0], la):
+					a = la
+					break
+			if a == null:
+				break
+			pl.pop_front()
+		if a == null:
+			a = {"t": "end"} if g.phase == "main" else ai.choose(g)
+		g.apply(a)
+	for e: Dictionary in b.get("mons", []):
+		var p: PlayerState = g.players[int(e["p"])]
+		var slot := int(e.get("slot", -1))
+		var m: PokemonInPlay = p.active if slot < 0 else p.bench[slot]
+		if e.has("energy"):
+			m.energy.assign(e["energy"])
+		m.damage = int(e.get("damage", m.damage))
+		m.poison = int(e.get("poison", m.poison))
+		m.burned = bool(e.get("burned", m.burned))
+		m.rotation = str(e.get("rotation", m.rotation))
+		m.tool = str(e.get("tool", m.tool))
+		for f in e.get("flags", {}):
+			m.flags[f] = e["flags"][f]
+	if b.has("stadium"):
+		g.stadium = str(b["stadium"])
+		g.stadium_owner = 0
+	for k in 2:
+		var key := "discard%d" % k
+		if b.has(key):
+			g.players[k].discard.assign(b[key])
+	# que no se repitan las animaciones de lo que pasó solo
+	d.coin_anim = {}
+	d.coins_seen = g.coin_log.size()
+	d.evo_seen = g.evolve_log.size()
+	d.prize_seen = g.prize_log.size()
+	d.ko_seen = g.ko_log.size()
+	d.checkup_seen = g.checkup_log.size()
+	d.notes_seen = g.notes.size()
+	d.deck_seen = g.deck_log.size()
+	for k in ["anim", "energy_anim", "prize_anim", "deck_anim", "trainer_anim", "ko_anim", "evo_anim", "banner", "vs_anim", "move_anim", "check_anim"]:
+		var v = d.get(k)
+		if v is Array or v is Dictionary:
+			v.clear()
+	d.turn_seen = g.turn_number
+	d.intro = ""
+	g.peek_hand = {}
+	g.peek_extra.clear()
+	d.setup_screen = ""
+	d._setup_closed = true
+	d.menu_level = "root"
+	d._rebuild_menu()
 
 
 ## La partida armada: mazo en orden, moneda inicial y monedas de los ataques.
 func prepare(g: Game) -> void:
 	g.fixed_order = true
-	g.forced_first = 0
+	g.forced_first = int(lesson.get("first", 0))      # quién empieza (0: vos)
 	g.forced_coins = lesson.get("coins", []).duplicate()
 	g.prize_pick = [true, false]
 
@@ -83,6 +152,8 @@ func rules() -> RuleSet:
 	r.name = "Tutorial"
 	r.prizes = int(lesson.get("prizes", 6))
 	r.coin_winner_chooses = false
+	if lesson.get("doubles", false):
+		r = RuleSet.make_doubles(r)        # batalla doble (no toca la opción del duelo libre)
 	return r
 
 
@@ -142,15 +213,31 @@ func _start_step() -> void:
 
 
 ## Se corta el texto en renglones que entren y se arma de a 2 renglones por página.
-## "|" fuerza una página nueva.
+## "|" fuerza una página nueva. Cada oración empieza en un renglón nuevo, y una oración de más
+## de un renglón no queda partida entre dos páginas (si empezaría en el segundo renglón, pasa
+## a la página siguiente).
+var _sentence_rx := RegEx.create_from_string("([.!?])\\s+(?=[A-Z\"'(])")
+
 func _paginate(text: String) -> Array:
 	var out: Array = []
 	page_part = []
 	var parts := text.split("|")
 	for n in parts.size():
-		var lines: Array = d._wrap(parts[n].strip_edges(), TEXT_W)
-		for k in range(0, lines.size(), 2):
-			out.append(lines.slice(k, k + 2))
+		var page: Array = []
+		for sentence in _sentence_rx.sub(parts[n].strip_edges(), "$1\n", true).split("\n"):
+			var lines: Array = d._wrap(sentence.strip_edges(), TEXT_W)
+			if page.size() == 1 and lines.size() > 1:
+				out.append(page)
+				page_part.append(n)
+				page = []
+			for line in lines:
+				page.append(line)
+				if page.size() == 2:
+					out.append(page)
+					page_part.append(n)
+					page = []
+		if not page.is_empty():
+			out.append(page)
 			page_part.append(n)
 	return out
 
@@ -173,7 +260,9 @@ func update(delta: float) -> void:
 			_next()
 		return
 	if s.has("do"):
-		if did or (s.has("done") and _cond(str(s["done"]))):
+		# La jugada pide elegir algo (la carta que busca un Entrenador, por ejemplo): el paso
+		# termina cuando ya se eligió
+		if (did and d._board_idle() and not _choosing()) or (s.has("done") and _cond(str(s["done"]))):
 			_next()
 
 
@@ -215,6 +304,11 @@ func _page_text(k: int) -> String:
 # Condiciones
 # ---------------------------------------------------------------------------
 
+func _choosing() -> bool:
+	var g: Game = d.game
+	return g != null and g.phase == "choice" and g.actor() == d.human
+
+
 func _cond(c: String) -> bool:
 	var g: Game = d.game
 	match c:
@@ -226,6 +320,18 @@ func _cond(c: String) -> bool:
 		"no_prize": return g.pending_choice_kind() != "prize"
 		"not_call": return d.intro != "call"
 		"over": return g.phase == "over" and d._board_idle()
+		# el rival ya reemplazó a su Activo (no queda ninguna elección pendiente)
+		"replaced": return g.phase != "choice" and d._board_idle()
+		# mulligan del rival: su mano a la vista, y después robar las cartas extra
+		"mull_shown": return d.setup_screen == "mull"
+		"mull_draw": return g.phase == "setup" and g.actor() == d.human and g.players[d.human].mull_bonus > 0 \
+				and d.setup_screen == "" and d._board_idle()
+		# pasos de "mirá": se cumplen al abrir esa pantalla
+		"info": return not d.info_lines.is_empty()
+		"board": return d.board_view
+		"hand": return d.pile_view == "hand"
+		"discard": return d.pile_view == "discard"
+		"log": return d.show_log
 	return false
 
 
@@ -242,6 +348,11 @@ func _patterns():
 		return []           # mientras habla o espera, no se juega
 	var p = s["do"]
 	return p if p is Array else [p]
+
+
+## En la lección de la mesa el menú se ve entero (para mostrarlo), aunque no se pueda usar.
+func shows_menu() -> bool:
+	return active and lesson.has("board")
 
 
 func allows(a: Dictionary) -> bool:
@@ -283,6 +394,12 @@ func _match(p, a: Dictionary) -> bool:
 					return false
 			"t":
 				if str(a.get("t", "")) != str(p[k]):
+					return false
+			"who", "at":
+				# dobles: cuál de mis Activos (0 el primero, 1 el segundo) y a cuál del rival
+				var ctx = a.get("ctx", [false, false])
+				var pi: int = g.actor() if k == "who" else 1 - g.actor()
+				if int(bool(ctx[pi])) != int(p[k]):
 					return false
 			_:
 				if not a.has(k) or str(a[k]) != str(p[k]):
@@ -351,12 +468,18 @@ func draw_highlight(r: Rect2) -> void:
 # ---------------------------------------------------------------------------
 
 func _visible() -> bool:
-	if d.paused or not d.info_lines.is_empty() or d.anim.get("scene", false):
+	if d.paused or not d.info_lines.is_empty() or d.anim.get("scene", false) \
+			or (not _setup_window() and (d.board_view or d.pile_view != "" or d.show_log)):
 		return false
 	var s := step()
 	if s.has("do"):
 		return true
 	return d._board_idle() or s.has("end")
+
+
+## En la preparación las ventanas de la mano y la mesa conviven con el cuadro de texto.
+func _setup_window() -> bool:
+	return d.game != null and d.game.phase == "setup"
 
 
 ## Dónde va el cuadro: abajo (en lugar del cuadro de texto) cuando solo habla, así se ve
@@ -376,8 +499,9 @@ func draw() -> void:
 		return
 	var s := step()
 	var box := _box()
+	_draw_points()
 	d._frame(box)
-	d._text(Vector2(TEXT_X, box.position.y + 4), "Lanette", NAME_COL)
+	d._text(Vector2(TEXT_X, box.position.y + 4), str(lesson.get("host", "lanette")).capitalize(), NAME_COL)
 	var k := mini(page, pages.size() - 1)
 	var shown := _page_text(k)
 	if not s.has("do"):
@@ -388,11 +512,31 @@ func draw() -> void:
 		y += 11
 	if not s.has("do") and _page_done() and int(t * 2.5) % 2 == 0:
 		d._text(Vector2(TEXT_X + TEXT_W - 4, box.end.y - 14), "▼", d.C_DIM)
-	# Lanette, de cuerpo entero, a la derecha (sale un poco del cuadro)
+	# Quien enseña, de cuerpo entero, a la derecha (sale un poco del cuadro). Si taparía la
+	# zona que se está señalando, no se dibuja.
 	var tex := _pose_tex(_pose(k))
 	if tex != null:
 		var top := box.position.y + 4.0 if box == BOX_TOP else box.end.y - tex.get_height() - 2.0
-		d.draw_texture(tex, Vector2(box.end.x - tex.get_width() - 2, top))
+		var at := Vector2(box.end.x - tex.get_width() - 2, top)
+		var body := Rect2(at, tex.get_size())
+		if not _points().any(func(r: Rect2): return r.grow(2).intersects(body)):
+			d.draw_texture(tex, at)
+
+
+## Las zonas de la mesa que señala el paso ("point": [[x, y, ancho, alto], ...]).
+func _points() -> Array:
+	var out: Array = []
+	for r in step().get("point", []):
+		out.append(Rect2(r[0], r[1], r[2], r[3]))
+	return out
+
+
+## Un marco que titila alrededor de cada zona señalada (antes del cuadro de texto).
+func _draw_points() -> void:
+	var on := int(t * 3.0) % 2 == 0
+	for r: Rect2 in _points():
+		d.draw_rect(r.grow(2), HL_B if on else HL_A, false, 1.0)
+		d.draw_rect(r.grow(1), HL_A if on else HL_B, false, 1.0)
 
 
 ## La pose de la página k del paso actual.
@@ -404,13 +548,29 @@ func _pose(k: int) -> String:
 		if p is Array:
 			return str(p[mini(part, p.size() - 1)]) if not p.is_empty() else ""
 		return str(p)
-	return POSES_AUTO[(i + part) % POSES_AUTO.size()]
+	var ps := _host_poses()
+	return ps[(i + part) % ps.size()]
+
+
+## Las poses que existen para quien enseña (se alternan solas entre diálogos).
+func _host_poses() -> Array:
+	var host := str(lesson.get("host", "lanette"))
+	if not _poses.has(host):
+		var ps := [""]
+		for n in range(2, MAX_POSES + 1):
+			var path := SPRITE_DIR + "%s_%d.png" % [host, n]
+			if ResourceLoader.exists(path) or FileAccess.file_exists(path):
+				ps.append(str(n))
+		_poses[host] = ps
+	return _poses[host]
 
 
 func _pose_tex(pose: String) -> Texture2D:
-	if _texs.has(pose):
-		return _texs[pose]
-	var path := SPRITE_DIR + ("lanette.png" if pose == "" else "lanette_%s.png" % pose)
+	var key := str(lesson.get("host", "lanette")) + "|" + pose
+	if _texs.has(key):
+		return _texs[key]
+	var host := str(lesson.get("host", "lanette"))
+	var path := SPRITE_DIR + (host + ".png" if pose == "" else "%s_%s.png" % [host, pose])
 	var tex: Texture2D = null
 	if ResourceLoader.exists(path):
 		tex = load(path)
@@ -418,5 +578,5 @@ func _pose_tex(pose: String) -> Texture2D:
 		tex = ImageTexture.create_from_image(Image.load_from_file(ProjectSettings.globalize_path(path)))
 	if tex == null and pose != "":
 		tex = _pose_tex("")
-	_texs[pose] = tex
+	_texs[key] = tex
 	return tex
