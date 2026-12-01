@@ -1,0 +1,647 @@
+extends RefCounted
+## Pokédex al estilo del "Viewer" del e-Reader: una entrada por especie con cartas en el juego.
+## Cuatro pantallas sobre un pasillo azul que respira:
+##   list  · la lista de especies (Z abre una)
+##   info  · Pokémon Info: nombre, número, categoría, altura, peso, sprite y una descripción
+##   evo   · Evolution Info: la especie en la caja grande, la etapa anterior y las siguientes
+##   cards · las cartas impresas con su nombre (Z muestra el arte)
+## Se abre desde el menú principal (lista) o con V desde la ficha de una carta (su especie).
+## Datos: data/pokedex.json (tools/armar_pokedex.py) y data/pokedex_textos.json.
+## Imágenes (del usuario, en mundo/propios/pokedex/): marco_info/evo/cards.png, los sprites
+## del e-Reader asp/NNN.png (40x40) y bmi/NNN.png (16x16). Sin sprite: el de PMD.
+
+var d       # la pantalla de duelo (duel.gd)
+
+const DIR := "res://mundo/propios/pokedex/"
+const DATA := "res://data/pokedex.json"
+const TEXTS := "res://data/pokedex_textos.json"
+
+var is_open := false
+var view := "list"
+var from_card := false        # se abrió desde la ficha de una carta: X en Info cierra
+var nums: Array = []          # "001", "002"... (las especies del juego, en orden)
+var dex := {}                 # número -> {name, key, cat, ht, wt, type, from, pmd}
+var texts := {}               # número -> descripción
+var idx := 0                  # especie que se ve (índice en nums)
+var list_top := 0
+var evo_sel := 0              # pariente elegido en Evolution Info
+var card_cur := 0
+var card_top := 0
+var _by_key := {}             # clave de especie -> número
+var _next := {}               # número -> [números que evolucionan de él]
+var _cards := {}              # número -> [ids de cartas]
+var _tex := {}                # ruta -> Texture2D (o null)
+var _opened_at := 0.0
+
+const LIST_ROWS := 5
+
+
+func _init(duel) -> void:
+	d = duel
+
+
+func _load() -> void:
+	if not dex.is_empty():
+		return
+	var j = JSON.parse_string(FileAccess.get_file_as_string(DATA)) if FileAccess.file_exists(DATA) else null
+	if not j is Dictionary:
+		return
+	dex = j
+	var t = JSON.parse_string(FileAccess.get_file_as_string(TEXTS)) if FileAccess.file_exists(TEXTS) else null
+	texts = t if t is Dictionary else {}
+	nums = dex.keys()
+	nums.sort()
+	for n in nums:
+		_by_key[str(dex[n]["key"])] = n
+		var f: String = dex[n]["from"]
+		if f != "":
+			if not _next.has(f):
+				_next[f] = []
+			_next[f].append(n)
+	for id in CardDB.all_ids():
+		if not CardDB.is_pokemon(id):
+			continue
+		var n := species_of(CardDB.card_name(id))
+		if n != "":
+			if not _cards.has(n):
+				_cards[n] = []
+			_cards[n].append(id)
+
+
+## El número de la especie de una carta ("" si no está en la Pokédex). Igual que
+## BattleScene.species(), pero las formas (Castform, Pichu Bros.) son la misma especie.
+func species_of(card_name: String) -> String:
+	_load()
+	var n := card_name
+	for pre in ["Team Aqua's ", "Team Magma's ", "Rocket's ", "Holon's "]:
+		if n.begins_with(pre):
+			n = n.substr(pre.length())
+	n = n.replace("δ", "").replace("  ", " ").strip_edges().trim_suffix(" ★")
+	if n.begins_with("Dark "):
+		n = n.substr(5)
+	n = n.trim_suffix(" ex").trim_suffix(" LV.X")
+	if n.begins_with("Unown ["):
+		n = "Unown"
+	n = n.to_lower().replace("♀", "_f").replace("♂", "_m")
+	for ch in [".", "'", "’", ":"]:
+		n = n.replace(ch, "")
+	n = n.replace(" ", "_").replace("-", "_")
+	while n.contains("__"):
+		n = n.replace("__", "_")
+	n = {"rain_castform": "castform", "snow_cloud_castform": "castform", "sunny_castform": "castform",
+			"pichu_bros": "pichu"}.get(n, n)
+	return _by_key.get(n, "")
+
+
+func has_card(id: String) -> bool:
+	return id != "" and CardDB.is_pokemon(id) and species_of(CardDB.card_name(id)) != ""
+
+
+func open_list() -> void:
+	_load()
+	if nums.is_empty():
+		return
+	is_open = true
+	from_card = false
+	view = "list"
+	_opened_at = Clock.ms() / 1000.0
+	_want(nums[idx])
+
+
+func open_card(id: String) -> void:
+	var n := species_of(CardDB.card_name(id))
+	if n == "":
+		return
+	is_open = true
+	from_card = true
+	_show(nums.find(n))
+	_opened_at = Clock.ms() / 1000.0
+
+
+func close() -> void:
+	is_open = false
+	d.gallery_id = ""
+
+
+func _show(i: int) -> void:
+	idx = clampi(i, 0, nums.size() - 1)
+	view = "info"
+	evo_sel = 0
+	card_cur = 0
+	card_top = 0
+	_want(nums[idx])
+	for r in _relatives(nums[idx]):
+		_want(r)
+
+
+## Web: el sprite de PMD se baja si hace falta (solo para las especies sin sprite del e-Reader).
+func _want(n: String) -> void:
+	if d.pmd_web != null and d.pmd_web.enabled() and _asp(n) == null:
+		d.pmd_web.want(str(dex[n]["pmd"]))
+
+
+# ===========================================================================
+# Teclas
+# ===========================================================================
+
+func input(k: int, accept: bool, back: bool, echo: bool) -> void:
+	if d.gallery_id != "":
+		if (accept or back or k == KEY_C) and not echo:
+			d.gallery_id = ""
+			d.snd.play("back")
+		return
+	match view:
+		"list": _list_keys(k, accept, back, echo)
+		"info": _info_keys(k, accept, back, echo)
+		"evo": _evo_keys(k, accept, back, echo)
+		"cards": _cards_keys(k, accept, back, echo)
+
+
+func _list_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
+	var n := nums.size()
+	match k:
+		KEY_UP: _move_list(-1)
+		KEY_DOWN: _move_list(1)
+		KEY_LEFT: _move_list(-10)
+		KEY_RIGHT: _move_list(10)
+	if accept and not echo:
+		_show(idx)
+		d.snd.play("ok")
+	elif back and not echo:
+		close()
+		d.snd.play("back")
+	list_top = clampi(list_top, maxi(0, idx - LIST_ROWS + 1), mini(idx, maxi(0, n - LIST_ROWS)))
+
+
+func _move_list(step: int) -> void:
+	var n := nums.size()
+	var to := idx + step
+	if absi(step) == 1:
+		to = posmod(to, n)
+	else:
+		to = clampi(to, 0, n - 1)
+	if to != idx:
+		idx = to
+		_want(nums[idx])
+		d.snd.play("move")
+
+
+func _info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
+	match k:
+		KEY_UP, KEY_DOWN:
+			_show(posmod(idx + (1 if k == KEY_DOWN else -1), nums.size()))
+			d.snd.play("move")
+			return
+		KEY_LEFT, KEY_RIGHT:
+			if not echo and not _cards.get(nums[idx], []).is_empty():
+				view = "cards"
+				d.snd.play("ok")
+			return
+	if accept and not echo:
+		if _relatives(nums[idx]).is_empty():
+			d.snd.play("error")
+		else:
+			view = "evo"
+			evo_sel = 0
+			d.snd.play("ok")
+	elif back and not echo:
+		if from_card:
+			close()
+		else:
+			view = "list"
+		d.snd.play("back")
+
+
+func _evo_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
+	var rel := _relatives(nums[idx])
+	if k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] and rel.size() > 1:
+		evo_sel = posmod(evo_sel + (1 if k in [KEY_DOWN, KEY_RIGHT] else -1), rel.size())
+		d.snd.play("move")
+	if accept and not echo and not rel.is_empty():
+		_show(nums.find(rel[evo_sel]))
+		view = "evo"
+		d.snd.play("ok")
+	elif back and not echo:
+		view = "info"
+		d.snd.play("back")
+
+
+func _cards_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
+	var ids: Array = _cards.get(nums[idx], [])
+	match k:
+		KEY_UP: card_cur = posmod(card_cur - 1, ids.size())
+		KEY_DOWN: card_cur = posmod(card_cur + 1, ids.size())
+		KEY_LEFT, KEY_RIGHT:
+			if not echo:
+				view = "info"
+				d.snd.play("back")
+			return
+	if k in [KEY_UP, KEY_DOWN] and ids.size() > 1:
+		d.snd.play("move")
+	card_top = clampi(card_top, maxi(0, card_cur - LIST_ROWS + 1), mini(card_cur, maxi(0, ids.size() - LIST_ROWS)))
+	if accept and not echo and not ids.is_empty():
+		d.fichas._open_gallery(ids[card_cur])
+		d.snd.play("ok")
+	elif back and not echo:
+		view = "info"
+		d.snd.play("back")
+
+
+## La etapa anterior (si está) y después las siguientes.
+func _relatives(n: String) -> Array:
+	var out: Array = []
+	var f: String = dex[n]["from"]
+	if f != "":
+		out.append(f)
+	out.append_array(_next.get(n, []))
+	return out
+
+
+# ===========================================================================
+# Dibujo
+# ===========================================================================
+
+func draw() -> void:
+	if not is_open:
+		return
+	_bg()
+	match view:
+		"list": _draw_list()
+		"info": _draw_info()
+		"evo": _draw_evo()
+		"cards": _draw_cards()
+
+
+func _img(path: String) -> Texture2D:
+	if not _tex.has(path):
+		var tex: Texture2D = null
+		if ImgLoad.exists(path):
+			var im := ImgLoad.load(path)
+			if im != null and not im.is_empty():
+				tex = ImageTexture.create_from_image(im)
+		_tex[path] = tex
+	return _tex[path]
+
+
+func _asp(n: String) -> Texture2D:
+	return _img(DIR + "asp/%s.png" % n)
+
+
+func _bmi(n: String) -> Texture2D:
+	return _img(DIR + "bmi/%s.png" % n)
+
+
+func _frame(name: String) -> void:
+	var tex := _img(DIR + "marco_%s.png" % name)
+	if tex != null:
+		d.draw_texture(tex, Vector2.ZERO)
+	else:          # sin el marco del usuario: un borde dorado simple
+		for i in 3:
+			d.draw_rect(Rect2(i, i, d.W - i * 2, d.H - i * 2), [Color("#806000"), Color("#f8d838"), Color("#c09010")][i], false, 1.0)
+
+
+# --- Fondo: un pasillo en perspectiva cuyas líneas brillan y respiran; la onda sale del
+# fondo del pasillo hacia afuera.
+const VP := Vector2(120, 84)
+const BACK := Rect2(86, 64, 68, 40)
+const BREATH := 3.2          # segundos de cada respiración
+var _lines_cache: Array = []
+
+func _lines() -> Array:
+	if not _lines_cache.is_empty():
+		return _lines_cache
+	var out: Array = []        # [a, b, profundidad 0 (fondo) .. 1 (cerca)]
+	var corners := [Vector2(0, 0), Vector2(240, 0), Vector2(240, 160), Vector2(0, 160)]
+	var bc := [BACK.position, Vector2(BACK.end.x, BACK.position.y), BACK.end, Vector2(BACK.position.x, BACK.end.y)]
+	for i in 4:
+		out.append([bc[i], corners[i], 0.5])
+	for f in [0.16, 0.36, 0.6, 0.88]:       # marcos del pasillo a distintas profundidades
+		var tl: Vector2 = bc[0].lerp(corners[0], f)
+		var br: Vector2 = bc[2].lerp(corners[2], f)
+		out.append([tl, Vector2(br.x, tl.y), f])
+		out.append([Vector2(tl.x, br.y), br, f])
+		out.append([tl, Vector2(tl.x, br.y), f])
+		out.append([Vector2(br.x, tl.y), br, f])
+	for k in [-2, -1, 1, 2]:                 # líneas del piso y el techo
+		var xb: float = BACK.get_center().x + k * BACK.size.x / 6.0
+		for y in [BACK.end.y, BACK.position.y]:
+			var a := Vector2(xb, y)
+			out.append([a, a + (a - VP).normalized() * 120, 0.5])
+	for k in [-1, 1]:                        # y de las paredes
+		var yb: float = BACK.get_center().y + k * BACK.size.y / 4.0
+		for x in [BACK.position.x, BACK.end.x]:
+			var a := Vector2(x, yb)
+			out.append([a, a + (a - VP).normalized() * 160, 0.5])
+	for k in [1, 2]:                         # cuadrícula del fondo
+		var x: float = BACK.position.x + BACK.size.x * k / 3.0
+		out.append([Vector2(x, BACK.position.y), Vector2(x, BACK.end.y), 0.0])
+	out.append([Vector2(BACK.position.x, BACK.get_center().y), Vector2(BACK.end.x, BACK.get_center().y), 0.0])
+	for e in 4:
+		out.append([bc[e], bc[(e + 1) % 4], 0.0])
+	_lines_cache = out
+	return out
+
+
+func _bg() -> void:
+	var t := Clock.ms() / 1000.0
+	for y in d.H:
+		var f := absf(y - VP.y) / 84.0
+		d.draw_rect(Rect2(0, y, d.W, 1), Color("#050c34").lerp(Color("#0c2470"), clampf(f, 0.0, 1.0)))
+	d.draw_rect(BACK, Color("#040a28"))
+	var base := Color("#1c48c8")
+	var glow := Color("#68c8ff")
+	for l in _lines():
+		var depth: float = l[2]
+		var i := 0.5 + 0.5 * sin(t * TAU / BREATH - depth * 3.0)
+		d.draw_line(l[0], l[1], Color(glow, 0.07 + 0.10 * i), 5.0)
+		d.draw_line(l[0], l[1], Color(glow, 0.10 + 0.18 * i), 3.0)
+		d.draw_line(l[0], l[1], base.lerp(glow, i), 1.0)
+	var all_i := 0.5 + 0.5 * sin(t * TAU / BREATH - 1.5)
+	d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0.4, 0.7, 1.0, 0.03 + 0.05 * all_i))
+
+
+# --- Textos
+## Texto con contorno oscuro de 1 px de pantalla (sobre el fondo animado); sc 2 = doble.
+func _outline(pos: Vector2, s: String, color: Color, sc := 1.0) -> void:
+	d.draw_set_transform(d._base_off, 0.0, Vector2(sc, sc))
+	var p := (pos / sc + Vector2(0, d.TEXT_BASE))
+	var o := 1.0 / sc
+	var dark := Color("#040a28")
+	for v: Vector2 in [Vector2(-o, 0), Vector2(o, 0), Vector2(0, -o), Vector2(0, o), Vector2(-o, -o), Vector2(o, -o), Vector2(-o, o), Vector2(o, o)]:
+		d.draw_string(d.font, p + v, s, HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE, dark)
+	d.draw_string(d.font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE, color)
+	d.draw_set_transform(d._base_off)
+
+
+func _key(c: Vector2, k: String) -> void:
+	d.draw_circle(c, 5.5, Color("#1858c8"))
+	d.draw_circle(c, 4.5, Color("#b8e0ff"))
+	d.draw_string(d.font, (c + Vector2(-d._text_w(k) / 2.0 + 0.5, d.TEXT_BASE - 6)).floor(), k,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE, Color("#1848b8"))
+
+
+## Arriba a la derecha: adónde lleva la tecla (Evolution Info. Ⓩ, Pokémon Info. Ⓧ).
+func _label(s: String, k: String) -> void:
+	_outline(Vector2(220 - d._text_w(s), 6), s, Color("#a8d0ff"))
+	_key(Vector2(228, 12), k)
+
+
+func _strip(s: String, x: float = -1) -> void:
+	var px: float = x if x >= 0 else floorf(120 - d._text_w(s) / 2.0)
+	d.draw_string(d.font, Vector2(px, 148 + d.TEXT_BASE), s, HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE, Color("#302000"))
+
+
+# --- Sprites
+## El sprite grande de la especie centrado en c (escala entera); sin el del e-Reader, el de
+## PMD quieto mirando a la pantalla (con su animación de espera).
+func _sprite(c: Vector2, n: String, scale := 1) -> void:
+	var tex := _asp(n)
+	if tex != null:
+		var sz := tex.get_size() * scale
+		d.draw_texture_rect(tex, Rect2((c - sz / 2.0).floor(), sz), false)
+	else:
+		_pmd(c, n, 40.0 * scale)
+
+
+## El ícono chico (16x16); sin él, el sprite grande o el de PMD achicados.
+func _icon(c: Vector2, n: String) -> void:
+	var tex := _bmi(n)
+	if tex != null:
+		d.draw_texture(tex, (c - Vector2(8, 8)).floor())
+	elif _asp(n) != null:
+		d.draw_texture_rect(_asp(n), Rect2((c - Vector2(10, 10)).floor(), Vector2(20, 20)), false)
+	else:
+		_pmd(c, n, 22.0)
+
+
+func _pmd(c: Vector2, n: String, box: float) -> void:
+	var sp: String = dex[n]["pmd"]
+	if sp == "" or not MiniBattle.has_file(sp, "AnimData.xml"):
+		return
+	var an := MiniBattle._anim(sp, "Idle")
+	if an.is_empty() or not an.has(0):
+		return
+	var frame := MiniBattle._idle_frame(sp, Clock.ms() / 1000.0 - _opened_at)
+	var w := float(an["w"])
+	var h := float(an["h"])
+	var src := Rect2(frame * w, int(an[0]["r"]) * h, w, h)
+	# El cuadro entero de PMD es más grande que el Pokémon: se centra el Pokémon (su caja
+	# del primer cuadro) y se achica solo si no entra.
+	var bb: Rect2 = MiniBattle._bbox(an["tex"].get_image(), Rect2i(0, int(an[0]["r"]) * int(h), int(w), int(h))) \
+			if not an.has("_bb0") else an["_bb0"]
+	an["_bb0"] = bb
+	var s := minf(1.0, box / maxf(bb.size.x, bb.size.y))
+	var off := (c - bb.get_center() * s).floor()
+	d.draw_texture_rect_region(an["tex"], Rect2(off, Vector2(w, h) * s), src)
+
+
+# --- Pantallas
+func _draw_info() -> void:
+	var n: String = nums[idx]
+	var e: Dictionary = dex[n]
+	d.draw_rect(Rect2(14, 17, 152, 66), Color(0.0, 0.02, 0.1, 0.5))
+	var tex: Texture2D = d.imagenes._energy_texture(str(e["type"]), 84)
+	if tex != null:
+		d.draw_texture_rect(tex, Rect2(78, 46, 84, 84), false, Color(1, 1, 1, 0.3))
+	_frame("info")
+	d._text_big(Vector2(30, 18), str(e["name"]), Color.WHITE)
+	d._text(Vector2(32, 43), "No. %s" % n, Color.WHITE)
+	d._text_fit(Vector2(32, 55), "%s Pokémon" % e["cat"], Color.WHITE, 128)
+	d._text(Vector2(32, 67), "HT %s  WT %s" % [_height(int(e["ht"])), _weight(int(e["wt"]))], Color.WHITE)
+	_sprite(Vector2(203, 42), n)
+	var lines: Array = d._wrap(str(texts.get(n, "")), 188)
+	for i in mini(2, lines.size()):
+		d._text(Vector2(26, 95 + i * 11), lines[i], Color.WHITE)
+	var nc: int = _cards.get(n, []).size()
+	d._text(Vector2(26, 120), "%d card%s" % [nc, "" if nc == 1 else "s"], Color("#a8c8f8"))
+	if not _relatives(n).is_empty():
+		_label("Evolution Info.", "Z")
+
+
+func _height(dm: int) -> String:
+	var inches := roundi(dm * 3.937)
+	return "%d'%02d\"" % [inches / 12, inches % 12]
+
+
+func _weight(hg: int) -> String:
+	return "%.1f lb" % (hg * 0.22046)
+
+
+const BOX := Vector2(46, 46)
+const C_PRE := Color("#58f040")
+const C_BOX := Color("#40e8f8")
+const C_NEXT := Color("#f84820")
+
+func _draw_evo() -> void:
+	var n: String = nums[idx]
+	_frame("evo")
+	_outline(Vector2(30, 18), str(dex[n]["name"]), Color.WHITE, 2.0)
+	_label("Pokémon Info.", "X")
+	var f: String = dex[n]["from"]
+	var nexts: Array = _next.get(n, [])
+	var bx := 120.0
+	if f == "" and nexts.size() in [1, 2]:
+		bx = 94.0
+	elif nexts.is_empty():
+		bx = 146.0
+	var bc := Vector2(bx, 78)
+	var r := Rect2(bc - BOX / 2.0, BOX)
+	d.draw_rect(r.grow(1), Color("#0a2a60"))
+	d.draw_rect(r, Color.BLACK)
+	d.draw_rect(r, C_BOX, false, 1.0)
+	d.draw_rect(r.grow(-2), Color("#1880c0"), false, 1.0)
+	_sprite(bc, n)
+	var nm := str(dex[n]["name"])
+	d._text(Vector2(bx - d._text_w(nm) / 2.0, r.end.y + 2), nm, Color.WHITE)
+	var sel_n: String = _relatives(n)[evo_sel] if not _relatives(n).is_empty() else ""
+	if f != "":
+		var pc := Vector2(bx - 66, 84)
+		var a := pc + Vector2(14, 0)
+		var b := Vector2(r.position.x - 1, 82)
+		var mx := (a.x + b.x) / 2.0
+		_wire([a, Vector2(mx, a.y), Vector2(mx, b.y), b], C_PRE, C_BOX, false)
+		_small(pc, f, f == sel_n)
+	var spots: Array = []
+	match nexts.size():
+		0: pass
+		1: spots = [Vector2(bx + 70, 72)]
+		2: spots = [Vector2(bx + 72, 58), Vector2(bx + 72, 100)]
+		_: spots = [Vector2(bx - 58, 50), Vector2(bx + 52, 50), Vector2(bx + 76, 82), Vector2(bx - 58, 114),
+				Vector2(bx + 76, 114), Vector2(bx - 76, 82), Vector2(bx, 128), Vector2(bx + 30, 128)]
+	for i in mini(nexts.size(), spots.size()):
+		var t2: Vector2 = spots[i]
+		var sg := signf(t2.x - bx) if t2.x != bx else 1.0
+		var end := Vector2(t2.x - sg * 14, t2.y)
+		var pts: Array
+		if absf(t2.y - bc.y) < 8:
+			pts = [Vector2(bx + sg * (BOX.x / 2 + 1), t2.y), end]
+		elif nexts.size() <= 2:
+			var a := Vector2(bx + sg * (BOX.x / 2 + 1), bc.y + signf(t2.y - bc.y) * 6)
+			var k := a.x + sg * 10
+			pts = [a, Vector2(k, a.y), Vector2(k, t2.y), end]
+		else:
+			var up := signf(t2.y - bc.y)
+			var a := Vector2(bx + sg * 12, bc.y + up * (BOX.y / 2 + 1))
+			if absf(t2.x - bx) > 70 or up > 0:
+				a = Vector2(bx + sg * (BOX.x / 2 + 1), bc.y + up * 12)
+				var k := a.x + sg * 8
+				pts = [a, Vector2(k, a.y), Vector2(k, t2.y), end]
+			else:
+				pts = [a, Vector2(a.x, t2.y), end]
+		_wire(pts, C_BOX, C_NEXT, true)
+		_small(t2, nexts[i], nexts[i] == sel_n)
+
+
+## Un pariente: el ícono y el nombre; el elegido, con un recuadro que titila.
+func _small(c: Vector2, n: String, sel: bool) -> void:
+	if sel and int(Clock.ms() / 300) % 2 == 0:
+		d.draw_rect(Rect2(c - Vector2(11, 11), Vector2(22, 22)), Color("#f8e070"), false, 1.0)
+	_icon(c, n)
+	var nm := str(dex[n]["name"])
+	d._text(Vector2(floor(c.x - d._text_w(nm) / 2.0), c.y + 10), nm, Color("#f8e070") if sel else Color.WHITE)
+
+
+## Cable doble en ángulo recto, con degradé a lo largo del recorrido (y el enchufe al final).
+func _wire(pts: Array, c0: Color, c1: Color, plug: bool) -> void:
+	var total := 0.0
+	for i in pts.size() - 1:
+		total += (pts[i + 1] - pts[i]).length()
+	var run := 0.0
+	for i in pts.size() - 1:
+		var a: Vector2 = pts[i]
+		var b: Vector2 = pts[i + 1]
+		var n := int((b - a).length())
+		var dir := (b - a).normalized()
+		var side := Vector2(-dir.y, dir.x)
+		for k in n + 1:
+			var c := c0.lerp(c1, (run + k) / maxf(1.0, total))
+			var q := a + dir * k
+			d.draw_rect(Rect2(q.floor(), Vector2.ONE), c)
+			d.draw_rect(Rect2((q + side * 2).floor(), Vector2.ONE), c.darkened(0.25))
+		run += n
+	if plug:
+		var e: Vector2 = pts[-1]
+		var d2: Vector2 = (pts[-1] - pts[-2]).normalized()
+		var sd := Vector2(-d2.y, d2.x)
+		for k in range(-2, 5):
+			d.draw_rect(Rect2((e + sd * k).floor(), Vector2.ONE), c1)
+		d.draw_rect(Rect2((e + sd * -2 - d2).floor(), Vector2.ONE), c1)
+		d.draw_rect(Rect2((e + sd * 4 - d2).floor(), Vector2.ONE), c1)
+
+
+func _draw_cards() -> void:
+	var n: String = nums[idx]
+	var ids: Array = _cards.get(n, [])
+	_frame("cards")
+	_outline(Vector2(30, 18), str(dex[n]["name"]), Color.WHITE, 2.0)
+	_label("Pokémon Info.", "X")
+	for r in mini(LIST_ROWS, ids.size() - card_top):
+		var i := card_top + r
+		var y := 40 + r * 19
+		d.draw_rect(Rect2(14, y, 150, 17), Color(0, 0, 0, 0.75))
+		if i == card_cur:
+			d.draw_rect(Rect2(14, y, 150, 17), C_BOX, false, 1.0)
+		var tex: Texture2D = d.imagenes._card_texture(ids[i], 16)
+		if tex != null:
+			d.draw_texture_rect(tex, Rect2(16, y + 1, 15, 15), false)
+		# El nombre y, en gris, la expansión (hay muchas cartas con el mismo nombre)
+		var nm := CardDB.card_name(ids[i])
+		d._text_fit(Vector2(35, y + 3), nm, Color.WHITE if i == card_cur else Color("#c8d8f8"), 126)
+		var room: float = 126 - d._text_w(nm) - 5
+		if room > 14:
+			d._text_fit(Vector2(35 + d._text_w(nm) + 5, y + 3), _set_name(ids[i]), Color("#7890c0"), room)
+	if card_top > 0:
+		_outline(Vector2(156, 31), "▲", Color.WHITE)
+	if card_top + LIST_ROWS < ids.size():
+		_outline(Vector2(156, 134), "▼", Color.WHITE)
+	if ids.is_empty():
+		return
+	var id: String = ids[card_cur]
+	d.draw_rect(Rect2(170, 40, 58, 93), Color(0, 0, 0, 0.75))
+	var big: Texture2D = d.imagenes._card_texture(id, 48)
+	if big != null:
+		d.draw_texture_rect(big, Rect2(175, 44, 48, 48), false)
+	var lines: Array = d._wrap(_set_name(id), 52)
+	for i in mini(2, lines.size()):
+		d._text_fit(Vector2(174, 95 + i * 10), lines[i], Color("#a8c8f8"), 52)
+	d._text(Vector2(174, 119), "No. %s" % id.get_slice("-", 1), Color.WHITE)
+	_strip("◀ Pokémon", 8)
+	_strip("cards")
+	var cnt := "%d/%d" % [card_cur + 1, ids.size()]
+	_strip(cnt, 232 - d._text_w(cnt))
+
+
+func _set_name(id: String) -> String:
+	return str(CardDB.get_card(id).get("set", ""))
+
+
+func _draw_list() -> void:
+	_frame("cards")
+	_outline(Vector2(30, 18), "Pokédex", Color.WHITE, 2.0)
+	_label("Close", "X")
+	for r in mini(LIST_ROWS, nums.size() - list_top):
+		var i := list_top + r
+		var n: String = nums[i]
+		var y := 40 + r * 19
+		d.draw_rect(Rect2(14, y, 150, 17), Color(0, 0, 0, 0.75))
+		if i == idx:
+			d.draw_rect(Rect2(14, y, 150, 17), C_BOX, false, 1.0)
+		_icon(Vector2(24, y + 8), n)
+		d._text(Vector2(35, y + 3), n, Color("#a8c8f8"))
+		d._text_fit(Vector2(55, y + 3), str(dex[n]["name"]), Color.WHITE if i == idx else Color("#c8d8f8"), 106)
+	if list_top > 0:
+		_outline(Vector2(156, 31), "▲", Color.WHITE)
+	if list_top + LIST_ROWS < nums.size():
+		_outline(Vector2(156, 134), "▼", Color.WHITE)
+	# A la derecha: el elegido grande, su tipo y cuántas cartas tiene
+	var sel: String = nums[idx]
+	d.draw_rect(Rect2(170, 40, 58, 93), Color(0, 0, 0, 0.75))
+	_sprite(Vector2(199, 70), sel)
+	d.imagenes._draw_energy_icon(Vector2(178, 104), 10, str(dex[sel]["type"]))
+	var nc: int = _cards.get(sel, []).size()
+	d._text(Vector2(186, 99), "%d" % nc, Color.WHITE)
+	d._text(Vector2(174, 112), "Z: info", Color("#f8e070"))
+	_strip("◀▶ ×10", 8)
+	_strip("Pokédex")
+	var cnt := "%d/%d" % [idx + 1, nums.size()]
+	_strip(cnt, 232 - d._text_w(cnt))

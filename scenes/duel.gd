@@ -128,6 +128,7 @@ var titulo = DuelTituloScript.new(self)     # Pantalla de título, menú princip
 const DuelPanelesScript := preload("res://scenes/duel_paneles.gd")
 var paneles = DuelPanelesScript.new(self)     # Paneles del duelo: cuadro de texto y menús, registro, mano, recorrer la mesa, Premios, pausa y resultados
 const DuelFichasScript := preload("res://scenes/duel_fichas.gd")
+var pokedex = preload("res://scenes/pokedex.gd").new(self)     # Pokédex (menú principal y V en la ficha de un Pokémon)
 var fichas = DuelFichasScript.new(self)     # Fichas de cartas (C): ficha completa, vista partida de los Activos, arte en grande y galería
 const DuelImagenesScript := preload("res://scenes/duel_imagenes.gd")
 var imagenes = DuelImagenesScript.new(self)     # Imágenes de cartas: arte, recortes, holo y reverse holo, dorso, emblemas e íconos de Energía
@@ -152,8 +153,8 @@ var over_sound_done := false
 var editor                   # editor de mazos (scenes/deck_editor.gd)
 var title_msg := ""
 var title_row := 0           # fila elegida en el menú principal (ver _draw_title)
-const TITLE_ITEMS := ["Campaign", "Tutorial", "Options", "Edit decks", "Free duel", "Online duel"]
-const TITLE_ROWS := 6
+const TITLE_ITEMS := ["Campaign", "Tutorial", "Options", "Edit decks", "Pokédex", "Free duel", "Online duel"]
+const TITLE_ROWS := 7
 var free_cell := 5           # casilla elegida en el duelo libre (title_view "duel"; ver FREE_MOVES)
 var free_popup := ""         # ventana abierta en el duelo libre: deck_me, deck_opp, diff, battle
 var popup_cursor := 0
@@ -1040,6 +1041,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var accept := k in [KEY_Z, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
 	var back := k in [KEY_X, KEY_ESCAPE, KEY_BACKSPACE]
+	if pokedex.is_open:
+		pokedex.input(k, accept, back, event.echo)
+		return
 	if mode == "duel" and not rival_intro.is_empty():
 		if (accept or back) and not event.echo and rival_intro["t"] > 0.3:
 			rival_intro["t"] = maxf(rival_intro["t"], RIVAL_INTRO_TIME - 0.25)    # Z la apura
@@ -1329,6 +1333,7 @@ func _draw() -> void:
 	if mode == "duel" and _tutorial_on():
 		tutorial.draw()
 	_draw_trans()
+	pokedex.draw()
 	if gallery_id != "":
 		fichas._draw_gallery()
 

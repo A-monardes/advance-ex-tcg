@@ -17,6 +17,10 @@ const SPRITE_DIR := "res://ui/tutorial/"
 ## "pose" (texto, o una lista con una por cada parte separada por "|"); si no, se alternan solas.
 const MAX_POSES := 9          # <anfitrión>.png es la pose base; <anfitrión>_2.png ... _9.png, las demás
 var _poses := {}               # anfitrión -> poses que tiene ("", "2", "3", ...)
+## Poses que no entran en la alternancia automática: solo aparecen si un paso las pide
+## (la cara de preocupación de Lanette no va en cualquier diálogo). En una lista de
+## "pose", "*" deja esa parte con la alternancia automática.
+const MANUAL_POSES := {"lanette": ["3"]}
 const TYPE_SPEED := 50.0          # letras por segundo
 const BOX_TOP := Rect2(0, 0, 240, 48)
 const BOX_BOTTOM := Rect2(0, 112, 240, 48)
@@ -546,8 +550,9 @@ func _pose(k: int) -> String:
 	if s.has("pose"):
 		var p = s["pose"]
 		if p is Array:
-			return str(p[mini(part, p.size() - 1)]) if not p.is_empty() else ""
-		return str(p)
+			p = str(p[mini(part, p.size() - 1)]) if not p.is_empty() else ""
+		if str(p) != "*":
+			return str(p)
 	var ps := _host_poses()
 	return ps[(i + part) % ps.size()]
 
@@ -559,7 +564,8 @@ func _host_poses() -> Array:
 		var ps := [""]
 		for n in range(2, MAX_POSES + 1):
 			var path := SPRITE_DIR + "%s_%d.png" % [host, n]
-			if ResourceLoader.exists(path) or FileAccess.file_exists(path):
+			if (ResourceLoader.exists(path) or FileAccess.file_exists(path)) \
+					and not str(n) in MANUAL_POSES.get(host, []):
 				ps.append(str(n))
 		_poses[host] = ps
 	return _poses[host]

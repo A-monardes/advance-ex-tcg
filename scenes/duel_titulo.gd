@@ -80,6 +80,9 @@ func _title_input(k: int, accept: bool) -> void:
 			d._go(func():
 				d.mode = "editor"
 				d.editor.open())
+		"Pokédex":
+			d.snd.play("ok")
+			d.pokedex.open_list()
 		"Free duel":
 			d.snd.play("ok")
 			d.title_view = "duel"
@@ -666,7 +669,7 @@ func _draw_title() -> void:
 		d.online.draw()
 	else:
 		# Menú principal: caja de Pinball con su pestaña y la flechita amarilla
-		var panel := Rect2(62, 50, 116, 90)
+		var panel := Rect2(62, 48, 116, 102)
 		d.draw_rect(panel.grow(2), Color(0, 0, 0, 0.25))
 		var inner := _pb_box(panel, "MENU", true)
 		for i in d.TITLE_ROWS:
@@ -955,7 +958,7 @@ func _draw_tutorial_list() -> void:
 			_pb_corners(Rect2(o.position.x + 5, y - 1, o.size.x - 10, 11))
 		d._text(Vector2(o.position.x + 10, y), "%d  %s" % [i + 1, str(ls[i].get("name", ""))], Color("#c03028") if sel else d.C_TEXT)
 		if d.tutorial.done.has(str(ls[i].get("id", ""))):
-			d._text(Vector2(o.end.x - 16, y), "✓", Color("#38a048"))
+			_draw_done_check(Vector2(o.end.x - 17, y + 1))
 	if first > 0:
 		d._text(Vector2(o.end.x - 26, oi.position.y - 9), "▲", d.C_DIM)
 	if first + ROWS < ls.size():
@@ -966,3 +969,13 @@ func _draw_tutorial_list() -> void:
 		var about := "%s: %s" % [str(l.get("host", "lanette")).capitalize(), str(l.get("about", ""))]
 		var yy := oi.position.y + 3 + ROWS * 14 + 2
 		d._text_wrap(Vector2(o.position.x + 10, yy), about, o.size.x - 20, d.C_DIM)
+
+
+## Tilde verde de lección terminada, dibujada (la fuente no tiene ✓).
+func _draw_done_check(p: Vector2) -> void:
+	var c := Color("#38a048")
+	for o in [Vector2(0, 1), Vector2(1, 0)]:
+		d.draw_line(p + Vector2(1, 4) + o, p + Vector2(3, 6) + o, d.C_INK, 2.0)
+		d.draw_line(p + Vector2(3, 6) + o, p + Vector2(8, 1) + o, d.C_INK, 2.0)
+	d.draw_line(p + Vector2(1, 4), p + Vector2(3, 6), c, 2.0)
+	d.draw_line(p + Vector2(3, 6), p + Vector2(8, 1), c, 2.0)

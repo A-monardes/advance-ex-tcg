@@ -318,7 +318,8 @@ func _draw_list_menu() -> void:
 # derecha, el ataque elegido como una tarjeta del color de su tipo (costo, nombre, daño y texto).
 # ===========================================================================
 const ATK_LIST_W := 78.0
-const ATK_PAGE_MS := 2600       # cada cuánto pasan los renglones de un texto largo
+const ATK_SCROLL_SPEED := 7.0   # px por segundo que sube un texto largo
+const ATK_SCROLL_HOLD := 2.2    # segundos quieto al principio y al final del texto
 
 func _draw_attack_menu() -> void:
 	var box := Rect2(0, d.BOX_Y, d.W, d.H - d.BOX_Y)
@@ -381,12 +382,28 @@ func _draw_attack_menu() -> void:
 	d.draw_rect(r, d.C_INK)
 	d.draw_rect(r.grow(-1), tc.darkened(0.3))
 	var inner := r.grow(-2)
-	for y in int(inner.size.y):
-		var f := absf((y + 0.5) / inner.size.y - 0.6) * 2.0
-		var col: Color = Color.WHITE.lerp(tc.lightened(0.2), clampf(0.2 + f * 0.9, 0.0, 1.0))
-		if y % 2 == 1:
-			col = col.darkened(0.035)
-		d.draw_rect(Rect2(inner.position.x, inner.position.y + y, inner.size.x, 1), col)
+	_atk_card_bg(inner, tc, 0, int(inner.size.y))
+	# El texto: ventana de 2 renglones; si es más largo, sube despacio (y vuelve a empezar)
+	var ty0 := inner.position.y + 2
+	var lines: Array = d._wrap(str(atk.get("text", "")), inner.size.x - 7)
+	var top := ty0 + 13
+	var off := _atk_scroll_offset(lines.size())
+	var seq: Array = lines
+	if lines.size() > 2:
+		seq = lines + [""] + lines
+	for i in seq.size():
+		var ly: float = top + i * 12 - off
+		if ly > top - 12 and ly < top + 24:
+			d._text(Vector2(inner.position.x + 3, floor(ly)), seq[i], d.C_TEXT)
+	if lines.size() > 2:
+		# Lo que se sale de la ventana se tapa: arriba con el fondo de la tarjeta (debajo
+		# del nombre) y abajo con el marco, para que el texto entre justo por el borde.
+		_atk_card_bg(inner, tc, 0, int(top - inner.position.y) - 1)
+		var below := Rect2(r.position.x, inner.end.y, r.size.x, d.H - inner.end.y + 16)
+		d.draw_rect(below, d.C_INK)
+		d.draw_rect(Rect2(r.position.x + 1, inner.end.y, r.size.x - 2, r.end.y - 1 - inner.end.y), tc.darkened(0.3))
+		d.draw_rect(Rect2(r.position.x, r.end.y, r.size.x, box.end.y - 2 - r.end.y), d.C_YELLOW)
+		d.draw_rect(Rect2(r.position.x, box.end.y - 2, r.size.x, 1), d.C_YELLOW_D)
 	var x := inner.position.x + 3
 	var ty := inner.position.y + 2
 	for t in atk.get("cost", []):
@@ -410,14 +427,39 @@ func _draw_attack_menu() -> void:
 		d.imagenes._draw_tiny(Vector2(tr.position.x + 2, tr.position.y + 2), tag, Color.WHITE)
 		plate_x = tr.position.x
 	d._text_fit(Vector2(x + 2, ty), str(atk.get("name", "")), d.C_TEXT, plate_x - x - 5)
-	# El texto: 2 renglones; si es más largo, pasan solos
-	var lines: Array = d._wrap(str(atk.get("text", "")), inner.size.x - 7)
-	var start := 0
-	if lines.size() > 2:
-		var pages := int(ceil(lines.size() / 2.0))
-		start = (int(Clock.ms() / ATK_PAGE_MS) % pages) * 2
-	for i in range(start, mini(start + 2, lines.size())):
-		d._text(Vector2(inner.position.x + 3, ty + 13 + (i - start) * 12), lines[i], d.C_TEXT)
+
+
+## El fondo de la tarjeta del ataque (degradé del color del tipo), filas y0..y1 del interior.
+func _atk_card_bg(inner: Rect2, tc: Color, y0: int, y1: int) -> void:
+	for y in range(maxi(0, y0), mini(int(inner.size.y), y1)):
+		var f := absf((y + 0.5) / inner.size.y - 0.6) * 2.0
+		var col: Color = Color.WHITE.lerp(tc.lightened(0.2), clampf(0.2 + f * 0.9, 0.0, 1.0))
+		if y % 2 == 1:
+			col = col.darkened(0.035)
+		d.draw_rect(Rect2(inner.position.x, inner.position.y + y, inner.size.x, 1), col)
+
+
+## Cuánto subió el texto largo del ataque: quieto al principio, sube hasta que se ve el
+## último renglón, quieto otra vez y sigue subiendo hasta que el principio vuelve a entrar
+## por abajo (el texto está repetido después de un renglón vacío, así no salta).
+func _atk_scroll_offset(n: int) -> float:
+	if n <= 2:
+		return 0.0
+	var line := 12.0
+	var a := (n - 2) * line                 # hasta ver el último renglón
+	var b := 3 * line                        # de ahí hasta volver al principio
+	var cycle := ATK_SCROLL_HOLD * 2 + (a + b) / ATK_SCROLL_SPEED
+	var t := fmod(Clock.ms() / 1000.0, cycle)
+	if t < ATK_SCROLL_HOLD:
+		return 0.0
+	t -= ATK_SCROLL_HOLD
+	if t < a / ATK_SCROLL_SPEED:
+		return t * ATK_SCROLL_SPEED
+	t -= a / ATK_SCROLL_SPEED
+	if t < ATK_SCROLL_HOLD:
+		return a
+	t -= ATK_SCROLL_HOLD
+	return a + t * ATK_SCROLL_SPEED
 
 
 ## Qué cambia el daño de este ataque: "NO X2" (algo le saca la Debilidad al rival), "BODY" (un

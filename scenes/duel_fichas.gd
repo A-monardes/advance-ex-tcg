@@ -171,6 +171,8 @@ func _draw_info() -> void:
 		hint.append("▲▼ read")      # con rótulo abajo no entra: la flechita ▼/▲ ya lo indica
 	if _info_img() != "":
 		hint.append("C art")
+	if d.pokedex.has_card(_info_img()):
+		hint.append("V dex")
 	if not d.info_stack.is_empty():
 		hint.append("Z back")
 	elif not _info_attached().is_empty():
@@ -681,6 +683,10 @@ func _info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 		if (accept or back or k == KEY_C) and not echo:
 			_close_gallery()
 			d.snd.play("back")
+		return
+	if k == KEY_V and not echo and d.pokedex.has_card(_info_img()):
+		d.pokedex.open_card(_info_img())
+		d.snd.play("ok")
 		return
 	if k == KEY_C and not echo and _info_img() != "":
 		_open_gallery(_info_img())

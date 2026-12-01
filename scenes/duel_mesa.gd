@@ -415,6 +415,7 @@ func _draw_big_card(r: Rect2, m: PokemonInPlay) -> void:
 		d.draw_rect(er, d.C_INK)
 		d._text(er.position + Vector2(1, -2), "ex", d.C_LIGHT)
 	_draw_body_pop_portrait(q, m)
+	_draw_damage_coin(q.position + Vector2(1, 1), m)
 	_draw_markers(m, q.position + Vector2(-5, -5))
 
 
@@ -759,6 +760,30 @@ func _draw_bench_cards(p: PlayerState) -> void:
 		if not _face_down(p.bench[i]):
 			d.anim_ataques._draw_bench_status(p, i, r)
 			_draw_markers(p.bench[i], Vector2(r.get_center().x - 8, r.position.y - 9).floor())
+
+
+# ===========================================================================
+# Contadores de daño: una ficha amarilla con el daño total (como en el juego de cartas),
+# en la esquina de arriba a la izquierda del arte del Activo. Si tiene marcas (Imprison,
+# Shock-wave), la ficha va a la derecha de ellas.
+# ===========================================================================
+func _draw_damage_coin(at: Vector2, m: PokemonInPlay) -> void:
+	if m == null or _face_down(m):
+		return
+	var dmg := int(maxf(0.0, m.max_hp() - d.anim_pokemon._shown_hp(m)) / 10.0) * 10
+	if dmg <= 0:
+		return
+	var marks := MARKERS.filter(func(k): return m.flags.get(k, false)).size()
+	var txt := str(dmg)
+	var rad := 6.0 if txt.length() <= 2 else 7.5
+	var c := at.floor() + Vector2(rad + 1 + marks * 11, rad + 1) + Vector2(0.5, 0.5)
+	d.draw_circle(c + Vector2(0, 1), rad + 1, Color(0, 0, 0, 0.45))
+	d.draw_circle(c, rad + 1, Color("#5a3800"))
+	d.draw_circle(c, rad, Color("#f8c820"))
+	d.draw_circle(c + Vector2(-1, -1), rad - 1.5, Color("#f8e070"))
+	d.draw_circle(c + Vector2(0.5, 0.5), rad - 2.2, Color("#f0c018"))
+	var w := txt.length() * 4 - 1
+	d.imagenes._draw_tiny((c - Vector2(w / 2.0, 2.5)).floor(), txt, Color("#5a3000"))
 
 
 # ===========================================================================
@@ -1162,6 +1187,7 @@ func _draw_doubles_board(opp: PlayerState, me: PlayerState) -> void:
 			var ir = _dbl_info_rect(pl.index, i)
 			_draw_compact_info(Rect2(ir.position + d.anim_pokemon._hp_shake(m), ir.size), m, mine)
 			_draw_compact_card(Rect2(cr.position + off, cr.size), m)
+			_draw_damage_coin((cr.position + off + Vector2(2, 2)).floor(), m)
 			_draw_markers(m, (cr.position + off + Vector2(-5, -5)).floor())
 			d.anim_ataques._draw_status_fx(pl, m, Rect2(cr.position + off + Vector2(2, 2), Vector2(22, 22)))
 		d.anim_ataques._draw_hit_flash(pl)

@@ -1,0 +1,4412 @@
+{
+ "001": {
+  "name": "Bulbasaur",
+  "key": "bulbasaur",
+  "cat": "Seed",
+  "ht": 7,
+  "wt": 69,
+  "type": "Grass",
+  "from": "",
+  "pmd": "bulbasaur"
+ },
+ "002": {
+  "name": "Ivysaur",
+  "key": "ivysaur",
+  "cat": "Seed",
+  "ht": 10,
+  "wt": 130,
+  "type": "Grass",
+  "from": "001",
+  "pmd": "ivysaur"
+ },
+ "003": {
+  "name": "Venusaur",
+  "key": "venusaur",
+  "cat": "Seed",
+  "ht": 20,
+  "wt": 1000,
+  "type": "Grass",
+  "from": "002",
+  "pmd": "venusaur"
+ },
+ "004": {
+  "name": "Charmander",
+  "key": "charmander",
+  "cat": "Lizard",
+  "ht": 6,
+  "wt": 85,
+  "type": "Fire",
+  "from": "",
+  "pmd": "charmander"
+ },
+ "005": {
+  "name": "Charmeleon",
+  "key": "charmeleon",
+  "cat": "Flame",
+  "ht": 11,
+  "wt": 190,
+  "type": "Fire",
+  "from": "004",
+  "pmd": "charmeleon"
+ },
+ "006": {
+  "name": "Charizard",
+  "key": "charizard",
+  "cat": "Flame",
+  "ht": 17,
+  "wt": 905,
+  "type": "Fire",
+  "from": "005",
+  "pmd": "charizard"
+ },
+ "007": {
+  "name": "Squirtle",
+  "key": "squirtle",
+  "cat": "Tiny Turtle",
+  "ht": 5,
+  "wt": 90,
+  "type": "Water",
+  "from": "",
+  "pmd": "squirtle"
+ },
+ "008": {
+  "name": "Wartortle",
+  "key": "wartortle",
+  "cat": "Turtle",
+  "ht": 10,
+  "wt": 225,
+  "type": "Water",
+  "from": "007",
+  "pmd": "wartortle"
+ },
+ "009": {
+  "name": "Blastoise",
+  "key": "blastoise",
+  "cat": "Shellfish",
+  "ht": 16,
+  "wt": 855,
+  "type": "Water",
+  "from": "008",
+  "pmd": "blastoise"
+ },
+ "010": {
+  "name": "Caterpie",
+  "key": "caterpie",
+  "cat": "Worm",
+  "ht": 3,
+  "wt": 29,
+  "type": "Grass",
+  "from": "",
+  "pmd": "caterpie"
+ },
+ "011": {
+  "name": "Metapod",
+  "key": "metapod",
+  "cat": "Cocoon",
+  "ht": 7,
+  "wt": 99,
+  "type": "Grass",
+  "from": "010",
+  "pmd": "metapod"
+ },
+ "012": {
+  "name": "Butterfree",
+  "key": "butterfree",
+  "cat": "Butterfly",
+  "ht": 11,
+  "wt": 320,
+  "type": "Grass",
+  "from": "011",
+  "pmd": "butterfree"
+ },
+ "013": {
+  "name": "Weedle",
+  "key": "weedle",
+  "cat": "Hairy Bug",
+  "ht": 3,
+  "wt": 32,
+  "type": "Grass",
+  "from": "",
+  "pmd": "weedle"
+ },
+ "014": {
+  "name": "Kakuna",
+  "key": "kakuna",
+  "cat": "Cocoon",
+  "ht": 6,
+  "wt": 100,
+  "type": "Grass",
+  "from": "013",
+  "pmd": "kakuna"
+ },
+ "015": {
+  "name": "Beedrill",
+  "key": "beedrill",
+  "cat": "Poison Bee",
+  "ht": 10,
+  "wt": 295,
+  "type": "Grass",
+  "from": "014",
+  "pmd": "beedrill"
+ },
+ "016": {
+  "name": "Pidgey",
+  "key": "pidgey",
+  "cat": "Tiny Bird",
+  "ht": 3,
+  "wt": 18,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "pidgey"
+ },
+ "017": {
+  "name": "Pidgeotto",
+  "key": "pidgeotto",
+  "cat": "Bird",
+  "ht": 11,
+  "wt": 300,
+  "type": "Colorless",
+  "from": "016",
+  "pmd": "pidgeotto"
+ },
+ "018": {
+  "name": "Pidgeot",
+  "key": "pidgeot",
+  "cat": "Bird",
+  "ht": 15,
+  "wt": 395,
+  "type": "Colorless",
+  "from": "017",
+  "pmd": "pidgeot"
+ },
+ "019": {
+  "name": "Rattata",
+  "key": "rattata",
+  "cat": "Mouse",
+  "ht": 3,
+  "wt": 35,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "rattata"
+ },
+ "020": {
+  "name": "Raticate",
+  "key": "raticate",
+  "cat": "Mouse",
+  "ht": 7,
+  "wt": 185,
+  "type": "Colorless",
+  "from": "019",
+  "pmd": "raticate"
+ },
+ "021": {
+  "name": "Spearow",
+  "key": "spearow",
+  "cat": "Tiny Bird",
+  "ht": 3,
+  "wt": 20,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "spearow"
+ },
+ "022": {
+  "name": "Fearow",
+  "key": "fearow",
+  "cat": "Beak",
+  "ht": 12,
+  "wt": 380,
+  "type": "Colorless",
+  "from": "021",
+  "pmd": "fearow"
+ },
+ "023": {
+  "name": "Ekans",
+  "key": "ekans",
+  "cat": "Snake",
+  "ht": 20,
+  "wt": 69,
+  "type": "Grass",
+  "from": "",
+  "pmd": "ekans"
+ },
+ "024": {
+  "name": "Arbok",
+  "key": "arbok",
+  "cat": "Cobra",
+  "ht": 35,
+  "wt": 650,
+  "type": "Grass",
+  "from": "023",
+  "pmd": "arbok"
+ },
+ "025": {
+  "name": "Pikachu",
+  "key": "pikachu",
+  "cat": "Mouse",
+  "ht": 4,
+  "wt": 60,
+  "type": "Lightning",
+  "from": "172",
+  "pmd": "pikachu"
+ },
+ "026": {
+  "name": "Raichu",
+  "key": "raichu",
+  "cat": "Mouse",
+  "ht": 8,
+  "wt": 300,
+  "type": "Lightning",
+  "from": "025",
+  "pmd": "raichu"
+ },
+ "027": {
+  "name": "Sandshrew",
+  "key": "sandshrew",
+  "cat": "Mouse",
+  "ht": 6,
+  "wt": 120,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "sandshrew"
+ },
+ "028": {
+  "name": "Sandslash",
+  "key": "sandslash",
+  "cat": "Mouse",
+  "ht": 10,
+  "wt": 295,
+  "type": "Fighting",
+  "from": "027",
+  "pmd": "sandslash"
+ },
+ "029": {
+  "name": "Nidoran♀",
+  "key": "nidoran_f",
+  "cat": "Poison Pin",
+  "ht": 4,
+  "wt": 70,
+  "type": "Grass",
+  "from": "",
+  "pmd": "nidoran__f"
+ },
+ "030": {
+  "name": "Nidorina",
+  "key": "nidorina",
+  "cat": "Poison Pin",
+  "ht": 8,
+  "wt": 200,
+  "type": "Grass",
+  "from": "029",
+  "pmd": "nidorina"
+ },
+ "031": {
+  "name": "Nidoqueen",
+  "key": "nidoqueen",
+  "cat": "Drill",
+  "ht": 13,
+  "wt": 600,
+  "type": "Grass",
+  "from": "030",
+  "pmd": "nidoqueen"
+ },
+ "032": {
+  "name": "Nidoran♂",
+  "key": "nidoran_m",
+  "cat": "Poison Pin",
+  "ht": 5,
+  "wt": 90,
+  "type": "Grass",
+  "from": "",
+  "pmd": "nidoran__m"
+ },
+ "033": {
+  "name": "Nidorino",
+  "key": "nidorino",
+  "cat": "Poison Pin",
+  "ht": 9,
+  "wt": 195,
+  "type": "Grass",
+  "from": "032",
+  "pmd": "nidorino"
+ },
+ "034": {
+  "name": "Nidoking",
+  "key": "nidoking",
+  "cat": "Drill",
+  "ht": 14,
+  "wt": 620,
+  "type": "Fighting",
+  "from": "033",
+  "pmd": "nidoking"
+ },
+ "035": {
+  "name": "Clefairy",
+  "key": "clefairy",
+  "cat": "Fairy",
+  "ht": 6,
+  "wt": 75,
+  "type": "Colorless",
+  "from": "173",
+  "pmd": "clefairy"
+ },
+ "036": {
+  "name": "Clefable",
+  "key": "clefable",
+  "cat": "Fairy",
+  "ht": 13,
+  "wt": 400,
+  "type": "Colorless",
+  "from": "035",
+  "pmd": "clefable"
+ },
+ "037": {
+  "name": "Vulpix",
+  "key": "vulpix",
+  "cat": "Fox",
+  "ht": 6,
+  "wt": 99,
+  "type": "Fire",
+  "from": "",
+  "pmd": "vulpix"
+ },
+ "038": {
+  "name": "Ninetales",
+  "key": "ninetales",
+  "cat": "Fox",
+  "ht": 11,
+  "wt": 199,
+  "type": "Fire",
+  "from": "037",
+  "pmd": "ninetales"
+ },
+ "039": {
+  "name": "Jigglypuff",
+  "key": "jigglypuff",
+  "cat": "Balloon",
+  "ht": 5,
+  "wt": 55,
+  "type": "Colorless",
+  "from": "174",
+  "pmd": "jigglypuff"
+ },
+ "040": {
+  "name": "Wigglytuff",
+  "key": "wigglytuff",
+  "cat": "Balloon",
+  "ht": 10,
+  "wt": 120,
+  "type": "Colorless",
+  "from": "039",
+  "pmd": "wigglytuff"
+ },
+ "041": {
+  "name": "Zubat",
+  "key": "zubat",
+  "cat": "Bat",
+  "ht": 8,
+  "wt": 75,
+  "type": "Grass",
+  "from": "",
+  "pmd": "zubat"
+ },
+ "042": {
+  "name": "Golbat",
+  "key": "golbat",
+  "cat": "Bat",
+  "ht": 16,
+  "wt": 550,
+  "type": "Grass",
+  "from": "041",
+  "pmd": "golbat"
+ },
+ "043": {
+  "name": "Oddish",
+  "key": "oddish",
+  "cat": "Weed",
+  "ht": 5,
+  "wt": 54,
+  "type": "Grass",
+  "from": "",
+  "pmd": "oddish"
+ },
+ "044": {
+  "name": "Gloom",
+  "key": "gloom",
+  "cat": "Weed",
+  "ht": 8,
+  "wt": 86,
+  "type": "Grass",
+  "from": "043",
+  "pmd": "gloom"
+ },
+ "045": {
+  "name": "Vileplume",
+  "key": "vileplume",
+  "cat": "Flower",
+  "ht": 12,
+  "wt": 186,
+  "type": "Grass",
+  "from": "044",
+  "pmd": "vileplume"
+ },
+ "046": {
+  "name": "Paras",
+  "key": "paras",
+  "cat": "Mushroom",
+  "ht": 3,
+  "wt": 54,
+  "type": "Grass",
+  "from": "",
+  "pmd": "paras"
+ },
+ "047": {
+  "name": "Parasect",
+  "key": "parasect",
+  "cat": "Mushroom",
+  "ht": 10,
+  "wt": 295,
+  "type": "Grass",
+  "from": "046",
+  "pmd": "parasect"
+ },
+ "048": {
+  "name": "Venonat",
+  "key": "venonat",
+  "cat": "Insect",
+  "ht": 10,
+  "wt": 300,
+  "type": "Grass",
+  "from": "",
+  "pmd": "venonat"
+ },
+ "049": {
+  "name": "Venomoth",
+  "key": "venomoth",
+  "cat": "Poison Moth",
+  "ht": 15,
+  "wt": 125,
+  "type": "Grass",
+  "from": "048",
+  "pmd": "venomoth"
+ },
+ "050": {
+  "name": "Diglett",
+  "key": "diglett",
+  "cat": "Mole",
+  "ht": 2,
+  "wt": 8,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "diglett"
+ },
+ "051": {
+  "name": "Dugtrio",
+  "key": "dugtrio",
+  "cat": "Mole",
+  "ht": 7,
+  "wt": 333,
+  "type": "Fighting",
+  "from": "050",
+  "pmd": "dugtrio"
+ },
+ "052": {
+  "name": "Meowth",
+  "key": "meowth",
+  "cat": "Scratch Cat",
+  "ht": 4,
+  "wt": 42,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "meowth"
+ },
+ "053": {
+  "name": "Persian",
+  "key": "persian",
+  "cat": "Classy Cat",
+  "ht": 10,
+  "wt": 320,
+  "type": "Colorless",
+  "from": "052",
+  "pmd": "persian"
+ },
+ "054": {
+  "name": "Psyduck",
+  "key": "psyduck",
+  "cat": "Duck",
+  "ht": 8,
+  "wt": 196,
+  "type": "Water",
+  "from": "",
+  "pmd": "psyduck"
+ },
+ "055": {
+  "name": "Golduck",
+  "key": "golduck",
+  "cat": "Duck",
+  "ht": 17,
+  "wt": 766,
+  "type": "Water",
+  "from": "054",
+  "pmd": "golduck"
+ },
+ "056": {
+  "name": "Mankey",
+  "key": "mankey",
+  "cat": "Pig Monkey",
+  "ht": 5,
+  "wt": 280,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "mankey"
+ },
+ "057": {
+  "name": "Primeape",
+  "key": "primeape",
+  "cat": "Pig Monkey",
+  "ht": 10,
+  "wt": 320,
+  "type": "Fighting",
+  "from": "056",
+  "pmd": "primeape"
+ },
+ "058": {
+  "name": "Growlithe",
+  "key": "growlithe",
+  "cat": "Puppy",
+  "ht": 7,
+  "wt": 190,
+  "type": "Fire",
+  "from": "",
+  "pmd": "growlithe"
+ },
+ "059": {
+  "name": "Arcanine",
+  "key": "arcanine",
+  "cat": "Legendary",
+  "ht": 19,
+  "wt": 1550,
+  "type": "Fire",
+  "from": "058",
+  "pmd": "arcanine"
+ },
+ "060": {
+  "name": "Poliwag",
+  "key": "poliwag",
+  "cat": "Tadpole",
+  "ht": 6,
+  "wt": 124,
+  "type": "Water",
+  "from": "",
+  "pmd": "poliwag"
+ },
+ "061": {
+  "name": "Poliwhirl",
+  "key": "poliwhirl",
+  "cat": "Tadpole",
+  "ht": 10,
+  "wt": 200,
+  "type": "Water",
+  "from": "060",
+  "pmd": "poliwhirl"
+ },
+ "062": {
+  "name": "Poliwrath",
+  "key": "poliwrath",
+  "cat": "Tadpole",
+  "ht": 13,
+  "wt": 540,
+  "type": "Water",
+  "from": "061",
+  "pmd": "poliwrath"
+ },
+ "063": {
+  "name": "Abra",
+  "key": "abra",
+  "cat": "Psi",
+  "ht": 9,
+  "wt": 195,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "abra"
+ },
+ "064": {
+  "name": "Kadabra",
+  "key": "kadabra",
+  "cat": "Psi",
+  "ht": 13,
+  "wt": 565,
+  "type": "Psychic",
+  "from": "063",
+  "pmd": "kadabra"
+ },
+ "065": {
+  "name": "Alakazam",
+  "key": "alakazam",
+  "cat": "Psi",
+  "ht": 15,
+  "wt": 480,
+  "type": "Psychic",
+  "from": "064",
+  "pmd": "alakazam"
+ },
+ "066": {
+  "name": "Machop",
+  "key": "machop",
+  "cat": "Superpower",
+  "ht": 8,
+  "wt": 195,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "machop"
+ },
+ "067": {
+  "name": "Machoke",
+  "key": "machoke",
+  "cat": "Superpower",
+  "ht": 15,
+  "wt": 705,
+  "type": "Fighting",
+  "from": "066",
+  "pmd": "machoke"
+ },
+ "068": {
+  "name": "Machamp",
+  "key": "machamp",
+  "cat": "Superpower",
+  "ht": 16,
+  "wt": 1300,
+  "type": "Fighting",
+  "from": "067",
+  "pmd": "machamp"
+ },
+ "069": {
+  "name": "Bellsprout",
+  "key": "bellsprout",
+  "cat": "Flower",
+  "ht": 7,
+  "wt": 40,
+  "type": "Grass",
+  "from": "",
+  "pmd": "bellsprout"
+ },
+ "070": {
+  "name": "Weepinbell",
+  "key": "weepinbell",
+  "cat": "Flycatcher",
+  "ht": 10,
+  "wt": 64,
+  "type": "Grass",
+  "from": "069",
+  "pmd": "weepinbell"
+ },
+ "071": {
+  "name": "Victreebel",
+  "key": "victreebel",
+  "cat": "Flycatcher",
+  "ht": 17,
+  "wt": 155,
+  "type": "Grass",
+  "from": "070",
+  "pmd": "victreebel"
+ },
+ "072": {
+  "name": "Tentacool",
+  "key": "tentacool",
+  "cat": "Jellyfish",
+  "ht": 9,
+  "wt": 455,
+  "type": "Water",
+  "from": "",
+  "pmd": "tentacool"
+ },
+ "073": {
+  "name": "Tentacruel",
+  "key": "tentacruel",
+  "cat": "Jellyfish",
+  "ht": 16,
+  "wt": 550,
+  "type": "Water",
+  "from": "072",
+  "pmd": "tentacruel"
+ },
+ "074": {
+  "name": "Geodude",
+  "key": "geodude",
+  "cat": "Rock",
+  "ht": 4,
+  "wt": 200,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "geodude"
+ },
+ "075": {
+  "name": "Graveler",
+  "key": "graveler",
+  "cat": "Rock",
+  "ht": 10,
+  "wt": 1050,
+  "type": "Fighting",
+  "from": "074",
+  "pmd": "graveler"
+ },
+ "076": {
+  "name": "Golem",
+  "key": "golem",
+  "cat": "Megaton",
+  "ht": 14,
+  "wt": 3000,
+  "type": "Fighting",
+  "from": "075",
+  "pmd": "golem"
+ },
+ "077": {
+  "name": "Ponyta",
+  "key": "ponyta",
+  "cat": "Fire Horse",
+  "ht": 10,
+  "wt": 300,
+  "type": "Fire",
+  "from": "",
+  "pmd": "ponyta"
+ },
+ "078": {
+  "name": "Rapidash",
+  "key": "rapidash",
+  "cat": "Fire Horse",
+  "ht": 17,
+  "wt": 950,
+  "type": "Fire",
+  "from": "077",
+  "pmd": "rapidash"
+ },
+ "079": {
+  "name": "Slowpoke",
+  "key": "slowpoke",
+  "cat": "Dopey",
+  "ht": 12,
+  "wt": 360,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "slowpoke"
+ },
+ "080": {
+  "name": "Slowbro",
+  "key": "slowbro",
+  "cat": "Hermit Crab",
+  "ht": 16,
+  "wt": 785,
+  "type": "Water",
+  "from": "079",
+  "pmd": "slowbro"
+ },
+ "081": {
+  "name": "Magnemite",
+  "key": "magnemite",
+  "cat": "Magnet",
+  "ht": 3,
+  "wt": 60,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "magnemite"
+ },
+ "082": {
+  "name": "Magneton",
+  "key": "magneton",
+  "cat": "Magnet",
+  "ht": 10,
+  "wt": 600,
+  "type": "Lightning",
+  "from": "081",
+  "pmd": "magneton"
+ },
+ "083": {
+  "name": "Farfetch’d",
+  "key": "farfetchd",
+  "cat": "Wild Duck",
+  "ht": 8,
+  "wt": 150,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "farfetchd"
+ },
+ "084": {
+  "name": "Doduo",
+  "key": "doduo",
+  "cat": "Twin Bird",
+  "ht": 14,
+  "wt": 392,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "doduo"
+ },
+ "085": {
+  "name": "Dodrio",
+  "key": "dodrio",
+  "cat": "Triple Bird",
+  "ht": 18,
+  "wt": 852,
+  "type": "Colorless",
+  "from": "084",
+  "pmd": "dodrio"
+ },
+ "086": {
+  "name": "Seel",
+  "key": "seel",
+  "cat": "Sea Lion",
+  "ht": 11,
+  "wt": 900,
+  "type": "Water",
+  "from": "",
+  "pmd": "seel"
+ },
+ "087": {
+  "name": "Dewgong",
+  "key": "dewgong",
+  "cat": "Sea Lion",
+  "ht": 17,
+  "wt": 1200,
+  "type": "Water",
+  "from": "086",
+  "pmd": "dewgong"
+ },
+ "088": {
+  "name": "Grimer",
+  "key": "grimer",
+  "cat": "Sludge",
+  "ht": 9,
+  "wt": 300,
+  "type": "Grass",
+  "from": "",
+  "pmd": "grimer"
+ },
+ "089": {
+  "name": "Muk",
+  "key": "muk",
+  "cat": "Sludge",
+  "ht": 12,
+  "wt": 300,
+  "type": "Grass",
+  "from": "088",
+  "pmd": "muk"
+ },
+ "090": {
+  "name": "Shellder",
+  "key": "shellder",
+  "cat": "Bivalve",
+  "ht": 3,
+  "wt": 40,
+  "type": "Water",
+  "from": "",
+  "pmd": "shellder"
+ },
+ "091": {
+  "name": "Cloyster",
+  "key": "cloyster",
+  "cat": "Bivalve",
+  "ht": 15,
+  "wt": 1325,
+  "type": "Water",
+  "from": "090",
+  "pmd": "cloyster"
+ },
+ "092": {
+  "name": "Gastly",
+  "key": "gastly",
+  "cat": "Gas",
+  "ht": 13,
+  "wt": 1,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "gastly"
+ },
+ "093": {
+  "name": "Haunter",
+  "key": "haunter",
+  "cat": "Gas",
+  "ht": 16,
+  "wt": 1,
+  "type": "Psychic",
+  "from": "092",
+  "pmd": "haunter"
+ },
+ "094": {
+  "name": "Gengar",
+  "key": "gengar",
+  "cat": "Shadow",
+  "ht": 15,
+  "wt": 405,
+  "type": "Psychic",
+  "from": "093",
+  "pmd": "gengar"
+ },
+ "095": {
+  "name": "Onix",
+  "key": "onix",
+  "cat": "Rock Snake",
+  "ht": 88,
+  "wt": 2100,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "onix"
+ },
+ "096": {
+  "name": "Drowzee",
+  "key": "drowzee",
+  "cat": "Hypnosis",
+  "ht": 10,
+  "wt": 324,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "drowzee"
+ },
+ "097": {
+  "name": "Hypno",
+  "key": "hypno",
+  "cat": "Hypnosis",
+  "ht": 16,
+  "wt": 756,
+  "type": "Psychic",
+  "from": "096",
+  "pmd": "hypno"
+ },
+ "098": {
+  "name": "Krabby",
+  "key": "krabby",
+  "cat": "River Crab",
+  "ht": 4,
+  "wt": 65,
+  "type": "Water",
+  "from": "",
+  "pmd": "krabby"
+ },
+ "099": {
+  "name": "Kingler",
+  "key": "kingler",
+  "cat": "Pincer",
+  "ht": 13,
+  "wt": 600,
+  "type": "Water",
+  "from": "098",
+  "pmd": "kingler"
+ },
+ "100": {
+  "name": "Voltorb",
+  "key": "voltorb",
+  "cat": "Ball",
+  "ht": 5,
+  "wt": 104,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "voltorb"
+ },
+ "101": {
+  "name": "Electrode",
+  "key": "electrode",
+  "cat": "Ball",
+  "ht": 12,
+  "wt": 666,
+  "type": "Lightning",
+  "from": "100",
+  "pmd": "electrode"
+ },
+ "102": {
+  "name": "Exeggcute",
+  "key": "exeggcute",
+  "cat": "Egg",
+  "ht": 4,
+  "wt": 25,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "exeggcute"
+ },
+ "103": {
+  "name": "Exeggutor",
+  "key": "exeggutor",
+  "cat": "Coconut",
+  "ht": 20,
+  "wt": 1200,
+  "type": "Grass",
+  "from": "102",
+  "pmd": "exeggutor"
+ },
+ "104": {
+  "name": "Cubone",
+  "key": "cubone",
+  "cat": "Lonely",
+  "ht": 4,
+  "wt": 65,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "cubone"
+ },
+ "105": {
+  "name": "Marowak",
+  "key": "marowak",
+  "cat": "Bone Keeper",
+  "ht": 10,
+  "wt": 450,
+  "type": "Fighting",
+  "from": "104",
+  "pmd": "marowak"
+ },
+ "106": {
+  "name": "Hitmonlee",
+  "key": "hitmonlee",
+  "cat": "Kicking",
+  "ht": 15,
+  "wt": 498,
+  "type": "Fighting",
+  "from": "236",
+  "pmd": "hitmonlee"
+ },
+ "107": {
+  "name": "Hitmonchan",
+  "key": "hitmonchan",
+  "cat": "Punching",
+  "ht": 14,
+  "wt": 502,
+  "type": "Fighting",
+  "from": "236",
+  "pmd": "hitmonchan"
+ },
+ "108": {
+  "name": "Lickitung",
+  "key": "lickitung",
+  "cat": "Licking",
+  "ht": 12,
+  "wt": 655,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "lickitung"
+ },
+ "109": {
+  "name": "Koffing",
+  "key": "koffing",
+  "cat": "Poison Gas",
+  "ht": 6,
+  "wt": 10,
+  "type": "Grass",
+  "from": "",
+  "pmd": "koffing"
+ },
+ "110": {
+  "name": "Weezing",
+  "key": "weezing",
+  "cat": "Poison Gas",
+  "ht": 12,
+  "wt": 95,
+  "type": "Grass",
+  "from": "109",
+  "pmd": "weezing"
+ },
+ "111": {
+  "name": "Rhyhorn",
+  "key": "rhyhorn",
+  "cat": "Spikes",
+  "ht": 10,
+  "wt": 1150,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "rhyhorn"
+ },
+ "112": {
+  "name": "Rhydon",
+  "key": "rhydon",
+  "cat": "Drill",
+  "ht": 19,
+  "wt": 1200,
+  "type": "Fighting",
+  "from": "111",
+  "pmd": "rhydon"
+ },
+ "113": {
+  "name": "Chansey",
+  "key": "chansey",
+  "cat": "Egg",
+  "ht": 11,
+  "wt": 346,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "chansey"
+ },
+ "114": {
+  "name": "Tangela",
+  "key": "tangela",
+  "cat": "Vine",
+  "ht": 10,
+  "wt": 350,
+  "type": "Grass",
+  "from": "",
+  "pmd": "tangela"
+ },
+ "115": {
+  "name": "Kangaskhan",
+  "key": "kangaskhan",
+  "cat": "Parent",
+  "ht": 22,
+  "wt": 800,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "kangaskhan"
+ },
+ "116": {
+  "name": "Horsea",
+  "key": "horsea",
+  "cat": "Dragon",
+  "ht": 4,
+  "wt": 80,
+  "type": "Water",
+  "from": "",
+  "pmd": "horsea"
+ },
+ "117": {
+  "name": "Seadra",
+  "key": "seadra",
+  "cat": "Dragon",
+  "ht": 12,
+  "wt": 250,
+  "type": "Water",
+  "from": "116",
+  "pmd": "seadra"
+ },
+ "118": {
+  "name": "Goldeen",
+  "key": "goldeen",
+  "cat": "Goldfish",
+  "ht": 6,
+  "wt": 150,
+  "type": "Water",
+  "from": "",
+  "pmd": "goldeen"
+ },
+ "119": {
+  "name": "Seaking",
+  "key": "seaking",
+  "cat": "Goldfish",
+  "ht": 13,
+  "wt": 390,
+  "type": "Water",
+  "from": "118",
+  "pmd": "seaking"
+ },
+ "120": {
+  "name": "Staryu",
+  "key": "staryu",
+  "cat": "Star Shape",
+  "ht": 8,
+  "wt": 345,
+  "type": "Water",
+  "from": "",
+  "pmd": "staryu"
+ },
+ "121": {
+  "name": "Starmie",
+  "key": "starmie",
+  "cat": "Mysterious",
+  "ht": 11,
+  "wt": 800,
+  "type": "Psychic",
+  "from": "120",
+  "pmd": "starmie"
+ },
+ "122": {
+  "name": "Mr. Mime",
+  "key": "mr_mime",
+  "cat": "Barrier",
+  "ht": 13,
+  "wt": 545,
+  "type": "Psychic",
+  "from": "439",
+  "pmd": "mr_mime"
+ },
+ "123": {
+  "name": "Scyther",
+  "key": "scyther",
+  "cat": "Mantis",
+  "ht": 15,
+  "wt": 560,
+  "type": "Grass",
+  "from": "",
+  "pmd": "scyther"
+ },
+ "124": {
+  "name": "Jynx",
+  "key": "jynx",
+  "cat": "Human Shape",
+  "ht": 14,
+  "wt": 406,
+  "type": "Water",
+  "from": "238",
+  "pmd": "jynx"
+ },
+ "125": {
+  "name": "Electabuzz",
+  "key": "electabuzz",
+  "cat": "Electric",
+  "ht": 11,
+  "wt": 300,
+  "type": "Lightning",
+  "from": "239",
+  "pmd": "electabuzz"
+ },
+ "126": {
+  "name": "Magmar",
+  "key": "magmar",
+  "cat": "Spitfire",
+  "ht": 13,
+  "wt": 445,
+  "type": "Fire",
+  "from": "240",
+  "pmd": "magmar"
+ },
+ "127": {
+  "name": "Pinsir",
+  "key": "pinsir",
+  "cat": "Stag Beetle",
+  "ht": 15,
+  "wt": 550,
+  "type": "Grass",
+  "from": "",
+  "pmd": "pinsir"
+ },
+ "128": {
+  "name": "Tauros",
+  "key": "tauros",
+  "cat": "Wild Bull",
+  "ht": 14,
+  "wt": 884,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "tauros"
+ },
+ "129": {
+  "name": "Magikarp",
+  "key": "magikarp",
+  "cat": "Fish",
+  "ht": 9,
+  "wt": 100,
+  "type": "Water",
+  "from": "",
+  "pmd": "magikarp"
+ },
+ "130": {
+  "name": "Gyarados",
+  "key": "gyarados",
+  "cat": "Atrocious",
+  "ht": 65,
+  "wt": 2350,
+  "type": "Water",
+  "from": "129",
+  "pmd": "gyarados"
+ },
+ "131": {
+  "name": "Lapras",
+  "key": "lapras",
+  "cat": "Transport",
+  "ht": 25,
+  "wt": 2200,
+  "type": "Water",
+  "from": "",
+  "pmd": "lapras"
+ },
+ "132": {
+  "name": "Ditto",
+  "key": "ditto",
+  "cat": "Transform",
+  "ht": 3,
+  "wt": 40,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "ditto"
+ },
+ "133": {
+  "name": "Eevee",
+  "key": "eevee",
+  "cat": "Evolution",
+  "ht": 3,
+  "wt": 65,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "eevee"
+ },
+ "134": {
+  "name": "Vaporeon",
+  "key": "vaporeon",
+  "cat": "Bubble Jet",
+  "ht": 10,
+  "wt": 290,
+  "type": "Water",
+  "from": "133",
+  "pmd": "vaporeon"
+ },
+ "135": {
+  "name": "Jolteon",
+  "key": "jolteon",
+  "cat": "Lightning",
+  "ht": 8,
+  "wt": 245,
+  "type": "Lightning",
+  "from": "133",
+  "pmd": "jolteon"
+ },
+ "136": {
+  "name": "Flareon",
+  "key": "flareon",
+  "cat": "Flame",
+  "ht": 9,
+  "wt": 250,
+  "type": "Fire",
+  "from": "133",
+  "pmd": "flareon"
+ },
+ "137": {
+  "name": "Porygon",
+  "key": "porygon",
+  "cat": "Virtual",
+  "ht": 8,
+  "wt": 365,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "porygon"
+ },
+ "138": {
+  "name": "Omanyte",
+  "key": "omanyte",
+  "cat": "Spiral",
+  "ht": 4,
+  "wt": 75,
+  "type": "Water",
+  "from": "",
+  "pmd": "omanyte"
+ },
+ "139": {
+  "name": "Omastar",
+  "key": "omastar",
+  "cat": "Spiral",
+  "ht": 10,
+  "wt": 350,
+  "type": "Water",
+  "from": "138",
+  "pmd": "omastar"
+ },
+ "140": {
+  "name": "Kabuto",
+  "key": "kabuto",
+  "cat": "Shellfish",
+  "ht": 5,
+  "wt": 115,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "kabuto"
+ },
+ "141": {
+  "name": "Kabutops",
+  "key": "kabutops",
+  "cat": "Shellfish",
+  "ht": 13,
+  "wt": 405,
+  "type": "Fighting",
+  "from": "140",
+  "pmd": "kabutops"
+ },
+ "142": {
+  "name": "Aerodactyl",
+  "key": "aerodactyl",
+  "cat": "Fossil",
+  "ht": 18,
+  "wt": 590,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "aerodactyl"
+ },
+ "143": {
+  "name": "Snorlax",
+  "key": "snorlax",
+  "cat": "Sleeping",
+  "ht": 21,
+  "wt": 4600,
+  "type": "Colorless",
+  "from": "446",
+  "pmd": "snorlax"
+ },
+ "144": {
+  "name": "Articuno",
+  "key": "articuno",
+  "cat": "Freeze",
+  "ht": 17,
+  "wt": 554,
+  "type": "Water",
+  "from": "",
+  "pmd": "articuno"
+ },
+ "145": {
+  "name": "Zapdos",
+  "key": "zapdos",
+  "cat": "Electric",
+  "ht": 16,
+  "wt": 526,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "zapdos"
+ },
+ "146": {
+  "name": "Moltres",
+  "key": "moltres",
+  "cat": "Flame",
+  "ht": 20,
+  "wt": 600,
+  "type": "Fire",
+  "from": "",
+  "pmd": "moltres"
+ },
+ "147": {
+  "name": "Dratini",
+  "key": "dratini",
+  "cat": "Dragon",
+  "ht": 18,
+  "wt": 33,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "dratini"
+ },
+ "148": {
+  "name": "Dragonair",
+  "key": "dragonair",
+  "cat": "Dragon",
+  "ht": 40,
+  "wt": 165,
+  "type": "Colorless",
+  "from": "147",
+  "pmd": "dragonair"
+ },
+ "149": {
+  "name": "Dragonite",
+  "key": "dragonite",
+  "cat": "Dragon",
+  "ht": 22,
+  "wt": 2100,
+  "type": "Colorless",
+  "from": "148",
+  "pmd": "dragonite"
+ },
+ "150": {
+  "name": "Mewtwo",
+  "key": "mewtwo",
+  "cat": "Genetic",
+  "ht": 20,
+  "wt": 1220,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "mewtwo"
+ },
+ "151": {
+  "name": "Mew",
+  "key": "mew",
+  "cat": "New Species",
+  "ht": 4,
+  "wt": 40,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "mew"
+ },
+ "152": {
+  "name": "Chikorita",
+  "key": "chikorita",
+  "cat": "Leaf",
+  "ht": 9,
+  "wt": 64,
+  "type": "Grass",
+  "from": "",
+  "pmd": "chikorita"
+ },
+ "153": {
+  "name": "Bayleef",
+  "key": "bayleef",
+  "cat": "Leaf",
+  "ht": 12,
+  "wt": 158,
+  "type": "Grass",
+  "from": "152",
+  "pmd": "bayleef"
+ },
+ "154": {
+  "name": "Meganium",
+  "key": "meganium",
+  "cat": "Herb",
+  "ht": 18,
+  "wt": 1005,
+  "type": "Grass",
+  "from": "153",
+  "pmd": "meganium"
+ },
+ "155": {
+  "name": "Cyndaquil",
+  "key": "cyndaquil",
+  "cat": "Fire Mouse",
+  "ht": 5,
+  "wt": 79,
+  "type": "Fire",
+  "from": "",
+  "pmd": "cyndaquil"
+ },
+ "156": {
+  "name": "Quilava",
+  "key": "quilava",
+  "cat": "Volcano",
+  "ht": 9,
+  "wt": 190,
+  "type": "Fire",
+  "from": "155",
+  "pmd": "quilava"
+ },
+ "157": {
+  "name": "Typhlosion",
+  "key": "typhlosion",
+  "cat": "Volcano",
+  "ht": 17,
+  "wt": 795,
+  "type": "Fire",
+  "from": "156",
+  "pmd": "typhlosion"
+ },
+ "158": {
+  "name": "Totodile",
+  "key": "totodile",
+  "cat": "Big Jaw",
+  "ht": 6,
+  "wt": 95,
+  "type": "Water",
+  "from": "",
+  "pmd": "totodile"
+ },
+ "159": {
+  "name": "Croconaw",
+  "key": "croconaw",
+  "cat": "Big Jaw",
+  "ht": 11,
+  "wt": 250,
+  "type": "Water",
+  "from": "158",
+  "pmd": "croconaw"
+ },
+ "160": {
+  "name": "Feraligatr",
+  "key": "feraligatr",
+  "cat": "Big Jaw",
+  "ht": 23,
+  "wt": 888,
+  "type": "Water",
+  "from": "159",
+  "pmd": "feraligatr"
+ },
+ "161": {
+  "name": "Sentret",
+  "key": "sentret",
+  "cat": "Scout",
+  "ht": 8,
+  "wt": 60,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "sentret"
+ },
+ "162": {
+  "name": "Furret",
+  "key": "furret",
+  "cat": "Long Body",
+  "ht": 18,
+  "wt": 325,
+  "type": "Colorless",
+  "from": "161",
+  "pmd": "furret"
+ },
+ "163": {
+  "name": "Hoothoot",
+  "key": "hoothoot",
+  "cat": "Owl",
+  "ht": 7,
+  "wt": 212,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "hoothoot"
+ },
+ "164": {
+  "name": "Noctowl",
+  "key": "noctowl",
+  "cat": "Owl",
+  "ht": 16,
+  "wt": 408,
+  "type": "Colorless",
+  "from": "163",
+  "pmd": "noctowl"
+ },
+ "165": {
+  "name": "Ledyba",
+  "key": "ledyba",
+  "cat": "Five Star",
+  "ht": 10,
+  "wt": 108,
+  "type": "Grass",
+  "from": "",
+  "pmd": "ledyba"
+ },
+ "166": {
+  "name": "Ledian",
+  "key": "ledian",
+  "cat": "Five Star",
+  "ht": 14,
+  "wt": 356,
+  "type": "Grass",
+  "from": "165",
+  "pmd": "ledian"
+ },
+ "167": {
+  "name": "Spinarak",
+  "key": "spinarak",
+  "cat": "String Spit",
+  "ht": 5,
+  "wt": 85,
+  "type": "Grass",
+  "from": "",
+  "pmd": "spinarak"
+ },
+ "168": {
+  "name": "Ariados",
+  "key": "ariados",
+  "cat": "Long Leg",
+  "ht": 11,
+  "wt": 335,
+  "type": "Grass",
+  "from": "167",
+  "pmd": "ariados"
+ },
+ "169": {
+  "name": "Crobat",
+  "key": "crobat",
+  "cat": "Bat",
+  "ht": 18,
+  "wt": 750,
+  "type": "Grass",
+  "from": "042",
+  "pmd": "crobat"
+ },
+ "170": {
+  "name": "Chinchou",
+  "key": "chinchou",
+  "cat": "Angler",
+  "ht": 5,
+  "wt": 120,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "chinchou"
+ },
+ "171": {
+  "name": "Lanturn",
+  "key": "lanturn",
+  "cat": "Light",
+  "ht": 12,
+  "wt": 225,
+  "type": "Lightning",
+  "from": "170",
+  "pmd": "lanturn"
+ },
+ "172": {
+  "name": "Pichu",
+  "key": "pichu",
+  "cat": "Tiny Mouse",
+  "ht": 3,
+  "wt": 20,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "pichu"
+ },
+ "173": {
+  "name": "Cleffa",
+  "key": "cleffa",
+  "cat": "Star Shape",
+  "ht": 3,
+  "wt": 30,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "cleffa"
+ },
+ "174": {
+  "name": "Igglybuff",
+  "key": "igglybuff",
+  "cat": "Balloon",
+  "ht": 3,
+  "wt": 10,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "igglybuff"
+ },
+ "175": {
+  "name": "Togepi",
+  "key": "togepi",
+  "cat": "Spike Ball",
+  "ht": 3,
+  "wt": 15,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "togepi"
+ },
+ "176": {
+  "name": "Togetic",
+  "key": "togetic",
+  "cat": "Happiness",
+  "ht": 6,
+  "wt": 32,
+  "type": "Colorless",
+  "from": "175",
+  "pmd": "togetic"
+ },
+ "177": {
+  "name": "Natu",
+  "key": "natu",
+  "cat": "Tiny Bird",
+  "ht": 2,
+  "wt": 20,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "natu"
+ },
+ "178": {
+  "name": "Xatu",
+  "key": "xatu",
+  "cat": "Mystic",
+  "ht": 15,
+  "wt": 150,
+  "type": "Psychic",
+  "from": "177",
+  "pmd": "xatu"
+ },
+ "179": {
+  "name": "Mareep",
+  "key": "mareep",
+  "cat": "Wool",
+  "ht": 6,
+  "wt": 78,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "mareep"
+ },
+ "180": {
+  "name": "Flaaffy",
+  "key": "flaaffy",
+  "cat": "Wool",
+  "ht": 8,
+  "wt": 133,
+  "type": "Lightning",
+  "from": "179",
+  "pmd": "flaaffy"
+ },
+ "181": {
+  "name": "Ampharos",
+  "key": "ampharos",
+  "cat": "Light",
+  "ht": 14,
+  "wt": 615,
+  "type": "Lightning",
+  "from": "180",
+  "pmd": "ampharos"
+ },
+ "182": {
+  "name": "Bellossom",
+  "key": "bellossom",
+  "cat": "Flower",
+  "ht": 4,
+  "wt": 58,
+  "type": "Grass",
+  "from": "044",
+  "pmd": "bellossom"
+ },
+ "183": {
+  "name": "Marill",
+  "key": "marill",
+  "cat": "Aqua Mouse",
+  "ht": 4,
+  "wt": 85,
+  "type": "Water",
+  "from": "298",
+  "pmd": "marill"
+ },
+ "184": {
+  "name": "Azumarill",
+  "key": "azumarill",
+  "cat": "Aqua Rabbit",
+  "ht": 8,
+  "wt": 285,
+  "type": "Water",
+  "from": "183",
+  "pmd": "azumarill"
+ },
+ "185": {
+  "name": "Sudowoodo",
+  "key": "sudowoodo",
+  "cat": "Imitation",
+  "ht": 12,
+  "wt": 380,
+  "type": "Fighting",
+  "from": "438",
+  "pmd": "sudowoodo"
+ },
+ "186": {
+  "name": "Politoed",
+  "key": "politoed",
+  "cat": "Frog",
+  "ht": 11,
+  "wt": 339,
+  "type": "Water",
+  "from": "061",
+  "pmd": "politoed"
+ },
+ "187": {
+  "name": "Hoppip",
+  "key": "hoppip",
+  "cat": "Cottonweed",
+  "ht": 4,
+  "wt": 5,
+  "type": "Grass",
+  "from": "",
+  "pmd": "hoppip"
+ },
+ "188": {
+  "name": "Skiploom",
+  "key": "skiploom",
+  "cat": "Cottonweed",
+  "ht": 6,
+  "wt": 10,
+  "type": "Grass",
+  "from": "187",
+  "pmd": "skiploom"
+ },
+ "189": {
+  "name": "Jumpluff",
+  "key": "jumpluff",
+  "cat": "Cottonweed",
+  "ht": 8,
+  "wt": 30,
+  "type": "Grass",
+  "from": "188",
+  "pmd": "jumpluff"
+ },
+ "190": {
+  "name": "Aipom",
+  "key": "aipom",
+  "cat": "Long Tail",
+  "ht": 8,
+  "wt": 115,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "aipom"
+ },
+ "191": {
+  "name": "Sunkern",
+  "key": "sunkern",
+  "cat": "Seed",
+  "ht": 3,
+  "wt": 18,
+  "type": "Grass",
+  "from": "",
+  "pmd": "sunkern"
+ },
+ "192": {
+  "name": "Sunflora",
+  "key": "sunflora",
+  "cat": "Sun",
+  "ht": 8,
+  "wt": 85,
+  "type": "Grass",
+  "from": "191",
+  "pmd": "sunflora"
+ },
+ "193": {
+  "name": "Yanma",
+  "key": "yanma",
+  "cat": "Clear Wing",
+  "ht": 12,
+  "wt": 380,
+  "type": "Grass",
+  "from": "",
+  "pmd": "yanma"
+ },
+ "194": {
+  "name": "Wooper",
+  "key": "wooper",
+  "cat": "Water Fish",
+  "ht": 4,
+  "wt": 85,
+  "type": "Water",
+  "from": "",
+  "pmd": "wooper"
+ },
+ "195": {
+  "name": "Quagsire",
+  "key": "quagsire",
+  "cat": "Water Fish",
+  "ht": 14,
+  "wt": 750,
+  "type": "Water",
+  "from": "194",
+  "pmd": "quagsire"
+ },
+ "196": {
+  "name": "Espeon",
+  "key": "espeon",
+  "cat": "Sun",
+  "ht": 9,
+  "wt": 265,
+  "type": "Psychic",
+  "from": "133",
+  "pmd": "espeon"
+ },
+ "197": {
+  "name": "Umbreon",
+  "key": "umbreon",
+  "cat": "Moonlight",
+  "ht": 10,
+  "wt": 270,
+  "type": "Darkness",
+  "from": "133",
+  "pmd": "umbreon"
+ },
+ "198": {
+  "name": "Murkrow",
+  "key": "murkrow",
+  "cat": "Darkness",
+  "ht": 5,
+  "wt": 21,
+  "type": "Darkness",
+  "from": "",
+  "pmd": "murkrow"
+ },
+ "199": {
+  "name": "Slowking",
+  "key": "slowking",
+  "cat": "Royal",
+  "ht": 20,
+  "wt": 795,
+  "type": "Psychic",
+  "from": "079",
+  "pmd": "slowking"
+ },
+ "200": {
+  "name": "Misdreavus",
+  "key": "misdreavus",
+  "cat": "Screech",
+  "ht": 7,
+  "wt": 10,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "misdreavus"
+ },
+ "201": {
+  "name": "Unown",
+  "key": "unown",
+  "cat": "Symbol",
+  "ht": 5,
+  "wt": 50,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "unown"
+ },
+ "202": {
+  "name": "Wobbuffet",
+  "key": "wobbuffet",
+  "cat": "Patient",
+  "ht": 13,
+  "wt": 285,
+  "type": "Psychic",
+  "from": "360",
+  "pmd": "wobbuffet"
+ },
+ "203": {
+  "name": "Girafarig",
+  "key": "girafarig",
+  "cat": "Long Neck",
+  "ht": 15,
+  "wt": 415,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "girafarig"
+ },
+ "204": {
+  "name": "Pineco",
+  "key": "pineco",
+  "cat": "Bagworm",
+  "ht": 6,
+  "wt": 72,
+  "type": "Grass",
+  "from": "",
+  "pmd": "pineco"
+ },
+ "205": {
+  "name": "Forretress",
+  "key": "forretress",
+  "cat": "Bagworm",
+  "ht": 12,
+  "wt": 1258,
+  "type": "Metal",
+  "from": "204",
+  "pmd": "forretress"
+ },
+ "206": {
+  "name": "Dunsparce",
+  "key": "dunsparce",
+  "cat": "Land Snake",
+  "ht": 15,
+  "wt": 140,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "dunsparce"
+ },
+ "207": {
+  "name": "Gligar",
+  "key": "gligar",
+  "cat": "Fly Scorpion",
+  "ht": 11,
+  "wt": 648,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "gligar"
+ },
+ "208": {
+  "name": "Steelix",
+  "key": "steelix",
+  "cat": "Iron Snake",
+  "ht": 92,
+  "wt": 4000,
+  "type": "Metal",
+  "from": "095",
+  "pmd": "steelix"
+ },
+ "209": {
+  "name": "Snubbull",
+  "key": "snubbull",
+  "cat": "Fairy",
+  "ht": 6,
+  "wt": 78,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "snubbull"
+ },
+ "210": {
+  "name": "Granbull",
+  "key": "granbull",
+  "cat": "Fairy",
+  "ht": 14,
+  "wt": 487,
+  "type": "Colorless",
+  "from": "209",
+  "pmd": "granbull"
+ },
+ "211": {
+  "name": "Qwilfish",
+  "key": "qwilfish",
+  "cat": "Balloon",
+  "ht": 5,
+  "wt": 39,
+  "type": "Water",
+  "from": "",
+  "pmd": "qwilfish"
+ },
+ "212": {
+  "name": "Scizor",
+  "key": "scizor",
+  "cat": "Pincer",
+  "ht": 18,
+  "wt": 1180,
+  "type": "Metal",
+  "from": "123",
+  "pmd": "scizor"
+ },
+ "213": {
+  "name": "Shuckle",
+  "key": "shuckle",
+  "cat": "Mold",
+  "ht": 6,
+  "wt": 205,
+  "type": "Grass",
+  "from": "",
+  "pmd": "shuckle"
+ },
+ "214": {
+  "name": "Heracross",
+  "key": "heracross",
+  "cat": "Single Horn",
+  "ht": 15,
+  "wt": 540,
+  "type": "Grass",
+  "from": "",
+  "pmd": "heracross"
+ },
+ "215": {
+  "name": "Sneasel",
+  "key": "sneasel",
+  "cat": "Sharp Claw",
+  "ht": 9,
+  "wt": 280,
+  "type": "Darkness",
+  "from": "",
+  "pmd": "sneasel"
+ },
+ "216": {
+  "name": "Teddiursa",
+  "key": "teddiursa",
+  "cat": "Little Bear",
+  "ht": 6,
+  "wt": 88,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "teddiursa"
+ },
+ "217": {
+  "name": "Ursaring",
+  "key": "ursaring",
+  "cat": "Hibernator",
+  "ht": 18,
+  "wt": 1258,
+  "type": "Colorless",
+  "from": "216",
+  "pmd": "ursaring"
+ },
+ "218": {
+  "name": "Slugma",
+  "key": "slugma",
+  "cat": "Lava",
+  "ht": 7,
+  "wt": 350,
+  "type": "Fire",
+  "from": "",
+  "pmd": "slugma"
+ },
+ "219": {
+  "name": "Magcargo",
+  "key": "magcargo",
+  "cat": "Lava",
+  "ht": 8,
+  "wt": 550,
+  "type": "Fire",
+  "from": "218",
+  "pmd": "magcargo"
+ },
+ "220": {
+  "name": "Swinub",
+  "key": "swinub",
+  "cat": "Pig",
+  "ht": 4,
+  "wt": 65,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "swinub"
+ },
+ "221": {
+  "name": "Piloswine",
+  "key": "piloswine",
+  "cat": "Swine",
+  "ht": 11,
+  "wt": 558,
+  "type": "Water",
+  "from": "220",
+  "pmd": "piloswine"
+ },
+ "222": {
+  "name": "Corsola",
+  "key": "corsola",
+  "cat": "Coral",
+  "ht": 6,
+  "wt": 50,
+  "type": "Water",
+  "from": "",
+  "pmd": "corsola"
+ },
+ "223": {
+  "name": "Remoraid",
+  "key": "remoraid",
+  "cat": "Jet",
+  "ht": 6,
+  "wt": 120,
+  "type": "Water",
+  "from": "",
+  "pmd": "remoraid"
+ },
+ "224": {
+  "name": "Octillery",
+  "key": "octillery",
+  "cat": "Jet",
+  "ht": 9,
+  "wt": 285,
+  "type": "Water",
+  "from": "223",
+  "pmd": "octillery"
+ },
+ "225": {
+  "name": "Delibird",
+  "key": "delibird",
+  "cat": "Delivery",
+  "ht": 9,
+  "wt": 160,
+  "type": "Water",
+  "from": "",
+  "pmd": "delibird"
+ },
+ "226": {
+  "name": "Mantine",
+  "key": "mantine",
+  "cat": "Kite",
+  "ht": 21,
+  "wt": 2200,
+  "type": "Water",
+  "from": "458",
+  "pmd": "mantine"
+ },
+ "227": {
+  "name": "Skarmory",
+  "key": "skarmory",
+  "cat": "Armor Bird",
+  "ht": 17,
+  "wt": 505,
+  "type": "Metal",
+  "from": "",
+  "pmd": "skarmory"
+ },
+ "228": {
+  "name": "Houndour",
+  "key": "houndour",
+  "cat": "Dark",
+  "ht": 6,
+  "wt": 108,
+  "type": "Fire",
+  "from": "",
+  "pmd": "houndour"
+ },
+ "229": {
+  "name": "Houndoom",
+  "key": "houndoom",
+  "cat": "Dark",
+  "ht": 14,
+  "wt": 350,
+  "type": "Darkness",
+  "from": "228",
+  "pmd": "houndoom"
+ },
+ "230": {
+  "name": "Kingdra",
+  "key": "kingdra",
+  "cat": "Dragon",
+  "ht": 18,
+  "wt": 1520,
+  "type": "Water",
+  "from": "117",
+  "pmd": "kingdra"
+ },
+ "231": {
+  "name": "Phanpy",
+  "key": "phanpy",
+  "cat": "Long Nose",
+  "ht": 5,
+  "wt": 335,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "phanpy"
+ },
+ "232": {
+  "name": "Donphan",
+  "key": "donphan",
+  "cat": "Armor",
+  "ht": 11,
+  "wt": 1200,
+  "type": "Fighting",
+  "from": "231",
+  "pmd": "donphan"
+ },
+ "233": {
+  "name": "Porygon2",
+  "key": "porygon2",
+  "cat": "Virtual",
+  "ht": 6,
+  "wt": 325,
+  "type": "Colorless",
+  "from": "137",
+  "pmd": "porygon2"
+ },
+ "234": {
+  "name": "Stantler",
+  "key": "stantler",
+  "cat": "Big Horn",
+  "ht": 14,
+  "wt": 712,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "stantler"
+ },
+ "235": {
+  "name": "Smeargle",
+  "key": "smeargle",
+  "cat": "Painter",
+  "ht": 12,
+  "wt": 580,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "smeargle"
+ },
+ "236": {
+  "name": "Tyrogue",
+  "key": "tyrogue",
+  "cat": "Scuffle",
+  "ht": 7,
+  "wt": 210,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "tyrogue"
+ },
+ "237": {
+  "name": "Hitmontop",
+  "key": "hitmontop",
+  "cat": "Handstand",
+  "ht": 14,
+  "wt": 480,
+  "type": "Fighting",
+  "from": "236",
+  "pmd": "hitmontop"
+ },
+ "238": {
+  "name": "Smoochum",
+  "key": "smoochum",
+  "cat": "Kiss",
+  "ht": 4,
+  "wt": 60,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "smoochum"
+ },
+ "239": {
+  "name": "Elekid",
+  "key": "elekid",
+  "cat": "Electric",
+  "ht": 6,
+  "wt": 235,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "elekid"
+ },
+ "240": {
+  "name": "Magby",
+  "key": "magby",
+  "cat": "Live Coal",
+  "ht": 7,
+  "wt": 214,
+  "type": "Fire",
+  "from": "",
+  "pmd": "magby"
+ },
+ "241": {
+  "name": "Miltank",
+  "key": "miltank",
+  "cat": "Milk Cow",
+  "ht": 12,
+  "wt": 755,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "miltank"
+ },
+ "242": {
+  "name": "Blissey",
+  "key": "blissey",
+  "cat": "Happiness",
+  "ht": 15,
+  "wt": 468,
+  "type": "Colorless",
+  "from": "113",
+  "pmd": "blissey"
+ },
+ "243": {
+  "name": "Raikou",
+  "key": "raikou",
+  "cat": "Thunder",
+  "ht": 19,
+  "wt": 1780,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "raikou"
+ },
+ "244": {
+  "name": "Entei",
+  "key": "entei",
+  "cat": "Volcano",
+  "ht": 21,
+  "wt": 1980,
+  "type": "Fire",
+  "from": "",
+  "pmd": "entei"
+ },
+ "245": {
+  "name": "Suicune",
+  "key": "suicune",
+  "cat": "Aurora",
+  "ht": 20,
+  "wt": 1870,
+  "type": "Water",
+  "from": "",
+  "pmd": "suicune"
+ },
+ "246": {
+  "name": "Larvitar",
+  "key": "larvitar",
+  "cat": "Rock Skin",
+  "ht": 6,
+  "wt": 720,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "larvitar"
+ },
+ "247": {
+  "name": "Pupitar",
+  "key": "pupitar",
+  "cat": "Hard Shell",
+  "ht": 12,
+  "wt": 1520,
+  "type": "Fighting",
+  "from": "246",
+  "pmd": "pupitar"
+ },
+ "248": {
+  "name": "Tyranitar",
+  "key": "tyranitar",
+  "cat": "Armor",
+  "ht": 20,
+  "wt": 2020,
+  "type": "Darkness",
+  "from": "247",
+  "pmd": "tyranitar"
+ },
+ "249": {
+  "name": "Lugia",
+  "key": "lugia",
+  "cat": "Diving",
+  "ht": 52,
+  "wt": 2160,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "lugia"
+ },
+ "250": {
+  "name": "Ho-Oh",
+  "key": "ho_oh",
+  "cat": "Rainbow",
+  "ht": 38,
+  "wt": 1990,
+  "type": "Fire",
+  "from": "",
+  "pmd": "ho_oh"
+ },
+ "251": {
+  "name": "Celebi",
+  "key": "celebi",
+  "cat": "Time Travel",
+  "ht": 6,
+  "wt": 50,
+  "type": "Grass",
+  "from": "",
+  "pmd": "celebi"
+ },
+ "252": {
+  "name": "Treecko",
+  "key": "treecko",
+  "cat": "Wood Gecko",
+  "ht": 5,
+  "wt": 50,
+  "type": "Grass",
+  "from": "",
+  "pmd": "treecko"
+ },
+ "253": {
+  "name": "Grovyle",
+  "key": "grovyle",
+  "cat": "Wood Gecko",
+  "ht": 9,
+  "wt": 216,
+  "type": "Grass",
+  "from": "252",
+  "pmd": "grovyle"
+ },
+ "254": {
+  "name": "Sceptile",
+  "key": "sceptile",
+  "cat": "Forest",
+  "ht": 17,
+  "wt": 522,
+  "type": "Grass",
+  "from": "253",
+  "pmd": "sceptile"
+ },
+ "255": {
+  "name": "Torchic",
+  "key": "torchic",
+  "cat": "Chick",
+  "ht": 4,
+  "wt": 25,
+  "type": "Fire",
+  "from": "",
+  "pmd": "torchic"
+ },
+ "256": {
+  "name": "Combusken",
+  "key": "combusken",
+  "cat": "Young Fowl",
+  "ht": 9,
+  "wt": 195,
+  "type": "Fire",
+  "from": "255",
+  "pmd": "combusken"
+ },
+ "257": {
+  "name": "Blaziken",
+  "key": "blaziken",
+  "cat": "Blaze",
+  "ht": 19,
+  "wt": 520,
+  "type": "Fire",
+  "from": "256",
+  "pmd": "blaziken"
+ },
+ "258": {
+  "name": "Mudkip",
+  "key": "mudkip",
+  "cat": "Mud Fish",
+  "ht": 4,
+  "wt": 76,
+  "type": "Water",
+  "from": "",
+  "pmd": "mudkip"
+ },
+ "259": {
+  "name": "Marshtomp",
+  "key": "marshtomp",
+  "cat": "Mud Fish",
+  "ht": 7,
+  "wt": 280,
+  "type": "Water",
+  "from": "258",
+  "pmd": "marshtomp"
+ },
+ "260": {
+  "name": "Swampert",
+  "key": "swampert",
+  "cat": "Mud Fish",
+  "ht": 15,
+  "wt": 819,
+  "type": "Water",
+  "from": "259",
+  "pmd": "swampert"
+ },
+ "261": {
+  "name": "Poochyena",
+  "key": "poochyena",
+  "cat": "Bite",
+  "ht": 5,
+  "wt": 136,
+  "type": "Darkness",
+  "from": "",
+  "pmd": "poochyena"
+ },
+ "262": {
+  "name": "Mightyena",
+  "key": "mightyena",
+  "cat": "Bite",
+  "ht": 10,
+  "wt": 370,
+  "type": "Darkness",
+  "from": "261",
+  "pmd": "mightyena"
+ },
+ "263": {
+  "name": "Zigzagoon",
+  "key": "zigzagoon",
+  "cat": "Tiny Raccoon",
+  "ht": 4,
+  "wt": 175,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "zigzagoon"
+ },
+ "264": {
+  "name": "Linoone",
+  "key": "linoone",
+  "cat": "Rushing",
+  "ht": 5,
+  "wt": 325,
+  "type": "Colorless",
+  "from": "263",
+  "pmd": "linoone"
+ },
+ "265": {
+  "name": "Wurmple",
+  "key": "wurmple",
+  "cat": "Worm",
+  "ht": 3,
+  "wt": 36,
+  "type": "Grass",
+  "from": "",
+  "pmd": "wurmple"
+ },
+ "266": {
+  "name": "Silcoon",
+  "key": "silcoon",
+  "cat": "Cocoon",
+  "ht": 6,
+  "wt": 100,
+  "type": "Grass",
+  "from": "265",
+  "pmd": "silcoon"
+ },
+ "267": {
+  "name": "Beautifly",
+  "key": "beautifly",
+  "cat": "Butterfly",
+  "ht": 10,
+  "wt": 284,
+  "type": "Grass",
+  "from": "266",
+  "pmd": "beautifly"
+ },
+ "268": {
+  "name": "Cascoon",
+  "key": "cascoon",
+  "cat": "Cocoon",
+  "ht": 7,
+  "wt": 115,
+  "type": "Grass",
+  "from": "265",
+  "pmd": "cascoon"
+ },
+ "269": {
+  "name": "Dustox",
+  "key": "dustox",
+  "cat": "Poison Moth",
+  "ht": 12,
+  "wt": 316,
+  "type": "Grass",
+  "from": "268",
+  "pmd": "dustox"
+ },
+ "270": {
+  "name": "Lotad",
+  "key": "lotad",
+  "cat": "Water Weed",
+  "ht": 5,
+  "wt": 26,
+  "type": "Water",
+  "from": "",
+  "pmd": "lotad"
+ },
+ "271": {
+  "name": "Lombre",
+  "key": "lombre",
+  "cat": "Jolly",
+  "ht": 12,
+  "wt": 325,
+  "type": "Water",
+  "from": "270",
+  "pmd": "lombre"
+ },
+ "272": {
+  "name": "Ludicolo",
+  "key": "ludicolo",
+  "cat": "Carefree",
+  "ht": 15,
+  "wt": 550,
+  "type": "Water",
+  "from": "271",
+  "pmd": "ludicolo"
+ },
+ "273": {
+  "name": "Seedot",
+  "key": "seedot",
+  "cat": "Acorn",
+  "ht": 5,
+  "wt": 40,
+  "type": "Grass",
+  "from": "",
+  "pmd": "seedot"
+ },
+ "274": {
+  "name": "Nuzleaf",
+  "key": "nuzleaf",
+  "cat": "Wily",
+  "ht": 10,
+  "wt": 280,
+  "type": "Darkness",
+  "from": "273",
+  "pmd": "nuzleaf"
+ },
+ "275": {
+  "name": "Shiftry",
+  "key": "shiftry",
+  "cat": "Wicked",
+  "ht": 13,
+  "wt": 596,
+  "type": "Darkness",
+  "from": "274",
+  "pmd": "shiftry"
+ },
+ "276": {
+  "name": "Taillow",
+  "key": "taillow",
+  "cat": "Tiny Swallow",
+  "ht": 3,
+  "wt": 23,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "taillow"
+ },
+ "277": {
+  "name": "Swellow",
+  "key": "swellow",
+  "cat": "Swallow",
+  "ht": 7,
+  "wt": 198,
+  "type": "Colorless",
+  "from": "276",
+  "pmd": "swellow"
+ },
+ "278": {
+  "name": "Wingull",
+  "key": "wingull",
+  "cat": "Seagull",
+  "ht": 6,
+  "wt": 95,
+  "type": "Water",
+  "from": "",
+  "pmd": "wingull"
+ },
+ "279": {
+  "name": "Pelipper",
+  "key": "pelipper",
+  "cat": "Water Bird",
+  "ht": 12,
+  "wt": 280,
+  "type": "Water",
+  "from": "278",
+  "pmd": "pelipper"
+ },
+ "280": {
+  "name": "Ralts",
+  "key": "ralts",
+  "cat": "Feeling",
+  "ht": 4,
+  "wt": 66,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "ralts"
+ },
+ "281": {
+  "name": "Kirlia",
+  "key": "kirlia",
+  "cat": "Emotion",
+  "ht": 8,
+  "wt": 202,
+  "type": "Psychic",
+  "from": "280",
+  "pmd": "kirlia"
+ },
+ "282": {
+  "name": "Gardevoir",
+  "key": "gardevoir",
+  "cat": "Embrace",
+  "ht": 16,
+  "wt": 484,
+  "type": "Psychic",
+  "from": "281",
+  "pmd": "gardevoir"
+ },
+ "283": {
+  "name": "Surskit",
+  "key": "surskit",
+  "cat": "Pond Skater",
+  "ht": 5,
+  "wt": 17,
+  "type": "Grass",
+  "from": "",
+  "pmd": "surskit"
+ },
+ "284": {
+  "name": "Masquerain",
+  "key": "masquerain",
+  "cat": "Eyeball",
+  "ht": 8,
+  "wt": 36,
+  "type": "Grass",
+  "from": "283",
+  "pmd": "masquerain"
+ },
+ "285": {
+  "name": "Shroomish",
+  "key": "shroomish",
+  "cat": "Mushroom",
+  "ht": 4,
+  "wt": 45,
+  "type": "Grass",
+  "from": "",
+  "pmd": "shroomish"
+ },
+ "286": {
+  "name": "Breloom",
+  "key": "breloom",
+  "cat": "Mushroom",
+  "ht": 12,
+  "wt": 392,
+  "type": "Grass",
+  "from": "285",
+  "pmd": "breloom"
+ },
+ "287": {
+  "name": "Slakoth",
+  "key": "slakoth",
+  "cat": "Slacker",
+  "ht": 8,
+  "wt": 240,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "slakoth"
+ },
+ "288": {
+  "name": "Vigoroth",
+  "key": "vigoroth",
+  "cat": "Wild Monkey",
+  "ht": 14,
+  "wt": 465,
+  "type": "Colorless",
+  "from": "287",
+  "pmd": "vigoroth"
+ },
+ "289": {
+  "name": "Slaking",
+  "key": "slaking",
+  "cat": "Lazy",
+  "ht": 20,
+  "wt": 1305,
+  "type": "Colorless",
+  "from": "288",
+  "pmd": "slaking"
+ },
+ "290": {
+  "name": "Nincada",
+  "key": "nincada",
+  "cat": "Trainee",
+  "ht": 5,
+  "wt": 55,
+  "type": "Grass",
+  "from": "",
+  "pmd": "nincada"
+ },
+ "291": {
+  "name": "Ninjask",
+  "key": "ninjask",
+  "cat": "Ninja",
+  "ht": 8,
+  "wt": 120,
+  "type": "Grass",
+  "from": "290",
+  "pmd": "ninjask"
+ },
+ "292": {
+  "name": "Shedinja",
+  "key": "shedinja",
+  "cat": "Shed",
+  "ht": 8,
+  "wt": 12,
+  "type": "Grass",
+  "from": "290",
+  "pmd": "shedinja"
+ },
+ "293": {
+  "name": "Whismur",
+  "key": "whismur",
+  "cat": "Whisper",
+  "ht": 6,
+  "wt": 163,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "whismur"
+ },
+ "294": {
+  "name": "Loudred",
+  "key": "loudred",
+  "cat": "Big Voice",
+  "ht": 10,
+  "wt": 405,
+  "type": "Colorless",
+  "from": "293",
+  "pmd": "loudred"
+ },
+ "295": {
+  "name": "Exploud",
+  "key": "exploud",
+  "cat": "Loud Noise",
+  "ht": 15,
+  "wt": 840,
+  "type": "Colorless",
+  "from": "294",
+  "pmd": "exploud"
+ },
+ "296": {
+  "name": "Makuhita",
+  "key": "makuhita",
+  "cat": "Guts",
+  "ht": 10,
+  "wt": 864,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "makuhita"
+ },
+ "297": {
+  "name": "Hariyama",
+  "key": "hariyama",
+  "cat": "Arm Thrust",
+  "ht": 23,
+  "wt": 2538,
+  "type": "Fighting",
+  "from": "296",
+  "pmd": "hariyama"
+ },
+ "298": {
+  "name": "Azurill",
+  "key": "azurill",
+  "cat": "Polka Dot",
+  "ht": 2,
+  "wt": 20,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "azurill"
+ },
+ "299": {
+  "name": "Nosepass",
+  "key": "nosepass",
+  "cat": "Compass",
+  "ht": 10,
+  "wt": 970,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "nosepass"
+ },
+ "300": {
+  "name": "Skitty",
+  "key": "skitty",
+  "cat": "Kitten",
+  "ht": 6,
+  "wt": 110,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "skitty"
+ },
+ "301": {
+  "name": "Delcatty",
+  "key": "delcatty",
+  "cat": "Prim",
+  "ht": 11,
+  "wt": 326,
+  "type": "Colorless",
+  "from": "300",
+  "pmd": "delcatty"
+ },
+ "302": {
+  "name": "Sableye",
+  "key": "sableye",
+  "cat": "Darkness",
+  "ht": 5,
+  "wt": 110,
+  "type": "Darkness",
+  "from": "",
+  "pmd": "sableye"
+ },
+ "303": {
+  "name": "Mawile",
+  "key": "mawile",
+  "cat": "Deceiver",
+  "ht": 6,
+  "wt": 115,
+  "type": "Metal",
+  "from": "",
+  "pmd": "mawile"
+ },
+ "304": {
+  "name": "Aron",
+  "key": "aron",
+  "cat": "Iron Armor",
+  "ht": 4,
+  "wt": 600,
+  "type": "Metal",
+  "from": "",
+  "pmd": "aron"
+ },
+ "305": {
+  "name": "Lairon",
+  "key": "lairon",
+  "cat": "Iron Armor",
+  "ht": 9,
+  "wt": 1200,
+  "type": "Metal",
+  "from": "304",
+  "pmd": "lairon"
+ },
+ "306": {
+  "name": "Aggron",
+  "key": "aggron",
+  "cat": "Iron Armor",
+  "ht": 21,
+  "wt": 3600,
+  "type": "Metal",
+  "from": "305",
+  "pmd": "aggron"
+ },
+ "307": {
+  "name": "Meditite",
+  "key": "meditite",
+  "cat": "Meditate",
+  "ht": 6,
+  "wt": 112,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "meditite"
+ },
+ "308": {
+  "name": "Medicham",
+  "key": "medicham",
+  "cat": "Meditate",
+  "ht": 13,
+  "wt": 315,
+  "type": "Fighting",
+  "from": "307",
+  "pmd": "medicham"
+ },
+ "309": {
+  "name": "Electrike",
+  "key": "electrike",
+  "cat": "Lightning",
+  "ht": 6,
+  "wt": 152,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "electrike"
+ },
+ "310": {
+  "name": "Manectric",
+  "key": "manectric",
+  "cat": "Discharge",
+  "ht": 15,
+  "wt": 402,
+  "type": "Lightning",
+  "from": "309",
+  "pmd": "manectric"
+ },
+ "311": {
+  "name": "Plusle",
+  "key": "plusle",
+  "cat": "Cheering",
+  "ht": 4,
+  "wt": 42,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "plusle"
+ },
+ "312": {
+  "name": "Minun",
+  "key": "minun",
+  "cat": "Cheering",
+  "ht": 4,
+  "wt": 42,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "minun"
+ },
+ "313": {
+  "name": "Volbeat",
+  "key": "volbeat",
+  "cat": "Firefly",
+  "ht": 7,
+  "wt": 177,
+  "type": "Grass",
+  "from": "",
+  "pmd": "volbeat"
+ },
+ "314": {
+  "name": "Illumise",
+  "key": "illumise",
+  "cat": "Firefly",
+  "ht": 6,
+  "wt": 177,
+  "type": "Grass",
+  "from": "",
+  "pmd": "illumise"
+ },
+ "315": {
+  "name": "Roselia",
+  "key": "roselia",
+  "cat": "Thorn",
+  "ht": 3,
+  "wt": 20,
+  "type": "Grass",
+  "from": "406",
+  "pmd": "roselia"
+ },
+ "316": {
+  "name": "Gulpin",
+  "key": "gulpin",
+  "cat": "Stomach",
+  "ht": 4,
+  "wt": 103,
+  "type": "Grass",
+  "from": "",
+  "pmd": "gulpin"
+ },
+ "317": {
+  "name": "Swalot",
+  "key": "swalot",
+  "cat": "Poison Bag",
+  "ht": 17,
+  "wt": 800,
+  "type": "Grass",
+  "from": "316",
+  "pmd": "swalot"
+ },
+ "318": {
+  "name": "Carvanha",
+  "key": "carvanha",
+  "cat": "Savage",
+  "ht": 8,
+  "wt": 208,
+  "type": "Water",
+  "from": "",
+  "pmd": "carvanha"
+ },
+ "319": {
+  "name": "Sharpedo",
+  "key": "sharpedo",
+  "cat": "Brutal",
+  "ht": 18,
+  "wt": 888,
+  "type": "Water",
+  "from": "318",
+  "pmd": "sharpedo"
+ },
+ "320": {
+  "name": "Wailmer",
+  "key": "wailmer",
+  "cat": "Ball Whale",
+  "ht": 20,
+  "wt": 1300,
+  "type": "Water",
+  "from": "",
+  "pmd": "wailmer"
+ },
+ "321": {
+  "name": "Wailord",
+  "key": "wailord",
+  "cat": "Float Whale",
+  "ht": 145,
+  "wt": 3980,
+  "type": "Water",
+  "from": "320",
+  "pmd": "wailord"
+ },
+ "322": {
+  "name": "Numel",
+  "key": "numel",
+  "cat": "Numb",
+  "ht": 7,
+  "wt": 240,
+  "type": "Fire",
+  "from": "",
+  "pmd": "numel"
+ },
+ "323": {
+  "name": "Camerupt",
+  "key": "camerupt",
+  "cat": "Eruption",
+  "ht": 19,
+  "wt": 2200,
+  "type": "Fire",
+  "from": "322",
+  "pmd": "camerupt"
+ },
+ "324": {
+  "name": "Torkoal",
+  "key": "torkoal",
+  "cat": "Coal",
+  "ht": 5,
+  "wt": 804,
+  "type": "Fire",
+  "from": "",
+  "pmd": "torkoal"
+ },
+ "325": {
+  "name": "Spoink",
+  "key": "spoink",
+  "cat": "Bounce",
+  "ht": 7,
+  "wt": 306,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "spoink"
+ },
+ "326": {
+  "name": "Grumpig",
+  "key": "grumpig",
+  "cat": "Manipulate",
+  "ht": 9,
+  "wt": 715,
+  "type": "Psychic",
+  "from": "325",
+  "pmd": "grumpig"
+ },
+ "327": {
+  "name": "Spinda",
+  "key": "spinda",
+  "cat": "Spot Panda",
+  "ht": 11,
+  "wt": 50,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "spinda"
+ },
+ "328": {
+  "name": "Trapinch",
+  "key": "trapinch",
+  "cat": "Ant Pit",
+  "ht": 7,
+  "wt": 150,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "trapinch"
+ },
+ "329": {
+  "name": "Vibrava",
+  "key": "vibrava",
+  "cat": "Vibration",
+  "ht": 11,
+  "wt": 153,
+  "type": "Colorless",
+  "from": "328",
+  "pmd": "vibrava"
+ },
+ "330": {
+  "name": "Flygon",
+  "key": "flygon",
+  "cat": "Mystic",
+  "ht": 20,
+  "wt": 820,
+  "type": "Colorless",
+  "from": "329",
+  "pmd": "flygon"
+ },
+ "331": {
+  "name": "Cacnea",
+  "key": "cacnea",
+  "cat": "Cactus",
+  "ht": 4,
+  "wt": 513,
+  "type": "Grass",
+  "from": "",
+  "pmd": "cacnea"
+ },
+ "332": {
+  "name": "Cacturne",
+  "key": "cacturne",
+  "cat": "Scarecrow",
+  "ht": 13,
+  "wt": 774,
+  "type": "Grass",
+  "from": "331",
+  "pmd": "cacturne"
+ },
+ "333": {
+  "name": "Swablu",
+  "key": "swablu",
+  "cat": "Cotton Bird",
+  "ht": 4,
+  "wt": 12,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "swablu"
+ },
+ "334": {
+  "name": "Altaria",
+  "key": "altaria",
+  "cat": "Humming",
+  "ht": 11,
+  "wt": 206,
+  "type": "Colorless",
+  "from": "333",
+  "pmd": "altaria"
+ },
+ "335": {
+  "name": "Zangoose",
+  "key": "zangoose",
+  "cat": "Cat Ferret",
+  "ht": 13,
+  "wt": 403,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "zangoose"
+ },
+ "336": {
+  "name": "Seviper",
+  "key": "seviper",
+  "cat": "Fang Snake",
+  "ht": 27,
+  "wt": 525,
+  "type": "Grass",
+  "from": "",
+  "pmd": "seviper"
+ },
+ "337": {
+  "name": "Lunatone",
+  "key": "lunatone",
+  "cat": "Meteorite",
+  "ht": 10,
+  "wt": 1680,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "lunatone"
+ },
+ "338": {
+  "name": "Solrock",
+  "key": "solrock",
+  "cat": "Meteorite",
+  "ht": 12,
+  "wt": 1540,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "solrock"
+ },
+ "339": {
+  "name": "Barboach",
+  "key": "barboach",
+  "cat": "Whiskers",
+  "ht": 4,
+  "wt": 19,
+  "type": "Water",
+  "from": "",
+  "pmd": "barboach"
+ },
+ "340": {
+  "name": "Whiscash",
+  "key": "whiscash",
+  "cat": "Whiskers",
+  "ht": 9,
+  "wt": 236,
+  "type": "Fighting",
+  "from": "339",
+  "pmd": "whiscash"
+ },
+ "341": {
+  "name": "Corphish",
+  "key": "corphish",
+  "cat": "Ruffian",
+  "ht": 6,
+  "wt": 115,
+  "type": "Water",
+  "from": "",
+  "pmd": "corphish"
+ },
+ "342": {
+  "name": "Crawdaunt",
+  "key": "crawdaunt",
+  "cat": "Rogue",
+  "ht": 11,
+  "wt": 328,
+  "type": "Water",
+  "from": "341",
+  "pmd": "crawdaunt"
+ },
+ "343": {
+  "name": "Baltoy",
+  "key": "baltoy",
+  "cat": "Clay Doll",
+  "ht": 5,
+  "wt": 215,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "baltoy"
+ },
+ "344": {
+  "name": "Claydol",
+  "key": "claydol",
+  "cat": "Clay Doll",
+  "ht": 15,
+  "wt": 1080,
+  "type": "Psychic",
+  "from": "343",
+  "pmd": "claydol"
+ },
+ "345": {
+  "name": "Lileep",
+  "key": "lileep",
+  "cat": "Sea Lily",
+  "ht": 10,
+  "wt": 238,
+  "type": "Grass",
+  "from": "",
+  "pmd": "lileep"
+ },
+ "346": {
+  "name": "Cradily",
+  "key": "cradily",
+  "cat": "Barnacle",
+  "ht": 15,
+  "wt": 604,
+  "type": "Grass",
+  "from": "345",
+  "pmd": "cradily"
+ },
+ "347": {
+  "name": "Anorith",
+  "key": "anorith",
+  "cat": "Old Shrimp",
+  "ht": 7,
+  "wt": 125,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "anorith"
+ },
+ "348": {
+  "name": "Armaldo",
+  "key": "armaldo",
+  "cat": "Plate",
+  "ht": 15,
+  "wt": 682,
+  "type": "Fighting",
+  "from": "347",
+  "pmd": "armaldo"
+ },
+ "349": {
+  "name": "Feebas",
+  "key": "feebas",
+  "cat": "Fish",
+  "ht": 6,
+  "wt": 74,
+  "type": "Water",
+  "from": "",
+  "pmd": "feebas"
+ },
+ "350": {
+  "name": "Milotic",
+  "key": "milotic",
+  "cat": "Tender",
+  "ht": 62,
+  "wt": 1620,
+  "type": "Water",
+  "from": "349",
+  "pmd": "milotic"
+ },
+ "351": {
+  "name": "Castform",
+  "key": "castform",
+  "cat": "Weather",
+  "ht": 3,
+  "wt": 8,
+  "type": "Water",
+  "from": "",
+  "pmd": "castform"
+ },
+ "352": {
+  "name": "Kecleon",
+  "key": "kecleon",
+  "cat": "Color Swap",
+  "ht": 10,
+  "wt": 220,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "kecleon"
+ },
+ "353": {
+  "name": "Shuppet",
+  "key": "shuppet",
+  "cat": "Puppet",
+  "ht": 6,
+  "wt": 23,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "shuppet"
+ },
+ "354": {
+  "name": "Banette",
+  "key": "banette",
+  "cat": "Marionette",
+  "ht": 11,
+  "wt": 125,
+  "type": "Psychic",
+  "from": "353",
+  "pmd": "banette"
+ },
+ "355": {
+  "name": "Duskull",
+  "key": "duskull",
+  "cat": "Requiem",
+  "ht": 8,
+  "wt": 150,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "duskull"
+ },
+ "356": {
+  "name": "Dusclops",
+  "key": "dusclops",
+  "cat": "Beckon",
+  "ht": 16,
+  "wt": 306,
+  "type": "Psychic",
+  "from": "355",
+  "pmd": "dusclops"
+ },
+ "357": {
+  "name": "Tropius",
+  "key": "tropius",
+  "cat": "Fruit",
+  "ht": 20,
+  "wt": 1000,
+  "type": "Grass",
+  "from": "",
+  "pmd": "tropius"
+ },
+ "358": {
+  "name": "Chimecho",
+  "key": "chimecho",
+  "cat": "Wind Chime",
+  "ht": 6,
+  "wt": 10,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "chimecho"
+ },
+ "359": {
+  "name": "Absol",
+  "key": "absol",
+  "cat": "Disaster",
+  "ht": 12,
+  "wt": 470,
+  "type": "Darkness",
+  "from": "",
+  "pmd": "absol"
+ },
+ "360": {
+  "name": "Wynaut",
+  "key": "wynaut",
+  "cat": "Bright",
+  "ht": 6,
+  "wt": 140,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "wynaut"
+ },
+ "361": {
+  "name": "Snorunt",
+  "key": "snorunt",
+  "cat": "Snow Hat",
+  "ht": 7,
+  "wt": 168,
+  "type": "Water",
+  "from": "",
+  "pmd": "snorunt"
+ },
+ "362": {
+  "name": "Glalie",
+  "key": "glalie",
+  "cat": "Face",
+  "ht": 15,
+  "wt": 2565,
+  "type": "Water",
+  "from": "361",
+  "pmd": "glalie"
+ },
+ "363": {
+  "name": "Spheal",
+  "key": "spheal",
+  "cat": "Clap",
+  "ht": 8,
+  "wt": 395,
+  "type": "Water",
+  "from": "",
+  "pmd": "spheal"
+ },
+ "364": {
+  "name": "Sealeo",
+  "key": "sealeo",
+  "cat": "Ball Roll",
+  "ht": 11,
+  "wt": 876,
+  "type": "Water",
+  "from": "363",
+  "pmd": "sealeo"
+ },
+ "365": {
+  "name": "Walrein",
+  "key": "walrein",
+  "cat": "Ice Break",
+  "ht": 14,
+  "wt": 1506,
+  "type": "Water",
+  "from": "364",
+  "pmd": "walrein"
+ },
+ "366": {
+  "name": "Clamperl",
+  "key": "clamperl",
+  "cat": "Bivalve",
+  "ht": 4,
+  "wt": 525,
+  "type": "Water",
+  "from": "",
+  "pmd": "clamperl"
+ },
+ "367": {
+  "name": "Huntail",
+  "key": "huntail",
+  "cat": "Deep Sea",
+  "ht": 17,
+  "wt": 270,
+  "type": "Water",
+  "from": "366",
+  "pmd": "huntail"
+ },
+ "368": {
+  "name": "Gorebyss",
+  "key": "gorebyss",
+  "cat": "South Sea",
+  "ht": 18,
+  "wt": 226,
+  "type": "Water",
+  "from": "366",
+  "pmd": "gorebyss"
+ },
+ "369": {
+  "name": "Relicanth",
+  "key": "relicanth",
+  "cat": "Longevity",
+  "ht": 10,
+  "wt": 234,
+  "type": "Water",
+  "from": "",
+  "pmd": "relicanth"
+ },
+ "370": {
+  "name": "Luvdisc",
+  "key": "luvdisc",
+  "cat": "Rendezvous",
+  "ht": 6,
+  "wt": 87,
+  "type": "Water",
+  "from": "",
+  "pmd": "luvdisc"
+ },
+ "371": {
+  "name": "Bagon",
+  "key": "bagon",
+  "cat": "Rock Head",
+  "ht": 6,
+  "wt": 421,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "bagon"
+ },
+ "372": {
+  "name": "Shelgon",
+  "key": "shelgon",
+  "cat": "Endurance",
+  "ht": 11,
+  "wt": 1105,
+  "type": "Colorless",
+  "from": "371",
+  "pmd": "shelgon"
+ },
+ "373": {
+  "name": "Salamence",
+  "key": "salamence",
+  "cat": "Dragon",
+  "ht": 15,
+  "wt": 1026,
+  "type": "Colorless",
+  "from": "372",
+  "pmd": "salamence"
+ },
+ "374": {
+  "name": "Beldum",
+  "key": "beldum",
+  "cat": "Iron Ball",
+  "ht": 6,
+  "wt": 952,
+  "type": "Metal",
+  "from": "",
+  "pmd": "beldum"
+ },
+ "375": {
+  "name": "Metang",
+  "key": "metang",
+  "cat": "Iron Claw",
+  "ht": 12,
+  "wt": 2025,
+  "type": "Metal",
+  "from": "374",
+  "pmd": "metang"
+ },
+ "376": {
+  "name": "Metagross",
+  "key": "metagross",
+  "cat": "Iron Leg",
+  "ht": 16,
+  "wt": 5500,
+  "type": "Metal",
+  "from": "375",
+  "pmd": "metagross"
+ },
+ "377": {
+  "name": "Regirock",
+  "key": "regirock",
+  "cat": "Rock Peak",
+  "ht": 17,
+  "wt": 2300,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "regirock"
+ },
+ "378": {
+  "name": "Regice",
+  "key": "regice",
+  "cat": "Iceberg",
+  "ht": 18,
+  "wt": 1750,
+  "type": "Water",
+  "from": "",
+  "pmd": "regice"
+ },
+ "379": {
+  "name": "Registeel",
+  "key": "registeel",
+  "cat": "Iron",
+  "ht": 19,
+  "wt": 2050,
+  "type": "Metal",
+  "from": "",
+  "pmd": "registeel"
+ },
+ "380": {
+  "name": "Latias",
+  "key": "latias",
+  "cat": "Eon",
+  "ht": 14,
+  "wt": 400,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "latias"
+ },
+ "381": {
+  "name": "Latios",
+  "key": "latios",
+  "cat": "Eon",
+  "ht": 20,
+  "wt": 600,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "latios"
+ },
+ "382": {
+  "name": "Kyogre",
+  "key": "kyogre",
+  "cat": "Sea Basin",
+  "ht": 45,
+  "wt": 3520,
+  "type": "Water",
+  "from": "",
+  "pmd": "kyogre"
+ },
+ "383": {
+  "name": "Groudon",
+  "key": "groudon",
+  "cat": "Continent",
+  "ht": 35,
+  "wt": 9500,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "groudon"
+ },
+ "384": {
+  "name": "Rayquaza",
+  "key": "rayquaza",
+  "cat": "Sky High",
+  "ht": 70,
+  "wt": 2065,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "rayquaza"
+ },
+ "385": {
+  "name": "Jirachi",
+  "key": "jirachi",
+  "cat": "Wish",
+  "ht": 3,
+  "wt": 11,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "jirachi"
+ },
+ "386": {
+  "name": "Deoxys",
+  "key": "deoxys",
+  "cat": "DNA",
+  "ht": 17,
+  "wt": 608,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "deoxys"
+ },
+ "387": {
+  "name": "Turtwig",
+  "key": "turtwig",
+  "cat": "Tiny Leaf",
+  "ht": 4,
+  "wt": 102,
+  "type": "Grass",
+  "from": "",
+  "pmd": "turtwig"
+ },
+ "388": {
+  "name": "Grotle",
+  "key": "grotle",
+  "cat": "Grove",
+  "ht": 11,
+  "wt": 970,
+  "type": "Grass",
+  "from": "387",
+  "pmd": "grotle"
+ },
+ "389": {
+  "name": "Torterra",
+  "key": "torterra",
+  "cat": "Continent",
+  "ht": 22,
+  "wt": 3100,
+  "type": "Grass",
+  "from": "388",
+  "pmd": "torterra"
+ },
+ "390": {
+  "name": "Chimchar",
+  "key": "chimchar",
+  "cat": "Chimp",
+  "ht": 5,
+  "wt": 62,
+  "type": "Fire",
+  "from": "",
+  "pmd": "chimchar"
+ },
+ "391": {
+  "name": "Monferno",
+  "key": "monferno",
+  "cat": "Playful",
+  "ht": 9,
+  "wt": 220,
+  "type": "Fire",
+  "from": "390",
+  "pmd": "monferno"
+ },
+ "392": {
+  "name": "Infernape",
+  "key": "infernape",
+  "cat": "Flame",
+  "ht": 12,
+  "wt": 550,
+  "type": "Fire",
+  "from": "391",
+  "pmd": "infernape"
+ },
+ "393": {
+  "name": "Piplup",
+  "key": "piplup",
+  "cat": "Penguin",
+  "ht": 4,
+  "wt": 52,
+  "type": "Water",
+  "from": "",
+  "pmd": "piplup"
+ },
+ "394": {
+  "name": "Prinplup",
+  "key": "prinplup",
+  "cat": "Penguin",
+  "ht": 8,
+  "wt": 230,
+  "type": "Water",
+  "from": "393",
+  "pmd": "prinplup"
+ },
+ "395": {
+  "name": "Empoleon",
+  "key": "empoleon",
+  "cat": "Emperor",
+  "ht": 17,
+  "wt": 845,
+  "type": "Water",
+  "from": "394",
+  "pmd": "empoleon"
+ },
+ "396": {
+  "name": "Starly",
+  "key": "starly",
+  "cat": "Starling",
+  "ht": 3,
+  "wt": 20,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "starly"
+ },
+ "397": {
+  "name": "Staravia",
+  "key": "staravia",
+  "cat": "Starling",
+  "ht": 6,
+  "wt": 155,
+  "type": "Colorless",
+  "from": "396",
+  "pmd": "staravia"
+ },
+ "398": {
+  "name": "Staraptor",
+  "key": "staraptor",
+  "cat": "Predator",
+  "ht": 12,
+  "wt": 249,
+  "type": "Colorless",
+  "from": "397",
+  "pmd": "staraptor"
+ },
+ "399": {
+  "name": "Bidoof",
+  "key": "bidoof",
+  "cat": "Plump Mouse",
+  "ht": 5,
+  "wt": 200,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "bidoof"
+ },
+ "400": {
+  "name": "Bibarel",
+  "key": "bibarel",
+  "cat": "Beaver",
+  "ht": 10,
+  "wt": 315,
+  "type": "Colorless",
+  "from": "399",
+  "pmd": "bibarel"
+ },
+ "403": {
+  "name": "Shinx",
+  "key": "shinx",
+  "cat": "Flash",
+  "ht": 5,
+  "wt": 95,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "shinx"
+ },
+ "404": {
+  "name": "Luxio",
+  "key": "luxio",
+  "cat": "Spark",
+  "ht": 9,
+  "wt": 305,
+  "type": "Lightning",
+  "from": "403",
+  "pmd": "luxio"
+ },
+ "405": {
+  "name": "Luxray",
+  "key": "luxray",
+  "cat": "Gleam Eyes",
+  "ht": 14,
+  "wt": 420,
+  "type": "Lightning",
+  "from": "404",
+  "pmd": "luxray"
+ },
+ "406": {
+  "name": "Budew",
+  "key": "budew",
+  "cat": "Bud",
+  "ht": 2,
+  "wt": 12,
+  "type": "Grass",
+  "from": "",
+  "pmd": "budew"
+ },
+ "407": {
+  "name": "Roserade",
+  "key": "roserade",
+  "cat": "Bouquet",
+  "ht": 9,
+  "wt": 145,
+  "type": "Grass",
+  "from": "315",
+  "pmd": "roserade"
+ },
+ "415": {
+  "name": "Combee",
+  "key": "combee",
+  "cat": "Tiny Bee",
+  "ht": 3,
+  "wt": 55,
+  "type": "Grass",
+  "from": "",
+  "pmd": "combee"
+ },
+ "416": {
+  "name": "Vespiquen",
+  "key": "vespiquen",
+  "cat": "Beehive",
+  "ht": 12,
+  "wt": 385,
+  "type": "Grass",
+  "from": "415",
+  "pmd": "vespiquen"
+ },
+ "417": {
+  "name": "Pachirisu",
+  "key": "pachirisu",
+  "cat": "EleSquirrel",
+  "ht": 4,
+  "wt": 39,
+  "type": "Lightning",
+  "from": "",
+  "pmd": "pachirisu"
+ },
+ "418": {
+  "name": "Buizel",
+  "key": "buizel",
+  "cat": "Sea Weasel",
+  "ht": 7,
+  "wt": 295,
+  "type": "Water",
+  "from": "",
+  "pmd": "buizel"
+ },
+ "419": {
+  "name": "Floatzel",
+  "key": "floatzel",
+  "cat": "Sea Weasel",
+  "ht": 11,
+  "wt": 335,
+  "type": "Water",
+  "from": "418",
+  "pmd": "floatzel"
+ },
+ "420": {
+  "name": "Cherubi",
+  "key": "cherubi",
+  "cat": "Cherry",
+  "ht": 4,
+  "wt": 33,
+  "type": "Grass",
+  "from": "",
+  "pmd": "cherubi"
+ },
+ "421": {
+  "name": "Cherrim",
+  "key": "cherrim",
+  "cat": "Blossom",
+  "ht": 5,
+  "wt": 93,
+  "type": "Grass",
+  "from": "420",
+  "pmd": "cherrim"
+ },
+ "425": {
+  "name": "Drifloon",
+  "key": "drifloon",
+  "cat": "Balloon",
+  "ht": 4,
+  "wt": 12,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "drifloon"
+ },
+ "426": {
+  "name": "Drifblim",
+  "key": "drifblim",
+  "cat": "Blimp",
+  "ht": 12,
+  "wt": 150,
+  "type": "Psychic",
+  "from": "425",
+  "pmd": "drifblim"
+ },
+ "427": {
+  "name": "Buneary",
+  "key": "buneary",
+  "cat": "Rabbit",
+  "ht": 4,
+  "wt": 55,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "buneary"
+ },
+ "428": {
+  "name": "Lopunny",
+  "key": "lopunny",
+  "cat": "Rabbit",
+  "ht": 12,
+  "wt": 333,
+  "type": "Colorless",
+  "from": "427",
+  "pmd": "lopunny"
+ },
+ "429": {
+  "name": "Mismagius",
+  "key": "mismagius",
+  "cat": "Magical",
+  "ht": 9,
+  "wt": 44,
+  "type": "Psychic",
+  "from": "200",
+  "pmd": "mismagius"
+ },
+ "431": {
+  "name": "Glameow",
+  "key": "glameow",
+  "cat": "Catty",
+  "ht": 5,
+  "wt": 39,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "glameow"
+ },
+ "432": {
+  "name": "Purugly",
+  "key": "purugly",
+  "cat": "Tiger Cat",
+  "ht": 10,
+  "wt": 438,
+  "type": "Colorless",
+  "from": "431",
+  "pmd": "purugly"
+ },
+ "434": {
+  "name": "Stunky",
+  "key": "stunky",
+  "cat": "Skunk",
+  "ht": 4,
+  "wt": 192,
+  "type": "Darkness",
+  "from": "",
+  "pmd": "stunky"
+ },
+ "435": {
+  "name": "Skuntank",
+  "key": "skuntank",
+  "cat": "Skunk",
+  "ht": 10,
+  "wt": 380,
+  "type": "Darkness",
+  "from": "434",
+  "pmd": "skuntank"
+ },
+ "438": {
+  "name": "Bonsly",
+  "key": "bonsly",
+  "cat": "Bonsai",
+  "ht": 5,
+  "wt": 150,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "bonsly"
+ },
+ "439": {
+  "name": "Mime Jr.",
+  "key": "mime_jr",
+  "cat": "Mime",
+  "ht": 6,
+  "wt": 130,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "mime_jr"
+ },
+ "441": {
+  "name": "Chatot",
+  "key": "chatot",
+  "cat": "Music Note",
+  "ht": 5,
+  "wt": 19,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "chatot"
+ },
+ "446": {
+  "name": "Munchlax",
+  "key": "munchlax",
+  "cat": "Big Eater",
+  "ht": 6,
+  "wt": 1050,
+  "type": "Colorless",
+  "from": "",
+  "pmd": "munchlax"
+ },
+ "447": {
+  "name": "Riolu",
+  "key": "riolu",
+  "cat": "Emanation",
+  "ht": 7,
+  "wt": 202,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "riolu"
+ },
+ "448": {
+  "name": "Lucario",
+  "key": "lucario",
+  "cat": "Aura",
+  "ht": 12,
+  "wt": 540,
+  "type": "Fighting",
+  "from": "447",
+  "pmd": "lucario"
+ },
+ "449": {
+  "name": "Hippopotas",
+  "key": "hippopotas",
+  "cat": "Hippo",
+  "ht": 8,
+  "wt": 495,
+  "type": "Fighting",
+  "from": "",
+  "pmd": "hippopotas"
+ },
+ "450": {
+  "name": "Hippowdon",
+  "key": "hippowdon",
+  "cat": "Heavyweight",
+  "ht": 20,
+  "wt": 3000,
+  "type": "Fighting",
+  "from": "449",
+  "pmd": "hippowdon"
+ },
+ "451": {
+  "name": "Skorupi",
+  "key": "skorupi",
+  "cat": "Scorpion",
+  "ht": 8,
+  "wt": 120,
+  "type": "Psychic",
+  "from": "",
+  "pmd": "skorupi"
+ },
+ "452": {
+  "name": "Drapion",
+  "key": "drapion",
+  "cat": "Ogre Scorpion",
+  "ht": 13,
+  "wt": 615,
+  "type": "Psychic",
+  "from": "451",
+  "pmd": "drapion"
+ },
+ "455": {
+  "name": "Carnivine",
+  "key": "carnivine",
+  "cat": "Bug Catcher",
+  "ht": 14,
+  "wt": 270,
+  "type": "Grass",
+  "from": "",
+  "pmd": "carnivine"
+ },
+ "458": {
+  "name": "Mantyke",
+  "key": "mantyke",
+  "cat": "Kite",
+  "ht": 10,
+  "wt": 650,
+  "type": "Water",
+  "from": "",
+  "pmd": "mantyke"
+ },
+ "461": {
+  "name": "Weavile",
+  "key": "weavile",
+  "cat": "Sharp Claw",
+  "ht": 11,
+  "wt": 340,
+  "type": "Darkness",
+  "from": "215",
+  "pmd": "weavile"
+ },
+ "462": {
+  "name": "Magnezone",
+  "key": "magnezone",
+  "cat": "Magnet Area",
+  "ht": 12,
+  "wt": 1800,
+  "type": "Metal",
+  "from": "082",
+  "pmd": "magnezone"
+ },
+ "464": {
+  "name": "Rhyperior",
+  "key": "rhyperior",
+  "cat": "Drill",
+  "ht": 24,
+  "wt": 2828,
+  "type": "Fighting",
+  "from": "112",
+  "pmd": "rhyperior"
+ },
+ "466": {
+  "name": "Electivire",
+  "key": "electivire",
+  "cat": "Thunderbolt",
+  "ht": 18,
+  "wt": 1386,
+  "type": "Lightning",
+  "from": "125",
+  "pmd": "electivire"
+ },
+ "477": {
+  "name": "Dusknoir",
+  "key": "dusknoir",
+  "cat": "Gripper",
+  "ht": 22,
+  "wt": 1066,
+  "type": "Psychic",
+  "from": "356",
+  "pmd": "dusknoir"
+ },
+ "483": {
+  "name": "Dialga",
+  "key": "dialga",
+  "cat": "Temporal",
+  "ht": 54,
+  "wt": 6830,
+  "type": "Metal",
+  "from": "",
+  "pmd": "dialga"
+ },
+ "484": {
+  "name": "Palkia",
+  "key": "palkia",
+  "cat": "Spatial",
+  "ht": 42,
+  "wt": 3360,
+  "type": "Water",
+  "from": "",
+  "pmd": "palkia"
+ },
+ "490": {
+  "name": "Manaphy",
+  "key": "manaphy",
+  "cat": "Seafaring",
+  "ht": 3,
+  "wt": 14,
+  "type": "Water",
+  "from": "",
+  "pmd": "manaphy"
+ }
+}

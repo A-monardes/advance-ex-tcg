@@ -172,7 +172,7 @@
           "say": "Oh, hello. I'm Lanette.|Professor Birch asked me to help him turn real Pokémon into cards. Every attack had to work the way it does in a real battle, and organizing that much data is my specialty.|So when he needed someone to teach the game... he asked me again.|I designed the Pokémon Storage System you use on the PC.|You want to learn how to duel, don't you? A simple deduction... you did choose the tutorial, after all.|Before your first duel, let me show you how to read the table. A duel shows a lot at once, but everything has its place."
         },
         {
-          "say": "The blue side is yours. The red side is your opponent's.",
+          "say": "The bottom half of the table is yours. The top half is your opponent's.",
           "point": [
             [
               2,
@@ -610,7 +610,8 @@
         {
           "when": "over",
           "end": true,
-          "say": "Another Knock Out. That was your last Prize card... which means you've won.|There are two other ways to win: if your opponent has no Pokémon left in play, or if they can't draw a card at the start of their turn.|That covers the basics. Next time: Evolution and Trainer cards. I'll have everything ready.|...Oh, and if my explanations felt a little cluttered, please keep that between us."
+          "say": "Another Knock Out. That was your last Prize card... which means you've won.|There are two other ways to win: if your opponent has no Pokémon left in play, or if they can't draw a card at the start of their turn.|That covers the basics. Next time: Evolution and Trainer cards. I'll have everything ready.|...Oh, and if my explanations felt a little cluttered, please keep that between us.",
+          "pose": ["*", "*", "*", "3"]
         }
       ]
     },
@@ -1026,7 +1027,7 @@
         },
         {
           "when": "idle",
-          "say": "Tails, so Torkoal is now Asleep. See how its card turned sideways?|An Asleep Pokémon can't attack or retreat.|Between turns, its owner flips a coin. Heads, it wakes up. Tails, it keeps sleeping."
+          "say": "Tails, so Torkoal is now Asleep. See the sleep mark in its info box?|An Asleep Pokémon can't attack or retreat.|Between turns, its owner flips a coin. Heads, it wakes up. Tails, it keeps sleeping."
         },
         {
           "wait": "my_turn"
