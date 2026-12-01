@@ -6,7 +6,8 @@ extends RefCounted
 ##   evo   · Evolution Info (◀ desde Info): la especie en la caja grande, la etapa anterior y
 ##           las siguientes (las flechas eligen una, Z va a ella)
 ##   cards · las cartas impresas con su nombre (▶ desde Info; Z abre la ficha de la carta)
-## Tab pasa a la pantalla de la derecha (Mayús+Tab, a la de la izquierda); X vuelve a la lista.
+## Tab pasa a la pantalla de la derecha (Mayús+Tab, a la de la izquierda); X vuelve a la lista
+## (desde la evolución, a Pokémon Info).
 ## Se abre desde el menú principal (lista) o con V desde la ficha de una carta en el editor de
 ## mazos (su especie); en los duelos no.
 ## Datos: data/pokedex.json (tools/armar_pokedex.py) y data/pokedex_textos.json.
@@ -261,8 +262,9 @@ func _evo_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 		_show(nums.find(rel[evo_sel]))
 		view = "evo"
 		d.snd.play("ok")
-	elif back and not echo:
-		_back()
+	elif back and not echo:          # X: vuelve a Pokémon Info
+		view = "info"
+		d.snd.play("back")
 
 
 ## El pariente en la dirección de la flecha (según dónde está dibujado); si no hay
@@ -555,7 +557,7 @@ func _draw_info() -> void:
 	d._text(Vector2(32, 43), "No. %s" % n, Color.WHITE)
 	d._text_fit(Vector2(32, 55), "%s Pokémon" % e["cat"], Color.WHITE, 128)
 	d._text(Vector2(32, 67), "HT %s  WT %s" % [_height(int(e["ht"])), _weight(int(e["wt"]))], Color.WHITE)
-	_sprite(Vector2(203, 42), n)
+	_sprite(Vector2(204, 46), n)
 	var lines: Array = d._wrap(str(texts.get(n, "")), 188)
 	for i in mini(2, lines.size()):
 		d._text(Vector2(26, 95 + i * 11), lines[i], Color.WHITE)
@@ -614,7 +616,7 @@ func _draw_evo() -> void:
 	var n: String = nums[idx]
 	_frame("evo")
 	_outline(Vector2(30, 18), str(dex[n]["name"]), Color.WHITE, 2.0)
-	_strip("Tab ▶", 232 - d._text_w("Tab ▶"))
+	_label("Pokémon Info.", "X")
 	var f: String = dex[n]["from"]
 	var nexts: Array = _next.get(n, [])
 	var bx := _evo_bx(n)
@@ -739,6 +741,21 @@ func _draw_cards() -> void:
 	_strip(cnt, 232 - d._text_w(cnt))
 
 
+## [[tipo, cantidad], ...] de las cartas de la especie (por el tipo principal de cada una),
+## de la más común a la menos.
+func _types_count(n: String) -> Array:
+	var cnt := {}
+	for id in _cards.get(n, []):
+		var ts := CardDB.types(id)
+		var t: String = ts[0] if not ts.is_empty() else "Colorless"
+		cnt[t] = int(cnt.get(t, 0)) + 1
+	var out: Array = []
+	for t in cnt:
+		out.append([t, cnt[t]])
+	out.sort_custom(func(a, b): return a[1] > b[1])
+	return out
+
+
 func _set_name(id: String) -> String:
 	return str(CardDB.get_card(id).get("set", ""))
 
@@ -766,10 +783,13 @@ func _draw_list() -> void:
 	var sel: String = nums[idx]
 	d.draw_rect(Rect2(170, 40, 58, 93), Color(0, 0, 0, 0.75))
 	_sprite(Vector2(199, 70), sel)
-	d.imagenes._draw_energy_icon(Vector2(178, 104), 10, str(dex[sel]["type"]))
-	var nc: int = _cards.get(sel, []).size()
-	d._text(Vector2(186, 99), "%d" % nc, Color.WHITE)
-	d._text(Vector2(174, 112), "Z: info", Color("#f8e070"))
+	# Cuántas cartas tiene de cada tipo (Charizard: 7 Fuego, 1 Oscuridad, 1 Rayo)
+	var per := _types_count(sel)
+	for i in mini(4, per.size()):
+		var at := Vector2(174 + (i % 2) * 27, 96 + (i / 2) * 12)
+		d.imagenes._draw_energy_icon(at + Vector2(4, 5), 10, per[i][0])
+		d._text(at + Vector2(11, 0), str(per[i][1]), Color.WHITE)
+	d._text(Vector2(174, 121), "Z: info", Color("#f8e070"))
 	_strip("◀▶ ×10", 8)
 	_strip("Pokédex")
 	var cnt := "%d/%d" % [idx + 1, nums.size()]
