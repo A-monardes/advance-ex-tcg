@@ -171,7 +171,7 @@ func _draw_info() -> void:
 		hint.append("▲▼ read")      # con rótulo abajo no entra: la flechita ▼/▲ ya lo indica
 	if _info_img() != "":
 		hint.append("C art")
-	if d.pokedex.has_card(_info_img()):
+	if _dex_here():
 		hint.append("V dex")
 	if not d.info_stack.is_empty():
 		hint.append("Z back")
@@ -671,6 +671,11 @@ func _info_input(k: int) -> void:
 				d.snd.play("move")
 
 
+## La Pokédex se abre desde la ficha solo fuera de los duelos (menú principal y editor de mazos).
+func _dex_here() -> bool:
+	return d.mode in ["title", "editor"] and not d.pokedex.is_open and d.pokedex.has_card(_info_img())
+
+
 ## Teclas con la ficha de una carta abierta (y la galería encima, si está).
 func _info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 	if d.gallery_id != "":
@@ -684,7 +689,7 @@ func _info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 			_close_gallery()
 			d.snd.play("back")
 		return
-	if k == KEY_V and not echo and d.pokedex.has_card(_info_img()):
+	if k == KEY_V and not echo and _dex_here():
 		d.pokedex.open_card(_info_img())
 		d.snd.play("ok")
 		return

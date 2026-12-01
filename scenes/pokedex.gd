@@ -3,9 +3,12 @@ extends RefCounted
 ## Cuatro pantallas sobre un pasillo azul que respira:
 ##   list  · la lista de especies (Z abre una)
 ##   info  · Pokémon Info: nombre, número, categoría, altura, peso, sprite y una descripción
-##   evo   · Evolution Info: la especie en la caja grande, la etapa anterior y las siguientes
-##   cards · las cartas impresas con su nombre (Z muestra el arte)
-## Se abre desde el menú principal (lista) o con V desde la ficha de una carta (su especie).
+##   evo   · Evolution Info (◀ desde Info): la especie en la caja grande, la etapa anterior y
+##           las siguientes (▲▼ elige una, Z va a ella)
+##   cards · las cartas impresas con su nombre (▶ desde Info; Z abre la ficha de la carta)
+## X vuelve a la lista desde cualquiera de las tres.
+## Se abre desde el menú principal (lista) o con V desde la ficha de una carta en el editor de
+## mazos (su especie); en los duelos no.
 ## Datos: data/pokedex.json (tools/armar_pokedex.py) y data/pokedex_textos.json.
 ## Imágenes (del usuario, en mundo/propios/pokedex/): marco_info/evo/cards.png, los sprites
 ## del e-Reader asp/NNN.png (40x40) y bmi/NNN.png (16x16). Sin sprite: el de PMD.
@@ -145,6 +148,9 @@ func _want(n: String) -> void:
 # ===========================================================================
 
 func input(k: int, accept: bool, back: bool, echo: bool) -> void:
+	if card_info:
+		card_info_keys(k, accept, back, echo)
+		return
 	if d.gallery_id != "":
 		if (accept or back or k == KEY_C) and not echo:
 			d.gallery_id = ""
@@ -192,38 +198,36 @@ func _info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 			_show(posmod(idx + (1 if k == KEY_DOWN else -1), nums.size()))
 			d.snd.play("move")
 			return
-		KEY_LEFT, KEY_RIGHT:
+		KEY_LEFT:              # ◀ la evolución (aunque sea un Básico sin evoluciones)
+			if not echo:
+				view = "evo"
+				evo_sel = 0
+				d.snd.play("move")
+			return
+		KEY_RIGHT:             # ▶ las cartas
 			if not echo and not _cards.get(nums[idx], []).is_empty():
 				view = "cards"
-				d.snd.play("ok")
+				d.snd.play("move")
 			return
-	if accept and not echo:
-		if _relatives(nums[idx]).is_empty():
-			d.snd.play("error")
-		else:
-			view = "evo"
-			evo_sel = 0
-			d.snd.play("ok")
-	elif back and not echo:
-		if from_card:
-			close()
-		else:
-			view = "list"
-		d.snd.play("back")
+	if back and not echo:
+		_back()
 
 
 func _evo_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 	var rel := _relatives(nums[idx])
-	if k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] and rel.size() > 1:
-		evo_sel = posmod(evo_sel + (1 if k in [KEY_DOWN, KEY_RIGHT] else -1), rel.size())
+	if k == KEY_RIGHT and not echo:       # ▶ vuelve a Pokémon Info
+		view = "info"
 		d.snd.play("move")
-	if accept and not echo and not rel.is_empty():
+		return
+	if k in [KEY_UP, KEY_DOWN] and rel.size() > 1:
+		evo_sel = posmod(evo_sel + (1 if k == KEY_DOWN else -1), rel.size())
+		d.snd.play("move")
+	if accept and not echo and not rel.is_empty():      # Z: la especie elegida
 		_show(nums.find(rel[evo_sel]))
 		view = "evo"
 		d.snd.play("ok")
 	elif back and not echo:
-		view = "info"
-		d.snd.play("back")
+		_back()
 
 
 func _cards_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
@@ -231,20 +235,62 @@ func _cards_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 	match k:
 		KEY_UP: card_cur = posmod(card_cur - 1, ids.size())
 		KEY_DOWN: card_cur = posmod(card_cur + 1, ids.size())
-		KEY_LEFT, KEY_RIGHT:
+		KEY_LEFT:              # ◀ vuelve a Pokémon Info
 			if not echo:
 				view = "info"
-				d.snd.play("back")
+				d.snd.play("move")
 			return
 	if k in [KEY_UP, KEY_DOWN] and ids.size() > 1:
 		d.snd.play("move")
 	card_top = clampi(card_top, maxi(0, card_cur - LIST_ROWS + 1), mini(card_cur, maxi(0, ids.size() - LIST_ROWS)))
 	if accept and not echo and not ids.is_empty():
-		d.fichas._open_gallery(ids[card_cur])
+		_open_card_info(ids)
 		d.snd.play("ok")
 	elif back and not echo:
-		view = "info"
-		d.snd.play("back")
+		_back()
+
+
+## X: a la lista (o se cierra, si se abrió desde la ficha de una carta).
+func _back() -> void:
+	if from_card:
+		close()
+	else:
+		view = "list"
+	d.snd.play("back")
+
+
+## Z en una carta: su ficha encima de la Pokédex (◀▶ recorre las de la especie). Lo que
+## estaba abierto antes (la ficha desde la que se abrió la Pokédex) se guarda y vuelve al cerrar.
+var card_info := false
+var _saved_info := {}
+
+func _open_card_info(ids: Array) -> void:
+	_saved_info = {"lines": d.info_lines, "nav": d.info_nav, "i": d.info_nav_i, "sync": d.info_nav_sync,
+			"offset": d.info_offset, "attach": d.info_attach, "stack": d.info_stack.duplicate()}
+	d.info_stack.clear()
+	var entries: Array = []
+	for cid in ids:
+		var c2: String = cid
+		entries.append(func(): return d.fichas._card_lines(c2, null))
+	d.fichas._open_info(entries, card_cur, func(j: int):
+		card_cur = j
+		card_top = clampi(card_top, maxi(0, card_cur - LIST_ROWS + 1), mini(card_cur, maxi(0, ids.size() - LIST_ROWS))))
+	card_info = true
+
+
+## Teclas con la ficha de una carta abierta desde la Pokédex; al cerrarla, vuelve lo de antes.
+func card_info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
+	d.fichas._info_keys(k, accept, back, echo)
+	if d.info_lines.is_empty():
+		card_info = false
+		d.info_lines = _saved_info.get("lines", [])
+		d.info_nav = _saved_info.get("nav", [])
+		d.info_nav_i = _saved_info.get("i", 0)
+		d.info_nav_sync = _saved_info.get("sync", Callable())
+		d.info_offset = _saved_info.get("offset", 0)
+		d.info_attach = _saved_info.get("attach", [])
+		d.info_stack.assign(_saved_info.get("stack", []))
+		_saved_info = {}
 
 
 ## La etapa anterior (si está) y después las siguientes.
@@ -270,6 +316,8 @@ func draw() -> void:
 		"info": _draw_info()
 		"evo": _draw_evo()
 		"cards": _draw_cards()
+	if card_info and not d.info_lines.is_empty():
+		d.fichas._draw_info()
 
 
 func _img(path: String) -> Texture2D:
@@ -442,7 +490,7 @@ func _draw_info() -> void:
 	d.draw_rect(Rect2(14, 17, 152, 66), Color(0.0, 0.02, 0.1, 0.5))
 	var tex: Texture2D = d.imagenes._energy_texture(str(e["type"]), 84)
 	if tex != null:
-		d.draw_texture_rect(tex, Rect2(78, 46, 84, 84), false, Color(1, 1, 1, 0.3))
+		d.draw_texture_rect(tex, Rect2(78, 46, 84, 84), false, Color(1, 1, 1, 0.55))
 	_frame("info")
 	d._text_big(Vector2(30, 18), str(e["name"]), Color.WHITE)
 	d._text(Vector2(32, 43), "No. %s" % n, Color.WHITE)
@@ -454,8 +502,8 @@ func _draw_info() -> void:
 		d._text(Vector2(26, 95 + i * 11), lines[i], Color.WHITE)
 	var nc: int = _cards.get(n, []).size()
 	d._text(Vector2(26, 120), "%d card%s" % [nc, "" if nc == 1 else "s"], Color("#a8c8f8"))
-	if not _relatives(n).is_empty():
-		_label("Evolution Info.", "Z")
+	_strip("evolution", 29)
+	_strip("cards", 208 - d._text_w("cards"))
 
 
 func _height(dm: int) -> String:
@@ -476,13 +524,13 @@ func _draw_evo() -> void:
 	var n: String = nums[idx]
 	_frame("evo")
 	_outline(Vector2(30, 18), str(dex[n]["name"]), Color.WHITE, 2.0)
-	_label("Pokémon Info.", "X")
+	_strip("Pokémon ▶", 232 - d._text_w("Pokémon ▶"))
 	var f: String = dex[n]["from"]
 	var nexts: Array = _next.get(n, [])
 	var bx := 120.0
 	if f == "" and nexts.size() in [1, 2]:
 		bx = 94.0
-	elif nexts.is_empty():
+	elif nexts.is_empty() and f != "":
 		bx = 146.0
 	var bc := Vector2(bx, 78)
 	var r := Rect2(bc - BOX / 2.0, BOX)
@@ -574,7 +622,6 @@ func _draw_cards() -> void:
 	var ids: Array = _cards.get(n, [])
 	_frame("cards")
 	_outline(Vector2(30, 18), str(dex[n]["name"]), Color.WHITE, 2.0)
-	_label("Pokémon Info.", "X")
 	for r in mini(LIST_ROWS, ids.size() - card_top):
 		var i := card_top + r
 		var y := 40 + r * 19
@@ -601,12 +648,11 @@ func _draw_cards() -> void:
 	var big: Texture2D = d.imagenes._card_texture(id, 48)
 	if big != null:
 		d.draw_texture_rect(big, Rect2(175, 44, 48, 48), false)
-	var lines: Array = d._wrap(_set_name(id), 52)
-	for i in mini(2, lines.size()):
-		d._text_fit(Vector2(174, 95 + i * 10), lines[i], Color("#a8c8f8"), 52)
-	d._text(Vector2(174, 119), "No. %s" % id.get_slice("-", 1), Color.WHITE)
+	d._text_fit(Vector2(174, 94), _set_name(id), Color("#a8c8f8"), 52)
+	d._text(Vector2(174, 106), "No. %s" % id.get_slice("-", 1), Color.WHITE)
 	_strip("◀ Pokémon", 8)
 	_strip("cards")
+	d._text(Vector2(174, 118), "Z: card", Color("#f8e070"))
 	var cnt := "%d/%d" % [card_cur + 1, ids.size()]
 	_strip(cnt, 232 - d._text_w(cnt))
 
