@@ -1335,6 +1335,11 @@ func _draw_stadium_background(id: String) -> void:
 							img.resize(maxi(bw, int(img.get_width() * sc)), maxi(bh, int(img.get_height() * sc)), Image.INTERPOLATE_BILINEAR)
 							var crop = img.get_region(Rect2i((img.get_width() - bw) / 2, (img.get_height() - bh) / 2, bw, bh))
 							tex = ImageTexture.create_from_image(crop)
+		if tex == null:
+			var f: String = d.imagenes._sprite_file(id)     # web: suelto en la página, se pide
+			if f != "":
+				d.imagenes._sprite_wait[f] = d.imagenes._sprite_wait.get(f, []) + [id]
+				d.sprites_web.want(f)
 		d._stadium_bg[id] = tex
 	var t: Texture2D = d._stadium_bg[id]
 	if t != null:

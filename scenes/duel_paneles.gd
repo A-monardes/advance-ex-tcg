@@ -209,6 +209,9 @@ var _atk_bodies := {}      # ataque -> Pokémon cuyo Poké-Body cambia su result
 
 
 func _draw_list_menu() -> void:
+	if d.category == "Attack" and d.game.current_player().active != null:
+		_draw_attack_menu()
+		return
 	var img_id := _menu_card_id()
 	var split := 136 if img_id != "" else 150
 	var left = Rect2(0, d.BOX_Y, split + 2, d.H - d.BOX_Y)
@@ -308,6 +311,129 @@ func _draw_list_menu() -> void:
 	var lines = d._wrap(title, rw)
 	for i in mini(3, lines.size()):
 		d._text(Vector2(rx, y + i * d.LINE), lines[i], d.C_TEXT if i < 2 or lines.size() <= 3 else d.C_DIM)
+
+
+# ===========================================================================
+# Elegir el ataque: a la izquierda el marco amarillo con todos los ataques del Pokémon y, a la
+# derecha, el ataque elegido como una tarjeta del color de su tipo (costo, nombre, daño y texto).
+# ===========================================================================
+const ATK_LIST_W := 78.0
+const ATK_PAGE_MS := 2600       # cada cuánto pasan los renglones de un texto largo
+
+func _draw_attack_menu() -> void:
+	var box := Rect2(0, d.BOX_Y, d.W, d.H - d.BOX_Y)
+	d.draw_rect(box, d.C_INK)
+	d.draw_rect(box.grow(-1), d.C_YELLOW_D)
+	d.draw_rect(box.grow(-2), d.C_YELLOW)
+	var yy := box.position.y + 4
+	while yy < box.end.y - 4:
+		d.draw_rect(Rect2(4, yy, 6, 1), Color.WHITE)
+		d.draw_rect(Rect2(4, yy + 1, 6, 1), Color("#f8a838"))
+		yy += 5
+	var me: PlayerState = d.game.current_player()
+	var act: Dictionary = d.menu_items[d.cursor].get("action", {}) if d.cursor < d.menu_items.size() else {}
+	# Con el Activo que ataca (en dobles puede ser el segundo)
+	var info := [[], "", ""]      # ataques, carta, aviso de qué cambia el daño
+	d.game.with_ctx(act.get("ctx", null), func():
+		info[0] = me.active.attacks()
+		info[1] = me.active.top())
+	var all_atks: Array = info[0]
+	# Renglones de la lista: en dobles, las opciones tal cual (ataque → objetivo); si no, todos
+	# los ataques del Pokémon, con los que no se pueden usar apagados
+	var rows: Array = []      # [texto, índice en menu_items o -1]
+	if d.game.is_doubles():
+		for i in d.menu_items.size():
+			rows.append([str(d.menu_items[i]["label"]), i])
+	else:
+		for k in all_atks.size():
+			var mi := -1
+			for i in d.menu_items.size():
+				if d.menu_items[i].get("action", {}).get("a", -1) == k:
+					mi = i
+					break
+			rows.append([str(all_atks[k].get("name", "")), mi])
+	var sel_row := 0
+	for r in rows.size():
+		if rows[r][1] == d.cursor:
+			sel_row = r
+	var first := clampi(sel_row - 2, 0, maxi(0, rows.size() - 3))
+	for r in range(first, mini(first + 3, rows.size())):
+		var y := box.position.y + 5 + (r - first) * 13
+		var usable: bool = rows[r][1] >= 0
+		if r == sel_row:
+			d._text(Vector2(13, y), "▶", d.C_TEXT)
+			d._text_scroll(Vector2(22, y), rows[r][0], d.C_TEXT, ATK_LIST_W - 24, "menu")
+		else:
+			d._text_fit(Vector2(22, y), rows[r][0], Color("#806010") if usable else Color("#c8a040"), ATK_LIST_W - 24)
+		if usable and d._tutorial_on() and d.tutorial.highlight_item(d.menu_items[rows[r][1]]):
+			d.tutorial.draw_highlight(Rect2(11, y - 1, ATK_LIST_W - 12, d.LINE - 1))
+	if first > 0:
+		d._text(Vector2(ATK_LIST_W - 10, box.position.y + 1), "▲", d.C_TEXT)
+	if first + 3 < rows.size():
+		d._text(Vector2(ATK_LIST_W - 10, box.end.y - 12), "▼", d.C_TEXT)
+	# La tarjeta del ataque elegido
+	if not act.has("a") or int(act["a"]) >= all_atks.size():
+		return
+	var atk: Dictionary = all_atks[int(act["a"])]
+	var types: Array = CardDB.types(str(info[1]))
+	var tc: Color = d.TYPE_COLORS.get(types[0] if not types.is_empty() else "Colorless", d.C_PANEL)
+	var r := Rect2(ATK_LIST_W, box.position.y + 2, box.end.x - ATK_LIST_W - 2, box.size.y - 4)
+	d.draw_rect(r, d.C_INK)
+	d.draw_rect(r.grow(-1), tc.darkened(0.3))
+	var inner := r.grow(-2)
+	for y in int(inner.size.y):
+		var f := absf((y + 0.5) / inner.size.y - 0.6) * 2.0
+		var col: Color = Color.WHITE.lerp(tc.lightened(0.2), clampf(0.2 + f * 0.9, 0.0, 1.0))
+		if y % 2 == 1:
+			col = col.darkened(0.035)
+		d.draw_rect(Rect2(inner.position.x, inner.position.y + y, inner.size.x, 1), col)
+	var x := inner.position.x + 3
+	var ty := inner.position.y + 2
+	for t in atk.get("cost", []):
+		d.imagenes._draw_energy_icon(Vector2(x + 5, ty + 5), 10, t)
+		x += 11
+	# El daño, en la placa roja; antes, qué lo cambia (sin Debilidad, un Poké-Body, el Estadio)
+	var dmg: String = str(atk.get("damage_text", ""))
+	var plate_x := inner.end.x
+	if dmg != "":
+		var dw: float = d._text_w(dmg)
+		plate_x = inner.end.x - dw - 9
+		d.draw_rect(Rect2(plate_x, ty - 1, dw + 8, 12), d.C_INK)
+		d.draw_rect(Rect2(plate_x + 1, ty, dw + 6, 10), Color("#c03028"))
+		d._text(Vector2(plate_x + 4, ty), dmg, d.C_LIGHT)
+	var tag_box := [""]
+	d.game.with_ctx(act.get("ctx", null), func(): tag_box[0] = _attack_tag(act, atk))
+	var tag: String = tag_box[0]
+	if tag != "":
+		var tr := Rect2(plate_x - tag.length() * 4 - 6, ty + 1, tag.length() * 4 + 3, 9)
+		d.draw_rect(tr, d.anim_pokemon.C_BODY)
+		d.imagenes._draw_tiny(Vector2(tr.position.x + 2, tr.position.y + 2), tag, Color.WHITE)
+		plate_x = tr.position.x
+	d._text_fit(Vector2(x + 2, ty), str(atk.get("name", "")), d.C_TEXT, plate_x - x - 5)
+	# El texto: 2 renglones; si es más largo, pasan solos
+	var lines: Array = d._wrap(str(atk.get("text", "")), inner.size.x - 7)
+	var start := 0
+	if lines.size() > 2:
+		var pages := int(ceil(lines.size() / 2.0))
+		start = (int(Clock.ms() / ATK_PAGE_MS) % pages) * 2
+	for i in range(start, mini(start + 2, lines.size())):
+		d._text(Vector2(inner.position.x + 3, ty + 13 + (i - start) * 12), lines[i], d.C_TEXT)
+
+
+## Qué cambia el daño de este ataque: "NO X2" (algo le saca la Debilidad al rival), "BODY" (un
+## Poké-Body lo reduce o lo evita) o "STADIUM". Vacío si nada.
+func _attack_tag(act: Dictionary, atk: Dictionary) -> String:
+	if str(atk.get("damage_text", "")) == "":
+		return ""
+	var me: PlayerState = d.game.current_player()
+	if not Abilities.weakness_blocker(d.game, me.active, d.game.other(me).active).is_empty():
+		return "NO X2"
+	var key := str(act)
+	if not _atk_bodies.has(key):
+		_atk_bodies[key] = d.game.bodies_for_action(act)
+	if _atk_bodies[key].is_empty():
+		return ""
+	return "STADIUM" if _atk_bodies[key].all(func(h): return h is String) else "BODY"
 
 
 func _menu_card_id() -> String:

@@ -17,6 +17,38 @@ func _init(duel) -> void:
 # (p.ej. ex1-3.png, Blaziken.png). Se reduce a 30x30 y a la paleta de 15 bits de
 # la GBA. Si no hay imagen, se dibuja un emblema del tipo.
 
+## Web: el archivo suelto de sprites/ que corresponde a esta carta y todavía no está bajado
+## (se busca con los mismos nombres que en _load_card_image_raw), o "".
+var _sprite_wait := {}     # archivo -> cartas que lo esperan
+
+func _sprite_file(id: String) -> String:
+	if d.sprites_web == null or not d.sprites_web.enabled():
+		return ""
+	var name = CardDB.card_name(id)
+	var species = name.replace("Team Aqua's ", "").replace("Team Magma's ", "").replace("Rocket's ", "").trim_suffix(" ex").trim_suffix(" ★")
+	for n in [id, CardDB.file_id(id), name, species, species.to_lower()]:
+		var f: String = d.sprites_web.file_for(n)
+		if f != "":
+			return "" if d.sprites_web.ready(f) else f
+	return ""
+
+
+## Web: pide de antemano los sprites de estas cartas (los dos mazos de un duelo).
+func want_sprites(ids: Array) -> void:
+	for id in ids:
+		var f := _sprite_file(str(id))
+		if f != "":
+			d.sprites_web.want(f)
+
+
+## Web: llegó un sprite; las cartas que lo esperaban se vuelven a armar con él.
+func _on_sprite_listo(file: String) -> void:
+	for id in _sprite_wait.get(file, []):
+		_on_arte_listo(id)
+		d._stadium_bg.erase(id)
+	_sprite_wait.erase(file)
+
+
 ## Llegó el arte en alta de una carta: se olvidan las versiones chicas que se habían
 ## armado sin él (el emblema del tipo), para que la próxima vez salgan con el arte.
 func _on_arte_listo(id: String) -> void:
@@ -502,6 +534,13 @@ func _load_card_image_raw(id: String) -> Image:
 					var img = ImgLoad.load(path)
 					if img != null and not img.is_empty():
 						return img
+	# Web: el sprite está suelto en la página y todavía no se bajó. Se pide y, mientras
+	# llega, se dibuja el emblema (no el arte en alta, que después cambiaría de golpe).
+	var file := _sprite_file(id)
+	if file != "":
+		_sprite_wait[file] = _sprite_wait.get(file, []) + [id]
+		d.sprites_web.want(file)
+		return null
 	# Sin recorte cuadrado propio: se usa el arte en alta (mundo/propios/arte o el bajado);
 	# _square_crop le saca el cuadrado para la mesa y _gba_art el recuadro de la ventana.
 	if d.arte != null and not CardDB.get_card(id).get("supertype", "") == "Energy":
@@ -897,7 +936,8 @@ func _draw_card_icon(r: Rect2, id: String) -> void:
 # Por defecto se dibuja un círculo del color del tipo con su emblema. Si en
 # mundo/propios/tipos/ (tools/armar_tipos.py) o en sprites/ hay una imagen
 # energy_<tipo>.png (energy_fire.png, energy_water.png...) o energia_<tipo>.png
-# (energia_fuego.png...), se usa esa.
+# (energia_fuego.png...), se usa esa. symbol_<tipo>.png (opcional) es de donde se recorta el
+# dibujo del tipo solo (la franja del tipo, etc.); si no está, sale del ícono de Energía.
 
 const ENERGY_FILE_ES := {"Fire": "fuego", "Water": "agua", "Grass": "planta", "Lightning": "rayo",
 		"Psychic": "psiquico", "Fighting": "lucha", "Darkness": "oscuro", "Metal": "metal", "Colorless": "incoloro", "*": "arcoiris"}
@@ -936,8 +976,14 @@ func _type_symbol(type: String, size: int) -> Texture2D:
 		return _symbol_tex[key]
 	var tex: Texture2D = null
 	var en := type.to_lower()
+	# symbol_<tipo>: el dibujo oscuro sobre la esfera, para recortarlo (los íconos de Energía
+	# pueden tener otro estilo, como el de Oscuridad, claro sobre fondo oscuro)
+	var paths: Array = []
 	for dir in ["res://mundo/propios/tipos", "user://mundo/propios/tipos"] + d.SPRITE_DIRS:
-		var path = "%s/energy_%s.png" % [dir, en]
+		paths.append("%s/symbol_%s.png" % [dir, en])
+	for dir in ["res://mundo/propios/tipos", "user://mundo/propios/tipos"] + d.SPRITE_DIRS:
+		paths.append("%s/energy_%s.png" % [dir, en])
+	for path in paths:
 		if tex != null or not ImgLoad.exists(path):
 			continue
 		var img = ImgLoad.load(path)

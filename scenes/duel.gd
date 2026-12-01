@@ -142,6 +142,7 @@ var monedas = DuelMonedasScript.new(self)     # Animación de monedas (cara o cr
 var snd                      # sonido (scenes/sound.gd)
 var arte: ArteHD             # arte de las cartas en alta (ficha y galería)
 var pmd_web: PmdWeb          # versión web: baja los sprites de PMD que hacen falta
+var sprites_web: SpritesWeb  # versión web: baja los sprites de las cartas que hacen falta
 var gallery_id := ""         # carta en la vista de galería ("" = cerrada)
 var sq_edit := false         # en la galería (solo desde el editor): ajustando el cuadrado chico
 var _hd_tex := {}            # clave -> Texture2D del arte grande (banner y galería)
@@ -311,6 +312,9 @@ func _ready() -> void:
 		pmd_web.listo.connect(func(sp: String): title_scene.forget(sp))
 		for sp in title_scene.species():
 			pmd_web.want(sp)
+	sprites_web = SpritesWeb.new()
+	add_child(sprites_web)
+	sprites_web.listo.connect(imagenes._on_sprite_listo)
 	arte = ArteHD.new()
 	add_child(arte)
 	arte.listo.connect(imagenes._on_arte_listo)
@@ -442,6 +446,7 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	if not in_tutorial:
 		game.prize_pick = [true, true] if net != null else [human == 0, human == 1]
 	pmd_web.want_cards(mine + theirs)          # web: baja los sprites de PMD de los dos mazos
+	imagenes.want_sprites(mine + theirs)       # y los de las cartas
 	snd.jingle(["comenzar_partida"])      # la música del duelo arranca cuando termina
 	game.log_msg(intro_line)
 	game.log_msg("Rules: " + rules.name)
