@@ -325,6 +325,7 @@ func _update_anim(delta: float) -> void:
 		d.game.checkup_mark = -1
 		var turn0 = d.game.turn_number
 		d.game.apply(d.anim["action"])
+		_hold_conditions(turn0)
 		d.mesa._collect_body_events(true)
 		if d.anim.get("coins_shown", 0) > 0:
 			d.coins_seen = start + int(d.anim["coins_shown"])     # ya se vieron antes del ataque
@@ -364,6 +365,30 @@ func _update_anim(delta: float) -> void:
 		d.ai_timer = d.AI_DELAY
 		d.monedas._check_coins()      # las monedas del cambio de turno, si las hubo
 		d._rebuild_menu()
+
+
+## Si el ataque terminó el turno y hubo chequeo entre turnos, los Activos se siguen viendo
+## con las condiciones de justo antes del chequeo (lo que les hizo el ataque) hasta que se
+## vean sus monedas: dormido por el ataque y después, con la moneda, despierto.
+func _hold_conditions(turn0: int) -> void:
+	if not d.animations_on:
+		return
+	const CODES := {"Asleep": "asleep", "Confused": "confused", "Paralyzed": "paralyzed",
+			"Poisoned": "poisoned", "Burned": "burned"}
+	for pl in d.game.players:
+		for m in pl.actives():
+			var ck = m.flags.get("pre_checkup", [])
+			if not (ck is Array and ck.size() == 3 and int(ck[0]) == turn0):
+				continue
+			var held: Array = []
+			for part in str(ck[2]).split(", ", false):
+				if CODES.has(part):
+					held.append(CODES[part])
+			# el orden de _condition_list: rotación, veneno, quemadura
+			held.sort_custom(func(a, b): return ["asleep", "confused", "paralyzed", "poisoned", "burned"].find(a) \
+					< ["asleep", "confused", "paralyzed", "poisoned", "burned"].find(b))
+			if held != d.mesa._condition_list(m):
+				d.cond_hold[m] = held
 
 
 const HIT_SHAKE := 0.34      # lo que tiembla el defensor después del golpe (fracción del ataque)

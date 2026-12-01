@@ -1382,6 +1382,8 @@ func _draw_stadium_background(id: String) -> void:
 # ===========================================================================
 
 func _condition_list(m: PokemonInPlay) -> Array:
+	if d.cond_hold.has(m):
+		return d.cond_hold[m]
 	var out: Array = []
 	if m.rotation != "":
 		out.append(m.rotation)          # asleep / confused / paralyzed

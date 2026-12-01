@@ -239,6 +239,9 @@ var bench_fx: Array = []      # daño a la Banca: un estallido sobre cada carta:
 var checkup_seen := 0
 var notes_seen := 0       # avisos del motor ya puestos en pantalla (game.notes)
 var hp_hold := {}             # Pokémon -> PS que se siguen mostrando hasta que se vea su daño de veneno/quemadura
+## Pokémon -> condiciones que se siguen mostrando hasta que se vean las monedas del chequeo
+## entre turnos: el ataque que duerme se ve dormir, y recién después la moneda lo despierta.
+var cond_hold := {}
 var ko_seen := 0
 var banner := {}              # cartel de cambio de turno: {"p", "turn", "t"}
 var rival_intro := {}         # presentación del rival al empezar un duelo de la campaña: {"t", "rival", "me"}
@@ -479,6 +482,7 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	checkup_seen = game.checkup_log.size()
 	notes_seen = game.notes.size()
 	hp_hold = {}
+	cond_hold = {}
 	ex_shine = {}
 	ex_seen = {}
 	rival_sprite = ""
@@ -637,6 +641,8 @@ func _process(delta_real: float) -> void:
 		if _tutorial_on():
 			tutorial.update(delta)
 	mesa._update_body_pop(delta)
+	if not cond_hold.is_empty() and anim.is_empty() and coin_anim.is_empty():
+		cond_hold.clear()        # las monedas del chequeo ya se vieron: el estado de verdad
 	if not power_anim.is_empty():
 		anim_cartas._update_power(delta)
 	elif not trainer_anim.is_empty():
