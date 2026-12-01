@@ -1031,16 +1031,40 @@ func _draw_energy_icon(center: Vector2, dd_: int, type: String) -> void:
 		_draw_emblem(gr, type, glyph)
 
 
-## Fila con texto e íconos: [["text", "Weakness "], ["icon", "Fire"], ...]
+## Insignias "Poké-POWER" y "Poké-BODY" (ui/insignias/poke_power.png, poke_body.png; 72x16).
+var _badges := {}
+
+func badge(kind: String) -> Texture2D:
+	var key := "power" if kind.to_lower().contains("power") else "body"
+	if not _badges.has(key):
+		var path := "res://ui/insignias/poke_%s.png" % key
+		var im := ImgLoad.load(path) if ImgLoad.exists(path) else null
+		_badges[key] = ImageTexture.create_from_image(im) if im != null and not im.is_empty() else null
+	return _badges[key]
+
+
+## Fila con texto e íconos: [["text", "Weakness "], ["icon", "Fire"], ["badge", "Poké-Power"], ...]
 func _draw_icon_row(pos: Vector2, row: Array) -> void:
 	var x := pos.x
 	for item in row:
-		if item[0] == "icon":
+		if item[0] == "badge":
+			var bt := badge(item[1])
+			if bt != null:
+				d.draw_texture(bt, Vector2(x, pos.y - 3))
+				x += bt.get_width() + 4
+			else:
+				d._text_bold(Vector2(x, pos.y), item[1] + ": ", item[2])
+				x += d.font_bold.get_string_size(item[1] + ": ", HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE).x
+		elif item[0] == "icon":
 			_draw_energy_icon(Vector2(x + 5, pos.y + 4.5), 10, item[1])
 			x += 11
 		elif item[0] == "fx":
 			d.anim_ataques._reason_icon(item[1], Vector2(x + 5, pos.y + 4.5))
 			x += 12
+		elif item[0] == "bolditalic":
+			var ci: Color = item[2] if item.size() > 2 else d.C_TEXT
+			d._text_bold_italic(Vector2(x, pos.y), item[1], ci)
+			x += d.font_bold.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE).x + 2
 		elif item[0] == "bold":
 			var c: Color = item[2] if item.size() > 2 else d.C_TEXT
 			d._text_bold(Vector2(x, pos.y), item[1], c)

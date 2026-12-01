@@ -73,7 +73,9 @@ func _card_lines(id: String, p: PokemonInPlay) -> Array:
 		for ab in c.get("abilities", []):
 			lines.append({"gap": d.INFO_GAP})
 			var col: Color = d.C_POWER if ab["kind"] == "Poké-Power" else d.C_BODY
-			lines.append({"row": [["bold", ab["kind"] + ": ", col], ["bold", ab["name"], col]]})
+			lines.append({"gap": 3})
+			lines.append({"row": [["badge", ab["kind"], col], ["bolditalic", ab["name"], col]]})
+			lines.append({"gap": 3})
 			lines.append_array(_para(str(ab["text"]), col))
 		_attack_lines(lines, c)
 		if CardDB.is_level_up(id):
@@ -87,7 +89,9 @@ func _card_lines(id: String, p: PokemonInPlay) -> Array:
 				for ab in pc.get("abilities", []):
 					lines.append({"gap": d.INFO_GAP})
 					var col2: Color = d.C_POWER if ab["kind"] == "Poké-Power" else d.C_BODY
-					lines.append({"row": [["bold", ab["kind"] + ": ", col2], ["bold", ab["name"], col2]]})
+					lines.append({"gap": 3})
+					lines.append({"row": [["badge", ab["kind"], col2], ["bolditalic", ab["name"], col2]]})
+					lines.append({"gap": 3})
 					lines.append_array(_para(str(ab["text"]), col2))
 				_attack_lines(lines, pc)
 		# Herramienta y MT unidas, con su imagen y su texto

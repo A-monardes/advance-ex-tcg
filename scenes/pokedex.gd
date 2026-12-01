@@ -4,9 +4,9 @@ extends RefCounted
 ##   list  · la lista de especies (Z abre una)
 ##   info  · Pokémon Info: nombre, número, categoría, altura, peso, sprite y una descripción
 ##   evo   · Evolution Info (◀ desde Info): la especie en la caja grande, la etapa anterior y
-##           las siguientes (▲▼ elige una, Z va a ella)
+##           las siguientes (las flechas eligen una, Z va a ella)
 ##   cards · las cartas impresas con su nombre (▶ desde Info; Z abre la ficha de la carta)
-## X vuelve a la lista desde cualquiera de las tres.
+## Tab pasa a la pantalla de la derecha (Mayús+Tab, a la de la izquierda); X vuelve a la lista.
 ## Se abre desde el menú principal (lista) o con V desde la ficha de una carta en el editor de
 ## mazos (su especie); en los duelos no.
 ## Datos: data/pokedex.json (tools/armar_pokedex.py) y data/pokedex_textos.json.
@@ -37,6 +37,11 @@ var _tex := {}                # ruta -> Texture2D (o null)
 var _opened_at := 0.0
 
 const LIST_ROWS := 5
+const GLOSS := "res://data/glosario.json"
+const GLOSS_ROWS := 7
+var gloss: Array = []          # [{term, text}] (data/glosario.json)
+var gloss_i := 0
+var gloss_top := 0
 
 
 func _init(duel) -> void:
@@ -54,6 +59,8 @@ func _load() -> void:
 	texts = t if t is Dictionary else {}
 	nums = dex.keys()
 	nums.sort()
+	var g = JSON.parse_string(FileAccess.get_file_as_string(GLOSS)) if FileAccess.file_exists(GLOSS) else null
+	gloss = g if g is Array else []
 	for n in nums:
 		_by_key[str(dex[n]["key"])] = n
 		var f: String = dex[n]["from"]
@@ -156,7 +163,19 @@ func input(k: int, accept: bool, back: bool, echo: bool) -> void:
 			d.gallery_id = ""
 			d.snd.play("back")
 		return
+	if k == KEY_TAB and not echo and view in PAGES:
+		# Tab: la pantalla de la derecha (evolución → Info → cartas → evolución); Mayús+Tab, la de la izquierda
+		var i := PAGES.find(view) + (-1 if Input.is_key_pressed(KEY_SHIFT) else 1)
+		view = PAGES[posmod(i, PAGES.size())]
+		evo_sel = 0
+		d.snd.play("move")
+		return
+	if k == KEY_TAB and not echo and view in ["list", "glossary"] and not gloss.is_empty():
+		view = "glossary" if view == "list" else "list"     # Tab: la lista de Pokémon <-> el glosario
+		d.snd.play("move")
+		return
 	match view:
+		"glossary": _gloss_keys(k, back, echo)
 		"list": _list_keys(k, accept, back, echo)
 		"info": _info_keys(k, accept, back, echo)
 		"evo": _evo_keys(k, accept, back, echo)
@@ -177,6 +196,23 @@ func _list_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 		close()
 		d.snd.play("back")
 	list_top = clampi(list_top, maxi(0, idx - LIST_ROWS + 1), mini(idx, maxi(0, n - LIST_ROWS)))
+
+
+func _gloss_keys(k: int, back: bool, echo: bool) -> void:
+	var n := gloss.size()
+	var to := gloss_i
+	match k:
+		KEY_UP: to = posmod(gloss_i - 1, n)
+		KEY_DOWN: to = posmod(gloss_i + 1, n)
+		KEY_LEFT: to = clampi(gloss_i - GLOSS_ROWS, 0, n - 1)
+		KEY_RIGHT: to = clampi(gloss_i + GLOSS_ROWS, 0, n - 1)
+	if to != gloss_i:
+		gloss_i = to
+		d.snd.play("move")
+	gloss_top = clampi(gloss_top, maxi(0, gloss_i - GLOSS_ROWS + 1), mini(gloss_i, maxi(0, n - GLOSS_ROWS)))
+	if back and not echo:
+		close()
+		d.snd.play("back")
 
 
 func _move_list(step: int) -> void:
@@ -213,14 +249,13 @@ func _info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 		_back()
 
 
+const PAGES := ["evo", "info", "cards"]      # de izquierda a derecha
+
+## En Evolution Info las flechas eligen entre los parientes (se sale con Tab o X).
 func _evo_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 	var rel := _relatives(nums[idx])
-	if k == KEY_RIGHT and not echo:       # ▶ vuelve a Pokémon Info
-		view = "info"
-		d.snd.play("move")
-		return
-	if k in [KEY_UP, KEY_DOWN] and rel.size() > 1:
-		evo_sel = posmod(evo_sel + (1 if k == KEY_DOWN else -1), rel.size())
+	if k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] and rel.size() > 1:
+		evo_sel = _evo_step(rel, k)
 		d.snd.play("move")
 	if accept and not echo and not rel.is_empty():      # Z: la especie elegida
 		_show(nums.find(rel[evo_sel]))
@@ -228,6 +263,29 @@ func _evo_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 		d.snd.play("ok")
 	elif back and not echo:
 		_back()
+
+
+## El pariente en la dirección de la flecha (según dónde está dibujado); si no hay
+## ninguno para ese lado, el siguiente o el anterior de la lista.
+func _evo_step(rel: Array, k: int) -> int:
+	var pos := _evo_spots(nums[idx])
+	var dir: Vector2 = {KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN, KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT}[k]
+	var from: Vector2 = pos.get(rel[evo_sel], Vector2.ZERO)
+	var best := -1
+	var best_d := INF
+	for i in rel.size():
+		if i == evo_sel or not pos.has(rel[i]):
+			continue
+		var v: Vector2 = pos[rel[i]] - from
+		if v.dot(dir) <= 2.0:
+			continue
+		var dist := v.length() + absf(v.cross(dir)) * 2.0
+		if dist < best_d:
+			best_d = dist
+			best = i
+	if best >= 0:
+		return best
+	return posmod(evo_sel + (1 if k in [KEY_DOWN, KEY_RIGHT] else -1), rel.size())
 
 
 func _cards_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
@@ -312,6 +370,7 @@ func draw() -> void:
 		return
 	_bg()
 	match view:
+		"glossary": _draw_gloss()
 		"list": _draw_list()
 		"info": _draw_info()
 		"evo": _draw_evo()
@@ -520,18 +579,45 @@ const C_PRE := Color("#58f040")
 const C_BOX := Color("#40e8f8")
 const C_NEXT := Color("#f84820")
 
+## Dónde va la caja grande (x de su centro): a la izquierda si solo tiene evoluciones, a la
+## derecha si solo tiene la etapa anterior, al medio si tiene las dos (o ninguna).
+func _evo_bx(n: String) -> float:
+	var f: String = dex[n]["from"]
+	var nexts: Array = _next.get(n, [])
+	if f == "" and nexts.size() in [1, 2]:
+		return 94.0
+	if nexts.is_empty() and f != "":
+		return 146.0
+	return 120.0
+
+
+## Dónde se dibuja cada pariente: número -> centro.
+func _evo_spots(n: String) -> Dictionary:
+	var bx := _evo_bx(n)
+	var out := {}
+	if str(dex[n]["from"]) != "":
+		out[str(dex[n]["from"])] = Vector2(bx - 66, 84)
+	var nexts: Array = _next.get(n, [])
+	var spots: Array = []
+	match nexts.size():
+		0: pass
+		1: spots = [Vector2(bx + 70, 72)]
+		2: spots = [Vector2(bx + 72, 58), Vector2(bx + 72, 100)]
+		_: spots = [Vector2(bx - 58, 50), Vector2(bx + 52, 50), Vector2(bx + 76, 82), Vector2(bx - 58, 114),
+				Vector2(bx + 76, 114), Vector2(bx - 76, 82), Vector2(bx, 128), Vector2(bx + 30, 128)]
+	for i in mini(nexts.size(), spots.size()):
+		out[nexts[i]] = spots[i]
+	return out
+
+
 func _draw_evo() -> void:
 	var n: String = nums[idx]
 	_frame("evo")
 	_outline(Vector2(30, 18), str(dex[n]["name"]), Color.WHITE, 2.0)
-	_strip("Pokémon ▶", 232 - d._text_w("Pokémon ▶"))
+	_strip("Tab ▶", 232 - d._text_w("Tab ▶"))
 	var f: String = dex[n]["from"]
 	var nexts: Array = _next.get(n, [])
-	var bx := 120.0
-	if f == "" and nexts.size() in [1, 2]:
-		bx = 94.0
-	elif nexts.is_empty() and f != "":
-		bx = 146.0
+	var bx := _evo_bx(n)
 	var bc := Vector2(bx, 78)
 	var r := Rect2(bc - BOX / 2.0, BOX)
 	d.draw_rect(r.grow(1), Color("#0a2a60"))
@@ -542,22 +628,18 @@ func _draw_evo() -> void:
 	var nm := str(dex[n]["name"])
 	d._text(Vector2(bx - d._text_w(nm) / 2.0, r.end.y + 2), nm, Color.WHITE)
 	var sel_n: String = _relatives(n)[evo_sel] if not _relatives(n).is_empty() else ""
+	var where := _evo_spots(n)
 	if f != "":
-		var pc := Vector2(bx - 66, 84)
+		var pc: Vector2 = where[f]
 		var a := pc + Vector2(14, 0)
 		var b := Vector2(r.position.x - 1, 82)
 		var mx := (a.x + b.x) / 2.0
 		_wire([a, Vector2(mx, a.y), Vector2(mx, b.y), b], C_PRE, C_BOX, false)
 		_small(pc, f, f == sel_n)
-	var spots: Array = []
-	match nexts.size():
-		0: pass
-		1: spots = [Vector2(bx + 70, 72)]
-		2: spots = [Vector2(bx + 72, 58), Vector2(bx + 72, 100)]
-		_: spots = [Vector2(bx - 58, 50), Vector2(bx + 52, 50), Vector2(bx + 76, 82), Vector2(bx - 58, 114),
-				Vector2(bx + 76, 114), Vector2(bx - 76, 82), Vector2(bx, 128), Vector2(bx + 30, 128)]
-	for i in mini(nexts.size(), spots.size()):
-		var t2: Vector2 = spots[i]
+	for i in nexts.size():
+		if not where.has(nexts[i]):
+			continue
+		var t2: Vector2 = where[nexts[i]]
 		var sg := signf(t2.x - bx) if t2.x != bx else 1.0
 		var end := Vector2(t2.x - sg * 14, t2.y)
 		var pts: Array
@@ -650,7 +732,7 @@ func _draw_cards() -> void:
 		d.draw_texture_rect(big, Rect2(175, 44, 48, 48), false)
 	d._text_fit(Vector2(174, 94), _set_name(id), Color("#a8c8f8"), 52)
 	d._text(Vector2(174, 106), "No. %s" % id.get_slice("-", 1), Color.WHITE)
-	_strip("◀ Pokémon", 8)
+	_strip("◀ Tab", 8)
 	_strip("cards")
 	d._text(Vector2(174, 118), "Z: card", Color("#f8e070"))
 	var cnt := "%d/%d" % [card_cur + 1, ids.size()]
@@ -664,7 +746,8 @@ func _set_name(id: String) -> String:
 func _draw_list() -> void:
 	_frame("cards")
 	_outline(Vector2(30, 18), "Pokédex", Color.WHITE, 2.0)
-	_label("Close", "X")
+	if not gloss.is_empty():
+		_outline(Vector2(228 - d._text_w("Tab: Glossary"), 6), "Tab: Glossary", Color("#a8d0ff"))
 	for r in mini(LIST_ROWS, nums.size() - list_top):
 		var i := list_top + r
 		var n: String = nums[i]
@@ -690,4 +773,33 @@ func _draw_list() -> void:
 	_strip("◀▶ ×10", 8)
 	_strip("Pokédex")
 	var cnt := "%d/%d" % [idx + 1, nums.size()]
+	_strip(cnt, 232 - d._text_w(cnt))
+
+
+## Glosario: los términos del juego a la izquierda y, a la derecha, qué significa el elegido.
+func _draw_gloss() -> void:
+	_frame("cards")
+	_outline(Vector2(30, 18), "Glossary", Color.WHITE, 2.0)
+	_outline(Vector2(228 - d._text_w("Tab: Pokédex"), 6), "Tab: Pokédex", Color("#a8d0ff"))
+	for r in mini(GLOSS_ROWS, gloss.size() - gloss_top):
+		var i := gloss_top + r
+		var y := 38 + r * 13
+		d.draw_rect(Rect2(14, y, 104, 12), Color(0, 0, 0, 0.75))
+		if i == gloss_i:
+			d.draw_rect(Rect2(14, y, 104, 12), C_BOX, false, 1.0)
+		d._text_fit(Vector2(18, y + 1), str(gloss[i]["term"]), Color.WHITE if i == gloss_i else Color("#c8d8f8"), 98)
+	if gloss_top > 0:
+		_outline(Vector2(112, 31), "▲", Color.WHITE)
+	if gloss_top + GLOSS_ROWS < gloss.size():
+		_outline(Vector2(108, 130), "▼", Color.WHITE)
+	var e: Dictionary = gloss[gloss_i]
+	d.draw_rect(Rect2(122, 38, 106, 90), Color(0, 0, 0, 0.75))
+	d.draw_rect(Rect2(122, 38, 106, 90), C_BOX, false, 1.0)
+	d._text_fit(Vector2(126, 40), str(e["term"]), Color("#f8e070"), 98)
+	var lines: Array = d._wrap(str(e["text"]), 98)
+	for i in mini(7, lines.size()):
+		d._text(Vector2(126, 52 + i * 10), lines[i], Color.WHITE)
+	_strip("◀▶ ×7", 8)
+	_strip("glossary")
+	var cnt := "%d/%d" % [gloss_i + 1, gloss.size()]
 	_strip(cnt, 232 - d._text_w(cnt))

@@ -943,6 +943,19 @@ func _draw_body_tag(r: Rect2, name: String, a: float) -> void:
 	var y := r.position.y - 13.0
 	if y < 1.0:
 		y = r.end.y + 1.0
+	var bt: Texture2D = d.imagenes.badge("body")
+	if bt != null:
+		# La insignia Poké-BODY pegada a la izquierda del nombre
+		x = clampf(r.get_center().x - (w + bt.get_width() - 4) / 2.0, 1.0, d.W - w - bt.get_width() + 3)
+		y = r.position.y - 15.0
+		if y < 1.0:
+			y = r.end.y + 3.0
+		var tg := Rect2(roundf(x) + bt.get_width() - 4, y, w, 12)
+		d.draw_rect(tg.grow(1), Color(0.1, 0.05, 0.15, a))
+		d.draw_rect(tg, Color(C_BODY, a))
+		d._text(Vector2(tg.position.x + 4, tg.position.y), name, Color(1, 1, 1, a))
+		d.draw_texture(bt, Vector2(roundf(x), y - 2), Color(1, 1, 1, a))
+		return
 	var tag := Rect2(roundf(x), y, w, 12)
 	d.draw_rect(tag.grow(1), Color(0.1, 0.05, 0.15, a))
 	d.draw_rect(tag, Color(C_BODY, a))

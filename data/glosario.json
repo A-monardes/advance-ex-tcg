@@ -1,0 +1,174 @@
+[
+ {
+  "term": "Active Pokémon",
+  "text": "The Pokémon in front, facing the opponent. Only it can attack and retreat. In a Double Battle, there are two."
+ },
+ {
+  "term": "Asleep",
+  "text": "A Special Condition. The Pokémon can't attack or retreat. Flip a coin between turns: if heads, it wakes up."
+ },
+ {
+  "term": "Attach",
+  "text": "Put a card under one of your Pokémon in play. You can attach 1 Energy card from your hand each turn."
+ },
+ {
+  "term": "Basic Energy",
+  "text": "Grass, Fire, Water, Lightning, Psychic, Fighting, Darkness and Metal. A deck can have as many as you like."
+ },
+ {
+  "term": "Basic Pokémon",
+  "text": "A Pokémon you can put into play straight from your hand. Every deck needs at least one."
+ },
+ {
+  "term": "Bench",
+  "text": "Up to 5 Pokémon that wait behind the Active Pokémon. They can't attack, but they can switch in."
+ },
+ {
+  "term": "Between turns",
+  "text": "After each turn: Poison and Burn deal damage, coins are flipped for Asleep and Burned, and Paralyzed may wear off."
+ },
+ {
+  "term": "Burned",
+  "text": "A Special Condition. Between turns, flip a coin: if tails, put 2 damage counters on the Pokémon."
+ },
+ {
+  "term": "Coin flip",
+  "text": "Many attacks and effects ask for a coin. Heads and tails each have an even chance."
+ },
+ {
+  "term": "Confused",
+  "text": "A Special Condition. Before it attacks, flip a coin: if tails, the attack fails and it damages itself."
+ },
+ {
+  "term": "Damage counter",
+  "text": "Each one means 10 damage. When the counters reach the Pokémon's HP, it is Knocked Out."
+ },
+ {
+  "term": "Dark Pokémon",
+  "text": "Pokémon raised by Team Rocket. They evolve from normal Pokémon, but they are separate cards."
+ },
+ {
+  "term": "Deck",
+  "text": "Exactly 60 cards. No more than 4 copies of a card with the same name, except basic Energy."
+ },
+ {
+  "term": "Defending Pokémon",
+  "text": "The opponent's Active Pokémon that receives your attack."
+ },
+ {
+  "term": "Delta Species",
+  "text": "Pokémon marked with δ. They have unusual types for their species, born near Holon's research."
+ },
+ {
+  "term": "Discard pile",
+  "text": "Where used Trainers, Knocked Out Pokémon and their cards go. Some cards can get them back."
+ },
+ {
+  "term": "Double Battle",
+  "text": "Each player has two Active Pokémon. Attacks choose which of the two to hit."
+ },
+ {
+  "term": "Evolution",
+  "text": "Put a Stage 1 or Stage 2 card on the Pokémon it evolves from. It keeps its damage, but loses Special Conditions."
+ },
+ {
+  "term": "Fossil",
+  "text": "Trainer cards that are played like Basic Pokémon. Some Pokémon evolve from them."
+ },
+ {
+  "term": "Hand",
+  "text": "Your cards that are not yet in play. The opponent can't see them."
+ },
+ {
+  "term": "HP",
+  "text": "Hit Points. How much damage the Pokémon can take before it is Knocked Out."
+ },
+ {
+  "term": "Knocked Out",
+  "text": "When a Pokémon has damage equal to its HP. It goes to the discard pile and the opponent takes a Prize."
+ },
+ {
+  "term": "Mulligan",
+  "text": "If your opening hand has no Basic Pokémon, show it, shuffle it back and draw 7 again. Your opponent may draw 1 more."
+ },
+ {
+  "term": "Owner's Pokémon",
+  "text": "Pokémon of a team, like Team Aqua's or Rocket's. They count as a different name than the normal Pokémon."
+ },
+ {
+  "term": "Paralyzed",
+  "text": "A Special Condition. It can't attack or retreat. It wears off at the end of its owner's next turn."
+ },
+ {
+  "term": "Poisoned",
+  "text": "A Special Condition. Between turns, put a damage counter on the Pokémon."
+ },
+ {
+  "term": "Poké-Body",
+  "text": "An ability that always works while the Pokémon is in play. You don't need to use it."
+ },
+ {
+  "term": "Poké-Power",
+  "text": "An ability you choose to use during your turn. Special Conditions can stop it."
+ },
+ {
+  "term": "Pokémon-ex",
+  "text": "Stronger Pokémon. When one is Knocked Out, the opponent takes 2 Prize cards."
+ },
+ {
+  "term": "Pokémon Tool",
+  "text": "A Trainer you attach to a Pokémon. Only 1 Tool per Pokémon."
+ },
+ {
+  "term": "Pokémon ★",
+  "text": "Rare, shining Pokémon. A deck can have only 1 Pokémon ★."
+ },
+ {
+  "term": "Prize cards",
+  "text": "6 cards set aside at the start. Take one each time you Knock Out a Pokémon. Take them all to win."
+ },
+ {
+  "term": "Resistance",
+  "text": "The Pokémon takes less damage from attacks of that type. It is applied after Weakness."
+ },
+ {
+  "term": "Retreat",
+  "text": "Switch your Active Pokémon with one on your Bench by discarding Energy equal to its Retreat Cost. Once per turn."
+ },
+ {
+  "term": "Special Condition",
+  "text": "Asleep, Burned, Confused, Paralyzed and Poisoned. They end when the Pokémon goes to the Bench or evolves."
+ },
+ {
+  "term": "Special Energy",
+  "text": "Energy cards with extra effects. A deck can have up to 4 of each."
+ },
+ {
+  "term": "Stadium",
+  "text": "A Trainer that stays in play for both players. A new Stadium replaces the old one."
+ },
+ {
+  "term": "Stage 1",
+  "text": "A Pokémon that evolves from a Basic Pokémon."
+ },
+ {
+  "term": "Stage 2",
+  "text": "A Pokémon that evolves from a Stage 1 Pokémon."
+ },
+ {
+  "term": "Supporter",
+  "text": "A Trainer card. You can play only 1 Supporter during each turn."
+ },
+ {
+  "term": "Technical Machine",
+  "text": "A Trainer attached to a Pokémon that gives it a new attack."
+ },
+ {
+  "term": "Trainer",
+  "text": "Cards that help you: items, Supporters, Stadiums, Tools and Technical Machines."
+ },
+ {
+  "term": "Weakness",
+  "text": "The Pokémon takes double damage from attacks of that type."
+ }
+]

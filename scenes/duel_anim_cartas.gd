@@ -712,6 +712,16 @@ func _draw_power_anim() -> void:
 	var rise := (1.0 - clampf(t / 0.2, 0.0, 1.0)) * 14.0
 	var x0 = roundf((d.W - tw - nw) / 2.0)
 	var y0 = d.BOX_Y - 13.0 + rise
+	var bt: Texture2D = d.imagenes.badge("power") if tag == "POKé-POWER" else null
+	if bt != null:
+		# La insignia Poké-POWER y al lado el nombre del Poder
+		tw = bt.get_width() - 4
+		x0 = roundf((d.W - tw - nw) / 2.0)
+		d.draw_rect(Rect2(x0 + tw - 1, y0 - 1, nw + 2, 13), Color(d.C_INK, la))
+		d.draw_rect(Rect2(x0 + tw, y0, nw, 11), Color(0.1, 0.1, 0.16, 0.9 * la))
+		d._text(Vector2(x0 + tw + 7, y0 + 1), nm, Color("#f8e070", la))
+		d.draw_texture(bt, Vector2(x0, y0 - 3), Color(1, 1, 1, la))
+		return
 	d.draw_rect(Rect2(x0 - 1, y0 - 1, tw + nw + 2, 13), Color(d.C_INK, la))
 	d.draw_rect(Rect2(x0, y0, tw, 11), Color(d.power_anim.get("tagcol", Color("#d83828")), la))
 	d._text(Vector2(x0 + 5, y0 + 1), tag, Color(1, 1, 1, la))

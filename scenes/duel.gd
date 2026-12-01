@@ -153,7 +153,7 @@ var over_sound_done := false
 var editor                   # editor de mazos (scenes/deck_editor.gd)
 var title_msg := ""
 var title_row := 0           # fila elegida en el menú principal (ver _draw_title)
-const TITLE_ITEMS := ["Campaign", "Tutorial", "Options", "Edit decks", "Pokédex", "Free duel", "Online duel"]
+const TITLE_ITEMS := ["Campaign", "Tutorial", "Options", "Edit decks", "Pokédex & Glossary", "Free duel", "Online duel"]
 const TITLE_ROWS := 7
 var free_cell := 5           # casilla elegida en el duelo libre (title_view "duel"; ver FREE_MOVES)
 var free_popup := ""         # ventana abierta en el duelo libre: deck_me, deck_opp, diff, battle
@@ -2550,6 +2550,16 @@ func _load_pixel_font() -> Font:
 func _text_bold(pos: Vector2, s: String, color: Color = C_TEXT) -> void:
 	_text(pos + Vector2(1, 0), s, color)
 	_text(pos, s, color)
+
+
+## Negrita inclinada (el nombre de un Poké-Power o Poké-Body en la ficha).
+const ITALIC_SKEW := 0.2
+
+func _text_bold_italic(pos: Vector2, s: String, color: Color = C_TEXT) -> void:
+	var t := Transform2D(Vector2(1, 0), Vector2(-ITALIC_SKEW, 1), _base_off + pos.floor() + Vector2(ITALIC_SKEW * 10.0, 0))
+	draw_set_transform_matrix(t)
+	_text_bold(Vector2.ZERO, s, color)
+	draw_set_transform(_base_off)
 
 
 var idle_since := 0.0
