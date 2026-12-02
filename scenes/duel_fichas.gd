@@ -77,10 +77,7 @@ func _card_lines(id: String, p: PokemonInPlay) -> Array:
 		for ab in c.get("abilities", []):
 			lines.append({"gap": d.INFO_GAP})
 			var col: Color = d.C_POWER if ab["kind"] == "Poké-Power" else d.C_BODY
-			lines.append({"gap": 3})
-			lines.append({"row": [["badge", ab["kind"], col], ["bolditalic", ab["name"], col]]})
-			lines.append({"gap": 3})
-			lines.append_array(_para(str(ab["text"]), col))
+			_ability_lines(lines, ab, col)
 		_attack_lines(lines, c)
 		if CardDB.is_level_up(id):
 			# Pokémon LV.X: la regla de la carta y, en juego, lo que conserva de su nivel anterior
@@ -93,10 +90,7 @@ func _card_lines(id: String, p: PokemonInPlay) -> Array:
 				for ab in pc.get("abilities", []):
 					lines.append({"gap": d.INFO_GAP})
 					var col2: Color = d.C_POWER if ab["kind"] == "Poké-Power" else d.C_BODY
-					lines.append({"gap": 3})
-					lines.append({"row": [["badge", ab["kind"], col2], ["bolditalic", ab["name"], col2]]})
-					lines.append({"gap": 3})
-					lines.append_array(_para(str(ab["text"]), col2))
+					_ability_lines(lines, ab, col2)
 				_attack_lines(lines, pc)
 		# Herramienta y MT unidas, con su imagen y su texto
 		if p != null:
@@ -467,10 +461,14 @@ func _draw_info_card_ereader() -> void:
 		from = ""
 	var nm: String = c.get("name", "?")
 	d.text_light = true
+	var nm_end: float = 30.0 + d._text_w(nm) * 2.0
 	if d._text_w(nm) * 2 <= 196.0:
 		px._outline(Vector2(30, 18), nm, Color.WHITE, 2.0)
 	else:
 		px._outline(Vector2(30, 22), nm, Color.WHITE)
+		nm_end = 30.0 + d._text_w(nm)
+	# Debajo de los PS, alineados a la derecha: el set y el número de la carta (dos renglones)
+	_draw_set_lines(id, nm_end + 6.0)
 	if pkmn:
 		# Arriba a la derecha: el tipo, los PS grandes y, si tiene, el daño (como en la mesa)
 		var tx := 232.0
@@ -478,9 +476,12 @@ func _draw_info_card_ereader() -> void:
 		for i in range(ts.size() - 1, -1, -1):
 			tx -= 12
 			d.imagenes._draw_energy_icon(Vector2(tx + 5, 9), 10, ts[i])
-		var hp := "HP %d" % int(c.get("hp", 0))
-		tx -= d._text_w(hp) * 2 + 4
-		px._outline(Vector2(tx, 0), hp, Color.WHITE, 2.0)
+		# "HP" chico y el número grande, como en las cartas
+		var num := str(int(c.get("hp", 0)))
+		tx -= d._text_w(num) * 2 + 3
+		px._outline(Vector2(tx, 0), num, Color.WHITE, 2.0)
+		tx -= d._text_w("HP") + 2
+		px._outline(Vector2(tx, 7), "HP", Color.WHITE)
 		if dmg > 0:
 			_damage_chip(Vector2(tx - 10, 10), dmg)
 	# --- Izquierda: el arte
@@ -1242,6 +1243,37 @@ func _gallery_tex(id: String, img: Image, r: Rect2) -> Texture2D:
 		small.resize(int(r.size.x), int(r.size.y), Image.INTERPOLATE_LANCZOS)
 		d._hd_tex[key] = ImageTexture.create_from_image(small)
 	return d._hd_tex[key]
+
+
+## Un Poké-POWER o Poké-BODY: la insignia, abajo el nombre y, un poco separado, el texto.
+## (En la ficha e-Reader el nombre va en su propio renglón: al lado de la insignia no entraba.)
+func _ability_lines(lines: Array, ab: Dictionary, col: Color) -> void:
+	lines.append({"gap": 3})
+	if EREADER_CARD:
+		lines.append({"row": [["badge", ab["kind"], col]]})
+		lines.append({"row": [["bolditalic", ab["name"], col]]})
+		lines.append({"gap": 4})     # 4: con 5 (INFO_GAP) dibujaría la línea de entre ataques
+	else:
+		lines.append({"row": [["badge", ab["kind"], col], ["bolditalic", ab["name"], col]]})
+		lines.append({"gap": 3})
+	lines.append_array(_para(str(ab["text"]), col))
+
+
+## El set y el número, en dos renglones debajo de los PS ("EX Ruby & Sapphire" / "3/109").
+## left: hasta dónde llega el nombre (si el set no entra al lado, se achica o se omite).
+func _draw_set_lines(id: String, left: float) -> void:
+	var c = CardDB.get_card(id)
+	var set_id = id.split("-")[0]
+	var sname: String = ("EX " if set_id.begins_with("ex") else "") + str(c.get("set", ""))
+	var num := str(c.get("number", ""))
+	if num != "" and d.SET_TOTAL.has(set_id):
+		num += "/%d" % d.SET_TOTAL[set_id]
+	var room := 228.0 - left
+	if sname != "" and room >= 40.0:
+		var w := minf(d._text_w(sname), room)
+		d._text_fit(Vector2(228 - w, 17), sname, Color("#a8c8f8"), room)
+	if num != "":
+		d._text(Vector2(228 - d._text_w(num), 26), num, Color("#8890a8"))
 
 
 ## "EX Ruby & Sapphire · 3/109"

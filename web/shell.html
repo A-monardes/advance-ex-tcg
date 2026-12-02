@@ -13,7 +13,7 @@ html, body, #canvas {
 
 body {
 	color: white;
-	background-color: #202838;
+	background-color: #000;
 	overflow: hidden;
 	touch-action: none;
 }
@@ -37,19 +37,23 @@ body {
 	bottom: 0;
 }
 
-/* Pantalla de carga de Advance EX TCG: fondo de cuadritos como el menú, el logo y una
-   barra como la de PS (se llena de rojo a amarillo y a verde) */
+/* Pantalla de carga de Advance EX TCG: fondo negro, el logo y una barra al estilo de los
+   menús del e-Reader (pestaña azul con letra pixel, marco celeste y relleno a franjas) */
+@font-face {
+	font-family: 'Tiny5';
+	src: url(carga/tiny5.ttf);
+}
+
 #status {
-	background-color: #202838;
-	background-image: repeating-conic-gradient(#242e40 0 25%, #202838 0 50%);
-	background-size: 32px 32px;
+	background-color: #000;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
 	visibility: hidden;
-	font-family: 'Courier New', monospace;
-	font-weight: bold;
+	font-family: 'Tiny5', 'Courier New', monospace;
+	-webkit-font-smoothing: none;
+	font-smooth: never;
 }
 
 #status-splash {
@@ -71,52 +75,61 @@ body {
 #bar-row {
 	display: flex;
 	align-items: stretch;
-	height: 22px;
+	height: 26px;
 }
 
+/* La pestaña: azul con degradé y una línea clara abajo, como "CARD NAME" */
 #bar-tag {
-	background: #f0a030;
-	color: #f8f8f8;
-	border: 3px solid #202838;
-	outline: 2px solid #f8f8f8;
-	padding: 0 8px;
-	font-size: 13px;
-	line-height: 16px;
-	letter-spacing: 1px;
-	text-shadow: 1px 1px 0 #a05818;
+	background: linear-gradient(#5888f0 0 45%, #2850c8 45% 100%);
+	color: #fff;
+	border-bottom: 3px solid #b8d8ff;
+	padding: 0 10px 0 8px;
+	font-size: 24px;
+	line-height: 22px;
+	letter-spacing: 2px;
+	text-shadow: 2px 2px 0 #102878;
+	clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+	padding-right: 16px;
 }
 
+/* La barra: marco dorado como el del arte en la ficha (borde oscuro, dorado, brillo arriba),
+   fondo negro y el relleno a franjas */
 #bar {
 	flex: 1;
-	background: #384058;
-	border: 3px solid #202838;
-	outline: 2px solid #f8f8f8;
-	margin-left: 4px;
+	background: #000;
+	border: 3px solid #f8d838;
+	border-top-color: #fff8a0;
+	border-radius: 5px;
+	box-shadow: 0 0 0 3px #5a3c00, inset 0 0 0 2px #c09010;
+	margin-left: 6px;
 	position: relative;
 }
 
 #bar-fill {
 	position: absolute;
-	left: 0;
-	top: 0;
-	bottom: 0;
+	left: 3px;
+	top: 3px;
+	bottom: 3px;
 	width: 0;
-	background: #e04030;
-	box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.35);
+	background: repeating-linear-gradient(90deg, #00c0e0 0 8px, #0090c0 8px 10px);
+	box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45);
 	transition: width 0.2s;
 }
 
 #bar-pct, #bar-tip {
 	text-align: center;
-	margin-top: 14px;
-	font-size: 15px;
-	color: #f8f8f8;
-	text-shadow: 2px 2px 0 #101420;
+	margin-top: 12px;
+	font-size: 30px;
+	color: #fff;
+	letter-spacing: 1px;
+	text-shadow: 2px 2px 0 #1c3c98;
 }
 
 #bar-tip {
-	margin-top: 6px;
-	color: #a0b0d0;
+	margin-top: 2px;
+	font-size: 24px;
+	color: #78c8f8;
+	text-shadow: 2px 2px 0 #0c1838;
 }
 
 /* Torchic de Pokémon Pinball abajo de la barra (carga/torchic.png: 5 cuadros de 32x46,
@@ -172,7 +185,7 @@ body {
 		<div id="status">
 			<img id="status-splash" src="$GODOT_SPLASH" alt="">
 			<div id="status-progress">
-				<div id="bar-row"><div id="bar-tag">LOAD</div><div id="bar"><div id="bar-fill"></div></div></div>
+				<div id="bar-row"><div id="bar-tag">LOADING</div><div id="bar"><div id="bar-fill"></div></div></div>
 				<div id="bar-pct">0%</div>
 				<div id="bar-tip">Shuffling the deck...</div>
 			</div>
@@ -314,9 +327,8 @@ const engine = new Engine(GODOT_CONFIG);
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
 					const p = Math.min(1, current / total);
-					barFill.style.width = (p * 100).toFixed(1) + '%';
-					barFill.style.background = p > 0.5 ? '#58d080' : (p > 0.2 ? '#f8d030' : '#e04030');
-					barPct.textContent = Math.floor(p * 100) + '%';
+					barFill.style.width = 'calc(' + (p * 100).toFixed(1) + '% - ' + (p * 6).toFixed(1) + 'px)';    // el relleno va 3 px adentro del marco
+										barPct.textContent = Math.floor(p * 100) + '%';
 				}
 			},
 		}).then(() => {
