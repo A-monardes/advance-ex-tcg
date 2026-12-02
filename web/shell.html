@@ -211,8 +211,8 @@ body {
 #pad.vert #pR { right: 16px; bottom: 276px; }
 #pad.vert #cruz { left: 22px; bottom: 92px; }
 #pad.vert #rombo { right: 14px; bottom: 76px; }
-#pad.vert #pSel { left: calc(50% - 104px); bottom: 12px; }
-#pad.vert #pSta { left: calc(50% - 24px); bottom: 12px; }
+#pad.vert #pSel { left: calc(50% - 150px); bottom: 12px; }
+#pad.vert #pSta { left: calc(50% - 72px); bottom: 12px; }
 /* Horizontal: el juego en el medio y los controles a los costados */
 #pad.horiz .hombro { width: 112px; height: 28px; font-size: 16px; }
 #pad.horiz #pL { left: 8px; top: 8px; }
@@ -222,6 +222,25 @@ body {
 #pad.horiz #pSel { left: 32px; top: 58px; }
 #pad.horiz #pSta { left: 32px; top: 118px; }
 #pad.horiz .pill { width: 40px; height: 12px; margin-bottom: 6px; }
+#pad #pMas { display: none; width: 64px; text-align: center; color: #f8d838; font-size: 13px; }
+#pad.editor #pMas { display: block; }
+#pad #pMas .pill { background: #5a4a10; border-color: #2a2000; }
+#pad #pMas.abierto .pill { background: #f8d838; }
+#pad #pMas .lbl { color: #f8d838; }
+#pad #panel { display: none; position: absolute; left: 50%; transform: translateX(-50%); width: 300px; pointer-events: auto;
+	background: #050a24ee; border: 3px solid #f8d838; border-radius: 6px; box-shadow: 0 0 0 3px #5a3c00, 0 6px 16px #000; padding: 10px; }
+#pad #panel.on { display: block; }
+#pad.vert #panel { bottom: 82px; }
+#pad.horiz #panel { top: 50%; transform: translate(-50%, -50%); }
+#pad #panel .tit { color: #fff; font-size: 14px; letter-spacing: 1px; margin-bottom: 8px; text-shadow: 2px 2px 0 #1c3c98; }
+#pad #panel .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#pad #panel .t { background: linear-gradient(#5888f0 0 45%, #2850c8 45%); border-bottom: 3px solid #b8d8ff; color: #fff; border-radius: 4px;
+	padding: 6px 8px 4px; font-size: 18px; text-shadow: 1px 1px 0 #102878; display: flex; gap: 8px; align-items: baseline; touch-action: none; }
+#pad #panel .t small { font-size: 12px; color: #b8d8ff; }
+#pad #panel .t.down { filter: brightness(1.35); }
+#pad #panel .nota { color: #78c8f8; font-size: 11px; margin-top: 8px; }
+#pad.vert #pMas { left: calc(50% + 56px); bottom: 12px; }
+#pad.horiz #pMas { left: 32px; top: 178px; }
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -248,6 +267,18 @@ body {
 				</div>
 				<div class="k ss" id="pSel" data-b="select"><div class="pill"></div>SELECT<div class="lbl">PAGE</div></div>
 				<div class="k ss" id="pSta" data-b="start"><div class="pill"></div>START<div class="lbl">PAUSE</div></div>
+				<div class="k" id="pMas"><div class="pill"></div>···<div class="lbl">EDITOR</div></div>
+				<div id="panel">
+					<div class="tit">DECK EDITOR KEYS</div>
+					<div class="fila">
+						<div class="t" data-key="f">F <small>FIND</small></div>
+						<div class="t" data-key="v">V <small>FILTER</small></div>
+						<div class="t" data-key="g">G <small>FAMILY</small></div>
+						<div class="t" data-key="r">R <small>RENAME</small></div>
+						<div class="t" data-key="y"><small>CLEAR FILTERS</small></div>
+					</div>
+					<div class="nota">Find and Rename need a keyboard to type.</div>
+				</div>
 			</div>
 		</div>
 		<div id="status">
@@ -289,13 +320,15 @@ const engine = new Engine(GODOT_CONFIG);
 		if (h >= w * 1.1) {          // vertical: el juego arriba, a todo el ancho
 			cw = w;
 			ch = Math.round(w * 2 / 3);
-			pad.className = 'on vert';
+			pad.classList.add('on', 'vert');
+			pad.classList.remove('horiz');
 		} else {                     // horizontal: el juego en el medio, a todo el alto
 			ch = h;
 			cw = Math.min(w, Math.round(h * 1.5));
 			ch = Math.round(cw * 2 / 3);
 			left = Math.round((w - cw) / 2);
-			pad.className = 'on horiz';
+			pad.classList.add('on', 'horiz');
+			pad.classList.remove('vert');
 		}
 		pad.style.setProperty('--gameh', ch + 'px');
 		canvas.style.position = 'absolute';
@@ -384,6 +417,42 @@ const engine = new Engine(GODOT_CONFIG);
 	cruz.addEventListener('pointerup', stop);
 	cruz.addEventListener('pointercancel', stop);
 	document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+	// Botón "···" (solo en el editor de mazos, lo avisa el juego con window.exEditor): un panel
+	// con las teclas que no tienen botón. Cada una se manda una vez y el panel se cierra.
+	const mas = document.getElementById('pMas');
+	const panel = document.getElementById('panel');
+	function panelOn(on) {
+		panel.classList.toggle('on', on);
+		mas.classList.toggle('abierto', on);
+	}
+	mas.addEventListener('pointerdown', (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		panelOn(!panel.classList.contains('on'));
+	});
+	panel.querySelectorAll('[data-key]').forEach((el) => {
+		el.addEventListener('pointerdown', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			el.classList.add('down');
+			if (typeof window.exKey === 'function') {
+				window.exKey(el.dataset.key);
+			}
+			setTimeout(() => { el.classList.remove('down'); panelOn(false); }, 120);
+		});
+	});
+	panel.addEventListener('pointerdown', (e) => e.stopPropagation());
+	document.addEventListener('pointerdown', () => panelOn(false));     // tocar afuera lo cierra
+	setInterval(() => {
+		const ed = window.exEditor === true;
+		if (ed !== pad.classList.contains('editor')) {
+			pad.classList.toggle('editor', ed);
+			if (!ed) {
+				panelOn(false);
+			}
+		}
+	}, 250);
 }());
 
 (function () {

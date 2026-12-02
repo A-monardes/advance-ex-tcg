@@ -543,6 +543,8 @@ func _opening_call(heads: bool) -> void:
 
 func _process(delta_real: float) -> void:
 	var delta: float = delta_real * ANIM_SPEEDS[anim_speed]   # velocidad de las animaciones
+	if touch_ui:
+		_touch_update()
 	_update_trans(delta_real)
 	if net != null:
 		_net_poll()
@@ -1609,16 +1611,17 @@ func _px(s: String) -> String:
 
 
 ## Tecla -> botón (el mismo esquema que JOY_KEYS)
-const PAD_NAMES := {"Z": "A", "X": "B", "C": "X", "B": "Y", "M": "L", "D": "R", "P": "Start", "Tab": "Select"}
+const PAD_NAMES := {"Z": "A", "X": "B", "C": "X", "B": "Y", "M": "L", "D": "R", "P": "Start", "Tab": "Select",
+	"R": "···", "Y": "···"}      # renombrar y borrar los filtros: en el botón "···" del editor
 ## Solo una tecla al principio de una ayuda (o después de "·", "/", "Press", "with"...) y seguida
 ## de lo que hace: así no se tocan los textos de las cartas ("does X damage").
-const PAD_WORDS := "back|close|OK|ok|info|cards?|choose|select|start|open|take|table|hand|discard|view|attached|art|dex|accept|edit|delete|copy|create|type|done|cancel|save|scroll|official|custom|to|in|again"
+const PAD_WORDS := "back|close|OK|ok|info|cards?|choose|select|start|open|take|table|hand|discard|view|attached|art|dex|accept|edit|delete|copy|create|type|done|cancel|save|scroll|official|custom|to|in|again|rename|clear|on"
 var _pad_regex: RegEx = null
 var _pad_cache := {}
 
 func _pad_re() -> RegEx:
 	if _pad_regex == null:
-		_pad_regex = RegEx.create_from_string("(^|· |/|\\(|[Pp]ress |with )(Z|X|C|B|M|D|P|Tab)(?=/|:| (?:%s)\\b|\\.|,|$)" % PAD_WORDS)
+		_pad_regex = RegEx.create_from_string("(^|· |/|\\(|[Pp]ress |with )(Z|X|C|B|M|D|P|R|Y|Tab)(?=/|:| ·| (?:%s)\\b|\\.|,|$)" % PAD_WORDS)
 	return _pad_regex
 
 
@@ -1655,6 +1658,8 @@ func _setup_touch() -> void:
 		return
 	_js_pad_cb = JavaScriptBridge.create_callback(_on_js_pad)
 	win.exPress = _js_pad_cb
+	_js_key_cb = JavaScriptBridge.create_callback(_on_js_key)
+	win.exKey = _js_key_cb
 	if bool(JavaScriptBridge.eval("window.exTouchUI === true", true)):
 		touch_ui = true
 		_set_pad_labels(true)
@@ -1672,6 +1677,31 @@ func _on_js_pad(args: Array) -> void:
 		return
 	var echo := args.size() > 1 and bool(args[1])
 	_pad_press.call_deferred(PAD_JOY[str(args[0])], echo)
+
+
+## El botón "···" de la botonera (solo en el editor de mazos): teclas sin botón propio.
+var _js_key_cb = null
+var _editor_shown := false     # lo que sabe la página (para mostrar el botón "···")
+const JS_KEYS := {"f": KEY_F, "v": KEY_V, "g": KEY_G, "r": KEY_R, "y": KEY_Y}
+
+func _on_js_key(args: Array) -> void:
+	if not args.is_empty() and JS_KEYS.has(str(args[0])):
+		_key_from_js.call_deferred(JS_KEYS[str(args[0])])
+
+
+func _key_from_js(k: int) -> void:
+	var ev := InputEventKey.new()
+	ev.pressed = true
+	ev.keycode = k
+	_unhandled_input(ev)
+
+
+## Le avisa a la página si estamos en el editor de mazos (ahí aparece el botón "···")
+func _touch_update() -> void:
+	var ed := mode == "editor"
+	if ed != _editor_shown:
+		_editor_shown = ed
+		JavaScriptBridge.eval("window.exEditor = %s;" % ("true" if ed else "false"), true)
 
 
 func _pad_press(button: int, echo: bool) -> void:
