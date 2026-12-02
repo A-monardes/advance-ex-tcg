@@ -239,6 +239,19 @@ body {
 #pad #panel .t small { font-size: 12px; color: #b8d8ff; }
 #pad #panel .t.down { filter: brightness(1.35); }
 #pad #panel .nota { color: #78c8f8; font-size: 11px; margin-top: 8px; }
+#pad #tecla { display: none; position: absolute; left: 8px; right: 8px; pointer-events: auto; background: #050a24f2;
+	border: 3px solid #f8d838; border-radius: 6px; box-shadow: 0 0 0 3px #5a3c00; padding: 8px; }
+#pad #tecla.on { display: block; }
+#pad.vert #tecla { top: 10px; }
+#pad.horiz #tecla { top: 6px; left: 50%; right: auto; width: min(520px, 70vw); transform: translateX(-50%); }
+#pad #tecla .tit { color: #b8d8ff; font-size: 12px; letter-spacing: 1px; margin-bottom: 6px; }
+#pad #tecla .fila { display: flex; gap: 6px; }
+#pad #tecla input { flex: 1; min-width: 0; font-family: inherit; font-size: 20px; padding: 6px 8px; border: 2px solid #78a8f8;
+	border-radius: 4px; background: #000; color: #fff; outline: none; }
+#pad #tecla input::placeholder { color: #5870a8; }
+#pad #tecla button { font-family: inherit; font-size: 16px; border: none; border-radius: 4px; padding: 0 12px; color: #fff;
+	background: linear-gradient(#5888f0 0 45%, #2850c8 45%); border-bottom: 3px solid #b8d8ff; }
+#pad #tecla button.no { background: linear-gradient(#e07070 0 45%, #b83030 45%); border-bottom-color: #f8c0c0; }
 #pad.vert #pMas { left: calc(50% + 56px); bottom: 12px; }
 #pad.horiz #pMas { left: 32px; top: 178px; }
 		</style>
@@ -268,6 +281,14 @@ body {
 				<div class="k ss" id="pSel" data-b="select"><div class="pill"></div>SELECT<div class="lbl">PAGE</div></div>
 				<div class="k ss" id="pSta" data-b="start"><div class="pill"></div>START<div class="lbl">PAUSE</div></div>
 				<div class="k" id="pMas"><div class="pill"></div>···<div class="lbl">EDITOR</div></div>
+				<div id="tecla">
+					<div class="tit" id="teclaTit"></div>
+					<div class="fila">
+						<input id="teclaIn" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tap here to type">
+						<button id="teclaOk">OK</button>
+						<button id="teclaNo" class="no">✕</button>
+					</div>
+				</div>
 				<div id="panel">
 					<div class="tit">DECK EDITOR KEYS</div>
 					<div class="fila">
@@ -444,6 +465,61 @@ const engine = new Engine(GODOT_CONFIG);
 	});
 	panel.addEventListener('pointerdown', (e) => e.stopPropagation());
 	document.addEventListener('pointerdown', () => panelOn(false));     // tocar afuera lo cierra
+
+	// Cuadro para escribir (nombre de mazo, buscador, código de sala): el juego avisa con
+	// window.exText; al tocarlo se abre el teclado del celular y cada cambio se manda como teclas.
+	const tecla = document.getElementById('tecla');
+	const tin = document.getElementById('teclaIn');
+	let textKey = '';
+	let prev = '';
+	function send(t) {
+		if (t !== '' && typeof window.exType === 'function') {
+			window.exType(t);
+		}
+	}
+	tin.addEventListener('input', () => {
+		const now = tin.value;
+		let p = 0;
+		while (p < prev.length && p < now.length && prev[p] === now[p]) {
+			p++;
+		}
+		send('\b'.repeat(prev.length - p) + now.slice(p));
+		prev = now;
+	});
+	function done(t) {
+		send(t);
+		tin.blur();
+	}
+	tin.addEventListener('keydown', (e) => {
+		if (e.key === 'Enter') {
+			e.preventDefault();
+			done('\n');
+		}
+	});
+	tecla.addEventListener('pointerdown', (e) => e.stopPropagation());
+	document.getElementById('teclaOk').addEventListener('click', () => done('\n'));
+	document.getElementById('teclaNo').addEventListener('click', () => done('\u001b'));
+	setInterval(() => {
+		const k = typeof window.exText === 'string' ? window.exText : '';
+		if (k === textKey) {
+			return;
+		}
+		textKey = k;
+		if (k === '') {
+			tecla.classList.remove('on');
+			tin.blur();
+			return;
+		}
+		const st = JSON.parse(k);       // [qué es, texto, largo máximo, mayúsculas]
+		document.getElementById('teclaTit').textContent = st[0].toUpperCase();
+		tin.value = st[1];
+		prev = st[1];
+		tin.maxLength = st[2];
+		tin.style.textTransform = st[3] ? 'uppercase' : 'none';
+		tin.setAttribute('autocapitalize', st[3] ? 'characters' : 'sentences');
+		tecla.classList.add('on');
+		tin.focus();                    // en Android abre el teclado; en iPhone hay que tocar el cuadro
+	}, 200);
 	setInterval(() => {
 		const ed = window.exEditor === true;
 		if (ed !== pad.classList.contains('editor')) {

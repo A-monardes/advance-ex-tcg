@@ -1660,6 +1660,8 @@ func _setup_touch() -> void:
 	win.exPress = _js_pad_cb
 	_js_key_cb = JavaScriptBridge.create_callback(_on_js_key)
 	win.exKey = _js_key_cb
+	_js_type_cb = JavaScriptBridge.create_callback(_on_js_type)
+	win.exType = _js_type_cb
 	if bool(JavaScriptBridge.eval("window.exTouchUI === true", true)):
 		touch_ui = true
 		_set_pad_labels(true)
@@ -1696,12 +1698,60 @@ func _key_from_js(k: int) -> void:
 	_unhandled_input(ev)
 
 
-## Le avisa a la página si estamos en el editor de mazos (ahí aparece el botón "···")
+## Le avisa a la página si estamos en el editor de mazos (ahí aparece el botón "···") y si hay
+## que escribir algo (ahí aparece el cuadro que abre el teclado del celular).
+var _text_shown := ""
+
 func _touch_update() -> void:
 	var ed := mode == "editor"
 	if ed != _editor_shown:
 		_editor_shown = ed
 		JavaScriptBridge.eval("window.exEditor = %s;" % ("true" if ed else "false"), true)
+	var st := _text_state()
+	var key := "" if st.is_empty() else str(st[0])      # solo cuando empieza o termina
+	if key != _text_shown:
+		_text_shown = key
+		JavaScriptBridge.eval("window.exText = %s;" % JSON.stringify(JSON.stringify(st) if not st.is_empty() else ""), true)
+
+
+## Qué se está escribiendo: [qué es, el texto actual, largo máximo, solo mayúsculas] o [].
+func _text_state() -> Array:
+	if mode == "editor" and editor != null:
+		if editor.screen == "rename":
+			return ["Deck name", editor.typed, 28, false]
+		if editor.searching:
+			return ["Search: name, code (ex2, ecard1-33) or set", editor.search, 20, false]
+	if mode == "title" and title_view == "online" and online != null:
+		if online.screen == "code":
+			return ["Room code (4 letters)", online.typed, 4, true]
+		if online.screen == "server":
+			return ["Server address", online.typed, 120, false]
+	return []
+
+
+## Lo que se escribe con el teclado del celular: cada letra llega como una tecla (con su
+## carácter), y "\b", "\n" y "\u001b" son Borrar, Enter y Escape.
+var _js_type_cb = null
+
+func _on_js_type(args: Array) -> void:
+	if not args.is_empty():
+		_type_from_js.call_deferred(str(args[0]))
+
+
+func _type_from_js(t: String) -> void:
+	for ch in t:
+		var ev := InputEventKey.new()
+		ev.pressed = true
+		match ch:
+			"\b":
+				ev.keycode = KEY_BACKSPACE
+			"\n":
+				ev.keycode = KEY_ENTER
+			"\u001b":
+				ev.keycode = KEY_ESCAPE
+			_:
+				ev.unicode = ch.unicode_at(0)      # sin keycode: las letras no hacen sus atajos
+		_unhandled_input(ev)
 
 
 func _pad_press(button: int, echo: bool) -> void:
