@@ -6,6 +6,7 @@ extends Node
 ##
 ## TUS PROPIOS ARCHIVOS (reemplazan a los generados):
 ##   música:  musica/titulo.ogg   (pantalla de título y editor)
+##            musica/pokedex.ogg  (Pokédex y glosario)
 ##            musica/duelo.ogg    (durante la partida)
 ##            musica/victoria.ogg / musica/derrota.ogg   (al terminar, opcionales)
 ##   efectos: sonidos/<nombre>.ogg  con los nombres de la lista SFX_NAMES de abajo
@@ -22,10 +23,10 @@ const LEVEL_DB := [-80.0, -18.0, -11.0, -6.0]
 const LEVEL_NAMES := ["Off", "Low", "Medium", "High"]
 const DIRS := ["res://", "user://"]
 const EXTS := ["ogg", "mp3", "wav"]
-const MUSIC_FILES := {"start": "inicio", "tutorial": "tutorial", "title": "titulo", "decks": "mazos", "battle": "duelo", "win": "victoria", "lose": "derrota"}
+const MUSIC_FILES := {"start": "inicio", "tutorial": "tutorial", "title": "titulo", "decks": "mazos", "pokedex": "pokedex", "battle": "duelo", "win": "victoria", "lose": "derrota"}
 ## Pistas que se repiten. "battle" elige al azar entre duelo, duelo2, duelo3... en cada duelo.
 ## musica/<pista>.json (tools/armar_musica.py) dice desde dónde se repite: {"loop_offset": segundos}.
-const LOOPING := ["start", "tutorial", "title", "decks", "battle"]
+const LOOPING := ["start", "tutorial", "title", "decks", "pokedex", "battle"]
 const SFX_NAMES := ["move", "ok", "back", "error", "coin", "heads", "tails", "draw", "shuffle", "trainer",
 		"energy", "evolve", "evolved", "ko", "prize", "turn", "win", "lose",
 		"hit_Fire", "hit_Water", "hit_Grass", "hit_Lightning", "hit_Psychic", "hit_Fighting",
@@ -215,7 +216,7 @@ func music(name: String) -> void:
 			_music[name] = custom
 		elif name in ["title", "battle", "tutorial"]:     # tutorial sin pista propia: la de duelo armada
 			_music[name] = _build_music("battle" if name == "tutorial" else name)
-		elif name in ["decks", "start"]:     # sin música propia (editor, pantalla de inicio): la del título
+		elif name in ["decks", "start", "pokedex"]:     # sin música propia (editor, inicio, Pokédex): la del título
 			var t := _load_track("titulo", true)
 			_custom_music[name] = t != null
 			_music[name] = t if t != null else _build_music("title")

@@ -500,14 +500,14 @@ func _bg() -> void:
 # --- Textos
 ## Texto con contorno oscuro de 1 px de pantalla (sobre el fondo animado); sc 2 = doble.
 func _outline(pos: Vector2, s: String, color: Color, sc := 1.0) -> void:
-	d.draw_set_transform(d._base_off, 0.0, Vector2(sc, sc))
+	d._set_xf(Transform2D(0, Vector2(sc, sc), 0, Vector2.ZERO))
 	var p := (pos / sc + Vector2(0, d.TEXT_BASE))
 	var o := 1.0 / sc
 	var dark := Color("#040a28")
 	for v: Vector2 in [Vector2(-o, 0), Vector2(o, 0), Vector2(0, -o), Vector2(0, o), Vector2(-o, -o), Vector2(o, -o), Vector2(-o, o), Vector2(o, o)]:
 		d.draw_string(d.font, p + v, s, HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE, dark)
 	d.draw_string(d.font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE, color)
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 
 
 func _key(c: Vector2, k: String) -> void:

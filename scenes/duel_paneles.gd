@@ -1223,7 +1223,7 @@ func _draw_results() -> void:
 		var sz = Vector2(tex.get_width(), tex.get_height())
 		d.draw_set_transform(d._base_off + Vector2(d.W / 2.0, roundf(y)), 0, Vector2(beat, beat))
 		d.draw_texture(tex, (-sz / 2.0).round())
-		d.draw_set_transform(d._base_off)
+		d._reset_xf()
 	else:
 		d._text_center(5, title, Color("#c03028") if won else d.C_FRAME_MID.darkened(0.3), true)
 	var reason = d.game.win_reason

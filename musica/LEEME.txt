@@ -5,6 +5,7 @@ Archivos (sirve .ogg, .mp3 o .wav):
   inicio.ogg     pantalla de inicio ("PRESS START"). Si no está, suena la del título
   titulo.ogg     pantalla de título y menús
   mazos.ogg      editor de mazos (si no está, suena la del título)
+  pokedex.ogg    Pokédex y glosario (si no está, suena la del título)
   duelo.ogg      durante la partida. Si hay más (duelo2.ogg, duelo3.ogg...), cada duelo
                  elige una al azar.
   tutorial.ogg   durante las lecciones del tutorial (si no está, la de duelo)

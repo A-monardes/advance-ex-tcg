@@ -501,7 +501,7 @@ func _draw_pack_opening(set_id: String) -> void:
 		var a := 1.0 - k
 		d.draw_rect(Rect2(-strip.size / 2.0, strip.size).grow(1), Color(d.C_INK, a))
 		d.draw_rect(Rect2(-strip.size / 2.0, strip.size), Color("#c8ccd8", a))
-		d.draw_set_transform(d._base_off, 0.0, Vector2.ONE)
+		d._reset_xf()
 	# Destello al final
 	if t > 1.3:
 		var f := 1.0 - absf((t - 1.45) / 0.15)

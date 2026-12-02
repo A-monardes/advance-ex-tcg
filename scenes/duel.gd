@@ -1384,7 +1384,7 @@ func _draw_screen() -> void:
 	var quake := anim_ataques._table_shake()
 	if quake != Vector2.ZERO:
 		_base_off = quake
-		draw_set_transform(_base_off)
+		_reset_xf()
 	mesa._draw_table()
 	if game.stadium != "" and table_style == 0:     # con un fondo temático no se superpone
 		if mesa._stage_name() == "":       # sin fondo de Ranger: el tenue de siempre
@@ -1535,11 +1535,23 @@ func _on_dark(c: Color) -> Color:
 	return Color.from_hsv(c.h, minf(c.s, 0.65), 0.98, c.a)
 
 
+## Transformación extra para lo que se dibuja (la ficha que "se da vuelta": se aplasta en X).
+## Los textos que cambian de escala la respetan con _set_xf / _reset_xf.
+var _xf := Transform2D.IDENTITY
+
+func _set_xf(t: Transform2D) -> void:
+	draw_set_transform_matrix(_xf * Transform2D(0, _base_off) * t)
+
+
+func _reset_xf() -> void:
+	draw_set_transform_matrix(_xf * Transform2D(0, _base_off))
+
+
 ## Texto al doble de tamaño (títulos y carteles).
 func _text_big(pos: Vector2, s: String, color: Color) -> void:
-	draw_set_transform(_base_off + pos.floor(), 0, Vector2(2, 2))
+	_set_xf(Transform2D(0, Vector2(2, 2), 0, pos.floor()))
 	_text(Vector2.ZERO, s, color)
-	draw_set_transform(_base_off)
+	_reset_xf()
 
 
 func _text_center(y: float, s: String, color: Color, big: bool = false) -> void:
@@ -2570,10 +2582,9 @@ func _text_bold(pos: Vector2, s: String, color: Color = C_TEXT) -> void:
 const ITALIC_SKEW := 0.2
 
 func _text_bold_italic(pos: Vector2, s: String, color: Color = C_TEXT) -> void:
-	var t := Transform2D(Vector2(1, 0), Vector2(-ITALIC_SKEW, 1), _base_off + pos.floor() + Vector2(ITALIC_SKEW * 10.0, 0))
-	draw_set_transform_matrix(t)
+	_set_xf(Transform2D(Vector2(1, 0), Vector2(-ITALIC_SKEW, 1), pos.floor() + Vector2(ITALIC_SKEW * 10.0, 0)))
 	_text_bold(Vector2.ZERO, s, color)
-	draw_set_transform(_base_off)
+	_reset_xf()
 
 
 var idle_since := 0.0
@@ -2618,6 +2629,9 @@ func _editor_sound(k: int, echo: bool) -> void:
 
 ## Música según la pantalla: título/editor, duelo, y al terminar la de victoria o derrota.
 func _update_music() -> void:
+	if pokedex.is_open:     # Pokédex y glosario: su propia pista
+		snd.music("pokedex")
+		return
 	if mode != "duel" or game == null:
 		snd.music("decks" if mode == "editor" else ("start" if mode == "title" and title_attract else "title"))
 		return

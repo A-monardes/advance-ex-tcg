@@ -165,8 +165,41 @@ func _para(text: String, col: Color = d.C_TEXT) -> Array:
 ## Lista de cartas unidas abierta (Z desde la ficha de un Pokémon en juego): la elegida;
 ## -1 si está cerrada.
 var attached_sel := -1
+const FLIP_S := 0.28          # lo que tarda la ficha en darse vuelta
+var _flip_at := -1.0           # cuándo empezó (segundos de Clock)
+var _flip_from := -1           # attached_sel de antes (para dibujar la cara de atrás)
+
+## Empieza el volteo: la ficha se aplasta, cambia de cara y vuelve a abrirse.
+func _flip(from_sel: int) -> void:
+	if not d.animations_on:
+		return
+	_flip_at = Clock.ms() / 1000.0
+	_flip_from = from_sel
+
 
 func _draw_info() -> void:
+	var t := Clock.ms() / 1000.0 - _flip_at
+	if _flip_at >= 0.0 and t < FLIP_S:
+		var k := t / FLIP_S
+		var sx := absf(cos(k * PI))          # 1 -> 0 -> 1
+		var old := k < 0.5
+		d.draw_rect(Rect2(0, 0, d.W, d.H), Color("#050c34"))
+		d._xf = Transform2D(0, Vector2(maxf(sx, 0.02), 1), 0, Vector2(d.W / 2.0 * (1.0 - maxf(sx, 0.02)), 0))
+		d._reset_xf()
+		var keep := attached_sel
+		if old:
+			attached_sel = _flip_from
+		_draw_info_face()
+		attached_sel = keep
+		d._xf = Transform2D.IDENTITY
+		d._reset_xf()
+		d.queue_redraw()
+		return
+	_flip_at = -1.0
+	_draw_info_face()
+
+
+func _draw_info_face() -> void:
 	if attached_sel >= 0 and d.info_stack.is_empty() and EREADER_CARD:
 		var mon := _attached_mon()
 		if mon != null and not _info_attached().is_empty():
@@ -395,7 +428,10 @@ func _draw_info_card() -> void:
 	var body_top = head.end.y + 2
 	var body_bottom = d.H - 17 - foot_h - 2
 	var body = Rect2(6, body_top, d.W - 12, body_bottom - body_top)
-	d.draw_rect(body, Color("#fbf8ec"))
+	if d.text_light:
+		d.draw_rect(body, Color(0, 0.02, 0.1, 0.78))
+	else:
+		d.draw_rect(body, Color("#fbf8ec"))
 	d.draw_rect(Rect2(body.position.x, body.position.y, body.size.x, 1), d.C_PAGE_LINE)
 	d.draw_rect(Rect2(body.position.x, body.end.y - 1, body.size.x, 1), d.C_PAGE_LINE)
 	var lines = d.info_lines.slice(bi + 1, fi if fi >= 0 else d.info_lines.size())
@@ -669,27 +705,58 @@ func _foot_rows(c: Dictionary) -> Array:
 # y el Estadio abajo. En dobles, los dos Activos de cada lado, resumidos.
 # ---------------------------------------------------------------------------
 const SPLIT_W := 113.0
+var split_w := SPLIT_W        # en la ficha e-Reader las columnas son más angostas (el marco)
+
+var split_x0 := 6.0
+var split_top := 17.0
 
 func _draw_split_info() -> void:
-	var stadium_h = d.TEXT_H + 3.0 if d.game.stadium != "" else 0.0
+	var er := EREADER_CARD and d.pokedex._img(d.pokedex.DIR + "marco_cards.png") != null
+	var stadium_h = d.TEXT_H + 3.0 if d.game.stadium != "" and not er else 0.0
 	var bottom = d.H - 18.0 - (stadium_h + 2.0 if stadium_h > 0 else 0.0)
+	split_w = SPLIT_W
+	split_x0 = 6.0
+	split_top = 17.0
+	if er:
+		# Estilo e-Reader: el pasillo, el marco, "Battle" en grande y el Estadio arriba a la derecha
+		d.pokedex._bg()
+		d.pokedex._frame("cards")
+		d.pokedex._outline(Vector2(30, 18), "Battle", Color.WHITE, 2.0)
+		if d.game.stadium != "":
+			# El Estadio arriba a la derecha: "Stadium" y, en otro renglón, su nombre entero
+			var st := CardDB.card_name(d.game.stadium)
+			d.pokedex._outline(Vector2(228 - d._text_w("Stadium"), 6), "Stadium", Color("#a8d0ff"))
+			d.pokedex._outline(Vector2(maxf(96.0, 228 - d._text_w(st)), 22), st, Color.WHITE)
+		split_w = 106.0
+		split_x0 = 13.0
+		split_top = 51.0
+		bottom = 137.0
+		d.text_light = true
 	for side in 2:
 		var pl: int = d.human if side == 0 else 1 - d.human
-		var x := 6.0 + side * (SPLIT_W + 2.0)
+		var x := split_x0 + side * (split_w + 2.0)
 		var mons: Array = d.game.players[pl].actives()
 		var label := ("YOUR " if side == 0 else "FOE ") + ("ACTIVES" if mons.size() > 1 else "ACTIVE")
-		var lr = Rect2(x, 4, SPLIT_W, d.TEXT_H + 1)
-		d.draw_rect(lr, d.C_MINE_BG if side == 0 else d.C_OPP_BG)
-		d.draw_rect(Rect2(lr.position.x, lr.end.y, lr.size.x, 1), d.C_PAGE_LINE)
-		d._text(Vector2(x + 4, 4), label, d.C_TEXT)
+		var lr = Rect2(x, split_top - 13.0, split_w, d.TEXT_H + 1)
+		if er:
+			d.draw_rect(lr, Color("#1848a8") if side == 0 else Color("#a82838"))
+			d.draw_rect(lr, Color(1, 1, 1, 0.5), false, 1.0)
+			d.text_light = false
+			d._text(Vector2(x + 4, lr.position.y), label, Color.WHITE)
+			d.text_light = true
+		else:
+			d.draw_rect(lr, d.C_MINE_BG if side == 0 else d.C_OPP_BG)
+			d.draw_rect(Rect2(lr.position.x, lr.end.y, lr.size.x, 1), d.C_PAGE_LINE)
+			d._text(Vector2(x + 4, 4), label, d.C_TEXT)
 		if mons.is_empty():
 			d._text(Vector2(x + 4, 20), "(no Active Pokémon)", d.C_DIM)
 		elif mons.size() == 1:
-			_split_full(d.game.players[pl], mons[0], x, 17.0, bottom)
+			_split_full(d.game.players[pl], mons[0], x, split_top, bottom)
 		else:
-			var hh = (bottom - 17.0 - 2.0) / 2.0
+			var hh = (bottom - split_top - 2.0) / 2.0
 			for k in 2:
-				_split_head(d.game.players[pl], mons[k], Rect2(x, 17.0 + k * (hh + 2.0), SPLIT_W, hh), true)
+				_split_head(d.game.players[pl], mons[k], Rect2(x, split_top + k * (hh + 2.0), split_w, hh), true)
+	d.text_light = false
 	if stadium_h > 0:
 		var sr = Rect2(6, d.H - 18.0 - stadium_h, d.W - 12, stadium_h)
 		d.draw_rect(sr, d.C_STADIUM_BG)
@@ -697,10 +764,19 @@ func _draw_split_info() -> void:
 		d._text_fit(Vector2(sr.position.x + 4, sr.position.y + 1), "STADIUM · " + CardDB.card_name(d.game.stadium), d.C_TEXT, sr.size.x - 8)
 
 
+## La caja de cada lado: crema en la ficha de siempre; oscura con borde cian en la e-Reader.
+func _split_box(r: Rect2) -> void:
+	if d.text_light:
+		d.draw_rect(r, Color(0, 0.02, 0.1, 0.78))
+		d.draw_rect(r, d.pokedex.C_BOX, false, 1.0)
+	else:
+		d._cream_box(r)
+
+
 ## Cabecera de un lado: retrato, nombre, PS (barra y número), energías y estado.
 ## compact: para dobles (sin ataques); el recuadro es todo el espacio de ese Pokémon.
 func _split_head(pl: PlayerState, m: PokemonInPlay, r: Rect2, compact: bool) -> void:
-	d._cream_box(r)
+	_split_box(r)
 	var id := m.top()
 	var side := 30 if compact else 34
 	var ar = Rect2(r.position + Vector2(3, 3), Vector2(side, side))
@@ -715,7 +791,7 @@ func _split_head(pl: PlayerState, m: PokemonInPlay, r: Rect2, compact: bool) -> 
 	d._text_fit(Vector2(tx, r.position.y + 1), CardDB.card_name(id), d.C_TEXT, tw)
 	d.mesa._draw_hp_bar(Vector2(tx, r.position.y + 13), int(tw), m)
 	var hp = "%d/%d" % [m.hp_left(), m.max_hp()]
-	d.imagenes._draw_tiny(Vector2(r.end.x - 4 - hp.length() * 4, r.position.y + 22), hp, d.C_TEXT)
+	d.imagenes._draw_tiny(Vector2(r.end.x - 4 - hp.length() * 4, r.position.y + 22), hp, Color.WHITE if d.text_light else d.C_TEXT)
 	# Energías unidas (íconos chicos) y estado
 	var ex = tx
 	var ey = r.position.y + 22
@@ -761,12 +837,15 @@ func _split_head(pl: PlayerState, m: PokemonInPlay, r: Rect2, compact: bool) -> 
 ## y el pie con debilidad, resistencia y retirada.
 func _split_full(pl: PlayerState, m: PokemonInPlay, x: float, top: float, bottom: float) -> void:
 	var c := CardDB.get_card(m.top())
-	var head := Rect2(x, top, SPLIT_W, 40)
+	var head := Rect2(x, top, split_w, 40)
 	_split_head(pl, m, head, false)
 	var foot_h = d.TEXT_H + 4.0
-	var foot = Rect2(x, bottom - foot_h, SPLIT_W, foot_h)
-	var body = Rect2(x, head.end.y + 1, SPLIT_W, foot.position.y - head.end.y - 2)
-	d.draw_rect(body, Color("#fbf8ec"))
+	var foot = Rect2(x, bottom - foot_h, split_w, foot_h)
+	var body = Rect2(x, head.end.y + 1, split_w, foot.position.y - head.end.y - 2)
+	if d.text_light:
+		d.draw_rect(body, Color(0, 0.02, 0.1, 0.78))
+	else:
+		d.draw_rect(body, Color("#fbf8ec"))
 	var y = body.position.y + 2
 	var rows: Array = []
 	# Primero los efectos que tiene encima (ícono + qué le pasa), después habilidades y ataques
@@ -813,7 +892,11 @@ func _split_full(pl: PlayerState, m: PokemonInPlay, x: float, top: float, bottom
 		if dmg != "":
 			d._text(Vector2(body.end.x - 3 - dw, y), dmg, d.C_TEXT)
 		y += d.LINE_S
-	d._tab(foot.position, foot.size.x, "", foot_h)
+	if d.text_light:
+		d.draw_rect(foot, Color(0, 0.02, 0.1, 0.78))
+		d.draw_rect(foot, d.pokedex.C_BOX, false, 1.0)
+	else:
+		d._tab(foot.position, foot.size.x, "", foot_h)
 	var wr: Array = []
 	for t in c.get("weaknesses", []):
 		wr.append(["icon", t])
@@ -1000,6 +1083,7 @@ func _info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 			d.snd.play("ok")
 			return
 		elif (back or k == KEY_C) and not echo:
+			_flip(attached_sel)
 			attached_sel = -1
 			d.snd.play("back")
 			return
@@ -1008,6 +1092,7 @@ func _info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 	# Z en un Pokémon en juego: sus cartas unidas (Energías, Herramienta, MT)
 	if accept and not echo and d.info_stack.is_empty() and not _info_attached().is_empty():
 		if EREADER_CARD:
+			_flip(-1)
 			attached_sel = 0
 		else:
 			_open_attached(0)

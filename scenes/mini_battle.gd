@@ -1248,7 +1248,7 @@ static func _draw_number(d, a: Dictionary, after: float, c: Vector2, amount: int
 	col.a = clampf((1.2 - after) * 3.0, 0.0, 1.0)
 	d.draw_set_transform(d._base_off + p.round(), 0, Vector2(sc, sc))
 	d._text(Vector2.ZERO, txt, col)
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 
 
 ## El estado que quedó: un destello del color del estado y su nombre ("Asleep!").

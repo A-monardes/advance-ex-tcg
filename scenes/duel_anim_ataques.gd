@@ -863,7 +863,7 @@ func _draw_anim_fx() -> void:
 		col.a = clampf((1.0 - after) * 3.0, 0.0, 1.0)
 		d.draw_set_transform(d._base_off + p.round(), 0, Vector2(sc, sc))
 		d._text(Vector2.ZERO, txt, col)
-		d.draw_set_transform(d._base_off)
+		d._reset_xf()
 		if weak:                           # el cartel de la debilidad: grande, en el medio de la mesa
 			var lbl := "WEAKNESS!"
 			var lk = clampf(after * 5.0, 0.0, 1.0)
@@ -874,7 +874,7 @@ func _draw_anim_fx() -> void:
 			d.draw_rect(Rect2(0, d.BOX_Y / 2.0 - 13, d.W, 22), Color(0.1, 0.05, 0.05, 0.55 * col.a))
 			d.draw_set_transform(d._base_off + Vector2(roundf(d.W / 2.0 - lw / 2.0), roundf(d.BOX_Y / 2.0 - 5.0 * lsc)), 0, Vector2(lsc, lsc))
 			d._text(Vector2.ZERO, lbl, lc)
-			d.draw_set_transform(d._base_off)
+			d._reset_xf()
 
 
 func _draw_leaf(p: Vector2, ang: float, c: Color) -> void:

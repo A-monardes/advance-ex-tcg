@@ -320,7 +320,7 @@ func _draw_slid(dy: float, f: Callable) -> void:
 		f.call()
 		return
 	d._base_off = Vector2(0, roundf(dy))
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 	f.call()
 	d._base_off = Vector2.ZERO
 	d.draw_set_transform(Vector2.ZERO)
@@ -556,7 +556,7 @@ func _draw_shuffle(spot: Vector2, u: float, fade: float) -> void:
 		var tilt = 0.0 if done else (0.25 if left else -0.25) * sin(clampf(cycle / 0.35, 0.0, 1.0) * PI * 0.5) * (1.0 if cycle < 0.6 else 0.0)
 		d.draw_set_transform(d._base_off + pos, tilt)
 		_draw_card_back(Rect2(-DECK_CARD / 2, DECK_CARD), fade)
-		d.draw_set_transform(d._base_off)
+		d._reset_xf()
 	if done:
 		# Golpecito final: chispas
 		var k = (u - 0.92) / 0.08
@@ -698,7 +698,7 @@ func _draw_power_anim() -> void:
 			frame = MiniBattle._frame_at(an, act_t / MiniBattle.TICK, true) if not an.is_empty() else 0
 	d.draw_set_transform(d._base_off + g.round(), 0, Vector2(sc, sc))
 	var pts = MiniBattle._put(d, sp, name, 0, frame, Vector2.ZERO, clampf(env * 3.0, 0.0, 1.0))
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 	var center: Vector2 = g + pts["c"] * sc
 	# Efectos de la acción
 	if kin >= 1.0 and kout <= 0.0:

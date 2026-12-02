@@ -320,7 +320,7 @@ func _draw_check_number(r: Rect2, t: float, dmg: int, col: Color, tc: Color) -> 
 	d.draw_rect(Rect2(p.round() + Vector2(-3, 0), Vector2(w + 6, 12.0 * sc)), Color(col.darkened(0.6), 0.8 * tc.a))
 	d.draw_set_transform(d._base_off + p.round(), 0, Vector2(sc, sc))
 	d._text(Vector2.ZERO, txt, tc)
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 
 
 ## Daño del Estadio: la mesa se tiñe de su color (la arena de Desert Ruins la cruza en
@@ -501,7 +501,7 @@ func _draw_pop_art(id: String, c: Vector2, p: float, alpha: float = 1.0) -> void
 	var sz := Vector2(tex.get_width(), tex.get_height())
 	d.draw_set_transform(d._base_off + Vector2(roundf(c.x), roundf(c.y)), 0, Vector2(sc, sc))
 	d.draw_texture(tex, (-sz / 2.0).round(), Color(1, 1, 1, alpha * clampf(q * 3.0, 0.0, 1.0)))
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 
 
 ## Cae un Pokémon ex: tus destellos dorados salen del lugar y un cartel "2 PRIZES!" en el
@@ -683,7 +683,7 @@ func _draw_rival_intro() -> void:
 		var vs_w = d._text_w("VS") * sc
 		d.draw_set_transform(d._base_off + Vector2(d.W / 2.0 - vs_w / 2.0, 66 - 5 * sc), 0, Vector2(sc, sc))
 		d._text(Vector2.ZERO, "VS", Color("#f8d030", 1.0 - out))
-		d.draw_set_transform(d._base_off)
+		d._reset_xf()
 
 
 ## El personaje del mapa (mundo/propios), al doble, mirando de frente; pies en `feet`.

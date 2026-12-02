@@ -103,7 +103,7 @@ func _draw_coins() -> void:
 	var shadow_w = r * (1.0 - (center.y - pos.y) / 40.0)
 	d.draw_set_transform(d._base_off + center + Vector2(0, r + 4), 0, Vector2(1, 0.3))
 	d.draw_circle(Vector2.ZERO, shadow_w, Color(0, 0, 0, 0.4))
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 	_draw_coin_face(pos, r, maxf(width, 0.08), face_heads, reason)
 	# Textos
 	var title = "Coin flip" if results.size() == 1 else "Coin flip %d/%d" % [i + 1, results.size()]
@@ -146,7 +146,7 @@ func _draw_coin_face(pos: Vector2, r: float, width: float, heads: bool, reason: 
 		var tex: Texture2D = d._coin_sets[d.coin_pick][0 if heads else 1]
 		d.draw_set_transform(d._base_off + pos, 0, Vector2(width, 1))
 		d.draw_texture_rect(tex, Rect2(-r, -r, r * 2, r * 2), false)
-		d.draw_set_transform(d._base_off)
+		d._reset_xf()
 		return
 	var base := Color("#e8b830") if heads else Color("#c8c8d0")
 	var dark := Color("#a07010") if heads else Color("#80808c")
@@ -180,7 +180,7 @@ func _draw_coin_face(pos: Vector2, r: float, width: float, heads: bool, reason: 
 					d.anim_ataques._draw_burst(Vector2.ZERO, r * 0.6, Color("#fff0a0"), 5)
 				else:
 					d.draw_arc(Vector2.ZERO, r * 0.5, 0, TAU, 20, dark, 2.0)
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 
 
 ## Llamita simple (centrada en c, alto aproximado 2*s).

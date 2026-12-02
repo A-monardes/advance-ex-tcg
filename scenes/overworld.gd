@@ -715,7 +715,7 @@ func _draw_off(off: Vector2, f: Callable) -> void:
 		f.call()
 		return
 	d._base_off = off.round()
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 	f.call()
 	d._base_off = Vector2.ZERO
 	d.draw_set_transform(Vector2.ZERO)

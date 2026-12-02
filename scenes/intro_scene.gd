@@ -218,10 +218,10 @@ func draw() -> void:
 	for r in [70, 52, 36]:
 		d.draw_set_transform(d._base_off + stage, 0, Vector2(1.0, 0.28))
 		d.draw_circle(Vector2.ZERO, r, Color(0.55, 0.75, 1.0, 0.06))
-		d.draw_set_transform(d._base_off)
+		d._reset_xf()
 	d.draw_set_transform(d._base_off + stage, 0, Vector2(1.0, 0.25))
 	d.draw_circle(Vector2.ZERO, 40, Color(0.75, 0.9, 1.0, 0.18))
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 	# Birch
 	var tex := _birch()
 	if tex != null and birch_k > 0.0:
@@ -295,7 +295,7 @@ func _draw_card(center: Vector2) -> void:
 		d.anim_cartas._draw_trainer_card(Vector2.ZERO, CARD_SCALE, card, a)
 	else:
 		d.anim_cartas._draw_card_back(Rect2(Vector2(-24, -32) * CARD_SCALE, Vector2(48, 64) * CARD_SCALE), a)
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 
 
 func _draw_mon(ground: Vector2) -> void:
@@ -317,7 +317,7 @@ func _draw_mon(ground: Vector2) -> void:
 	var sc := 2.0 * k
 	d.draw_set_transform(d._base_off + ground.round(), 0, Vector2(sc, sc))
 	MiniBattle._put(d, sp, "Idle", 0, fr, Vector2.ZERO, k)
-	d.draw_set_transform(d._base_off)
+	d._reset_xf()
 
 
 func _draw_dialog() -> void:

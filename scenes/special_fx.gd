@@ -259,7 +259,7 @@ static func fx_draw(d, name: String, frame: int, pos: Vector2, scale: float = 1.
 	d.draw_set_transform(d._base_off + pos.round(), rot, Vector2(-scale if flip else scale, scale))
 	d.draw_texture_rect_region(tex, Rect2(-cell / 2.0, cell), Rect2(frame * cell.x, 0, cell.x, cell.y),
 			Color(tint, clampf(alpha, 0.0, 1.0) * tint.a))
-	d.draw_set_transform(d._base_off, 0.0, Vector2.ONE)
+	d._reset_xf()
 
 
 ## Dibuja un cuadro estirado a un rectángulo (las pantallas de clima sobre toda la mesa).
