@@ -939,8 +939,14 @@ func _board_info(pl: int, slot: int) -> Array:
 				extra.append({"row": [["text", r[1], d.REASON_COL.get(r[0], d.C_TEXT)]]})
 			else:
 				extra.append({"row": [["fx", r[0]], ["text", r[1], d.REASON_COL.get(r[0], d.C_TEXT)]]})
+		# después del renglón de las Energías unidas ("Energy: ...")
+		var at := bi + 1
+		for i in range(bi + 1, card.size()):
+			if card[i] is String and str(card[i]).begins_with("Energy: "):
+				at = i + 1
+				break
 		for j in extra.size():
-			card.insert(bi + 3 + j, extra[j])     # después de "Damage · Energy" y las energías
+			card.insert(at + j, extra[j])
 	lines.append_array(card)
 	return lines
 # ===========================================================================

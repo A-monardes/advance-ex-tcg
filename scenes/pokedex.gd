@@ -447,8 +447,36 @@ func _lines() -> Array:
 	out.append([Vector2(BACK.position.x, BACK.get_center().y), Vector2(BACK.end.x, BACK.get_center().y), 0.0])
 	for e in 4:
 		out.append([bc[e], bc[(e + 1) % 4], 0.0])
-	_lines_cache = out
-	return out
+	# Cada línea, recortada a la pantalla (si no, al deslizarse la ficha se verían por fuera)
+	var clipped: Array = []
+	for l in out:
+		var seg := _clip(l[0], l[1], Rect2(0, 0, 240, 160))
+		if not seg.is_empty():
+			clipped.append([seg[0], seg[1], l[2]])
+	_lines_cache = clipped
+	return clipped
+
+
+## El tramo de a-b que cae dentro de r ([] si no toca r). Liang-Barsky.
+func _clip(a: Vector2, b: Vector2, r: Rect2) -> Array:
+	var t0 := 0.0
+	var t1 := 1.0
+	var dd := b - a
+	for e in [[-dd.x, a.x - r.position.x], [dd.x, r.end.x - a.x], [-dd.y, a.y - r.position.y], [dd.y, r.end.y - a.y]]:
+		var pp: float = e[0]
+		var q: float = e[1]
+		if absf(pp) < 0.0001:
+			if q < 0:
+				return []
+			continue
+		var t := q / pp
+		if pp < 0:
+			t0 = maxf(t0, t)
+		else:
+			t1 = minf(t1, t)
+		if t0 > t1:
+			return []
+	return [a + dd * t0, a + dd * t1]
 
 
 func _bg() -> void:

@@ -49,7 +49,7 @@ func _card_lines(id: String, p: PokemonInPlay) -> Array:
 	var c = CardDB.get_card(id)
 	# Cabecera (imagen + datos básicos), cuerpo (habilidades, ataques...) y pie (debilidad,
 	# resistencia, retirada): _draw_info los dibuja en paneles separados.
-	var lines: Array = [{"img": id, "head": true}]
+	var lines: Array = [{"img": id, "head": true, "damage": p.damage if p != null else -1}]
 	lines.append({"row": [["bold", c.get("name", "?")], ["dim", "  " + id]]})
 	if CardDB.is_pokemon(id):
 		lines.append(", ".join(c.get("subtypes", [])))
@@ -63,7 +63,11 @@ func _card_lines(id: String, p: PokemonInPlay) -> Array:
 			lines.append({"text": "From " + from, "color": d.C_DIM})
 		lines.append({"body": true})
 		if p != null:
-			lines.append("Damage %d · Energy %d %s" % [p.damage, Energy.total(p), p.conditions_text()])
+			if EREADER_CARD:
+				if p.conditions_text() != "":
+					lines.append(p.conditions_text().strip_edges())
+			else:
+				lines.append("Damage %d · Energy %d %s" % [p.damage, Energy.total(p), p.conditions_text()])
 			lines.append(_attached_text(p))
 		if CardDB.is_holon_energy(id):
 			# Pokémon Holon's: también se juegan como Energía (texto del recuadro de la carta)
@@ -138,7 +142,8 @@ func _attack_lines(lines: Array, c: Dictionary) -> void:
 			row.append(["icon", t])
 		if atk.get("cost", []).is_empty():
 			row.append(["text", "(no cost)"])
-		row.append(["bold", "  " + atk["name"]])
+		row.append(["text", " "])
+		row.append(["atk", atk["name"]])
 		row.append(["text", "  " + atk.get("damage_text", "")])
 		lines.append({"row": row})
 		if str(atk.get("text", "")) != "":
@@ -157,7 +162,17 @@ func _para(text: String, col: Color = d.C_TEXT) -> Array:
 			i = plain.find(d.ICON_MARK)
 		out.append({"text": plain, "color": col})
 	return out
+## Lista de cartas unidas abierta (Z desde la ficha de un Pokémon en juego): la elegida;
+## -1 si está cerrada.
+var attached_sel := -1
+
 func _draw_info() -> void:
+	if attached_sel >= 0 and d.info_stack.is_empty() and EREADER_CARD:
+		var mon := _attached_mon()
+		if mon != null and not _info_attached().is_empty():
+			_draw_attached_ereader(mon, mini(attached_sel, _info_attached().size() - 1))
+			return
+		attached_sel = -1
 	var r = Rect2(Vector2(0, 0), Vector2(d.W, d.H))
 	d._page(r, Rect2(4, 3, d.W - 8, d.H - 19))
 	d.info_more = false
@@ -255,6 +270,10 @@ func _info_flow(lines: Array, y: float, bottom: float, x0: float, width: float, 
 			if line.has("gap"):      # espacio entre ataques, para que se lean mejor
 				if bg != null:
 					d.draw_rect(Rect2(5, y, d.W - 10, line["gap"]), bg)
+				if d.text_light and int(line["gap"]) >= d.INFO_GAP and drawn > 1:
+					# en la ficha oscura: más aire y una línea fina entre ataque y ataque
+					d.draw_rect(Rect2(x0, y + 4, width, 1), Color(0.25, 0.9, 0.97, 0.35))
+					y += 4
 				y += line["gap"]
 				continue
 			if line.get("img", "") != "":
@@ -302,7 +321,7 @@ func _info_flow(lines: Array, y: float, bottom: float, x0: float, width: float, 
 					break
 				if bg != null:
 					d.draw_rect(Rect2(5, y, d.W - 10, rh), bg)
-				d.imagenes._draw_icon_row(Vector2(x0, y), line["row"])
+				d.imagenes._draw_icon_row(Vector2(x0, y), _fit_row(line["row"], width) if d.text_light else line["row"])
 				y += rh
 			continue
 		var s: String = d._type_marks(line)
@@ -331,6 +350,9 @@ func _info_flow(lines: Array, y: float, bottom: float, x0: float, width: float, 
 ## lo que hace (habilidades, ataques: es lo único que se desplaza con ▲▼) y abajo debilidad,
 ## resistencia y retirada.
 func _draw_info_card() -> void:
+	if EREADER_CARD and d.pokedex._img(d.pokedex.DIR + "marco_cards.png") != null:
+		_draw_info_card_ereader()
+		return
 	var hi := _info_card_start()
 	var bi = _info_find("body")
 	var fi = _info_find("foot")
@@ -378,6 +400,268 @@ func _draw_info_card() -> void:
 	d.draw_rect(Rect2(body.position.x, body.end.y - 1, body.size.x, 1), d.C_PAGE_LINE)
 	var lines = d.info_lines.slice(bi + 1, fi if fi >= 0 else d.info_lines.size())
 	_info_flow(lines.slice(d.info_offset), body_top + 3, body_bottom, 11.0, d.W - 22.0, null)
+
+
+# ---------------------------------------------------------------------------
+# Ficha estilo e-Reader: el pasillo azul de la Pokédex, el marco dorado, el nombre grande,
+# el arte en una caja a la izquierda con los datos debajo, y a la derecha lo que hace la
+# carta (se desplaza con ▲▼) sobre un panel oscuro.
+# ---------------------------------------------------------------------------
+const EREADER_CARD := true
+
+func _draw_info_card_ereader() -> void:
+	var px = d.pokedex
+	var hi := _info_card_start()
+	var bi = _info_find("body")
+	var fi = _info_find("foot")
+	if bi < 0:
+		bi = d.info_lines.size()
+	var id: String = d.info_lines[hi]["img"]
+	var dmg: int = int(d.info_lines[hi].get("damage", -1))
+	var c: Dictionary = CardDB.get_card(id)
+	var pkmn := CardDB.is_pokemon(id)
+	px._bg()
+	px._frame("cards")
+	# --- Arriba: el nombre grande y, en la esquina, los PS y el tipo
+	# Qué carta es y de quién evoluciona (en un Entrenador o una Energía: la clase y el subtipo)
+	var kind := ", ".join(c.get("subtypes", [])) if pkmn else str(c.get("supertype", ""))
+	var from := ("From " + str(c.get("evolves_from", c.get("evolvesFrom", "")))) if pkmn \
+			else ", ".join(c.get("subtypes", []))
+	if from == "From ":
+		from = ""
+	var nm: String = c.get("name", "?")
+	d.text_light = true
+	if d._text_w(nm) * 2 <= 196.0:
+		px._outline(Vector2(30, 18), nm, Color.WHITE, 2.0)
+	else:
+		px._outline(Vector2(30, 22), nm, Color.WHITE)
+	if pkmn:
+		# Arriba a la derecha: el tipo, los PS grandes y, si tiene, el daño (como en la mesa)
+		var tx := 232.0
+		var ts: Array = c.get("types", [])
+		for i in range(ts.size() - 1, -1, -1):
+			tx -= 12
+			d.imagenes._draw_energy_icon(Vector2(tx + 5, 9), 10, ts[i])
+		var hp := "HP %d" % int(c.get("hp", 0))
+		tx -= d._text_w(hp) * 2 + 4
+		px._outline(Vector2(tx, 0), hp, Color.WHITE, 2.0)
+		if dmg > 0:
+			_damage_chip(Vector2(tx - 10, 10), dmg)
+	# --- Izquierda: el arte
+	var box := Rect2(15, 39, d.BANNER_W + 4, d.BANNER_H + 4)
+	_gold_box(box)
+	var art = _art_banner(id)
+	if art != null:
+		d.draw_texture(art, box.position + Vector2(2, 2))
+	else:
+		d.imagenes._draw_card_image(Rect2(box.get_center() - Vector2(20, 20), Vector2(40, 40)), id)
+	# Debajo del arte: qué carta es y de quién evoluciona, un renglón cada uno
+	var iy := box.end.y + 3
+	for t in [kind, from]:
+		if t != "":
+			d._text_fit(Vector2(15, iy), t, Color("#a8c8f8"), box.size.x)
+			iy += 11
+	# --- Abajo, a lo ancho: debilidad, resistencia y retirada (cada una con su lugar)
+	var panel_bottom := 134.0
+	if pkmn and fi >= 0:
+		# Debilidad, resistencia y retirada en un solo renglón (más lugar para los ataques)
+		panel_bottom = 121.0
+		var foot := Rect2(14, 124, 214, 13)
+		d.draw_rect(foot, Color(0, 0.02, 0.1, 0.78))
+		d.draw_rect(foot, px.C_BOX, false, 1.0)
+		d.imagenes._draw_icon_row(Vector2(18, 125), _foot_row(c, 206.0))
+	# --- Derecha: lo que hace la carta (se desplaza con ▲▼)
+	var panel := Rect2(box.end.x + 5, 38, 228 - box.end.x - 5, panel_bottom - 38)
+	if not pkmn:
+		box.size.y = panel.size.y
+	d.draw_rect(panel, Color(0, 0.02, 0.1, 0.78))
+	d.draw_rect(panel, px.C_BOX, false, 1.0)
+	var lines = d.info_lines.slice(bi + 1, fi if fi >= 0 else d.info_lines.size())
+	_info_flow(lines.slice(d.info_offset), panel.position.y + 3, panel.end.y - 1, panel.position.x + 4, panel.size.x - 8, null)
+	d.text_light = false
+
+
+## Las cartas unidas a un Pokémon en juego (Z desde su ficha): a la izquierda la lista
+## (cada carta con su cantidad) y a la derecha la elegida, con su arte y su texto.
+func _draw_attached_ereader(mon: PokemonInPlay, sel: int) -> void:
+	var px = d.pokedex
+	var frame: Texture2D = px._img(px.DIR + "marco_unidas.png")
+	if frame != null:
+		d.draw_texture(frame, Vector2.ZERO)
+	else:
+		d.draw_rect(Rect2(0, 0, d.W, d.H), Color.BLACK)
+	var cards: Array = []          # [id, cantidad]
+	for id in mon.energy + ([mon.tool] if mon.tool != "" else []) + ([mon.tm] if mon.tm != "" else []):
+		var found := false
+		for o in cards:
+			if o[0] == id:
+				o[1] += 1
+				found = true
+		if not found:
+			cards.append([id, 1])
+	# Arriba: de quién son (en el recuadro TITLE) y los botones (X vuelve, Z abre la carta)
+	var title := mon.display_name()
+	d._text(Vector2(floor(176 - d._text_w(title) / 2.0), 13), title, Color.WHITE)
+	_button(Vector2(109.5, 34.5), "X", Rect2(117, 30, 47, 9), "RETURN")
+	_button(Vector2(173.5, 34.5), "Z", Rect2(181, 30, 51, 9), "VIEW CARD")
+	# Las filas, como la lista de cartas leídas del e-Reader: el alto se reparte entre ellas
+	var area := Rect2(3, 40, 234, 88)
+	var n := cards.size()
+	var rh := floorf(area.size.y / n)
+	var ink := Color("#181820")
+	for i in n:
+		var row := Rect2(area.position.x, area.position.y + i * rh, area.size.x, rh - 1)
+		d.draw_texture_rect(_glow_tex(int(row.size.x), int(row.size.y), i == sel), row, false)
+		var cid: String = cards[i][0]
+		var c: Dictionary = CardDB.get_card(cid)
+		var cy := floorf(row.get_center().y) - 5
+		if i == sel and int(Clock.ms() / 300) % 2 == 0:
+			d._text(Vector2(row.position.x + 6, cy), "▶", Color("#e03828"))
+		var nx := row.position.x + 20
+		if c.get("supertype", "") == "Energy":      # las Energías, con su ícono
+			var first := CardDB.card_name(cid).get_slice(" ", 0)
+			var t := first if first in ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal"] else "Rainbow"
+			d.imagenes._draw_energy_icon(Vector2(nx + 5, cy + 5), 10, t)
+			nx += 14
+		d._text(Vector2(nx, cy), CardDB.card_name(cid), ink)
+		var right := ", ".join(c.get("subtypes", []))
+		if cards[i][1] > 1:
+			right = "×%d   %s" % [cards[i][1], right]
+		d._text(Vector2(row.end.x - 14 - d._text_w(right), cy), right, ink)
+	# Abajo, en la franja negra, el mensaje
+	var total := 0
+	for o in cards:
+		total += int(o[1])
+	var msg1 := "%d card%s attached to %s." % [total, "" if total == 1 else "s", mon.display_name()]
+	var msg2 := "Choose one to read it."
+	d._text(Vector2(floor(120 - d._text_w(msg1) / 2.0), 130), msg1, Color.WHITE)
+	d._text(Vector2(floor(120 - d._text_w(msg2) / 2.0), 140), msg2, Color.WHITE)
+
+
+## Un botón del e-Reader: la tecla en un círculo y, al lado, la pastilla de color con lo que hace.
+func _button(c: Vector2, key: String, pill: Rect2, label: String) -> void:
+	d.draw_circle(c, 5.5, Color.WHITE)
+	d.draw_circle(c, 4.5, Color("#739c7b"))
+	d._text(Vector2(floor(c.x - d._text_w(key) / 2.0) + 1, c.y - 6), key, Color.WHITE)
+	d._text_bold(Vector2(floor(pill.get_center().x - d._text_w(label) / 2.0), pill.position.y - 1), label, Color.WHITE)
+
+
+var _glow_cache := {}
+
+## Una fila del e-Reader: crema en el medio y un brillo amarillo hacia los bordes.
+func _glow_tex(w: int, h: int, bright: bool) -> Texture2D:
+	var key := "%d|%d|%s" % [w, h, bright]
+	if _glow_cache.has(key):
+		return _glow_cache[key]
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var edge := Color("#f8d800") if bright else Color("#e8c800")
+	var mid := Color("#fffbe0") if bright else Color("#fff6c8")
+	for y in h:
+		for x in w:
+			# distancia al borde, en una elipse que se aplasta hacia los costados
+			var ex := minf(x + 0.5, w - x - 0.5) / 22.0
+			var ey := minf(y + 0.5, h - y - 0.5) / maxf(4.0, h * 0.28)
+			var t := clampf(minf(ex, ey), 0.0, 1.0)
+			t = t * t * (3.0 - 2.0 * t)
+			img.set_pixel(x, y, edge.lerp(mid, t))
+	var tex := ImageTexture.create_from_image(img)
+	_glow_cache[key] = tex
+	return tex
+
+
+## Caja negra con el marco dorado de esquinas redondeadas (como la del sprite en la Pokédex).
+func _gold_box(r: Rect2) -> void:
+	var layers := [[3, Color("#5a3c00")], [2, Color("#f8d838")], [1, Color("#c09010")]]
+	for l in layers:
+		_round_rect(r.grow(l[0]), l[1], 3 + l[0])
+	d.draw_rect(Rect2(r.position.x - 2, r.position.y - 2, r.size.x + 4, 1), Color("#fff8a0"))   # brillo arriba
+	_round_rect(r, Color.BLACK, 2)
+
+
+func _round_rect(r: Rect2, col: Color, rad: int) -> void:
+	r = Rect2(r.position.floor(), r.size.floor())
+	d.draw_rect(Rect2(r.position.x + rad, r.position.y, r.size.x - rad * 2, r.size.y), col)
+	for i in rad:
+		var inset := rad - int(round(sqrt(float(rad * rad - (rad - i - 0.5) * (rad - i - 0.5)))))
+		d.draw_rect(Rect2(r.position.x + inset, r.position.y + i, rad - inset, 1), col)
+		d.draw_rect(Rect2(r.end.x - rad, r.position.y + i, rad - inset, 1), col)
+		d.draw_rect(Rect2(r.position.x + inset, r.end.y - 1 - i, rad - inset, 1), col)
+		d.draw_rect(Rect2(r.end.x - rad, r.end.y - 1 - i, rad - inset, 1), col)
+	d.draw_rect(Rect2(r.position.x, r.position.y + rad, rad, r.size.y - rad * 2), col)
+	d.draw_rect(Rect2(r.end.x - rad, r.position.y + rad, rad, r.size.y - rad * 2), col)
+
+
+## La ficha amarilla con el daño total, como la de la mesa.
+func _damage_chip(c: Vector2, dmg: int) -> void:
+	var txt := str(dmg)
+	var rad := 6.0 if txt.length() <= 2 else 7.5
+	c = c.floor() + Vector2(0.5, 0.5)
+	d.draw_circle(c + Vector2(0, 1), rad + 1, Color(0, 0, 0, 0.45))
+	d.draw_circle(c, rad + 1, Color("#5a3800"))
+	d.draw_circle(c, rad, Color("#f8c820"))
+	d.draw_circle(c + Vector2(-1, -1), rad - 1.5, Color("#f8e070"))
+	d.draw_circle(c + Vector2(0.5, 0.5), rad - 2.2, Color("#f0c018"))
+	d.imagenes._draw_tiny((c - Vector2((txt.length() * 4 - 1) / 2.0, 2.5)).floor(), txt, Color("#5a3000"))
+
+
+## Un renglón con íconos achicado al ancho del panel (en la ficha e-Reader el panel es
+## angosto): el texto que no entra se resume, o se corta con "..".
+func _fit_row(row: Array, max_w: float) -> Array:
+	var out: Array = []
+	var used := 0.0
+	for part in row:
+		if part[0] == "text" and used + d._text_w(str(part[1])) > max_w:
+			var room := max_w - used
+			var t: String = d.anim_ataques._short_reason(str(part[1]), room)
+			while t.length() > 1 and d._text_w(t + "..") > room:
+				t = t.substr(0, t.length() - 1)
+			out.append(["text", t if d._text_w(t) <= room else t + ".."] + part.slice(2))
+			break
+		out.append(part)
+		used += 11.0 if part[0] in ["icon", "fx"] else (d._text_w(str(part[1])) if part.size() > 1 else 0.0)
+	return out
+
+
+## Debilidad, resistencia y retirada en un renglón de hasta max_w (si no entra con los
+## nombres completos, se abrevian).
+func _foot_row(c: Dictionary, max_w: float) -> Array:
+	var rows := _foot_rows(c)
+	var row: Array = rows[0] + [["text", "   "]] + rows[1] + [["text", "   "]] + rows[2]
+	if _row_w(row) > max_w:
+		rows[0][0] = ["text", "Weak. "]
+		rows[1][0] = ["text", "Res. "]
+		rows[2][0] = ["text", "Ret. "]
+		row = rows[0] + [["text", "  "]] + rows[1] + [["text", "  "]] + rows[2]
+	return row
+
+
+func _row_w(row: Array) -> float:
+	var w := 0.0
+	for part in row:
+		w += 11.0 if part[0] == "icon" else d._text_w(str(part[1]))
+	return w
+
+
+## Debilidad, resistencia y retirada (las partes de la franja de abajo de la ficha e-Reader).
+func _foot_rows(c: Dictionary) -> Array:
+	var wr: Array = [["text", "Weakness "]]
+	for t in c.get("weaknesses", []):
+		wr.append(["icon", t])
+		if c.get("weakness_plus", {}).has(t):
+			wr.append(["text", "+%d" % int(c["weakness_plus"][t])])
+	if c.get("weaknesses", []).is_empty():
+		wr.append(["text", "-"])
+	var rr: Array = [["text", "Resistance "]]
+	for t in c.get("resistances", []):
+		rr.append(["icon", t])
+	if c.get("resistances", []).is_empty():
+		rr.append(["text", "-"])
+	var tr: Array = [["text", "Retreat "]]
+	for i in int(c.get("retreat", 0)):
+		tr.append(["icon", "Colorless"])
+	if int(c.get("retreat", 0)) == 0:
+		tr.append(["text", "0"])
+	return [wr, rr, tr]
 
 
 # ---------------------------------------------------------------------------
@@ -667,6 +951,7 @@ func _info_input(k: int) -> void:
 			if d.info_nav.size() > 1:
 				d.info_nav_i = (d.info_nav_i + (1 if k == KEY_RIGHT else -1) + d.info_nav.size()) % d.info_nav.size()
 				d.info_attach = []
+				attached_sel = -1
 				d.info_lines = d.info_nav[d.info_nav_i].call()
 				d.info_offset = 0
 				d.info_more = false
@@ -701,20 +986,45 @@ func _info_keys(k: int, accept: bool, back: bool, echo: bool) -> void:
 		_open_gallery(_info_img())
 		d.snd.play("ok")
 		return
+	# La lista de cartas unidas: ▲▼ elige, Z abre la ficha de la elegida, X vuelve
+	if attached_sel >= 0 and d.info_stack.is_empty():
+		var n := _info_attached().size()
+		if n == 0:
+			attached_sel = -1
+		elif k in [KEY_UP, KEY_DOWN]:
+			attached_sel = posmod(attached_sel + (1 if k == KEY_DOWN else -1), n)
+			d.snd.play("move")
+			return
+		elif accept and not echo:
+			_open_attached(attached_sel)
+			d.snd.play("ok")
+			return
+		elif (back or k == KEY_C) and not echo:
+			attached_sel = -1
+			d.snd.play("back")
+			return
+		else:
+			return
 	# Z en un Pokémon en juego: sus cartas unidas (Energías, Herramienta, MT)
 	if accept and not echo and d.info_stack.is_empty() and not _info_attached().is_empty():
-		_open_attached()
+		if EREADER_CARD:
+			attached_sel = 0
+		else:
+			_open_attached(0)
 		d.snd.play("ok")
 		return
 	if (accept or back) and not echo and not d.info_stack.is_empty():
-		var prev: Dictionary = d.info_stack.pop_back()     # vuelve a la ficha del Pokémon
+		var prev: Dictionary = d.info_stack.pop_back()     # vuelve a la ficha del Pokémon (o a la lista)
 		_open_info(prev["nav"], prev["i"], prev["sync"])
 		d.info_offset = prev["offset"]
+		if prev.has("attach"):
+			d.info_attach = prev["attach"]
 		d.snd.play("back")
 		return
 	if (accept or back or k == KEY_C) and not echo:
 		d.info_lines = []
 		d.info_stack.clear()
+		attached_sel = -1
 		d.snd.play("back")
 	else:
 		_info_input(k)
@@ -739,11 +1049,18 @@ func _info_attached() -> Array:
 	return out
 
 
-func _open_attached() -> void:
+func _attached_mon() -> PokemonInPlay:
+	if d.info_attach.is_empty() or d.game == null:
+		return null
+	return d.game.players[d.info_attach[0]].slot(d.info_attach[1])
+
+
+func _open_attached(start: int) -> void:
 	var mon: PokemonInPlay = d.game.players[d.info_attach[0]].slot(d.info_attach[1])
 	var mine: bool = d.info_attach[0] == d.human
 	var cards := _info_attached()
-	d.info_stack.append({"nav": d.info_nav, "i": d.info_nav_i, "sync": d.info_nav_sync, "offset": d.info_offset})
+	d.info_stack.append({"nav": d.info_nav, "i": d.info_nav_i, "sync": d.info_nav_sync, "offset": d.info_offset,
+			"attach": d.info_attach.duplicate()})
 	var entries: Array = []
 	for c in cards:
 		var cid: String = c[0]
@@ -753,7 +1070,7 @@ func _open_attached() -> void:
 			var lines: Array = [{"section": head, "bg": d.C_MINE_BG if mine else d.C_OPP_BG}]
 			lines.append_array(_card_lines(cid, null))
 			return lines)
-	_open_info(entries, 0)
+	_open_info(entries, start)
 # ===========================================================================
 # Arte completo: banner en la ficha y vista de galería
 # ===========================================================================

@@ -1065,6 +1065,12 @@ func _draw_icon_row(pos: Vector2, row: Array) -> void:
 			var ci: Color = item[2] if item.size() > 2 else d.C_TEXT
 			d._text_bold_italic(Vector2(x, pos.y), item[1], ci)
 			x += d.font_bold.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE).x + 2
+		elif item[0] == "atk":       # nombre de un ataque: negrita; amarillo sobre la ficha oscura
+			var ca: Color = Color("#f8e070") if d.text_light else d.C_TEXT
+			d.text_light = false
+			d._text_bold(Vector2(x, pos.y), item[1], ca)
+			d.text_light = ca != d.C_TEXT
+			x += d.font_bold.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE).x + 1
 		elif item[0] == "bold":
 			var c: Color = item[2] if item.size() > 2 else d.C_TEXT
 			d._text_bold(Vector2(x, pos.y), item[1], c)

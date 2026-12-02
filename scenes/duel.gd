@@ -1513,12 +1513,26 @@ func _text(pos: Vector2, s: String, color: Color = C_TEXT, width: float = -1) ->
 		return
 	var p := (pos + Vector2(0, TEXT_BASE)).floor()
 	s = _px(s)
+	if text_light:
+		color = _on_dark(color)
 	# Sombra de los juegos de GBA: a la derecha, abajo y en diagonal.
 	var sh := C_SHADOW_D if color.get_luminance() > 0.72 else C_SHADOW_L
 	sh.a = color.a
 	for o: Vector2 in [Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
 		draw_string(font, p + o, s, HORIZONTAL_ALIGNMENT_LEFT, width, FONT_SIZE, sh)
 	draw_string(font, p, s, HORIZONTAL_ALIGNMENT_LEFT, width, FONT_SIZE, color)
+
+
+## Texto sobre fondo oscuro (la ficha estilo e-Reader): los colores oscuros pensados para el
+## papel crema se aclaran, conservando su tono (el rojo del Poké-Power sigue rojo).
+var text_light := false
+
+func _on_dark(c: Color) -> Color:
+	if c.get_luminance() >= 0.6:
+		return c
+	if c.s < 0.2:
+		return Color(0.93, 0.94, 1.0, c.a) if c.get_luminance() < 0.4 else Color(0.66, 0.74, 0.86, c.a)
+	return Color.from_hsv(c.h, minf(c.s, 0.65), 0.98, c.a)
 
 
 ## Texto al doble de tamaño (títulos y carteles).

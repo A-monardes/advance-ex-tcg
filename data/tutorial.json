@@ -169,7 +169,7 @@
       },
       "steps": [
         {
-          "say": "Oh, hello. I'm Lanette.|Professor Birch asked me to help him turn real Pokémon into cards. Every attack had to work the way it does in a real battle, and organizing that much data is my specialty.|So when he needed someone to teach the game... he asked me again.|I designed the Pokémon Storage System you use on the PC.|You want to learn how to duel, don't you? A simple deduction... you did choose the tutorial, after all.|Before your first duel, let me show you how to read the table. A duel shows a lot at once, but everything has its place."
+          "say": "Oh, hello. I'm Lanette.|If you've ever stored a Pokémon in a PC here in Hoenn, it went through my system. I built the Pokémon Storage System that every Pokémon Center uses.|You know Bill, don't you? Of course you do. Everyone does.|He invented the very first storage system. Mine is built on his ideas... with a few improvements, if I may say so.|A while ago, Bill started turning real Pokémon into cards, and he asked me to organize the data. Every attack, every number, every rule. Organizing things is what I do best.|So when he needed someone to teach the game... he asked me again.|You chose the tutorial, so you want to learn how to duel. A simple deduction.|Before your first duel, let me show you how to read the table. A duel shows a lot at once, but everything has its place."
         },
         {
           "say": "The bottom half of the table is yours. The top half is your opponent's.",
@@ -196,7 +196,7 @@
           "box": "top"
         },
         {
-          "say": "Its name, its HP bar, and the HP it has left. The colored stripe tells you its type.",
+          "say": "Its name, its HP bar, and the HP it has left. The colored stripe tells you its type.|If it's been damaged, a yellow counter on its picture shows how much.",
           "point": [
             [
               52,
@@ -387,7 +387,7 @@
           "say": "Tab shows a log of everything that happened. Press it again to close it."
         },
         {
-          "say": "That's everything. A well-organized table is like a well-organized Box: you always know where to look.",
+          "say": "That's everything. A well-organized table is like a well-organized Box: you always know where to look.|If you ever forget what a word means, the Pokédex & Glossary in the main menu has them all. I wrote that part myself.",
           "end": true
         }
       ]
@@ -781,11 +781,11 @@
         },
         {
           "when": "idle",
-          "say": "Look at Makuhita. That little mark is a damage counter. Each one means 10 damage.|When a Pokémon has as many counters as its HP, it's Knocked Out.|Now, Makuhita is weak to Psychic... yet it only took 10.|Haunt doesn't do damage. It puts a damage counter directly on the Pokémon.|Weakness and Resistance only change the damage an attack does, so they don't apply here.|The same goes for attacks that hit the Bench: Weakness and Resistance only count against the Active Pokémon."
+          "say": "Look at Makuhita. See the yellow counter on its picture? It shows Makuhita's damage. Each damage counter means 10.|When a Pokémon has as many counters as its HP, it's Knocked Out.|Now, Makuhita is weak to Psychic... yet it only took 10.|Haunt doesn't do damage. It puts a damage counter directly on the Pokémon.|Weakness and Resistance only change the damage an attack does, so they don't apply here.|The same goes for attacks that hit the Bench: Weakness and Resistance only count against the Active Pokémon."
         },
         {
           "when": "idle",
-          "say": "Duskull reminds me of something.|When I was testing the Storage System, data kept vanishing from one of the test Boxes. Everyone blamed my code.|I checked every line, three times. Then I found small marks in the logs... always at night.|A Duskull had slipped in with a transfer and made Box 13 its home.|I let it stay. It's quieter than most of my colleagues."
+          "say": "The first time I dueled Bill, I used Haunt on a Pokémon weak to Psychic.|I was sure it would take 20. It took 10.|I had written those rules myself... and I still forgot.|Bill laughed for a week. So now I make sure everyone learns it properly."
         },
         {
           "wait": "my_turn"
