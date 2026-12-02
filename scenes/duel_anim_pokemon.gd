@@ -376,8 +376,35 @@ func _draw_stadium_check(c: Dictionary) -> void:
 # ===========================================================================
 # El Pokémon parpadea en blanco, se hunde y se desvanece en polvo.
 
+# --- Animaciones de KO: abajo del cartel, una al azar en cada KO ---------------------------
+# "win": quedó KO un Pokémon del rival (lo hizo el jugador); "lose": uno del jugador.
+# Cada una es una función _ko_<nombre>(s, piso, fade) que dura KO_ANIM_TIME segundos;
+# sus sprites van en mundo/propios/ko/. Para sumar otra: la función y su nombre acá.
+const KO_ANIMS := {"win": ["tyrogue", "clefairy", "dusclops"], "lose": ["voltorb", "ditto", "clefairy_huye"]}
+const KO_ANIM_TIME := 2.0
+const KO_FEST_TIME := 2.6     # el KO entero cuando hay animación (el cartel aparece al 20%)
+
+## Qué animación le toca a este KO ("" si ninguna: faltan los sprites). Se elige una vez.
+func _ko_fest(e: Dictionary) -> String:
+	if not e.has("fest"):
+		var pool: Array = KO_ANIMS["win" if int(e["p"]) != d.human else "lose"]
+		var ok: Array = pool.filter(func(n): return ImgLoad.exists("res://mundo/propios/ko/%s.png" % KO_FIRST[n]))
+		e["fest"] = ok[randi() % ok.size()] if not ok.is_empty() else ""
+	return e["fest"]
+
+
+## Un sprite de cada animación, para saber si están los archivos
+const KO_FIRST := {"tyrogue": "tyrogue_quieto1", "voltorb": "voltorb_mareo1", "ditto": "ditto_quieto1",
+		"clefairy": "clefairy_planta", "clefairy_huye": "clefairy_corre1",
+		"dusclops": "dusclops1"}
+
+
+func _ko_dur(e: Dictionary) -> float:
+	return KO_FEST_TIME if _ko_fest(e) != "" else d.KO_TIME
+
+
 func _update_ko(delta: float) -> void:
-	d.ko_anim[0]["t"] += delta / d.KO_TIME
+	d.ko_anim[0]["t"] += delta / _ko_dur(d.ko_anim[0])
 	if d.ko_anim[0]["t"] >= 1.0:
 		d.ko_anim.pop_front()
 		if d.ko_anim.is_empty():
@@ -389,7 +416,7 @@ func _draw_ko() -> void:
 	if d.ko_anim.is_empty() or not d.check_anim.is_empty() or not d.anim.is_empty() or not d.coin_anim.is_empty() or not d.evo_anim.is_empty():
 		return
 	var k: Dictionary = d.ko_anim[0]
-	var t: float = k["t"]
+	var t: float = minf(1.0, float(k["t"]) * _ko_dur(k) / d.KO_TIME)    # se hunde siempre igual de rápido
 	var active: bool = PlayerState.is_active_slot(k["slot"])
 	var mine: bool = k["p"] == d.human
 	var panel: Rect2
@@ -404,35 +431,43 @@ func _draw_ko() -> void:
 	else:
 		panel = d._bench_rect(k["p"], k["slot"])
 	var tc: Color = d.TYPE_COLORS.get(CardDB.types(k["id"])[0] if not CardDB.types(k["id"]).is_empty() else "Colorless", d.C_PANEL_DARK)
-	if t < 0.35:
-		# Parpadeo
+	# El arte de la carta: el retrato del Activo o la carta chica de la Banca
+	var art_r := portrait if portrait.size.x > 0 else (panel if not active else Rect2())
+	if t < 0.3:
+		# Parpadeo en blanco
 		var on := int(t * 20) % 2 == 0
-		for r: Rect2 in [panel, portrait]:
-			if r.size.x > 0:
-				d.draw_rect(r, d.C_PANEL if not on else Color.WHITE)
-				d.draw_rect(r, d.C_TEXT, false)
 		if active:
+			d.draw_rect(panel, d.C_PANEL if not on else Color.WHITE)
+			d.draw_rect(panel, d.C_TEXT, false)
 			d._text_fit(panel.position + Vector2(7, 1), k["name"], d.C_TEXT, panel.size.x - 10)
+		if art_r.size.x > 0:
+			if on:
+				d.draw_rect(art_r, Color.WHITE)
+			else:
+				d.imagenes._draw_card_image(art_r, k["id"])
 		return
-	# Se hunde y se desvanece
-	var u := (t - 0.35) / 0.65
+	# El panel se hunde y se desvanece
+	var u := clampf((t - 0.3) / 0.32, 0.0, 1.0)
 	var a := 1.0 - u
-	for r: Rect2 in [panel, portrait]:
-		if r.size.x <= 0:
-			continue
-		var h: float = r.size.y * (1.0 - u)
-		var rr = Rect2(r.position + Vector2(0, r.size.y - h), Vector2(r.size.x, h))
-		d.draw_rect(rr, Color(d.C_PANEL if r == panel else tc.darkened(0.3), a))
+	if active:
+		var h: float = panel.size.y * (1.0 - u)
+		var rr = Rect2(panel.position + Vector2(0, panel.size.y - h), Vector2(panel.size.x, h))
+		d.draw_rect(rr, Color(d.C_PANEL, a))
 		d.draw_rect(rr, Color(d.C_TEXT, a), false)
-	# Polvo que sube
-	for i in 10:
-		var px := panel.position.x + fmod(i * 37.0, panel.size.x)
-		var py := panel.end.y - u * (8.0 + (i % 4) * 5.0)
-		d.draw_rect(Rect2(px, py, 1.5, 1.5), Color(1, 1, 1, a))
-	if portrait.size.x > 0:
-		for i in 6:
-			var px := portrait.position.x + fmod(i * 11.0, portrait.size.x)
-			d.draw_rect(Rect2(px, portrait.end.y - u * (10.0 + (i % 3) * 6.0), 1.5, 1.5), Color(1, 1, 1, a))
+		for i in 10:
+			var px := panel.position.x + fmod(i * 37.0, panel.size.x)
+			d.draw_rect(Rect2(px, panel.end.y - u * (8.0 + (i % 4) * 5.0), 1.5, 1.5), Color(1, 1, 1, a))
+	if art_r.size.x > 0:
+		# Como en los juegos de GBA: el Pokémon cae y se pierde por el borde de abajo de su lugar
+		d.draw_rect(art_r, Color(0.02, 0.02, 0.06))
+		var fall := u * u * art_r.size.y
+		var sz: int = d.imagenes._tex_size(int(art_r.size.x))
+		var tex: Texture2D = d.imagenes._card_texture(k["id"], sz)
+		if fall < art_r.size.y - 1 and tex != null:
+			var vis := art_r.size.y - fall
+			var src := Rect2(0, 0, tex.get_width(), tex.get_height() * vis / art_r.size.y)
+			d.draw_texture_rect_region(tex, Rect2(art_r.position + Vector2(0, fall), Vector2(art_r.size.x, vis)), src)
+		d.draw_rect(art_r, d.C_TEXT, false)
 	if CardDB.is_ex(k["id"]):
 		_draw_ex_ko_banner(u, panel.get_center() if portrait.size.x <= 0 else portrait.get_center())
 
@@ -446,12 +481,13 @@ func _ko_title_showing() -> bool:
 func _draw_ko_overlay() -> void:
 	if d.ko_anim.is_empty() or not d.check_anim.is_empty() or not d.anim.is_empty() or not d.coin_anim.is_empty() or not d.evo_anim.is_empty():
 		return
-	_draw_ko_title(d.ko_anim[0]["t"], CardDB.is_ex(d.ko_anim[0]["id"]), d.ko_anim[0].get("ohko", false))
+	var e: Dictionary = d.ko_anim[0]
+	_draw_ko_title(e["t"], CardDB.is_ex(e["id"]), e.get("ohko", false), _ko_fest(e), _ko_dur(e))
 
 
 ## "KNOCKED OUT!" con las letras del título: entra de golpe (grande y se achica) en el
 ## medio de la mesa; si era un ex, abajo aparece "2 PRIZES!".
-func _draw_ko_title(t: float, ex: bool, ohko := false) -> void:
+func _draw_ko_title(t: float, ex: bool, ohko := false, fest := "", dur: float = 1.6) -> void:
 	var t0 := 0.2
 	if t < t0:
 		return
@@ -460,21 +496,245 @@ func _draw_ko_title(t: float, ex: bool, ohko := false) -> void:
 	var cy = d.BOX_Y / 2.0 - (6.0 if ex else 0.0)
 	var band_h := 44.0 if ex else 28.0
 	var edge := Color("#f8d030") if ohko else Color("#f85838")
+	var top: float = cy - 14
+	if fest != "":
+		# Con animación: la franja se agranda hacia abajo y la animación va en ella
+		top = 10.0 if ex else 18.0
+		cy = top + 14
+		band_h = 94.0 if ex else 88.0
 	if ohko:
 		# KO de un golpe: destello blanco, rayos que salen del medio y la franja dorada
 		d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(1, 1, 1, clampf(1.0 - k / 0.12, 0.0, 1.0) * 0.85))
-		_draw_ohko_rays(Vector2(d.W / 2.0, cy + band_h / 2.0 - 14), k, fade)
-	d.draw_rect(Rect2(0, cy - 14, d.W, band_h), Color(0.08, 0.02, 0.02, 0.55 * fade) if not ohko else Color(0.16, 0.06, 0.0, 0.65 * fade))
-	d.draw_rect(Rect2(0, cy - 14, d.W, 1), Color(edge, 0.9 * fade))
-	d.draw_rect(Rect2(0, cy - 14 + band_h - 1, d.W, 1), Color(edge, 0.9 * fade))
+		_draw_ohko_rays(Vector2(d.W / 2.0, top + band_h / 2.0), k, fade)
+	var band_a := 0.88 if fest != "" else (0.65 if ohko else 0.55)     # con el festejo, casi opaca: la mesa distrae
+	d.draw_rect(Rect2(0, top, d.W, band_h), Color(0.08, 0.02, 0.02, band_a * fade) if not ohko else Color(0.16, 0.06, 0.0, band_a * fade))
+	d.draw_rect(Rect2(0, top, d.W, 1), Color(edge, 0.9 * fade))
+	d.draw_rect(Rect2(0, top + band_h - 1, d.W, 1), Color(edge, 0.9 * fade))
+	if fest != "":
+		call("_ko_" + fest, (t - t0) * dur, Vector2(d.W / 2.0, top + band_h - 4), fade)
 	if ohko:
 		# Destellos que recorren la franja
 		for i in 3:
 			var sx := fmod(k * 260.0 + i * 90.0, d.W + 40.0) - 20.0
-			d.draw_rect(Rect2(sx, cy - 14, 2, band_h), Color(1, 0.95, 0.7, 0.5 * fade))
+			d.draw_rect(Rect2(sx, top, 2, band_h), Color(1, 0.95, 0.7, 0.5 * fade))
 	_draw_pop_art("ko_ohko" if ohko else "ko", Vector2(d.W / 2.0, cy), k / 0.1, fade)
 	if ex:
 		_draw_pop_art("ko_premios", Vector2(d.W / 2.0, cy + 18), (k - 0.25) / 0.1, fade)
+
+
+## KO del rival: Tyrogue le pega a la bolsa de arena y al final levanta el puño (2 s). s: segundos desde
+## que aparece el cartel; ground: el piso (centro de la escena). Sprites en mundo/propios/ko/.
+## [cuadro, desde (s), alto del salto]; los golpes: [cuándo (s), fuerza (rad), dónde pega (y)]
+const TY_STEPS := [["quieto1", 0.0], ["quieto2", 0.15], ["quieto3", 0.3], ["paso", 0.42],
+		["patada", 0.52], ["quieto3", 0.72], ["paso", 0.86], ["giro", 0.94], ["festejo", 1.16]]
+const TY_FEST := 1.16       # desde acá levanta el puño hasta el final
+const TY_HITS := [[0.55, 0.22, -24.0], [0.98, 0.38, -30.0]]
+const TY_SCALE := 0.75      # Tyrogue y la bolsa, más chicos que el sprite original
+## Dónde está la cabeza en cada cuadro (x desde la izquierda): con eso no "salta" entre cuadros
+const TY_HEAD := {"quieto1": 9.5, "quieto2": 13.5, "quieto3": 14.5, "paso": 10.5,
+		"patada": 14.0, "giro": 22.0, "festejo": 12.5}
+const TY_LIFT := {"giro": 8.0}
+## Los golpes que avanzan hacia la bolsa (px)
+const TY_FWD := {"giro": 8.0}
+
+func _ko_tyrogue(s: float, ground: Vector2, fade: float) -> void:
+	var px = d.pokedex
+	var bag: Texture2D = px._img("res://mundo/propios/ko/bolsa.png")
+	var frame := "quieto1"
+	for st in TY_STEPS:
+		if s >= st[1]:
+			frame = st[0]
+	var ty: Texture2D = px._img("res://mundo/propios/ko/tyrogue_%s.png" % frame)
+	if ty == null or bag == null:
+		return
+	var col := Color(1, 1, 1, fade)
+	var sc := Vector2(TY_SCALE, TY_SCALE)
+	# La bolsa: se inclina hacia atrás con cada golpe y vuelve bamboleándose (eje en la base)
+	var ang := 0.0
+	for h in TY_HITS:
+		var dt: float = s - h[0]
+		if dt >= 0.0:
+			ang += h[1] * exp(-4.5 * dt) * sin(dt * 15.0)
+	d._set_xf(Transform2D(ang, sc, 0.0, (ground + Vector2(26, 0) * TY_SCALE).round()))
+	d.draw_texture(bag, Vector2(-bag.get_width() / 2.0, -bag.get_height()).floor(), col)
+	# Tyrogue: parado a la izquierda de la bolsa, mirando hacia ella (todo en px del sprite)
+	d._set_xf(Transform2D(0.0, sc, 0.0, ground.round()))
+	var head_x: float = -22.0 + float(TY_FWD.get(frame, 0.0))
+	var lift: float = TY_LIFT.get(frame, 0.0)
+	if frame == "festejo":
+		lift = 5.0 * maxf(0.0, sin((s - TY_FEST) * PI / 0.25)) if s < TY_FEST + 0.25 else 0.0     # saltito
+	var pos := Vector2(head_x - float(TY_HEAD.get(frame, ty.get_width() / 2.0)), -ty.get_height() - lift)
+	d.draw_texture(ty, pos.floor(), col)
+	# Destello donde pega
+	for h in TY_HITS:
+		var dt: float = s - h[0]
+		if dt >= 0.0 and dt < 0.1:
+			var c := Vector2(26.0 - bag.get_width() / 2.0 + 2, h[2])
+			var r := 3.0 + dt * 60.0
+			var a := (1.0 - dt / 0.1) * fade
+			for i in 8:
+				var v := Vector2.from_angle(TAU * i / 8.0)
+				d.draw_line(c + v * r * 0.4, c + v * r, Color(1, 1, 0.8, a), 1.5)
+	d._reset_xf()
+
+
+## KO propio: Voltorb entra rodando, choca en el medio (nube de polvo), salta y queda dado
+## vuelta, mareado, con los pajaritos dando vueltas.
+const VO_STOP := 0.7     # cuando choca
+const VO_FLIP := 0.95    # cuando cae dado vuelta
+
+func _ko_voltorb(s: float, ground: Vector2, fade: float) -> void:
+	var px = d.pokedex
+	var col := Color(1, 1, 1, fade)
+	var tex: Texture2D
+	var pos: Vector2
+	if s < VO_STOP:
+		# Rodando de izquierda a derecha, frenando un poco al final
+		var q := s / VO_STOP
+		var x := lerpf(-20.0, ground.x, 1.0 - (1.0 - q) * (1.0 - q))
+		var f := int(x / 6.0) % 8     # un cuadro cada 6 px: rueda sin patinar
+		tex = px._img("res://mundo/propios/ko/voltorb_rueda%d.png" % (posmod(f, 8) + 1))
+		if tex == null:
+			return
+		pos = Vector2(x - tex.get_width() / 2.0, ground.y - tex.get_height())
+	elif s < VO_FLIP:
+		# El choque lo hace saltar (sigue rodando en el aire)
+		var q := (s - VO_STOP) / (VO_FLIP - VO_STOP)
+		tex = px._img("res://mundo/propios/ko/voltorb_rueda%d.png" % (int(q * 6.0) % 8 + 1))
+		if tex == null:
+			return
+		pos = Vector2(ground.x - tex.get_width() / 2.0, ground.y - tex.get_height() - sin(q * PI) * 16.0)
+	else:
+		# Mareado: los tres cuadros en bucle (con los pajaritos)
+		var f := int((s - VO_FLIP) / 0.14) % 3
+		tex = px._img("res://mundo/propios/ko/voltorb_mareo%d.png" % (f + 1))
+		if tex == null:
+			return
+		pos = Vector2(ground.x - tex.get_width() / 2.0, ground.y - tex.get_height())
+	# Nube de polvo del choque (detrás de Voltorb): dos nubecitas que se abren y se achican
+	var ds := s - VO_STOP
+	if ds >= 0.0 and ds < 0.3:
+		var puff: Texture2D = px._img("res://mundo/propios/ko/humo%d.png" % (3 if ds < 0.15 else 4))
+		if puff != null:
+			for side in [-1.0, 1.0]:
+				var c := Vector2(ground.x + side * (12.0 + ds * 40.0), ground.y - puff.get_height() / 2.0)
+				d.draw_texture(puff, (c - Vector2(puff.get_width(), puff.get_height()) / 2.0).floor(), Color(1, 1, 1, fade * (1.0 - ds / 0.3 * 0.5)))
+	d.draw_texture(tex, pos.floor(), col)
+
+
+## KO propio: Ditto rebota tranquilo, recibe el golpe (se aplasta y tiembla), pone cara
+## triste y se derrite.
+const DI_HIT := 0.5       # el golpe
+const DI_SAD := 0.75      # cara triste
+const DI_MELT := 1.35     # se derrite
+
+func _ko_ditto(s: float, ground: Vector2, fade: float) -> void:
+	var px = d.pokedex
+	var frame := "ditto_derretido"
+	var dx := 0.0
+	if s < DI_HIT:
+		frame = "ditto_quieto%d" % (int(s / 0.12) % 2 + 1)      # rebota en el lugar
+	elif s < DI_SAD:
+		frame = "ditto_aprieta"
+		dx = roundf(sin((s - DI_HIT) * 70.0) * 2.0 * (1.0 - (s - DI_HIT) / (DI_SAD - DI_HIT)))   # tiembla
+	elif s < DI_MELT:
+		frame = "ditto_triste"
+	var tex: Texture2D = px._img("res://mundo/propios/ko/%s.png" % frame)
+	if tex == null:
+		return
+	d.draw_texture(tex, Vector2(ground.x - tex.get_width() / 2.0 + dx, ground.y - tex.get_height()).floor(), Color(1, 1, 1, fade))
+	# Destello del golpe
+	var dt := s - DI_HIT
+	if dt >= 0.0 and dt < 0.12:
+		var c := Vector2(ground.x, ground.y - 12)
+		var r := 6.0 + dt * 130.0
+		var a := (1.0 - dt / 0.12) * fade
+		for i in 10:
+			var v := Vector2.from_angle(TAU * i / 10.0 + 0.3)
+			d.draw_line(c + v * r * 0.5, c + v * r, Color(1, 1, 0.8, a), 1.5)
+
+
+## Dibuja un sprite de mundo/propios/ko/ con los pies en p (centrado en x).
+func _ko_sprite(name: String, p: Vector2, fade: float) -> Texture2D:
+	var tex: Texture2D = d.pokedex._img("res://mundo/propios/ko/%s.png" % name)
+	if tex != null:
+		d.draw_texture(tex, Vector2(p.x - tex.get_width() / 2.0, p.y - tex.get_height()).floor(), Color(1, 1, 1, fade))
+	return tex
+
+
+## KO del rival: Clefairy llega con su flor, la suelta (se va volando) y festeja.
+const CL_STOP := 0.6      # llega al medio
+const CL_DROP := 0.85     # suelta la flor
+const CL_DANCE := 1.1     # festeja
+
+func _ko_clefairy(s: float, ground: Vector2, fade: float) -> void:
+	if s < CL_STOP:
+		# Entra desde la izquierda dando saltitos
+		var q := s / CL_STOP
+		var x := lerpf(-20.0, ground.x, 1.0 - (1.0 - q) * (1.0 - q))
+		_ko_sprite("clefairy_planta", Vector2(x, ground.y - absf(sin(s * 18.0)) * 3.0), fade)
+	elif s < CL_DROP:
+		_ko_sprite("clefairy_planta", ground, fade)
+	else:
+		# La flor sube y se aleja balanceándose; Clefairy se queda mirando y después baila
+		var u := s - CL_DROP
+		# (se desvanece antes de salir de la franja)
+		var fp := ground + Vector2(4.0 + sin(u * 6.0) * 4.0 + u * 30.0, -u * 30.0)
+		_ko_sprite("planta", fp, fade * clampf(1.0 - (u - 0.3) / 0.4, 0.0, 1.0))
+		if s < CL_DANCE:
+			_ko_sprite("clefairy_suelta", ground, fade)
+		else:
+			var f := int((s - CL_DANCE) / 0.15) % 4
+			var frame: String = ["clefairy_baila1", "clefairy_frente", "clefairy_baila2", "clefairy_frente"][f]
+			_ko_sprite(frame, ground - Vector2(0, absf(sin((s - CL_DANCE) * PI / 0.3)) * 4.0), fade)
+
+
+## KO propio: Clefairy se asusta, se da vuelta y sale corriendo llorando.
+func _ko_clefairy_huye(s: float, ground: Vector2, fade: float) -> void:
+	if s < 0.35:
+		_ko_sprite("clefairy_frente", ground, fade)
+	elif s < 0.6:
+		var u := (s - 0.35) / 0.25
+		_ko_sprite("clefairy_sorpresa", ground - Vector2(0, sin(u * PI) * 6.0), fade)    # da un respingo
+	elif s < 0.85:
+		_ko_sprite("clefairy_susto", ground + Vector2(roundf(sin(s * 80.0) * 1.5), 0), fade)    # tiembla
+	elif s < 1.05:
+		_ko_sprite("clefairy_espalda%d" % (int((s - 0.85) / 0.1) % 2 + 1), ground, fade)
+	else:
+		# Sale corriendo hacia la izquierda, cada vez más rápido
+		var u := s - 1.05
+		var x := ground.x - u * 60.0 - u * u * 110.0
+		_ko_sprite("clefairy_corre%d" % (int(u / 0.07) % 9 + 1), Vector2(x, ground.y), fade)
+
+
+## KO del rival: Dusclops abre los brazos, junta las manos y entre ellas se forma un
+## remolino violeta que se queda girando.
+const DC_STEPS := [["dusclops1", 0.0], ["dusclops2", 0.25], ["dusclops3", 0.4], ["dusclops4", 0.55],
+		["dusclops5", 0.8], ["dusclops3", 0.95]]
+const DC_SWIRL := 1.0     # aparece el remolino
+const DC_HANDS := -26.0   # altura de las manos (desde los pies)
+
+func _ko_dusclops(s: float, ground: Vector2, fade: float) -> void:
+	var frame := "dusclops1"
+	for st in DC_STEPS:
+		if s >= st[1]:
+			frame = st[0]
+	if s >= DC_SWIRL:
+		frame = "dusclops%d" % (3 if int((s - DC_SWIRL) / 0.25) % 2 == 0 else 2)    # sostiene el remolino
+	_ko_sprite(frame, ground, fade)
+	if s < DC_SWIRL:
+		return
+	# El remolino en las manos: crece (chico, mediano, grande) y después gira en cuartos de
+	# vuelta (así no se deforman los píxeles)
+	var u := s - DC_SWIRL
+	var sw := "remolino2" if u < 0.1 else ("remolino1" if u < 0.2 else "remolino3")
+	var st: Texture2D = d.pokedex._img("res://mundo/propios/ko/%s.png" % sw)
+	if st == null:
+		return
+	var quarter := int(u / 0.09) % 4 if u >= 0.2 else 0
+	d._set_xf(Transform2D(-quarter * PI / 2.0, (ground + Vector2(0, DC_HANDS)).round()))
+	d.draw_texture(st, (-Vector2(st.get_width(), st.get_height()) / 2.0).floor(), Color(1, 1, 1, fade))
+	d._reset_xf()
 
 
 ## Rayos dorados que salen del centro de la mesa (KO de un golpe).
