@@ -129,7 +129,15 @@ func open_card(id: String) -> void:
 	_opened_at = Clock.ms() / 1000.0
 
 
+## Al menú principal con la transición; desde la ficha de una carta se cierra en el acto.
 func close() -> void:
+	if from_card:
+		_close_now()
+	else:
+		d._go(_close_now, "dex")
+
+
+func _close_now() -> void:
 	is_open = false
 	d.gallery_id = ""
 
@@ -525,6 +533,7 @@ func _label(s: String, k: String) -> void:
 
 
 func _strip(s: String, x: float = -1) -> void:
+	s = d._px(s)      # "◀ Tab" -> "◀ Select" con la botonera
 	var px: float = x if x >= 0 else floorf(120 - d._text_w(s) / 2.0)
 	d.draw_string(d.font, Vector2(px, 148 + d.TEXT_BASE), s, HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE, Color("#302000"))
 
@@ -744,12 +753,14 @@ func _draw_cards() -> void:
 		var tex: Texture2D = d.imagenes._card_texture(ids[i], 16)
 		if tex != null:
 			d.draw_texture_rect(tex, Rect2(16, y + 1, 15, 15), false)
-		# El nombre y, en gris, la expansión (hay muchas cartas con el mismo nombre)
-		var nm := CardDB.card_name(ids[i])
-		d._text_fit(Vector2(35, y + 3), nm, Color.WHITE if i == card_cur else Color("#c8d8f8"), 126)
-		var room: float = 126 - d._text_w(nm) - 5
-		if room > 14:
-			d._text_fit(Vector2(35 + d._text_w(nm) + 5, y + 3), _set_name(ids[i]), Color("#7890c0"), room)
+		# El tipo de la carta y su nombre (la expansión va arriba a la derecha, la de la elegida)
+		var ts: Array = CardDB.types(ids[i])
+		if ts.is_empty():
+			ts = ["Colorless"]
+		for j in ts.size():                   # todos sus tipos (los δ pueden tener dos)
+			d.imagenes._draw_energy_icon(Vector2(40 + j * 11, y + 8.5), 10, ts[j])
+		var nx := 48.0 + (ts.size() - 1) * 11
+		d._text_fit(Vector2(nx, y + 3), CardDB.card_name(ids[i]), Color.WHITE if i == card_cur else Color("#c8d8f8"), 161 - nx)
 	if card_top > 0:
 		_outline(Vector2(156, 31), "▲", Color.WHITE)
 	if card_top + LIST_ROWS < ids.size():
@@ -761,11 +772,12 @@ func _draw_cards() -> void:
 	var big: Texture2D = d.imagenes._card_texture(id, 48)
 	if big != null:
 		d.draw_texture_rect(big, Rect2(175, 44, 48, 48), false)
-	d._text_fit(Vector2(174, 94), _set_name(id), Color("#a8c8f8"), 52)
-	d._text(Vector2(174, 106), "No. %s" % id.get_slice("-", 1), Color.WHITE)
+	# Arriba a la derecha, como en la ficha: la expansión y el número; abajo de la imagen, el código
+	d.fichas._draw_set_lines(id, 30.0 + d._text_w(str(dex[n]["name"])) * 2.0 + 6.0)
+	d._text(Vector2(174, 96), id.to_upper(), Color.WHITE)
 	_strip("◀ Tab", 8)
 	_strip("cards")
-	d._text(Vector2(174, 118), "Z: card", Color("#f8e070"))
+	d._text(Vector2(174, 110), "Z: card", Color("#f8e070"))
 	var cnt := "%d/%d" % [card_cur + 1, ids.size()]
 	_strip(cnt, 232 - d._text_w(cnt))
 

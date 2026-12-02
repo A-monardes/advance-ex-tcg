@@ -82,7 +82,7 @@ func _title_input(k: int, accept: bool) -> void:
 				d.editor.open())
 		"Pokédex & Glossary":
 			d.snd.play("ok")
-			d.pokedex.open_list()
+			d._go(func(): d.pokedex.open_list(), "dex")
 		"Free duel":
 			d.snd.play("ok")
 			d.title_view = "duel"

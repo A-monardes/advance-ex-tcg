@@ -20,7 +20,10 @@ const AI_DELAY := 1.1      # pausa entre jugadas de la IA (Z la adelanta)
 const INFO_IMG := 40       # imagen en la ficha de carta
 const BANNER_W := 76       # arte completo (apaisado) arriba a la derecha de la ficha
 const BANNER_H := 50
-const SET_TOTAL := {"ex1": 109, "ex2": 100, "ex3": 97, "ex4": 95, "ex5": 101, "ecard1": 165, "ecard2": 147, "ecard3": 144}
+const SET_TOTAL := {"ex1": 109, "ex2": 100, "ex3": 97, "ex4": 95, "ex5": 101, "ex6": 112, "ex7": 109,
+	"ex8": 107, "ex9": 106, "ex10": 115, "ex11": 113, "ex12": 92, "ex13": 110, "ex14": 100, "ex15": 101,
+	"ex16": 108, "dp1": 130, "pop1": 17, "pop2": 17, "pop3": 17, "pop4": 17, "pop5": 17,
+	"ecard1": 165, "ecard2": 147, "ecard3": 144}      # cartas numeradas de cada expansión (las promos no tienen)
 const INFO_GAP := 5        # espacio entre ataques (y habilidades) en la ficha
 const MENU_IMG := 40       # imagen junto al menú (igual que en la ficha)
 const MENU_LINES := 3      # opciones visibles (la 4ª línea son las teclas)
@@ -1342,10 +1345,10 @@ func _draw() -> void:
 		_draw_net_overlay()
 	if mode == "duel" and _tutorial_on():
 		tutorial.draw()
-	_draw_trans()
 	pokedex.draw()
 	if gallery_id != "":
 		fichas._draw_gallery()
+	_draw_trans()          # arriba de todo (también de la Pokédex)
 
 
 ## En línea: "Esperando al rival…" mientras elige, o el aviso si se cortó la conexión.
@@ -1621,7 +1624,7 @@ var _pad_cache := {}
 
 func _pad_re() -> RegEx:
 	if _pad_regex == null:
-		_pad_regex = RegEx.create_from_string("(^|· |/|\\(|[Pp]ress |with )(Z|X|C|B|M|D|P|R|Y|Tab)(?=/|:| ·| (?:%s)\\b|\\.|,|$)" % PAD_WORDS)
+		_pad_regex = RegEx.create_from_string("(^|· |◀ |▶ |/|\\(|[Pp]ress |with )(Z|X|C|B|M|D|P|R|Y|Tab)(?=/|:| ·| (?:%s)\\b|\\.|,|$)" % PAD_WORDS)
 	return _pad_regex
 
 
@@ -2982,7 +2985,8 @@ const TRANS_TIME := 0.45
 ##   "bands"   franjas que se cierran y se abren (la de siempre)
 ##   "door"    fundido a negro, como al cruzar una puerta (con su sonido)
 ##   "battle"  entrada a un duelo: destellos blancos y franjas que se cruzan desde los costados
-const TRANS_STYLES := {"bands": [TRANS_TIME, 0.5], "door": [0.5, 0.5], "battle": [1.25, 0.72], "iris": [1.0, 0.5]}
+const TRANS_STYLES := {"bands": [TRANS_TIME, 0.5], "door": [0.5, 0.5], "battle": [1.25, 0.72], "iris": [1.0, 0.5],
+	"dex": [0.55, 0.5]}
 
 
 func _go(then: Callable, style: String = "bands") -> void:
@@ -3048,6 +3052,8 @@ func _draw_trans() -> void:
 			var k := t * 2.0 if t < 0.5 else (1.0 - t) * 2.0
 			k = clampf(k * 1.15, 0.0, 1.0)
 			_draw_iris(Vector2(W / 2.0, H / 2.0), (1.0 - k) * 160.0)
+		"dex":
+			_draw_trans_dex(t)
 		"door":
 			var a := t * 2.0 if t < 0.5 else (1.0 - t) * 2.0
 			draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, clampf(a * 1.15, 0.0, 1.0)))
@@ -3078,6 +3084,33 @@ func _draw_trans() -> void:
 				var band := H / 10.0
 				var h := ceilf(band * clampf(k * 1.4 - i * 0.04, 0.0, 1.0))
 				draw_rect(Rect2(0, i * band, W, h), C_INK)
+
+
+## Entrar y salir de la Pokédex: dos paneles azules con borde dorado (como el marco del
+## e-Reader) se cierran desde los costados, una línea celeste "lee" la pantalla de arriba
+## abajo, y se vuelven a abrir.
+func _draw_trans_dex(t: float) -> void:
+	var k := t * 2.0 if t < 0.5 else (1.0 - t) * 2.0       # 0 -> 1 (cerrada) -> 0
+	k = clampf(k * 1.2, 0.0, 1.0)
+	k = 1.0 - (1.0 - k) * (1.0 - k)                         # frena al llegar
+	var half := W / 2.0
+	for side in [-1.0, 1.0]:
+		var w := ceilf(half * k)
+		var x := 0.0 if side < 0 else W - w
+		draw_rect(Rect2(x, 0, w, H), Color("#0c1848"))
+		for gy in range(8, H, 16):                            # renglones celestes, como la grilla
+			draw_rect(Rect2(x, gy, w, 1), Color(0.3, 0.85, 1.0, 0.25))
+		var ex := x + w - 4 if side < 0 else x               # el borde dorado del lado de adentro
+		if w > 4:
+			draw_rect(Rect2(ex, 0, 4, H), Color("#f8d838"))
+			draw_rect(Rect2(ex + (3 if side < 0 else 0), 0, 1, H), Color("#5a3c00"))
+			draw_rect(Rect2(ex + (0 if side < 0 else 3), 0, 1, H), Color("#fff8a0"))
+	# Cerrada: la línea que lee la pantalla
+	if k >= 0.99:
+		var u := clampf((t - 0.38) / 0.24, 0.0, 1.0)
+		var y := roundf(u * H)
+		draw_rect(Rect2(0, y - 1, W, 3), Color(0.55, 0.95, 1.0, 0.9))
+		draw_rect(Rect2(0, y - 4, W, 3), Color(0.3, 0.85, 1.0, 0.3))
 
 
 # ===========================================================================
