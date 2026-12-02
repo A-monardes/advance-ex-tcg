@@ -297,6 +297,7 @@ func _ready() -> void:
 	font = _load_pixel_font()
 	tutorial = load("res://scenes/tutorial.gd").new(self)
 	_load_settings()
+	_setup_touch.call_deferred()
 	CardDB.load_db()
 	editor = DeckEditorScript.new(self)
 	online = load("res://scenes/online.gd").new(self)
@@ -350,9 +351,10 @@ func _setup_border() -> void:
 func _apply_border() -> void:
 	if _border == null:
 		return
-	_border.visible = border_on
-	position = _border.OFF if border_on else Vector2.ZERO
-	var size := Vector2i(_border.FW, _border.FH) if border_on else Vector2i(W, H)
+	var on := border_on and not touch_ui      # en el celular, sin marco: el juego se ve más grande
+	_border.visible = on
+	position = _border.OFF if on else Vector2.ZERO
+	var size := Vector2i(_border.FW, _border.FH) if on else Vector2i(W, H)
 	get_window().content_scale_size = size
 	_fit_window(size)
 
@@ -1586,8 +1588,99 @@ func _text_wrap(pos: Vector2, s: String, width: float, color: Color = C_TEXT) ->
 	return lines.size() * LINE_S
 
 
+## Cada texto pasa por acá antes de dibujarse (y de medirse). Con la botonera del celular o un
+## joystick, las teclas de las ayudas se cambian por los botones: "Z accept · X back" ->
+## "A accept · B back", "B table · M hand" -> "Y table · L hand", "Press C" -> "Press X".
 func _px(s: String) -> String:
-	return s
+	if not pad_labels or s == "":
+		return s
+	if _pad_cache.has(s):
+		return _pad_cache[s]
+	var out := ""
+	var at := 0
+	for m in _pad_re().search_all(s):
+		out += s.substr(at, m.get_start(2) - at) + PAD_NAMES[m.get_string(2)]
+		at = m.get_end(2)
+	out += s.substr(at)
+	if _pad_cache.size() > 3000:
+		_pad_cache.clear()
+	_pad_cache[s] = out
+	return out
+
+
+## Tecla -> botón (el mismo esquema que JOY_KEYS)
+const PAD_NAMES := {"Z": "A", "X": "B", "C": "X", "B": "Y", "M": "L", "D": "R", "P": "Start", "Tab": "Select"}
+## Solo una tecla al principio de una ayuda (o después de "·", "/", "Press", "with"...) y seguida
+## de lo que hace: así no se tocan los textos de las cartas ("does X damage").
+const PAD_WORDS := "back|close|OK|ok|info|cards?|choose|select|start|open|take|table|hand|discard|view|attached|art|dex|accept|edit|delete|copy|create|type|done|cancel|save|scroll|official|custom|to|in|again"
+var _pad_regex: RegEx = null
+var _pad_cache := {}
+
+func _pad_re() -> RegEx:
+	if _pad_regex == null:
+		_pad_regex = RegEx.create_from_string("(^|· |/|\\(|[Pp]ress |with )(Z|X|C|B|M|D|P|Tab)(?=/|:| (?:%s)\\b|\\.|,|$)" % PAD_WORDS)
+	return _pad_regex
+
+
+# ===========================================================================
+# Botonera del celular (web/shell.html) y joystick: las ayudas con los nombres de los botones
+# ===========================================================================
+
+var pad_labels := false       # las ayudas nombran botones (botonera o joystick) en vez de teclas
+var touch_ui := false         # en un celular, con la botonera en pantalla
+var _js_pad_cb = null         # la función que llama la botonera (hay que guardarla)
+
+func _set_pad_labels(on: bool) -> void:
+	if on != pad_labels:
+		pad_labels = on
+		_pad_cache.clear()
+		queue_redraw()
+
+
+## Teclado de verdad -> teclas; joystick -> botones. (Lo que manda la botonera no pasa por acá.)
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.keycode in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]:
+		_set_pad_labels(false)
+	elif event is InputEventJoypadButton and event.pressed:
+		_set_pad_labels(true)
+
+
+## En la web: la botonera llama a window.exPress("a", repetición). En un celular, además, sin
+## marco y con la pantalla llenando el ancho.
+func _setup_touch() -> void:
+	if not OS.has_feature("web"):
+		return
+	var win = JavaScriptBridge.get_interface("window")
+	if win == null:
+		return
+	_js_pad_cb = JavaScriptBridge.create_callback(_on_js_pad)
+	win.exPress = _js_pad_cb
+	if bool(JavaScriptBridge.eval("window.exTouchUI === true", true)):
+		touch_ui = true
+		_set_pad_labels(true)
+		get_window().content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		_apply_border()
+
+
+const PAD_JOY := {"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y,
+	"l": JOY_BUTTON_LEFT_SHOULDER, "r": JOY_BUTTON_RIGHT_SHOULDER, "start": JOY_BUTTON_START,
+	"select": JOY_BUTTON_BACK, "up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN,
+	"left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT}
+
+func _on_js_pad(args: Array) -> void:
+	if args.is_empty() or not PAD_JOY.has(str(args[0])):
+		return
+	var echo := args.size() > 1 and bool(args[1])
+	_pad_press.call_deferred(PAD_JOY[str(args[0])], echo)
+
+
+func _pad_press(button: int, echo: bool) -> void:
+	_set_pad_labels(true)
+	idle_since = Clock.ms() / 1000.0
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = button
+	ev.pressed = true
+	_joypad(ev, echo)
 
 
 # ===========================================================================
@@ -2921,11 +3014,12 @@ const JOY_KEYS := {
 }
 
 
-func _joypad(event: InputEventJoypadButton) -> void:
+func _joypad(event: InputEventJoypadButton, echo := false) -> void:
 	if not JOY_KEYS.has(event.button_index):
 		return
 	var k := InputEventKey.new()
 	k.pressed = true
+	k.echo = echo                 # la botonera repite la cruz si la dejás apretada
 	k.keycode = JOY_KEYS[event.button_index]
 	# En el título, Start también empieza (como en las consolas)
 	if mode == "title" and event.button_index == JOY_BUTTON_START:

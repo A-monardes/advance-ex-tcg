@@ -500,6 +500,7 @@ func _bg() -> void:
 # --- Textos
 ## Texto con contorno oscuro de 1 px de pantalla (sobre el fondo animado); sc 2 = doble.
 func _outline(pos: Vector2, s: String, color: Color, sc := 1.0) -> void:
+	s = d._px(s)      # "Tab: Glossary" -> "Select: Glossary" con la botonera
 	d._set_xf(Transform2D(0, Vector2(sc, sc), 0, Vector2.ZERO))
 	var p := (pos / sc + Vector2(0, d.TEXT_BASE))
 	var o := 1.0 / sc

@@ -170,6 +170,58 @@ body {
 	text-align: center;
 	z-index: 1;
 }
+
+/* Botonera del celular (solo en pantallas táctiles): el esquema de un control de Super
+   Nintendo, igual al del joystick. Cada botón llama a window.exPress (lo pone el juego). */
+#pad { display: none; position: absolute; inset: 0; pointer-events: none; font-family: 'Tiny5', monospace;
+	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#pad.on { display: block; }
+#pad .zona { position: absolute; left: 0; right: 0; bottom: 0; }
+#pad.vert .zona { top: var(--gameh); background: linear-gradient(#0c1030, #050714);
+	border-top: 3px solid #f8d838; box-shadow: inset 0 3px 0 #5a3c00; }
+#pad.horiz .zona { top: 0; }
+#pad .k { position: absolute; pointer-events: auto; touch-action: none; }
+#pad .lbl { color: #78a8f8; font-size: 12px; letter-spacing: 1px; text-align: center; }
+#pad .hombro { width: 120px; height: 34px; background: #2a3058; color: #e0e8ff; border: 2px solid #78a8f8;
+	font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 3px 0 #10163a; }
+#pad #pL { border-radius: 6px 20px 6px 6px; }
+#pad #pR { border-radius: 20px 6px 6px 6px; }
+#pad #cruz { width: 150px; height: 150px; }
+#pad #cruz div { position: absolute; background: #3a3f5c; border: 2px solid #14182e; box-shadow: inset 0 3px 0 #5a6088; pointer-events: none; }
+#pad #cruz .h { left: 0; top: 50px; width: 146px; height: 46px; border-radius: 6px; }
+#pad #cruz .v { left: 50px; top: 0; width: 46px; height: 146px; border-radius: 6px; }
+#pad #cruz .c { left: 52px; top: 52px; width: 42px; height: 42px; border: none; box-shadow: none; background: #2e3250; border-radius: 50%; }
+#pad #rombo { width: 180px; height: 180px; pointer-events: none; }
+#pad .b { position: absolute; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+	color: #fff; text-shadow: 2px 2px 0 #0008; box-shadow: 0 4px 0 #00000090, inset 0 4px 0 #ffffff40; pointer-events: auto; touch-action: none; }
+#pad .b .lbl { color: #fffc; font-size: 10px; text-shadow: none; margin-top: -2px; }
+#pad .grande { width: 66px; height: 66px; font-size: 28px; }
+#pad .chico { width: 50px; height: 50px; font-size: 20px; }
+#pad #pA { right: 0; top: 57px; background: #d03040; border: 3px solid #f8a0a8; }
+#pad #pB { left: 57px; bottom: 0; background: #e0a820; border: 3px solid #f8e080; }
+#pad #pX { left: 65px; top: 0; background: #3060d0; border: 3px solid #a0c0f8; }
+#pad #pY { left: 0; top: 65px; background: #30a050; border: 3px solid #a0e0b0; }
+#pad .ss { width: 64px; text-align: center; color: #8890b8; font-size: 13px; }
+#pad .ss .lbl { font-size: 10px; }
+#pad .pill { width: 52px; height: 14px; border-radius: 10px; background: #3a3f5c; border: 2px solid #14182e; transform: rotate(-20deg); margin: 0 auto 10px; }
+#pad .down { filter: brightness(1.35); transform: translateY(2px); }
+#pad .pill.down { transform: rotate(-20deg) translateY(2px); }
+/* Vertical: el juego arriba y los controles abajo, cerca de los pulgares */
+#pad.vert #pL { left: 16px; bottom: 276px; }
+#pad.vert #pR { right: 16px; bottom: 276px; }
+#pad.vert #cruz { left: 22px; bottom: 92px; }
+#pad.vert #rombo { right: 14px; bottom: 76px; }
+#pad.vert #pSel { left: calc(50% - 104px); bottom: 12px; }
+#pad.vert #pSta { left: calc(50% - 24px); bottom: 12px; }
+/* Horizontal: el juego en el medio y los controles a los costados */
+#pad.horiz .hombro { width: 112px; height: 28px; font-size: 16px; }
+#pad.horiz #pL { left: 8px; top: 8px; }
+#pad.horiz #pR { right: 8px; top: 8px; }
+#pad.horiz #cruz { left: 6px; bottom: 16px; transform: scale(0.76); transform-origin: left bottom; }
+#pad.horiz #rombo { right: 4px; bottom: 12px; transform: scale(0.68); transform-origin: right bottom; }
+#pad.horiz #pSel { left: 32px; top: 58px; }
+#pad.horiz #pSta { left: 32px; top: 118px; }
+#pad.horiz .pill { width: 40px; height: 12px; margin-bottom: 6px; }
 		</style>
 		$GODOT_HEAD_INCLUDE
 	</head>
@@ -182,6 +234,22 @@ body {
 			Your browser does not support JavaScript.
 		</noscript>
 
+
+		<div id="pad">
+			<div class="zona">
+				<div class="k hombro" id="pL" data-b="l">L <span class="lbl">HAND</span></div>
+				<div class="k hombro" id="pR" data-b="r"><span class="lbl">DISCARD</span> R</div>
+				<div class="k" id="cruz"><div class="h"></div><div class="v"></div><div class="c"></div></div>
+				<div class="k" id="rombo">
+					<div class="b chico" id="pX" data-b="x">X<span class="lbl">INFO</span></div>
+					<div class="b chico" id="pY" data-b="y">Y<span class="lbl">TABLE</span></div>
+					<div class="b grande" id="pA" data-b="a">A<span class="lbl">OK</span></div>
+					<div class="b grande" id="pB" data-b="b">B<span class="lbl">BACK</span></div>
+				</div>
+				<div class="k ss" id="pSel" data-b="select"><div class="pill"></div>SELECT<div class="lbl">PAGE</div></div>
+				<div class="k ss" id="pSta" data-b="start"><div class="pill"></div>START<div class="lbl">PAUSE</div></div>
+			</div>
+		</div>
 		<div id="status">
 			<img id="status-splash" src="$GODOT_SPLASH" alt="">
 			<div id="status-progress">
@@ -196,8 +264,127 @@ body {
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
+// En un celular (pantalla táctil): botonera abajo y el lienzo del juego solo arriba (o en el
+// medio, de costado). El lienzo lo acomoda esta página, no Godot (canvasResizePolicy 0).
+const touchUI = window.matchMedia('(pointer: coarse)').matches && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+window.exTouchUI = touchUI;
+if (touchUI) {
+	GODOT_CONFIG['canvasResizePolicy'] = 0;
+}
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
 const engine = new Engine(GODOT_CONFIG);
+
+// --- Botonera del celular -------------------------------------------------------------
+(function () {
+	if (!window.exTouchUI) {
+		return;
+	}
+	const pad = document.getElementById('pad');
+	const canvas = document.getElementById('canvas');
+	function layout() {
+		const dpr = window.devicePixelRatio || 1;
+		const w = window.innerWidth;
+		const h = window.innerHeight;
+		let cw, ch, left = 0;
+		if (h >= w * 1.1) {          // vertical: el juego arriba, a todo el ancho
+			cw = w;
+			ch = Math.round(w * 2 / 3);
+			pad.className = 'on vert';
+		} else {                     // horizontal: el juego en el medio, a todo el alto
+			ch = h;
+			cw = Math.min(w, Math.round(h * 1.5));
+			ch = Math.round(cw * 2 / 3);
+			left = Math.round((w - cw) / 2);
+			pad.className = 'on horiz';
+		}
+		pad.style.setProperty('--gameh', ch + 'px');
+		canvas.style.position = 'absolute';
+		canvas.style.left = left + 'px';
+		canvas.style.top = '0px';
+		canvas.style.width = cw + 'px';
+		canvas.style.height = ch + 'px';
+		canvas.width = Math.round(cw * dpr);
+		canvas.height = Math.round(ch * dpr);
+	}
+	layout();
+	window.addEventListener('resize', layout);
+	window.addEventListener('orientationchange', () => setTimeout(layout, 200));
+	document.body.style.touchAction = 'none';
+
+	let audioOk = false;
+	function press(b, echo) {
+		if (!audioOk) {
+			// El primer toque: un Shift "de mentira" al juego, para que Godot active el sonido
+			// (los navegadores lo piden después de un toque del usuario).
+			audioOk = true;
+			canvas.dispatchEvent(new KeyboardEvent('keydown', {key: 'Shift', code: 'ShiftLeft', bubbles: true}));
+			canvas.dispatchEvent(new KeyboardEvent('keyup', {key: 'Shift', code: 'ShiftLeft', bubbles: true}));
+		}
+		if (typeof window.exPress === 'function') {
+			window.exPress(b, !!echo);
+		}
+		if (!echo && navigator.vibrate) {
+			navigator.vibrate(8);
+		}
+	}
+
+	// Botones: un toque, una pulsación
+	pad.querySelectorAll('[data-b]').forEach((el) => {
+		const vis = el.querySelector('.pill') || el;
+		el.addEventListener('pointerdown', (e) => {
+			e.preventDefault();
+			el.setPointerCapture(e.pointerId);
+			vis.classList.add('down');
+			press(el.dataset.b, false);
+		});
+		const up = () => vis.classList.remove('down');
+		el.addEventListener('pointerup', up);
+		el.addEventListener('pointercancel', up);
+	});
+
+	// Cruz: la dirección según dónde está el dedo (se puede deslizar), y se repite si la dejás
+	const cruz = document.getElementById('cruz');
+	let dir = '';
+	let rep = 0;
+	function setDir(d) {
+		if (d === dir) {
+			return;
+		}
+		dir = d;
+		clearTimeout(rep);
+		clearInterval(rep);
+		if (d === '') {
+			return;
+		}
+		press(d, false);
+		rep = setTimeout(() => {
+			rep = setInterval(() => press(dir, true), 90);
+		}, 320);
+	}
+	function dirAt(e) {
+		const r = cruz.getBoundingClientRect();
+		const dx = e.clientX - (r.left + r.width / 2);
+		const dy = e.clientY - (r.top + r.height / 2);
+		if (Math.abs(dx) < r.width * 0.1 && Math.abs(dy) < r.height * 0.1) {
+			return dir;            // en el centro: sigue la de antes
+		}
+		return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+	}
+	cruz.addEventListener('pointerdown', (e) => {
+		e.preventDefault();
+		cruz.setPointerCapture(e.pointerId);
+		setDir(dirAt(e));
+	});
+	cruz.addEventListener('pointermove', (e) => {
+		if (dir !== '') {
+			setDir(dirAt(e));
+		}
+	});
+	const stop = () => setDir('');
+	cruz.addEventListener('pointerup', stop);
+	cruz.addEventListener('pointercancel', stop);
+	document.addEventListener('contextmenu', (e) => e.preventDefault());
+}());
 
 (function () {
 	const statusOverlay = document.getElementById('status');
