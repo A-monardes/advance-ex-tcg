@@ -1748,6 +1748,15 @@ static func any_energy_cards(me: PlayerState, attacker: PokemonInPlay, op: Dicti
 	return out
 
 
+## Qué se hace con las cartas en un ataque de cantidad variable ("discard", "return"...).
+static func variable_word(mode: String) -> String:
+	match mode:
+		"hand_discard", "hand_tools", "hand_discard_draw": return "discard from hand"
+		"return": return "return to hand"
+		"self_counters": return "put damage counters"
+	return "discard"
+
+
 static func resolve(g: Game, attacker: PokemonInPlay, attack: Dictionary, target: int, opt, src_id: String = "") -> void:
 	var me: PlayerState = g.current_player()
 	var opp: PlayerState = g.opponent_player()
@@ -2062,7 +2071,9 @@ static func _pre(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp:
 				else:
 					me.hand.append(e)
 			if k > 0:
-				g.log_msg("  %s %d Energy card(s)." % [{"discard": "Discards", "hand_discard": "Discards from hand"}.get(op["mode"], "Returns to hand"), k])
+				var what := "card(s)" if op["mode"] == "hand_tools" else "Energy card(s)"
+				var w := variable_word(op["mode"])
+				g.log_msg("  %s %d %s." % [w.left(1).to_upper() + w.substr(1), k, what])
 			if op["mode"] == "hand_discard_draw":
 				me.draw(int(op["draw"]) * k)
 			ctx["discarded"] = k

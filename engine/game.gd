@@ -1898,7 +1898,7 @@ func _describe_raw(a: Dictionary) -> String:
 				s += " (discard %s)" % TYPE_ES.get(a["opt"], a["opt"])
 			elif a.get("opt", false) is int:
 				var v: Dictionary = AttackEffects.parse(me.active.top(), atk)["variable"]
-				s += " (%s %d)" % [{"discard": "discard", "hand_discard": "discard from hand"}.get(v.get("mode", ""), "return"), a["opt"]]
+				s += " (%s %d)" % [AttackEffects.variable_word(str(v.get("mode", ""))), a["opt"]]
 			elif a.get("opt", false) is Dictionary and a["opt"].has("gm_card"):
 				var under_atk: Dictionary = CardDB.get_card(a["opt"]["gm_card"])["attacks"][int(a["opt"]["gm_a"])]
 				s = "%s: %s" % [atk["name"], under_atk["name"]] + s.substr(atk["name"].length())

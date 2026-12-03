@@ -1,0 +1,8 @@
+{
+ "_ayuda": "Efecto de un ataque para una carta en particular (gana sobre ataques_efectos.json, que va por nombre y lo arma tools/efectos_por_nombre.py). Clave: el nombre de la carta.",
+ "cartas": {
+  "Metagross δ": {
+   "crush and burn": "metal"
+  }
+ }
+}

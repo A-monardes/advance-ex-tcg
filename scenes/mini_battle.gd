@@ -377,7 +377,7 @@ static func setup(a: Dictionary, att: PlayerState, def: PlayerState, atk: Dictio
 	var pick := choose(asp, CardDB.card_name(att.active.top()).trim_suffix(" ex"), str(atk.get("name", "")), typ, status)
 	var kind: String = "" if heal_only else pick[0]
 	var ranged: bool = false if heal_only else pick[1]
-	var cat := name_category(str(atk.get("name", "")))
+	var cat := name_category(str(atk.get("name", "")), att.active.top())
 	a["m_cat"] = cat
 	var proj := proj_info(cat)
 	if not heal_only and not proj.is_empty() and str(proj.get("tipo", "")) != "vuelta":
@@ -1288,8 +1288,20 @@ static func _load_names() -> Dictionary:
 	return _names
 
 
-## Categoría del ataque por su nombre ("" si no tiene una: usa el efecto del tipo).
-static func name_category(atk_name: String) -> String:
+## Categoría del ataque por su nombre ("" si no tiene una: usa el efecto del tipo). Con la
+## carta, primero se fija si esa carta tiene uno propio (Crush and Burn de Metagross δ es de
+## metal, el de Electrode ex no): data/ataques_efectos_carta.json.
+const CARD_NAMES_PATH := "res://data/ataques_efectos_carta.json"
+static var _card_names := {}
+
+static func name_category(atk_name: String, card_id: String = "") -> String:
+	if card_id != "":
+		if _card_names.is_empty():
+			var j = JSON.parse_string(FileAccess.get_file_as_string(CARD_NAMES_PATH)) if ImgLoad.exists(CARD_NAMES_PATH) else null
+			_card_names = j.get("cartas", {}) if j is Dictionary else {"": {}}
+		var own = _card_names.get(CardDB.card_name(card_id), {})
+		if own is Dictionary and own.has(atk_name.to_lower()):
+			return str(own[atk_name.to_lower()])
 	return str(_load_names().get("ataques", {}).get(atk_name.to_lower(), ""))
 
 

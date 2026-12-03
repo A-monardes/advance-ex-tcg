@@ -411,6 +411,14 @@ func _draw_attack_menu() -> void:
 		x += 11
 	# El daño, en la placa roja; antes, qué lo cambia (sin Debilidad, un Poké-Body, el Estadio)
 	var dmg: String = str(atk.get("damage_text", ""))
+	# Ataques con variantes (cuántas Energías descartar...): ◀ cantidad ▶ y el daño que hace
+	var variants: Array = d.attack_variants(int(act["a"])) if not d.game.is_doubles() else []
+	var var_tag := ""
+	if variants.size() > 1:
+		var v := _variant_info(act, atk)
+		var_tag = v[0]
+		if v[1] != "":
+			dmg = v[1]
 	var plate_x := inner.end.x
 	if dmg != "":
 		var dw: float = d._text_w(dmg)
@@ -421,10 +429,18 @@ func _draw_attack_menu() -> void:
 	var tag_box := [""]
 	d.game.with_ctx(act.get("ctx", null), func(): tag_box[0] = _attack_tag(act, atk))
 	var tag: String = tag_box[0]
+	if var_tag != "":
+		tag = var_tag
 	if tag != "":
-		var tr := Rect2(plate_x - tag.length() * 4 - 6, ty + 1, tag.length() * 4 + 3, 9)
-		d.draw_rect(tr, d.anim_pokemon.C_BODY)
+		var arrows := 5 if var_tag != "" else 0      # ◀ ▶ a los costados: se cambia con la cruz
+		var tr := Rect2(plate_x - tag.length() * 4 - 6 - arrows, ty + 1, tag.length() * 4 + 3, 9)
+		d.draw_rect(tr, d.anim_pokemon.C_BODY if var_tag == "" else Color("#2850c8"))
 		d.imagenes._draw_tiny(Vector2(tr.position.x + 2, tr.position.y + 2), tag, Color.WHITE)
+		if arrows > 0:
+			var cy := tr.position.y + 4.5
+			d.draw_colored_polygon(PackedVector2Array([Vector2(tr.position.x - 1, cy - 3), Vector2(tr.position.x - 1, cy + 3), Vector2(tr.position.x - 4, cy)]), d.C_TEXT)
+			d.draw_colored_polygon(PackedVector2Array([Vector2(tr.end.x + 1, cy - 3), Vector2(tr.end.x + 1, cy + 3), Vector2(tr.end.x + 4, cy)]), d.C_TEXT)
+			tr.position.x -= 4
 		plate_x = tr.position.x
 	d._text_fit(Vector2(x + 2, ty), str(atk.get("name", "")), d.C_TEXT, plate_x - x - 5)
 
@@ -464,6 +480,21 @@ func _atk_scroll_offset(n: int) -> float:
 
 ## Qué cambia el daño de este ataque: "NO X2" (algo le saca la Debilidad al rival), "BODY" (un
 ## Poké-Body lo reduce o lo evita) o "STADIUM". Vacío si nada.
+## [etiqueta "DISCARD 2" (con flechitas al dibujarla), daño que hace con esa cantidad ("" si depende de monedas)]
+func _variant_info(act: Dictionary, atk: Dictionary) -> Array:
+	var n: int = int(act.get("opt", 0))
+	var v: Dictionary = AttackEffects.parse(d.game.current_player().active.top(), atk)["variable"]
+	var mode := str(v.get("mode", ""))
+	var word := "DISCARD %d" % n
+	match mode:
+		"return": word = "RETURN %d" % n
+		"self_counters": word = "%d COUNTERS" % n
+	var dmg := ""
+	if v.has("base") and not mode in ["discard_flips", "discard_all_flips", "hand_discard_draw"]:
+		dmg = str(int(v["base"]) + int(v.get("per", 0)) * n)
+	return [word, dmg]
+
+
 func _attack_tag(act: Dictionary, atk: Dictionary) -> String:
 	if str(atk.get("damage_text", "")) == "":
 		return ""

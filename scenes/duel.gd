@@ -996,6 +996,45 @@ func _rebuild_menu() -> void:
 			menu_items.append({"label": c, "category": c})
 
 
+## Lista de ataques: ▲▼ cambia de ataque y ◀▶ elige entre las variantes del mismo ataque
+## (cuántas Energías descartar en Crush and Burn, Burn Down...: una opción por cantidad).
+func _attack_nav(k: int) -> void:
+	var cur_a: int = int(menu_items[cursor]["action"].get("a", -1))
+	if k in [KEY_LEFT, KEY_RIGHT]:
+		var same: Array = attack_variants(cur_a)
+		if same.size() < 2:
+			return
+		var i := same.find(cursor)
+		cursor = same[clampi(i + (1 if k == KEY_RIGHT else -1), 0, same.size() - 1)]
+		snd.play("move")
+		return
+	# El primer renglón de cada ataque, en orden
+	var firsts: Array = []
+	var seen := {}
+	for i in menu_items.size():
+		var a: int = int(menu_items[i].get("action", {}).get("a", -1))
+		if not seen.has(a):
+			seen[a] = true
+			firsts.append(i)
+	var at := 0
+	for j in firsts.size():
+		if int(menu_items[firsts[j]]["action"].get("a", -1)) == cur_a:
+			at = j
+	at = posmod(at + (1 if k == KEY_DOWN else -1), firsts.size())
+	cursor = firsts[at]
+	marquee_t0.clear()
+
+
+## Las opciones del menú que son el mismo ataque (variantes con distinto "opt" entero).
+func attack_variants(a_idx: int) -> Array:
+	var out: Array = []
+	for i in menu_items.size():
+		var act: Dictionary = menu_items[i].get("action", {})
+		if act.get("t", "") == "attack" and int(act.get("a", -1)) == a_idx and act.get("opt") is int:
+			out.append(i)
+	return out
+
+
 ## Jugadas que buscan una carta de tu mazo y la eligen en el menú (Energy Search, Poké Ball...):
 ## la clave para juntarlas en una sola opción, o "" si no es una de esas.
 func _deck_pick_key(a: Dictionary) -> String:
@@ -1262,6 +1301,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_LEFT: cursor = cursor - 1 if cursor % 2 == 1 else cursor
 			KEY_RIGHT: cursor = cursor + 1 if cursor % 2 == 0 and cursor + 1 < n else cursor
 		marquee_t0.clear()
+		return
+	if menu_level == "list" and category == "Attack" and not game.is_doubles() \
+			and k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] and menu_items[cursor].has("action"):
+		_attack_nav(k)
 		return
 	if k == KEY_UP:
 		cursor = (cursor - 1 + menu_items.size()) % menu_items.size()
