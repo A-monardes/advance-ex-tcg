@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<meta name="robots" content="noindex, nofollow, noarchive">
+		<title>Advance EX TCG</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: #000;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+/* Pantalla de carga de Advance EX TCG: fondo negro, el logo y una barra al estilo de los
+   menús del e-Reader (pestaña azul con letra pixel, marco celeste y relleno a franjas) */
+@font-face {
+	font-family: 'Tiny5';
+	src: url(carga/tiny5.ttf);
+}
+
+#status {
+	background-color: #000;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+	font-family: 'Tiny5', 'Courier New', monospace;
+	-webkit-font-smoothing: none;
+	font-smooth: never;
+}
+
+#status-splash {
+	position: static;
+	width: min(560px, 80vw);
+	image-rendering: pixelated;
+	margin: 0 0 6vh 0;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	position: static;
+	width: min(460px, 70vw);
+}
+
+#bar-row {
+	display: flex;
+	align-items: stretch;
+	height: 26px;
+}
+
+/* La pestaña: azul con degradé y una línea clara abajo, como "CARD NAME" */
+#bar-tag {
+	background: linear-gradient(#5888f0 0 45%, #2850c8 45% 100%);
+	color: #fff;
+	border-bottom: 3px solid #b8d8ff;
+	padding: 0 10px 0 8px;
+	font-size: 24px;
+	line-height: 22px;
+	letter-spacing: 2px;
+	text-shadow: 2px 2px 0 #102878;
+	clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+	padding-right: 16px;
+}
+
+/* La barra: marco dorado como el del arte en la ficha (borde oscuro, dorado, brillo arriba),
+   fondo negro y el relleno a franjas */
+#bar {
+	flex: 1;
+	background: #000;
+	border: 3px solid #f8d838;
+	border-top-color: #fff8a0;
+	border-radius: 5px;
+	box-shadow: 0 0 0 3px #5a3c00, inset 0 0 0 2px #c09010;
+	margin-left: 6px;
+	position: relative;
+}
+
+#bar-fill {
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	bottom: 3px;
+	width: 0;
+	background: repeating-linear-gradient(90deg, #00c0e0 0 8px, #0090c0 8px 10px);
+	box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45);
+	transition: width 0.2s;
+}
+
+#bar-pct, #bar-tip {
+	text-align: center;
+	margin-top: 12px;
+	font-size: 30px;
+	color: #fff;
+	letter-spacing: 1px;
+	text-shadow: 2px 2px 0 #1c3c98;
+}
+
+#bar-tip {
+	margin-top: 2px;
+	font-size: 24px;
+	color: #78c8f8;
+	text-shadow: 2px 2px 0 #0c1838;
+}
+
+/* Torchic de Pokémon Pinball abajo de la barra (carga/torchic.png: 5 cuadros de 32x46,
+   carga/notas.png: 2 globitos de 17x16 (la colita abajo a la derecha, hacia el pico). Son archivos propios: van sueltos en la página. */
+#torchic {
+	position: relative;
+	width: 96px;
+	height: 138px;
+	margin-top: 4vh;
+	background-repeat: no-repeat;
+	background-size: 480px 138px;
+	image-rendering: pixelated;
+	visibility: hidden;
+}
+
+#torchic-nota {
+	position: absolute;
+	left: -42px;               /* del lado del pico (mira a la izquierda), con la colita hacia él */
+	top: -6px;
+	width: 51px;
+	height: 48px;
+	background-repeat: no-repeat;
+	background-size: 102px 48px;
+	image-rendering: pixelated;
+	visibility: hidden;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+
+/* Botonera del celular (solo en pantallas táctiles): el esquema de un control de Super
+   Nintendo, igual al del joystick. Cada botón llama a window.exPress (lo pone el juego). */
+#pad { display: none; position: absolute; inset: 0; pointer-events: none; font-family: 'Tiny5', monospace;
+	-webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#pad.on { display: block; }
+#pad .zona { position: absolute; left: 0; right: 0; bottom: 0; }
+#pad.vert .zona { top: var(--gameh); background: linear-gradient(#0c1030, #050714);
+	border-top: 3px solid #f8d838; box-shadow: inset 0 3px 0 #5a3c00; }
+#pad.horiz .zona { top: 0; }
+#pad .k { position: absolute; pointer-events: auto; touch-action: none; }
+#pad .lbl { color: #78a8f8; font-size: 12px; letter-spacing: 1px; text-align: center; }
+#pad .hombro { width: 120px; height: 34px; background: #2a3058; color: #e0e8ff; border: 2px solid #78a8f8;
+	font-size: 20px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 3px 0 #10163a; }
+#pad #pL { border-radius: 6px 20px 6px 6px; }
+#pad #pR { border-radius: 20px 6px 6px 6px; }
+#pad #cruz { width: 150px; height: 150px; }
+#pad #cruz div { position: absolute; background: #3a3f5c; border: 2px solid #14182e; box-shadow: inset 0 3px 0 #5a6088; pointer-events: none; }
+#pad #cruz .h { left: 0; top: 50px; width: 146px; height: 46px; border-radius: 6px; }
+#pad #cruz .v { left: 50px; top: 0; width: 46px; height: 146px; border-radius: 6px; }
+#pad #cruz .c { left: 52px; top: 52px; width: 42px; height: 42px; border: none; box-shadow: none; background: #2e3250; border-radius: 50%; }
+#pad #rombo { width: 180px; height: 180px; pointer-events: none; }
+#pad .b { position: absolute; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+	color: #fff; text-shadow: 2px 2px 0 #0008; box-shadow: 0 4px 0 #00000090, inset 0 4px 0 #ffffff40; pointer-events: auto; touch-action: none; }
+#pad .b .lbl { color: #fffc; font-size: 10px; text-shadow: none; margin-top: -2px; }
+#pad .grande { width: 66px; height: 66px; font-size: 28px; }
+#pad .chico { width: 50px; height: 50px; font-size: 20px; }
+#pad #pA { right: 0; top: 57px; background: #d03040; border: 3px solid #f8a0a8; }
+#pad #pB { left: 57px; bottom: 0; background: #e0a820; border: 3px solid #f8e080; }
+#pad #pX { left: 65px; top: 0; background: #3060d0; border: 3px solid #a0c0f8; }
+#pad #pY { left: 0; top: 65px; background: #30a050; border: 3px solid #a0e0b0; }
+#pad .ss { width: 64px; text-align: center; color: #8890b8; font-size: 13px; }
+#pad .ss .lbl { font-size: 10px; }
+#pad .pill { width: 52px; height: 14px; border-radius: 10px; background: #3a3f5c; border: 2px solid #14182e; transform: rotate(-20deg); margin: 0 auto 10px; }
+#pad .down { filter: brightness(1.35); transform: translateY(2px); }
+#pad .pill.down { transform: rotate(-20deg) translateY(2px); }
+/* Vertical: el juego arriba y los controles abajo, cerca de los pulgares */
+#pad.vert #pL { left: 16px; bottom: 276px; }
+#pad.vert #pR { right: 16px; bottom: 276px; }
+#pad.vert #cruz { left: 22px; bottom: 92px; }
+#pad.vert #rombo { right: 14px; bottom: 76px; }
+#pad.vert #pSel { left: calc(50% - 150px); bottom: 12px; }
+#pad.vert #pSta { left: calc(50% - 72px); bottom: 12px; }
+/* Horizontal: el juego en el medio y los controles a los costados */
+#pad.horiz .hombro { width: 112px; height: 28px; font-size: 16px; }
+#pad.horiz #pL { left: 8px; top: 8px; }
+#pad.horiz #pR { right: 8px; top: 8px; }
+#pad.horiz #cruz { left: 6px; bottom: 16px; transform: scale(0.76); transform-origin: left bottom; }
+#pad.horiz #rombo { right: 4px; bottom: 12px; transform: scale(0.68); transform-origin: right bottom; }
+#pad.horiz #pSel { left: 32px; top: 58px; }
+#pad.horiz #pSta { left: 32px; top: 118px; }
+#pad.horiz .pill { width: 40px; height: 12px; margin-bottom: 6px; }
+#pad #pMas { display: none; width: 64px; text-align: center; color: #f8d838; font-size: 13px; }
+#pad.editor #pMas { display: block; }
+#pad #pMas .pill { background: #5a4a10; border-color: #2a2000; }
+#pad #pMas.abierto .pill { background: #f8d838; }
+#pad #pMas .lbl { color: #f8d838; }
+#pad #panel { display: none; position: absolute; left: 50%; transform: translateX(-50%); width: 300px; pointer-events: auto;
+	background: #050a24ee; border: 3px solid #f8d838; border-radius: 6px; box-shadow: 0 0 0 3px #5a3c00, 0 6px 16px #000; padding: 10px; }
+#pad #panel.on { display: block; }
+#pad.vert #panel { bottom: 82px; }
+#pad.horiz #panel { top: 50%; transform: translate(-50%, -50%); }
+#pad #panel .tit { color: #fff; font-size: 14px; letter-spacing: 1px; margin-bottom: 8px; text-shadow: 2px 2px 0 #1c3c98; }
+#pad #panel .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#pad #panel .t { background: linear-gradient(#5888f0 0 45%, #2850c8 45%); border-bottom: 3px solid #b8d8ff; color: #fff; border-radius: 4px;
+	padding: 6px 8px 4px; font-size: 18px; text-shadow: 1px 1px 0 #102878; display: flex; gap: 8px; align-items: baseline; touch-action: none; }
+#pad #panel .t small { font-size: 12px; color: #b8d8ff; }
+#pad #panel .t.down { filter: brightness(1.35); }
+#pad #panel .nota { color: #78c8f8; font-size: 11px; margin-top: 8px; }
+#pad #tecla { display: none; position: absolute; left: 8px; right: 8px; pointer-events: auto; background: #050a24f2;
+	border: 3px solid #f8d838; border-radius: 6px; box-shadow: 0 0 0 3px #5a3c00; padding: 8px; }
+#pad #tecla.on { display: block; }
+#pad.vert #tecla { top: 10px; }
+#pad.horiz #tecla { top: 6px; left: 50%; right: auto; width: min(520px, 70vw); transform: translateX(-50%); }
+#pad #tecla .tit { color: #b8d8ff; font-size: 12px; letter-spacing: 1px; margin-bottom: 6px; }
+#pad #tecla .fila { display: flex; gap: 6px; }
+#pad #tecla input { flex: 1; min-width: 0; font-family: inherit; font-size: 20px; padding: 6px 8px; border: 2px solid #78a8f8;
+	border-radius: 4px; background: #000; color: #fff; outline: none; }
+#pad #tecla input::placeholder { color: #5870a8; }
+#pad #tecla button { font-family: inherit; font-size: 16px; border: none; border-radius: 4px; padding: 0 12px; color: #fff;
+	background: linear-gradient(#5888f0 0 45%, #2850c8 45%); border-bottom: 3px solid #b8d8ff; }
+#pad #tecla button.no { background: linear-gradient(#e07070 0 45%, #b83030 45%); border-bottom-color: #f8c0c0; }
+#pad.vert #pMas { left: calc(50% + 56px); bottom: 12px; }
+#pad.horiz #pMas { left: 32px; top: 178px; }
+
+/* Código de acceso para las pruebas */
+#gate { display: none; position: absolute; inset: 0; z-index: 10; background: #000; align-items: center; justify-content: center;
+	font-family: 'Tiny5', monospace; }
+#gate form { width: min(420px, 86vw); background: #050a24; border: 3px solid #f8d838; border-radius: 6px;
+	box-shadow: 0 0 0 3px #5a3c00; padding: 16px; text-align: center; }
+#gate-logo { width: 70%; image-rendering: pixelated; margin-bottom: 8px; }
+#gate-tit { color: #fff; font-size: 22px; letter-spacing: 2px; text-shadow: 2px 2px 0 #1c3c98; margin-bottom: 10px; }
+#gate-row { display: flex; gap: 6px; }
+#gate input { flex: 1; min-width: 0; font-family: inherit; font-size: 22px; padding: 6px 8px; border: 2px solid #78a8f8;
+	border-radius: 4px; background: #000; color: #fff; outline: none; text-transform: uppercase; }
+#gate button { font-family: inherit; font-size: 20px; border: none; border-radius: 4px; padding: 0 14px; color: #fff;
+	background: linear-gradient(#5888f0 0 45%, #2850c8 45%); border-bottom: 3px solid #b8d8ff; }
+#gate-msg { color: #78c8f8; font-size: 14px; margin-top: 10px; }
+		</style>
+		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+	</head>
+	<body>
+		<canvas id="canvas">
+			Your browser does not support the canvas tag.
+		</canvas>
+
+		<noscript>
+			Your browser does not support JavaScript.
+		</noscript>
+
+
+		<div id="gate">
+			<form id="gate-form">
+				<img src="carga/logo.png" alt="" id="gate-logo" onerror="this.remove()">
+				<div id="gate-tit">PLAYTEST ACCESS</div>
+				<div id="gate-row"><input id="gate-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Access code"><button type="submit">OK</button></div>
+				<div id="gate-msg">This is an unofficial fan-made game, not affiliated with Nintendo or The Pokémon Company.</div>
+			</form>
+		</div>
+		<div id="pad">
+			<div class="zona">
+				<div class="k hombro" id="pL" data-b="l">L <span class="lbl">HAND</span></div>
+				<div class="k hombro" id="pR" data-b="r"><span class="lbl">DISCARD</span> R</div>
+				<div class="k" id="cruz"><div class="h"></div><div class="v"></div><div class="c"></div></div>
+				<div class="k" id="rombo">
+					<div class="b chico" id="pX" data-b="x">X<span class="lbl">INFO</span></div>
+					<div class="b chico" id="pY" data-b="y">Y<span class="lbl">TABLE</span></div>
+					<div class="b grande" id="pA" data-b="a">A<span class="lbl">OK</span></div>
+					<div class="b grande" id="pB" data-b="b">B<span class="lbl">BACK</span></div>
+				</div>
+				<div class="k ss" id="pSel" data-b="select"><div class="pill"></div>SELECT<div class="lbl">PAGE</div></div>
+				<div class="k ss" id="pSta" data-b="start"><div class="pill"></div>START<div class="lbl">PAUSE</div></div>
+				<div class="k" id="pMas"><div class="pill"></div>···<div class="lbl">EDITOR</div></div>
+				<div id="tecla">
+					<div class="tit" id="teclaTit"></div>
+					<div class="fila">
+						<input id="teclaIn" type="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Tap here to type">
+						<button id="teclaOk">OK</button>
+						<button id="teclaNo" class="no">✕</button>
+					</div>
+				</div>
+				<div id="panel">
+					<div class="tit">DECK EDITOR KEYS</div>
+					<div class="fila">
+						<div class="t" data-key="f">F <small>FIND</small></div>
+						<div class="t" data-key="v">V <small>FILTER</small></div>
+						<div class="t" data-key="g">G <small>FAMILY</small></div>
+						<div class="t" data-key="r">R <small>RENAME</small></div>
+						<div class="t" data-key="y"><small>CLEAR FILTERS</small></div>
+					</div>
+					<div class="nota">Find and Rename need a keyboard to type.</div>
+				</div>
+			</div>
+		</div>
+		<div id="status">
+			<img id="status-splash" src="index.png" alt="">
+			<div id="status-progress">
+				<div id="bar-row"><div id="bar-tag">LOADING</div><div id="bar"><div id="bar-fill"></div></div></div>
+				<div id="bar-pct">0%</div>
+				<div id="bar-tip">Shuffling the deck...</div>
+			</div>
+			<div id="torchic"><div id="torchic-nota"></div></div>
+			<div id="status-notice"></div>
+		</div>
+
+		<script src="index.js"></script>
+		<script>
+const GODOT_CONFIG = {"mainPack":"index-54301d6.pck","args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-54301d6.pck":38490736,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+// En un celular (pantalla táctil): botonera abajo y el lienzo del juego solo arriba (o en el
+// medio, de costado). El lienzo lo acomoda esta página, no Godot (canvasResizePolicy 0).
+const touchUI = window.matchMedia('(pointer: coarse)').matches && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+window.exTouchUI = touchUI;
+if (touchUI) {
+	GODOT_CONFIG['canvasResizePolicy'] = 0;
+}
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+
+// --- Botonera del celular -------------------------------------------------------------
+(function () {
+	if (!window.exTouchUI) {
+		return;
+	}
+	const pad = document.getElementById('pad');
+	const canvas = document.getElementById('canvas');
+	function layout() {
+		const dpr = window.devicePixelRatio || 1;
+		const w = window.innerWidth;
+		const h = window.innerHeight;
+		let cw, ch, left = 0;
+		if (h >= w * 1.1) {          // vertical: el juego arriba, a todo el ancho
+			cw = w;
+			ch = Math.round(w * 2 / 3);
+			pad.classList.add('on', 'vert');
+			pad.classList.remove('horiz');
+		} else {                     // horizontal: el juego en el medio, a todo el alto
+			ch = h;
+			cw = Math.min(w, Math.round(h * 1.5));
+			ch = Math.round(cw * 2 / 3);
+			left = Math.round((w - cw) / 2);
+			pad.classList.add('on', 'horiz');
+			pad.classList.remove('vert');
+		}
+		pad.style.setProperty('--gameh', ch + 'px');
+		canvas.style.position = 'absolute';
+		canvas.style.left = left + 'px';
+		canvas.style.top = '0px';
+		canvas.style.width = cw + 'px';
+		canvas.style.height = ch + 'px';
+		canvas.width = Math.round(cw * dpr);
+		canvas.height = Math.round(ch * dpr);
+	}
+	layout();
+	window.addEventListener('resize', layout);
+	window.addEventListener('orientationchange', () => setTimeout(layout, 200));
+	document.body.style.touchAction = 'none';
+
+	let audioOk = false;
+	function press(b, echo) {
+		if (!audioOk) {
+			// El primer toque: un Shift "de mentira" al juego, para que Godot active el sonido
+			// (los navegadores lo piden después de un toque del usuario).
+			audioOk = true;
+			canvas.dispatchEvent(new KeyboardEvent('keydown', {key: 'Shift', code: 'ShiftLeft', bubbles: true}));
+			canvas.dispatchEvent(new KeyboardEvent('keyup', {key: 'Shift', code: 'ShiftLeft', bubbles: true}));
+		}
+		if (typeof window.exPress === 'function') {
+			window.exPress(b, !!echo);
+		}
+		if (!echo && navigator.vibrate) {
+			navigator.vibrate(8);
+		}
+	}
+
+	// Botones: un toque, una pulsación
+	pad.querySelectorAll('[data-b]').forEach((el) => {
+		const vis = el.querySelector('.pill') || el;
+		el.addEventListener('pointerdown', (e) => {
+			e.preventDefault();
+			el.setPointerCapture(e.pointerId);
+			vis.classList.add('down');
+			press(el.dataset.b, false);
+		});
+		const up = () => vis.classList.remove('down');
+		el.addEventListener('pointerup', up);
+		el.addEventListener('pointercancel', up);
+	});
+
+	// Cruz: la dirección según dónde está el dedo (se puede deslizar), y se repite si la dejás
+	const cruz = document.getElementById('cruz');
+	let dir = '';
+	let rep = 0;
+	function setDir(d) {
+		if (d === dir) {
+			return;
+		}
+		dir = d;
+		clearTimeout(rep);
+		clearInterval(rep);
+		if (d === '') {
+			return;
+		}
+		press(d, false);
+		rep = setTimeout(() => {
+			rep = setInterval(() => press(dir, true), 90);
+		}, 320);
+	}
+	function dirAt(e) {
+		const r = cruz.getBoundingClientRect();
+		const dx = e.clientX - (r.left + r.width / 2);
+		const dy = e.clientY - (r.top + r.height / 2);
+		if (Math.abs(dx) < r.width * 0.1 && Math.abs(dy) < r.height * 0.1) {
+			return dir;            // en el centro: sigue la de antes
+		}
+		return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+	}
+	cruz.addEventListener('pointerdown', (e) => {
+		e.preventDefault();
+		cruz.setPointerCapture(e.pointerId);
+		setDir(dirAt(e));
+	});
+	cruz.addEventListener('pointermove', (e) => {
+		if (dir !== '') {
+			setDir(dirAt(e));
+		}
+	});
+	const stop = () => setDir('');
+	cruz.addEventListener('pointerup', stop);
+	cruz.addEventListener('pointercancel', stop);
+	document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+	// Botón "···" (solo en el editor de mazos, lo avisa el juego con window.exEditor): un panel
+	// con las teclas que no tienen botón. Cada una se manda una vez y el panel se cierra.
+	const mas = document.getElementById('pMas');
+	const panel = document.getElementById('panel');
+	function panelOn(on) {
+		panel.classList.toggle('on', on);
+		mas.classList.toggle('abierto', on);
+	}
+	mas.addEventListener('pointerdown', (e) => {
+		e.preventDefault();
+		e.stopPropagation();
+		panelOn(!panel.classList.contains('on'));
+	});
+	panel.querySelectorAll('[data-key]').forEach((el) => {
+		el.addEventListener('pointerdown', (e) => {
+			e.preventDefault();
+			e.stopPropagation();
+			el.classList.add('down');
+			if (typeof window.exKey === 'function') {
+				window.exKey(el.dataset.key);
+			}
+			setTimeout(() => { el.classList.remove('down'); panelOn(false); }, 120);
+		});
+	});
+	panel.addEventListener('pointerdown', (e) => e.stopPropagation());
+	document.addEventListener('pointerdown', () => panelOn(false));     // tocar afuera lo cierra
+
+	// Cuadro para escribir (nombre de mazo, buscador, código de sala): el juego avisa con
+	// window.exText; al tocarlo se abre el teclado del celular y cada cambio se manda como teclas.
+	const tecla = document.getElementById('tecla');
+	const tin = document.getElementById('teclaIn');
+	let textKey = '';
+	let prev = '';
+	function send(t) {
+		if (t !== '' && typeof window.exType === 'function') {
+			window.exType(t);
+		}
+	}
+	tin.addEventListener('input', () => {
+		const now = tin.value;
+		let p = 0;
+		while (p < prev.length && p < now.length && prev[p] === now[p]) {
+			p++;
+		}
+		send('\b'.repeat(prev.length - p) + now.slice(p));
+		prev = now;
+	});
+	function done(t) {
+		send(t);
+		tin.blur();
+	}
+	tin.addEventListener('keydown', (e) => {
+		if (e.key === 'Enter') {
+			e.preventDefault();
+			done('\n');
+		}
+	});
+	tecla.addEventListener('pointerdown', (e) => e.stopPropagation());
+	document.getElementById('teclaOk').addEventListener('click', () => done('\n'));
+	document.getElementById('teclaNo').addEventListener('click', () => done('\u001b'));
+	setInterval(() => {
+		const k = typeof window.exText === 'string' ? window.exText : '';
+		if (k === textKey) {
+			return;
+		}
+		textKey = k;
+		if (k === '') {
+			tecla.classList.remove('on');
+			tin.blur();
+			return;
+		}
+		const st = JSON.parse(k);       // [qué es, texto, largo máximo, mayúsculas]
+		document.getElementById('teclaTit').textContent = st[0].toUpperCase();
+		tin.value = st[1];
+		prev = st[1];
+		tin.maxLength = st[2];
+		tin.style.textTransform = st[3] ? 'uppercase' : 'none';
+		tin.setAttribute('autocapitalize', st[3] ? 'characters' : 'sentences');
+		tecla.classList.add('on');
+		tin.focus();                    // en Android abre el teclado; en iPhone hay que tocar el cuadro
+	}, 200);
+	setInterval(() => {
+		const ed = window.exEditor === true;
+		if (ed !== pad.classList.contains('editor')) {
+			pad.classList.toggle('editor', ed);
+			if (!ed) {
+				panelOn(false);
+			}
+		}
+	}, 250);
+}());
+
+(function () {
+	const statusOverlay = document.getElementById('status');
+	const statusProgress = document.getElementById('status-progress');
+	const statusNotice = document.getElementById('status-notice');
+
+	let initializing = true;
+	let statusMode = '';
+
+	function setStatusMode(mode) {
+		if (statusMode === mode || !initializing) {
+			return;
+		}
+		if (mode === 'hidden') {
+			statusOverlay.remove();
+			initializing = false;
+			return;
+		}
+		statusOverlay.style.visibility = 'visible';
+		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
+		statusMode = mode;
+	}
+
+	function setStatusNotice(text) {
+		while (statusNotice.lastChild) {
+			statusNotice.removeChild(statusNotice.lastChild);
+		}
+		const lines = text.split('\n');
+		lines.forEach((line) => {
+			statusNotice.appendChild(document.createTextNode(line));
+			statusNotice.appendChild(document.createElement('br'));
+		});
+	}
+
+	function displayFailureNotice(err) {
+		console.error(err);
+		if (err instanceof Error) {
+			setStatusNotice(err.message);
+		} else if (typeof err === 'string') {
+			setStatusNotice(err);
+		} else {
+			setStatusNotice('An unknown error occured');
+		}
+		setStatusMode('notice');
+		initializing = false;
+	}
+
+	// Código de acceso (para las pruebas: que no entre cualquiera que encuentre el link). No es
+	// seguridad de verdad, solo una puerta: se guarda en este navegador una vez puesto, y también
+	// se puede pasar en el link (…/?code=XXXX). Para cambiarlo: el SHA-256 del código nuevo.
+	const ACCESS_HASH = '5068c9fb3a9fd0aac0deb0520493e57134824be13237a9c9d1585a02aea62dd4';
+	async function sha256(t) {
+		const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t.trim().toUpperCase()));
+		return Array.from(new Uint8Array(buf)).map((x) => x.toString(16).padStart(2, '0')).join('');
+	}
+	async function unlocked() {
+		try {
+			const fromUrl = new URLSearchParams(location.search).get('code');
+			if (fromUrl && await sha256(fromUrl) === ACCESS_HASH) {
+				localStorage.setItem('exAccess', ACCESS_HASH);
+			}
+			return localStorage.getItem('exAccess') === ACCESS_HASH;
+		} catch (e) {
+			return false;
+		}
+	}
+	function askCode() {
+		const gate = document.getElementById('gate');
+		const input = document.getElementById('gate-in');
+		const msg = document.getElementById('gate-msg');
+		gate.style.display = 'flex';
+		input.focus();
+		document.getElementById('gate-form').addEventListener('submit', async (e) => {
+			e.preventDefault();
+			if (await sha256(input.value) === ACCESS_HASH) {
+				try {
+					localStorage.setItem('exAccess', ACCESS_HASH);
+				} catch (err) {
+					// sin almacenamiento: entra igual esta vez
+				}
+				gate.style.display = 'none';
+				bootGame();
+			} else {
+				msg.textContent = 'Wrong code. Try again.';
+				input.value = '';
+				input.focus();
+			}
+		});
+	}
+	unlocked().then((ok) => (ok ? bootGame() : askCode()));
+
+	function bootGame() {
+		const missing = Engine.getMissingFeatures({
+			threads: GODOT_THREADS_ENABLED,
+		});
+
+		if (missing.length !== 0) {
+			if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+				// There's a chance that installing the service worker would fix the issue
+				Promise.race([
+					navigator.serviceWorker.getRegistration().then((registration) => {
+						if (registration != null) {
+							return Promise.reject(new Error('Service worker already exists.'));
+						}
+						return registration;
+					}).then(() => engine.installServiceWorker()),
+					// For some reason, `getRegistration()` can stall
+					new Promise((resolve) => {
+						setTimeout(() => resolve(), 2000);
+					}),
+				]).catch((err) => {
+					console.error('Error while registering service worker:', err);
+				}).then(() => {
+					window.location.reload();
+				});
+			} else {
+				// Display the message as usual
+				const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
+				displayFailureNotice(missingMsg + missing.join('\n'));
+			}
+		} else {
+			setStatusMode('progress');
+			const barFill = document.getElementById('bar-fill');
+			const barPct = document.getElementById('bar-pct');
+			const barTip = document.getElementById('bar-tip');
+			const tips = ['Shuffling the deck...', 'Drawing 7 cards...', 'Placing the Prize cards...',
+				'Flipping the coin...', 'Choosing the Active Pokémon...', 'Polishing the holos...'];
+			let tipIdx = 0;
+			const tipTimer = setInterval(() => {
+				tipIdx = (tipIdx + 1) % tips.length;
+				barTip.textContent = tips[tipIdx];
+			}, 1600);
+			// Torchic: los dos primeros cuadros en bucle y, de vez en cuando, canta (cuadros 3 a 5
+			// con un globito de nota). Si faltan las imágenes no aparece.
+			let torchicTimer = 0;
+			const torchic = document.getElementById('torchic');
+			const nota = document.getElementById('torchic-nota');
+			const pic = new Image();
+			pic.onload = () => {
+				torchic.style.backgroundImage = 'url(carga/torchic.png)';
+				nota.style.backgroundImage = 'url(carga/notas.png)';
+				torchic.style.visibility = 'visible';
+				const sing = [2, 3, 4, 4, 3, 4, 4, 3, 2];
+				let step = 0;
+				let singing = -1;
+				let nextSing = 6 + Math.floor(Math.random() * 8);
+				torchicTimer = setInterval(() => {
+					let f;
+					if (singing >= 0) {
+						f = sing[singing];
+						nota.style.visibility = 'visible';
+						nota.style.backgroundPosition = (singing % 2 ? -51 : 0) + 'px 0';
+						singing++;
+						if (singing >= sing.length) {
+							singing = -1;
+							nextSing = 6 + Math.floor(Math.random() * 8);
+						}
+					} else {
+						nota.style.visibility = 'hidden';
+						f = (step >> 1) % 2;      // cada cuadro dura dos pasos (350 ms)
+						step++;
+						if (step % 4 === 0 && --nextSing <= 0) {
+							singing = 0;
+						}
+					}
+					torchic.style.backgroundPosition = (-96 * f) + 'px 0';
+				}, 175);
+			};
+			pic.src = 'carga/torchic.png';
+			engine.startGame({
+				'onProgress': function (current, total) {
+					if (current > 0 && total > 0) {
+						const p = Math.min(1, current / total);
+						barFill.style.width = 'calc(' + (p * 100).toFixed(1) + '% - ' + (p * 6).toFixed(1) + 'px)';    // el relleno va 3 px adentro del marco
+											barPct.textContent = Math.floor(p * 100) + '%';
+					}
+				},
+			}).then(() => {
+				clearInterval(tipTimer);
+				clearInterval(torchicTimer);
+				setStatusMode('hidden');
+			}, displayFailureNotice);
+		}
+
+	}
+}());
+		</script>
+	</body>
+</html>
+
