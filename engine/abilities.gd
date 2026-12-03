@@ -946,13 +946,16 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			g.shuffle(me.deck)
 		"Magnetic Call":
 			if g.flip():
-				var i := g.best_in_deck(me, func(c): return CardDB.is_basic_pokemon(c) and "Metal" in CardDB.types(c))
-				if i != -1:
-					var id: String = me.deck[i]
-					me.deck.remove_at(i)
-					me.bench.append(PokemonInPlay.new(id, g.turn_number))
-					g.log_msg("  Puts %s on the Bench." % CardDB.card_name(id))
-				g.shuffle(me.deck)
+				# Mirás el mazo y elegís; como busca una carta con una condición, se puede no
+				# encontrar ninguna aunque haya ("Done" sin elegir)
+				var pred := func(c): return CardDB.is_basic_pokemon(c) and "Metal" in CardDB.types(c)
+				Trainers.chain(g, me.index, "Choose a Metal Basic Pokémon for the Bench", 1,
+						func(_p): return Trainers._distinct(me.deck, pred) if me.bench.size() < g.rules.bench_size else [], true,
+						func(id):
+							me.deck.erase(id)
+							me.bench.append(PokemonInPlay.new(id, g.turn_number))
+							g.log_msg("  Puts %s on the Bench." % CardDB.card_name(id)),
+						func(): g.shuffle(me.deck))
 		# --- e-card ---
 		"Energy Connect":
 			var src: PokemonInPlay = me.bench[prm["from"]]
@@ -1185,7 +1188,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			g.log_msg("  Ditto becomes %s." % CardDB.card_name(prm["pick"]))
 		"Quick Search":
 			me.turn_flags["quick_search"] = true
-			Trainers._ask_from_deck(g, me, "Quick Search: any card", func(_c): return true)
+			Trainers._ask_from_deck(g, me, "Quick Search: any card", func(_c): return true, true)
 		"Strange Behavior":
 			var src := me.slot(prm["from"])
 			src.damage -= 10
@@ -1290,6 +1293,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			for x in me.all_in_play():
 				x.damage = max(0, x.damage - 10)
 		"Smooth Over":
+			Trainers.must_take = true      # "a card": cualquiera, hay que elegir una
 			g.ask(me.index, "Smooth Over: card to put on top of your deck", Trainers._card_options(me.deck, true), func(o):
 				var i := me.deck.find(o["id"])
 				if i != -1:
@@ -2710,7 +2714,7 @@ static func _evolve_power(g: Game, me: PlayerState, p: PokemonInPlay, n: String)
 					if o["b"] < opp.bench.size():
 						g.switch_active(opp, o["b"]))
 		"Prowl":
-			Trainers._ask_from_deck(g, me, "Prowl: any card", func(_c): return true)
+			Trainers._ask_from_deck(g, me, "Prowl: any card", func(_c): return true, true)
 		"Evolutionary Flame":
 			if opp.active != null:
 				g.try_condition(opp.active, "burned")

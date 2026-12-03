@@ -1016,7 +1016,7 @@ static func chain(g: Game, player: int, prompt: String, max_n: int, cands_fn: Ca
 		return
 	var opts := _card_options(cands, false)
 	if allow_stop:
-		opts.append({"label": "Done", "id": "", "ai": 0.0})
+		opts.append({"label": "Done" if max_n > 1 or picked.size() > 0 else "Take nothing", "id": "", "ai": 0.0})
 	var title := prompt if max_n <= 1 else "%s (%d/%d)" % [prompt, picked.size() + 1, max_n]
 	g.ask(player, title, opts, func(o):
 		if o["id"] == "":
@@ -1269,6 +1269,9 @@ static func _candy_fits(evo_id: String, basic: PokemonInPlay) -> bool:
 
 
 static var last_src: Array = []     # de dónde salieron los últimos candidatos (Game.ask ve si es el mazo)
+## La próxima búsqueda en el mazo es de "cualquier carta": hay que tomar una (Game.ask no
+## agrega "Take nothing"). Game.ask lo vuelve a false.
+static var must_take := false
 
 
 static func _distinct(cards: Array, pred: Callable) -> Array:
@@ -1308,12 +1311,15 @@ static func _deck_to_hand(g: Game, me: PlayerState, card_id: String) -> void:
 	g.shuffle(me.deck)
 
 
-static func _ask_from_deck(g: Game, me: PlayerState, prompt: String, pred: Callable) -> void:
+## Buscar 1 carta del mazo a la mano. must: es de "cualquier carta" (obligatorio tomar una);
+## si no, la búsqueda tiene una condición y se puede no tomar nada (lo agrega Game.ask).
+static func _ask_from_deck(g: Game, me: PlayerState, prompt: String, pred: Callable, must := false) -> void:
 	var cands := _distinct(me.deck, pred)
 	if cands.is_empty():
 		g.log_msg("  Didn't find anything.")
 		g.shuffle(me.deck)
 		return
+	must_take = must
 	g.ask(me.index, prompt, _card_options(cands, false), func(o): Trainers._deck_to_hand(g, me, o["id"]))
 
 

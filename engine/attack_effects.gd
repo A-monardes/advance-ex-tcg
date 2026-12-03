@@ -594,7 +594,7 @@ static func _build() -> void:
 	_k("Search your deck for up to (\\d+) cards and put them into your hand\\.",
 		func(m): return {"k": "search_hand", "filter": "any", "n": int(m.get_string(1))})
 	_k("(?:[Ss]earch your deck for any|[Pp]ick any) (\\d+) card (?:from your deck )?and put it into your hand\\.",
-		func(m): return {"k": "search_hand", "filter": "any", "n": int(m.get_string(1))})
+		func(m): return {"k": "search_hand", "filter": "any", "n": int(m.get_string(1)), "must": true})     # Nosepass, Weavile: cualquier carta, hay que tomar
 	_k("Search your deck for (\\d+) basic Energy cards, show them to your opponent, and put them into your hand\\.",
 		func(m): return {"k": "search_hand", "filter": "basic_energy", "n": int(m.get_string(1))})
 	_k("Search your deck for up to (\\d+) different types of basic Energy cards, show them to your opponent, and put them into your hand\\.",
@@ -2836,18 +2836,19 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 						g.log_msg("  Puts %s on the Bench." % CardDB.card_name(id)),
 					func(): g.shuffle(me.deck))
 		"self_evolve":
+			# Elegís en el mazo qué evolución ponerle (o ninguna: búsqueda con condición)
 			var nm := a.display_name()
-			var idx := g.best_in_deck(me, func(c): return CardDB.evolves_onto(c, nm))
-			if idx != -1:
-				var evo: String = me.deck[idx]
-				me.deck.remove_at(idx)
-				g.evolve(me, a, evo)
-			g.shuffle(me.deck)
+			Trainers.chain(g, me.index, "Choose an Evolution card for %s" % nm, 1,
+					func(_p): return Trainers._distinct(me.deck, func(c): return CardDB.evolves_onto(c, nm)), true,
+					func(id):
+						me.deck.erase(id)
+						g.evolve(me, a, id),
+					func(): g.shuffle(me.deck))
 		"search_hand":
 			var sn: int = Energy.total(a) if op["n"] == -1 else op["n"]
 			if op.get("per_heads", false):
 				sn = ctx["heads"] + ctx["coins"].count(true)
-			_ask_search(g, me, a, op["filter"], sn, [])
+			_ask_search(g, me, a, op["filter"], sn, [], op.get("must", false))
 		"recover":
 			_ask_recover(g, me, op["filter"], op["n"])
 		"opp_hand_random":
@@ -3883,7 +3884,9 @@ static func _search_pred(filter: String, a: PokemonInPlay, picked: Array) -> Cal
 	return func(_c): return true
 
 
-static func _ask_search(g: Game, me: PlayerState, a: PokemonInPlay, filter: String, left: int, picked: Array) -> void:
+## Buscar en el mazo a la mano, de a una. must: "any N card(s)" (sin condición: hay que tomarlas);
+## si no, se puede parar ("Done", o "Take nothing" si todavía no tomaste ninguna).
+static func _ask_search(g: Game, me: PlayerState, a: PokemonInPlay, filter: String, left: int, picked: Array, must := false) -> void:
 	if left <= 0:
 		g.shuffle(me.deck)
 		return
@@ -3892,14 +3895,17 @@ static func _ask_search(g: Game, me: PlayerState, a: PokemonInPlay, filter: Stri
 		g.shuffle(me.deck)
 		return
 	var opts := Trainers._card_options(cands, false)
-	opts.append({"label": "Done", "id": "", "ai": 0.0})
+	if must:
+		Trainers.must_take = true
+	else:
+		opts.append({"label": "Done" if not picked.is_empty() else "Take nothing", "id": "", "ai": 0.0})
 	g.ask(me.index, "Search your deck", opts, func(o):
 		if o["id"] == "":
 			g.shuffle(me.deck)
 			return
 		me.deck.erase(o["id"])
 		me.hand.append(o["id"])
-		AttackEffects._ask_search(g, me, a, filter, left - 1, picked + [o["id"]]))
+		AttackEffects._ask_search(g, me, a, filter, left - 1, picked + [o["id"]], must))
 
 
 static func _ask_recover(g: Game, me: PlayerState, filter: String, left: int) -> void:

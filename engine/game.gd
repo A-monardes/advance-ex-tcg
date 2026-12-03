@@ -1471,6 +1471,22 @@ func ask(player_index: int, prompt: String, options: Array, cb: Callable) -> voi
 			c["deck_search"] = true
 			c["pile"] = "discard"
 	Trainers.last_src = []
+	# Buscar en tu mazo una carta con una condición ("un Pokémon Básico", "una Energía"...):
+	# como el mazo es oculto, la regla deja no encontrar nada aunque haya. Solo las búsquedas de
+	# "cualquier carta" obligan a tomar una (Trainers.must_take, lo marca quien pregunta).
+	if c.get("pile", "") == "deck" and not Trainers.must_take and not options.any(func(o): return str(o.get("id", "-")) == ""):
+		var opts2: Array = options.duplicate()
+		opts2.append({"label": "Take nothing", "id": "", "ai": -1.0, "skip_search": true})
+		c["options"] = opts2
+		var inner := cb
+		var pl: PlayerState = players[player_index]
+		c["cb"] = func(o):
+			if o.get("skip_search", false):
+				log_msg("  Doesn't take anything.")
+				shuffle(pl.deck)
+			else:
+				inner.call(o)
+	Trainers.must_take = false
 	if _ctx[0] or _ctx[1]:
 		c["ctx"] = _ctx.duplicate()      # la respuesta se resuelve con los Activos en el mismo orden
 	if _insert_pos >= 0:
