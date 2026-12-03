@@ -1051,8 +1051,8 @@ func _deck_pick_key(a: Dictionary) -> String:
 			if ab.get("name", "") == a["n"]:
 				txt = str(ab.get("text", ""))
 	var pile := ""
-	if me.deck.has(pick) and txt.to_lower().contains("search your deck"):
-		pile = "deck"
+	if (me.deck.has(pick) or pick == "") and txt.to_lower().contains("search your deck"):
+		pile = "deck"            # pick "": jugarla sin tomar nada (es el "Take nothing" del mazo)
 	elif me.discard.has(pick) and txt.to_lower().contains("discard pile"):
 		pile = "discard"
 	if pile == "":
@@ -1334,8 +1334,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				menu_level = "list"
 		elif item.has("deck_group"):
 			# Buscar en el mazo: se elige mirando el mazo entero
-			search = {"kind": "menu", "map": item["deck_group"], "skip": -1, "pile": item.get("pile", "deck"),
+			var dmap: Dictionary = item["deck_group"].duplicate()
+			search = {"kind": "menu", "map": dmap, "skip": -1, "pile": item.get("pile", "deck"),
 					"prompt": str(item["label"]).trim_suffix(" · search deck").trim_suffix(" · discard pile")}
+			if dmap.has(""):       # se puede jugar sin tomar nada: es la última fila
+				search["skip_act"] = dmap[""]
+				dmap.erase("")
 			setup_screen = "search"
 			setup_cursor = 0
 			snd.play("ok")
@@ -2269,7 +2273,10 @@ func _search_from_choice() -> Dictionary:
 				mp[id] = i
 		else:
 			return {}
-	return {} if mp.is_empty() else {"kind": "ask", "map": mp, "skip": skip, "prompt": str(pc.get("prompt", "")), "pile": pile}
+	# Sin ninguna para elegir pero con "Take nothing": igual se abre el mazo (para mirarlo)
+	if mp.is_empty() and (skip < 0 or deck.is_empty()):
+		return {}
+	return {"kind": "ask", "map": mp, "skip": skip, "prompt": str(pc.get("prompt", "")), "pile": pile}
 
 
 ## Las cartas de una pila: tu mazo, tu pila de descarte o la del rival.
@@ -2296,7 +2303,7 @@ func _search_rows() -> Array:
 	for id in deck:
 		if not mp.has(id):
 			rows.append({"id": id, "dim": true})
-	if int(search.get("skip", -1)) >= 0:
+	if int(search.get("skip", -1)) >= 0 or search.has("skip_act"):
 		rows.append({"done": true})
 	return rows
 
@@ -2365,7 +2372,7 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 			if rs.get("done", false) or not rs.get("dim", false):
 				snd.play("ok")
 				var kind: String = search.get("kind", "")
-				var pick = search["skip"] if rs.get("done", false) else search["map"][rs["id"]]
+				var pick = (search.get("skip_act", search["skip"])) if rs.get("done", false) else search["map"][rs["id"]]
 				setup_screen = ""
 				search = {}
 				setup_cursor = 0

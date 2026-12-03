@@ -86,6 +86,12 @@ func _init(seed_value: int = 0, lvl: int = 3) -> void:
 	sim_reply = false
 
 
+## Las jugadas legales sin las de "jugarla sin tomar nada" (pick ""): solo sirven para mirar
+## el mazo, y la IA no las necesita.
+func _legal(g: Game) -> Array:
+	return g.legal_actions().filter(func(a): return not (a.get("p") is Dictionary and str(a["p"].get("pick", "-")) == ""))
+
+
 func choose(g: Game) -> Dictionary:
 	if g.phase == "first":
 		return {"t": "first", "me": true}     # ganó la moneda: prefiere empezar
@@ -104,7 +110,7 @@ func choose(g: Game) -> Dictionary:
 
 ## Principiante: muchas veces juega cualquier cosa (pero casi nunca pasa el turno sin motivo).
 func _choose_beginner(g: Game) -> Dictionary:
-	var actions := g.legal_actions()
+	var actions := _legal(g)
 	if rng.randf() < 0.5:
 		var not_end := actions.filter(func(a): return a["t"] != "end")
 		var pool := not_end if not not_end.is_empty() else actions
@@ -121,7 +127,7 @@ func _choose_easy(g: Game) -> Dictionary:
 	noise = 60.0
 	var a := _choose_normal(g)
 	noise = 0.0
-	var acts := g.legal_actions()
+	var acts := _legal(g)
 	if a.get("t", "") in ["trainer", "power"] and rng.randf() < 0.4:
 		var others := acts.filter(func(x): return x["t"] not in ["trainer", "power"])
 		if not others.is_empty():
@@ -149,7 +155,7 @@ func _choose_lookahead(g: Game, lvl: int) -> Dictionary:
 	if _helper == null:
 		_helper = SimpleAI.new(rng.randi() + 1, 3)
 	var me := g.current
-	var actions := g.legal_actions()
+	var actions := _legal(g)
 	var base: Dictionary = _choose_normal(g)
 	if actions.size() == 1:
 		return base
@@ -268,7 +274,7 @@ func _settle(c: Game) -> void:
 
 
 func _choose_normal(g: Game) -> Dictionary:
-	var actions := g.legal_actions()
+	var actions := _legal(g)
 	# Primero todo lo que convenga hacer antes de atacar (atacar termina el turno).
 	var prep := actions.filter(func(a): return a["t"] not in ["attack", "end"])
 	var best := _best(g, prep)

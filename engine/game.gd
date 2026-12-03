@@ -778,6 +778,7 @@ func _can_play_trainer(me: PlayerState, id: String) -> bool:
 # ===========================================================================
 
 func apply(a: Dictionary) -> void:
+	Trainers.last_src = []        # cada jugada empieza sin pila "recordada" (ver ask)
 	_begin_show(a)
 	_apply(a)
 	_end_show()
@@ -1455,7 +1456,12 @@ func ask(player_index: int, prompt: String, options: Array, cb: Callable) -> voi
 	var c := {"p": player_index, "kind": "ask", "prompt": prompt, "options": options, "cb": cb}
 	# Las opciones salieron de una pila de cartas (el mazo o una pila de descarte): la pantalla
 	# muestra la pila entera
-	if is_same(Trainers.last_src, players[player_index].deck):
+	# (las opciones tienen que ser cartas de esa pila: last_src puede haber quedado de antes,
+	# de un cálculo que no terminó en pregunta)
+	var from_pile := func(pile: Array) -> bool:
+		return options.all(func(o): return str(o.get("id", "-")) == "" or pile.has(str(o.get("id", "-")))) \
+				and options.any(func(o): return str(o.get("id", "-")) == "" or pile.has(str(o.get("id", "-"))))
+	if is_same(Trainers.last_src, players[player_index].deck) and from_pile.call(players[player_index].deck):
 		c["deck_search"] = true
 		c["pile"] = "deck"
 	elif is_same(Trainers.last_src, players[player_index].discard):

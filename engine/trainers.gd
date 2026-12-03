@@ -161,6 +161,8 @@ static func options(g: Game, me: PlayerState, hand_idx: int) -> Array:
 		"Energy Search":
 			for pick in _distinct(me.deck, func(c): return CardDB.is_basic_energy(c)):
 				out.append({"pick": pick})
+			if not me.deck.is_empty():
+				out.append({"pick": ""})        # jugarla y no tomar nada (mirar el mazo)
 		"Energy Removal 2":
 			for s in opp.slots():
 				var seen := {}
@@ -217,6 +219,8 @@ static func options(g: Game, me: PlayerState, hand_idx: int) -> Array:
 			if me.turns_taken > 1 and a.turn_played < g.turn_number and not Abilities.evolve_active_blocked(g, me):
 				for pick in _distinct(me.deck, func(c): return CardDB.evolves_onto(c, a.display_name())):
 					out.append({"pick": pick})
+				if not me.deck.is_empty():
+					out.append({"pick": ""})
 		"Mr. Briney's Compassion":
 			for s in me.slots():
 				if not me.slot(s).is_ex() and (s != -1 or not me.bench.is_empty()):
@@ -228,6 +232,8 @@ static func options(g: Game, me: PlayerState, hand_idx: int) -> Array:
 			if me.bench.size() < g.rules.bench_size:
 				for pick in _distinct(me.deck, func(c): return CardDB.is_pokemon(c) and CardDB.card_name(c).contains("Team Aqua")):
 					out.append({"pick": pick})
+				if not me.deck.is_empty():
+					out.append({"pick": ""})
 		"Maxie":
 			if me.bench.size() < g.rules.bench_size:
 				for pick in _distinct(me.hand, func(c): return CardDB.is_pokemon(c) and CardDB.card_name(c).contains("Team Magma")):
@@ -391,6 +397,11 @@ static func play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> 
 static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) -> void:
 	var opp := g.other(me)
 	var n := CardDB.card_name(card_id)
+	if n in LOOK_TRAINERS and str(prm.get("pick", "-")) == "":
+		# (el mazo ya se miró al elegir en el menú)
+		g.log_msg("  Searches the deck but doesn't take anything.")
+		g.shuffle(me.deck)
+		return
 	if n in TOOLS:
 		var p := me.slot(prm["tg"])
 		p.tool = card_id
@@ -797,7 +808,7 @@ static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) ->
 			if g.flip():
 				var cands := _distinct(me.deck, func(c): return CardDB.card_name(c) in FOSSIL_MONS)
 				if cands.is_empty():
-					g.shuffle(me.deck)
+					look_fail(g, me, "Holon Fossil: Pokémon for your Bench", func(): g.shuffle(me.deck))
 				else:
 					g.ask(me.index, "Holon Fossil: Pokémon for your Bench", _card_options(cands, false), func(o):
 						if me.deck.has(o["id"]) and me.bench.size() < g.rules.bench_size:
@@ -816,8 +827,7 @@ static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) ->
 		"Great Ball":
 			var cands := _distinct(me.deck, func(c): return CardDB.is_basic_pokemon(c) and not CardDB.is_ex(c))
 			if cands.is_empty():
-				g.log_msg("  Didn't find anything.")
-				g.shuffle(me.deck)
+				look_fail(g, me, "Great Ball: Basic Pokémon to your Bench", func(): g.shuffle(me.deck))
 			else:
 				g.ask(me.index, "Great Ball: Basic Pokémon to your Bench", _card_options(cands, false), func(o):
 					if me.deck.has(o["id"]) and me.bench.size() < g.rules.bench_size:
@@ -874,7 +884,7 @@ static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) ->
 			var nm := t.display_name()
 			var evos := _distinct(me.deck, func(x): return CardDB.evolves_onto(x, nm))
 			if evos.is_empty():
-				g.shuffle(me.deck)
+				look_fail(g, me, "Surprise! Time Machine: Evolution card", func(): g.shuffle(me.deck))
 			else:
 				g.ask(me.index, "Surprise! Time Machine: Evolution card", _card_options(evos, false), func(o):
 					if me.deck.has(o["id"]) and me.all_in_play().has(t):
@@ -884,6 +894,9 @@ static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) ->
 		"Swoop! Teleporter":
 			var t := me.slot(prm["tg"])
 			var cands := _distinct(me.deck, func(c): return CardDB.is_basic_pokemon(c) and not CardDB.is_ex(c))
+			if cands.is_empty():
+				look_fail(g, me, "Swoop! Teleporter: new Basic Pokémon", func(): g.shuffle(me.deck))
+				return
 			g.ask(me.index, "Swoop! Teleporter: new Basic Pokémon", _card_options(cands, false), func(o):
 				if me.deck.has(o["id"]) and me.all_in_play().has(t) and t.is_basic():
 					me.deck.erase(o["id"])
@@ -1010,9 +1023,14 @@ static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) ->
 ## on_pick(id) se llama con cada elegida y on_done() al terminar. Con allow_stop aparece "Listo".
 static func chain(g: Game, player: int, prompt: String, max_n: int, cands_fn: Callable, allow_stop: bool,
 		on_pick: Callable, on_done: Callable, picked: Array = []) -> void:
+	last_src = []
 	var cands: Array = cands_fn.call(picked) if picked.size() < max_n else []
 	if cands.is_empty():
-		on_done.call()
+		# Buscaba en el mazo y no hay ninguna: igual se mira el mazo (salvo que ya hayas tomado)
+		if picked.is_empty() and max_n > 0 and last_src == g.players[player].deck and not last_src.is_empty():
+			look_fail(g, g.players[player], prompt, on_done)
+		else:
+			on_done.call()
 		return
 	var opts := _card_options(cands, false)
 	if allow_stop:
@@ -1057,7 +1075,10 @@ static func _volunteer_rank(c: String) -> int:
 static func _fan_club(g: Game, me: PlayerState, left: int) -> void:
 	var cands := _distinct(me.deck, func(c): return CardDB.is_basic_pokemon(c))
 	if left <= 0 or cands.is_empty() or me.bench.size() >= g.rules.bench_size:
-		g.shuffle(me.deck)
+		if left == 2 and cands.is_empty():
+			look_fail(g, me, "Pokémon Fan Club: Basic Pokémon to the Bench", func(): g.shuffle(me.deck))
+		else:
+			g.shuffle(me.deck)
 		return
 	var opts := _card_options(cands, false)
 	opts.append({"label": "Done", "id": "", "ai": 0.0})
@@ -1184,8 +1205,7 @@ static func use_stadium(g: Game, me: PlayerState, n: String, prm: Dictionary) ->
 				var t := CardDB.basic_energy_type(o["id"])
 				var cands := _distinct(me.deck, func(c): return CardDB.is_basic_pokemon(c) and t in CardDB.types(c))
 				if cands.is_empty() or me.bench.size() >= g.rules.bench_size:
-					g.log_msg("  Didn't find anything.")
-					g.shuffle(me.deck)
+					look_fail(g, me, "Apricorn Forest: Basic Pokémon to your Bench", func(): g.shuffle(me.deck))
 					return
 				g.ask(me.index, "Apricorn Forest: Basic Pokémon to your Bench", _card_options(cands, false), func(o2):
 					me.deck.erase(o2["id"])
@@ -1311,29 +1331,52 @@ static func _deck_to_hand(g: Game, me: PlayerState, card_id: String) -> void:
 	g.shuffle(me.deck)
 
 
+## Una búsqueda en el mazo que no encuentra nada: igual se mira el mazo entero (la regla lo
+## permite, y sirve para saber qué quedó en los Premios) y se sale con "Take nothing".
+## Después, then (normalmente mezclar). Si el mazo está vacío no hay nada que mirar.
+static func look_fail(g: Game, me: PlayerState, prompt: String, then: Callable) -> void:
+	if me.deck.is_empty():
+		then.call()
+		return
+	last_src = me.deck
+	g.ask(me.index, prompt, [{"label": "Take nothing", "id": "", "ai": 0.0}], func(_o):
+		g.log_msg("  Doesn't take anything.")
+		then.call())
+
+
+## Entrenadores que se juegan eligiendo la carta del mazo en el menú: también se pueden jugar
+## sin tomar nada (pick ""), para mirar el mazo.
+const LOOK_TRAINERS := ["Energy Search", "Wally's Training", "Archie"]
+
+
 ## Buscar 1 carta del mazo a la mano. must: es de "cualquier carta" (obligatorio tomar una);
 ## si no, la búsqueda tiene una condición y se puede no tomar nada (lo agrega Game.ask).
 static func _ask_from_deck(g: Game, me: PlayerState, prompt: String, pred: Callable, must := false) -> void:
 	var cands := _distinct(me.deck, pred)
 	if cands.is_empty():
-		g.log_msg("  Didn't find anything.")
-		g.shuffle(me.deck)
+		look_fail(g, me, prompt, func(): g.shuffle(me.deck))
 		return
 	must_take = must
 	g.ask(me.index, prompt, _card_options(cands, false), func(o): Trainers._deck_to_hand(g, me, o["id"]))
 
 
-static func _ask_repeat(g: Game, me: PlayerState, times: int, prompt: String, pred: Callable) -> void:
+static func _ask_repeat(g: Game, me: PlayerState, times: int, prompt: String, pred: Callable, first := true) -> void:
 	if times <= 0:
 		g.shuffle(me.deck)
 		return
 	var cands := _distinct(me.deck, pred)
 	if cands.is_empty():
-		g.shuffle(me.deck)
+		if first:
+			look_fail(g, me, prompt, func(): g.shuffle(me.deck))
+		else:
+			g.shuffle(me.deck)
 		return
 	g.ask(me.index, prompt, _card_options(cands, false), func(o):
+		if o["id"] == "":
+			g.shuffle(me.deck)
+			return
 		Trainers._deck_to_hand(g, me, o["id"])
-		Trainers._ask_repeat(g, me, times - 1, prompt, pred))
+		Trainers._ask_repeat(g, me, times - 1, prompt, pred, false))
 
 
 ## Elegir varias cartas del mazo de a una, con opción "Listo".
@@ -1344,10 +1387,13 @@ static func _pick_sequence(g: Game, me: PlayerState, prompt: String, max_n: int,
 	var cands: Array = cands_fn.call(picked) if picked.size() < max_n else []
 	if cands.is_empty():
 		last_src = []
-		finish.call()
+		if picked.is_empty() and max_n > 0:
+			look_fail(g, me, prompt, finish)
+		else:
+			finish.call()
 		return
 	var opts := _card_options(cands, false)
-	opts.append({"label": "Done", "id": "", "ai": 0.0})
+	opts.append({"label": "Done" if not picked.is_empty() else "Take nothing", "id": "", "ai": 0.0})
 	g.ask(me.index, "%s (%d/%d)" % [prompt, picked.size() + 1, max_n], opts, func(o):
 		if o["id"] == "":
 			finish.call()

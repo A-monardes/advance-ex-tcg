@@ -2582,11 +2582,15 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				var n: int = op["n"]
 				g.ask(me.index, "Move 1 Energy to...", opts, func(o):
 					var t := me.slot(o["s"])
+					if t == null or a.energy.is_empty() or not me.all_in_play().has(a):
+						return
 					t.energy.append(a.energy.pop_back())
 					t.damage = max(0, t.damage - 10 * n))
 		"search_stadium":
 			var cands := Trainers._distinct(me.deck, func(c): return CardDB.is_stadium(c))
-			if not cands.is_empty():
+			if cands.is_empty():
+				Trainers.look_fail(g, me, "Choose a Stadium", func(): g.shuffle(me.deck))
+			else:
 				g.ask(me.index, "Choose a Stadium", Trainers._card_options(cands, false), func(o):
 					me.deck.erase(o["id"])
 					g.set_stadium(me, o["id"])
@@ -2909,8 +2913,9 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 					for b in me.bench.size():
 						opts.append({"label": me.bench[b].display_name(), "b": b, "ai": float(-Energy.total(me.bench[b]))})
 					g.ask(me.index, "Move %s to..." % CardDB.card_name(e), opts, func(o):
-						a.energy.erase(e)
-						me.bench[o["b"]].energy.append(e))
+						if a.energy.has(e) and me.all_in_play().has(a) and o["b"] < me.bench.size():
+							a.energy.erase(e)
+							me.bench[o["b"]].energy.append(e))
 		"choose_condition":
 			if d != null and not blocked:
 				var opts: Array = []
@@ -3463,7 +3468,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 		"mining":
 			var trs := Trainers._distinct(me.deck, func(c): return CardDB.is_trainer(c))
 			if trs.is_empty():
-				g.shuffle(me.deck)
+				Trainers.look_fail(g, me, "Mining: Trainer card", func(): g.shuffle(me.deck))
 			else:
 				g.ask(me.index, "Mining: Trainer card", Trainers._card_options(trs, false), func(o):
 					if not me.deck.has(o["id"]):
@@ -3628,7 +3633,8 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 						opts14.append({"label": me.slot(sl).display_name(), "s": sl, "ai": 1.0})
 				g.ask(me.index, "Move %s Energy to..." % op["etype"], opts14, func(o):
 					var t := me.slot(o["s"])
-					if t != null and a.energy.has(src_e[0]):
+					# (si mientras tanto quedó fuera de combate, sus Energías ya se descartaron)
+					if t != null and a.energy.has(src_e[0]) and me.all_in_play().has(a):
 						a.energy.erase(src_e[0])
 						t.energy.append(src_e[0]))
 		"steel_generator":
@@ -3892,7 +3898,10 @@ static func _ask_search(g: Game, me: PlayerState, a: PokemonInPlay, filter: Stri
 		return
 	var cands := Trainers._distinct(me.deck, _search_pred(filter, a, picked))
 	if cands.is_empty():
-		g.shuffle(me.deck)
+		if picked.is_empty():
+			Trainers.look_fail(g, me, "Search your deck", func(): g.shuffle(me.deck))
+		else:
+			g.shuffle(me.deck)
 		return
 	var opts := Trainers._card_options(cands, false)
 	if must:
@@ -4121,7 +4130,8 @@ static func _energy_to_bench(g: Game, me: PlayerState, a: PokemonInPlay) -> void
 	if opts.is_empty():
 		return
 	g.ask(me.index, "Energy Bomb: move %s to..." % CardDB.card_name(e), opts, func(o):
-		if o["b"] < me.bench.size() and a.energy.has(e):
+		# (si mientras tanto quedó fuera de combate, sus Energías ya se descartaron con él)
+		if o["b"] < me.bench.size() and a.energy.has(e) and me.all_in_play().has(a):
 			a.energy.erase(e)
 			me.bench[o["b"]].energy.append(e)
 			AttackEffects._energy_to_bench(g, me, a))

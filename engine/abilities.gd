@@ -380,6 +380,8 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 			if s == -1:
 				for c in _distinct(me.deck, func(c): return CardDB.is_pokemon(c) and CardDB.card_name(c).contains("Team Magma")):
 					out.append({"pick": c})
+				if not me.deck.is_empty():
+					out.append({"pick": ""})
 		"Metal Juncture":
 			for b in me.bench.size():
 				if me.bench[b].energy.any(func(e): return CardDB.card_name(e) == "Metal Energy"):
@@ -398,6 +400,8 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 		"Temperamental Weather":
 			for c in _distinct(me.deck, func(c): return CardDB.card_name(c) in CASTFORMS and CardDB.card_name(c) != p.display_name()):
 				out.append({"pick": c})
+			if not me.deck.is_empty():
+				out.append({"pick": ""})
 		"Magnetic Call":
 			if me.bench.size() < g.rules.bench_size:
 				out.append({})
@@ -517,6 +521,8 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 				var base := me.active.display_name()
 				for c in _distinct(me.deck, func(c): return CardDB.is_evolution(c) and CardDB.evolves_onto(c, base)):
 					out.append({"pick": c})
+				if not me.deck.is_empty():
+					out.append({"pick": ""})
 		"Strange Spiral":
 			if me.is_active(p) and p.basic_energy_count() > 0:
 				out.append({})
@@ -598,6 +604,8 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 				var cur := p.top()
 				for c in _distinct(me.deck, func(c): return CardDB.card_name(c) == p.display_name() and c != cur):
 					out.append({"pick": c})
+				if not me.deck.is_empty():
+					out.append({"pick": ""})
 		"Happy Dance":
 			if not me.turn_flags.get("happy_dance", false) and me.all_in_play().any(func(x): return x.damage > 0):
 				out.append({})
@@ -641,6 +649,8 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 				var cur := p.top()
 				for c in _distinct(me.deck, func(c): return CardDB.card_name(c) == p.display_name() and c != cur):
 					out.append({"pick": c})
+				if not me.deck.is_empty():
+					out.append({"pick": ""})
 		"Final Sting":
 			if opp.active != null:
 				out.append({})
@@ -827,6 +837,10 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 	return out
 
 
+## Poderes que eligen la carta del mazo en el menú: también se pueden usar sin tomar nada.
+const LOOK_POWERS := ["Call for Help", "Temperamental Weather", "Evolution Helper", "Form Change", "Shuffle", "Duplicate"]
+
+
 static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictionary) -> void:
 	if prm.get("stadium", false):
 		Trainers.use_stadium(g, me, n, prm)
@@ -840,6 +854,15 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 	g.log_msg("%s uses %s." % [p.display_name(), n])
 	if n not in REPEATABLE:
 		p.power_used_turn = g.turn_number
+	if n in LOOK_POWERS and str(prm.get("pick", "-")) == "":
+		# Usarlo sin tomar nada: se mira el mazo y se mezcla
+		if n == "Form Change":
+			me.turn_flags["form_change"] = true
+		elif n in ["Shuffle", "Duplicate"]:
+			me.turn_flags[n] = true
+		g.log_msg("  Searches the deck but doesn't take anything.")      # (ya se miró en el menú)
+		g.shuffle(me.deck)
+		return
 	match n:
 		"Firestarter":
 			var e := _take(me.discard, func(c): return CardDB.card_name(c) == "Fire Energy")
@@ -1222,6 +1245,9 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 				g.try_condition(opp.active, "burned")
 		"Darkness Navigation":
 			var cands := _distinct(me.deck, func(c): return CardDB.card_name(c) in ["Darkness Energy", "Dark Metal Energy"])
+			if cands.is_empty():
+				Trainers.look_fail(g, me, "Darkness Navigation: Energy to attach", func(): g.shuffle(me.deck))
+				return
 			g.ask(me.index, "Darkness Navigation: Energy to attach", Trainers._card_options(cands, false), func(o):
 				if o["id"] in me.deck and me.all_in_play().has(p):
 					me.deck.erase(o["id"])
@@ -1437,7 +1463,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			if g.flip():
 				var cands := _distinct(me.deck, func(c): return CardDB.is_basic_pokemon(c) and CardDB.card_name(c).begins_with("Unown"))
 				if cands.is_empty():
-					g.shuffle(me.deck)
+					Trainers.look_fail(g, me, "CALL: Unown to your Bench", func(): g.shuffle(me.deck))
 				else:
 					g.ask(me.index, "CALL: Unown to your Bench", Trainers._card_options(cands, false), func(o):
 						if me.deck.has(o["id"]) and me.bench.size() < g.rules.bench_size:
