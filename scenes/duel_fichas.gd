@@ -121,7 +121,16 @@ func _card_lines(id: String, p: PokemonInPlay) -> Array:
 	else:
 		lines.append(", ".join(c.get("subtypes", [])) if not c.get("subtypes", []).is_empty() else str(c.get("supertype", "")))
 		lines.append({"body": true})
-		lines.append_array(_para(str(c.get("text", "")).replace("You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. ", "")))
+		# Primero lo que hace la carta; las reglas de su tipo (las de todos los Supporters,
+		# Estadios, Herramientas y MT) van después, en un color más apagado
+		var parts: Array = CardDB.split_rules(str(c.get("text", "")))
+		if parts[0] != "":
+			lines.append_array(_para(parts[0]))
+		if parts[1] != "":
+			if parts[0] != "":
+				lines.append({"gap": d.INFO_GAP})
+			# (en la ficha e-Reader, oscura, un celeste grisáceo; en la clara, el gris de siempre)
+			lines.append_array(_para(parts[1], Color("#8c9cc4") if EREADER_CARD else d.C_DIM))
 		# MT y Estadios que dan un ataque (Rocket's Tricky Gym, Holon Lake...): el ataque con su costo
 		_attack_lines(lines, c)
 	return lines

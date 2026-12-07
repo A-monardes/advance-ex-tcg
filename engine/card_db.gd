@@ -93,6 +93,44 @@ static func is_evolution(id: String) -> bool:
 	return is_pokemon(id) and ("Stage 1" in subtypes(id) or "Stage 2" in subtypes(id))
 
 
+## Las frases de reglas que se repiten en todas las cartas de un tipo (Supporter, Estadio,
+## Herramienta, MT): se separan del efecto propio de la carta. Devuelve [efecto, reglas].
+const RULE_SENTENCES := [
+	"(?i)^You can play only (one|1) Supporter card each turn\\.$",
+	"(?i)^When you play this card, put it next to your Active Pokémon\\.$",
+	"(?i)^When your turn ends, discard this card\\.$",
+	"(?i)^This card stays in play when you play it\\.$",
+	"(?i)^Discard this card if another Stadium card comes into play\\.$",
+	"(?i)^If another card with the same name is in play, you can't play this card\\.$",
+	"(?i)^Attach this card to 1 of your (Evolved )?Pokémon( \\([^)]*\\))? in play\\.$",
+	"(?i)^That Pokémon may use this card's attack instead of its own\\.$",
+	"(?i)^At the end of your turn, discard [^.]*Technical Machine[^.]*\\.$",
+	"(?i)^Attach [^.]* to 1 of your Pokémon that doesn't (already )?have a Pokémon Tool attached to it\\.$",
+]
+static var _rule_rx: Array = []
+
+
+static func split_rules(text: String) -> Array:
+	if _rule_rx.is_empty():
+		for pat in RULE_SENTENCES:
+			var rx := RegEx.new()
+			rx.compile(pat)
+			_rule_rx.append(rx)
+	var sent := RegEx.new()
+	sent.compile("[^.!]*[.!]+(\\s|$)|[^.!]+$")
+	var eff: Array = []
+	var rules: Array = []
+	for m in sent.search_all(text):
+		var t := m.get_string().strip_edges()
+		if t == "":
+			continue
+		if _rule_rx.any(func(rx): return rx.search(t) != null):
+			rules.append(t)
+		else:
+			eff.append(t)
+	return [" ".join(eff), " ".join(rules)]
+
+
 static func is_supporter(id: String) -> bool:
 	return is_trainer(id) and "Supporter" in subtypes(id)
 

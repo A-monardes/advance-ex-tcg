@@ -213,7 +213,9 @@ func _draw_list_menu() -> void:
 		_draw_attack_menu()
 		return
 	var img_id := _menu_card_id()
-	var split := 136 if img_id != "" else 150
+	# Un Entrenador de la mano: a la derecha, su efecto (la lista se angosta para dejarle lugar)
+	var tr_text: bool = img_id != "" and d.game.phase == "main" and CardDB.is_trainer(img_id)
+	var split := 96 if tr_text else (136 if img_id != "" else 150)
 	var left = Rect2(0, d.BOX_Y, split + 2, d.H - d.BOX_Y)
 	var right = Rect2(split, d.BOX_Y, d.W - split, d.H - d.BOX_Y)
 	d._frame(left)
@@ -295,6 +297,9 @@ func _draw_list_menu() -> void:
 				d.draw_rect(tag, d.anim_pokemon.C_BODY)
 				d.imagenes._draw_tiny(Vector2(tag.position.x + 2, tag.position.y + 2), lt, Color.WHITE)
 			return
+	if tr_text:
+		_draw_trainer_effect(img_id, rx, y, rw)
+		return
 	if img_id != "":
 		# Imagen a la derecha (40x40, como en la ficha) y, al lado, la pregunta o el tipo de carta
 		d.imagenes._draw_card_image(Rect2(right.end.x - 4 - d.MENU_IMG, d.BOX_Y + 4, d.MENU_IMG, d.MENU_IMG), img_id)
@@ -311,6 +316,58 @@ func _draw_list_menu() -> void:
 	var lines = d._wrap(title, rw)
 	for i in mini(3, lines.size()):
 		d._text(Vector2(rx, y + i * d.LINE), lines[i], d.C_TEXT if i < 2 or lines.size() <= 3 else d.C_DIM)
+
+
+## El efecto de un Entrenador en el menú: arriba una etiqueta con su clase y debajo lo que
+## hace (sin las reglas de su tipo), de a dos renglones que van subiendo solos.
+const TR_HOLD := 2.5          # segundos quieto al principio y al final
+const TR_STEP := 1.8          # segundos por renglón
+
+
+func _draw_trainer_effect(id: String, x: float, y: float, w: float) -> void:
+	var c: Dictionary = CardDB.get_card(id)
+	var kind := "ITEM"
+	var col := Color("#3058b8")
+	if CardDB.is_supporter(id):
+		kind = "SUPPORTER"
+		col = d.TAB_COLORS["power"][0]
+	elif CardDB.is_stadium(id):
+		kind = "STADIUM"
+		col = d.TAB_COLORS["body"][0]
+	elif CardDB.is_pokemon_tool(id):
+		kind = "POKEMON TOOL"
+		col = Color("#7048a8")
+	elif CardDB.is_tm(id):
+		kind = "TECHNICAL MACHINE"
+		col = Color("#a87018")
+	elif "Rocket's Secret Machine" in c.get("subtypes", []):
+		kind = "ROCKET MACHINE"
+		col = Color("#404048")
+	var tag := Rect2(x - 2, y + 1, kind.length() * 4 + 3, 9)
+	d.draw_rect(tag, col)
+	d.imagenes._draw_tiny(tag.position + Vector2(2, 2), kind, Color.WHITE)
+	var parts: Array = CardDB.split_rules(str(c.get("text", "")))
+	var txt: String = parts[0] if parts[0] != "" else parts[1]
+	if txt == "" and not c.get("attacks", []).is_empty():
+		txt = "Gives the attack " + " / ".join(c["attacks"].map(func(a): return a["name"])) + "."
+	var lines: Array = d._wrap(d._type_marks(txt), w)
+	var k := 0
+	if lines.size() > 2:
+		var now := Clock.ms() / 1000.0
+		var key := "tr_effect"
+		if not d.marquee_t0.has(key) or d.marquee_t0[key][1] != id:
+			d.marquee_t0[key] = [now, id]
+		var steps := lines.size() - 2
+		var cycle := TR_HOLD * 2 + steps * TR_STEP
+		var t := fmod(now - d.marquee_t0[key][0], cycle)
+		k = clampi(int((t - TR_HOLD) / TR_STEP) + 1, 0, steps) if t >= TR_HOLD else 0
+	for i in 2:
+		if k + i < lines.size():
+			d._text(Vector2(x, y + d.LINE * (i + 1)), lines[k + i], d.C_TEXT)
+	if k + 2 < lines.size():
+		var ax: float = x + w - 4
+		var ay: float = y + d.LINE * 3 - 2
+		d.draw_colored_polygon(PackedVector2Array([Vector2(ax - 3, ay), Vector2(ax + 3, ay), Vector2(ax, ay + 3)]), d.C_DIM)
 
 
 # ===========================================================================

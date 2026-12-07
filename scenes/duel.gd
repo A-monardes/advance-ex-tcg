@@ -18,7 +18,8 @@ const BOX_Y := 112
 const VISIBLE_LINES := 3
 const AI_DELAY := 1.3      # pausa entre jugadas de la IA (Z la adelanta)
 ## Todo va un poco más lento que antes (que se pueda seguir lo que hace el rival), y Z / A
-## adelanta: prende el "turbo" hasta que te vuelve a tocar a vos.
+## adelanta lo que se está viendo: el "turbo" dura hasta que termina esa jugada (si el rival
+## está pensando, la próxima jugada sale ya y rápida).
 const BASE_SPEED := 0.75
 const TURBO_SPEED := 3.5
 const INFO_IMG := 40       # imagen en la ficha de carta
@@ -271,7 +272,9 @@ var pause_view := ""          # "" | "controls" | "quit"
 var quit_yes := false
 const PAUSE_ITEMS := ["Resume", "Animations", "Battles", "Sound FX", "Music", "Table", "Controls", "Concede"]
 var anim_speed := 0           # índice en ANIM_SPEEDS
-var turbo := false            # Z / A durante el turno rival o una animación: todo más rápido
+var turbo := false            # Z / A durante el turno rival o una animación: esa jugada, más rápida
+var _turbo_busy := false       # el turbo ya vio la jugada en curso (se apaga cuando termina)
+var _turbo_wait := 0.0         # cuánto lleva el turbo esperando que empiece una jugada
 var battle_mode := 1          # al atacar: 0 en la mesa, 1 mini pelea (Mystery Dungeon)
 const BATTLE_MODES := ["Off", "Mini"]
 var ai_level := 3             # dificultad del rival: 1 Principiante … 5 Experto
@@ -568,8 +571,14 @@ func _opening_call(heads: bool) -> void:
 func _process(delta_real: float) -> void:
 	var delta: float = delta_real * ANIM_SPEEDS[anim_speed] * BASE_SPEED   # velocidad de las animaciones
 	if turbo:
-		# Se apaga cuando te toca jugar (o terminó la partida)
-		if game == null or mode != "duel" or game.phase == "over" or (game.actor() == human and _board_idle()):
+		# Se apaga cuando termina la jugada que se estaba viendo (o si no empieza ninguna)
+		var idle := _board_idle()
+		if not idle:
+			_turbo_busy = true
+		else:
+			_turbo_wait += delta_real
+		if game == null or mode != "duel" or game.phase == "over" or (idle and (_turbo_busy or _turbo_wait > 1.0)) \
+				or (idle and game.actor() == human):
 			turbo = false
 		else:
 			delta *= TURBO_SPEED
@@ -1320,7 +1329,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		tutorial.input(accept and not event.echo)     # Lanette habla: Z sigue
 		return
 	if accept and not event.echo and game != null and game.phase != "over" and (game.actor() != human or not _board_idle()):
-		turbo = true          # Z: adelantar (hasta que te toque); además Z adelanta lo que se está viendo
+		# Z: adelantar la jugada que se está viendo; si el rival está pensando, que juegue ya
+		turbo = true
+		_turbo_busy = not _board_idle()
+		_turbo_wait = 0.0
+		if not _turbo_busy:
+			ai_timer = minf(ai_timer, 0.05)
 	if not power_anim.is_empty():
 		if accept and not event.echo:
 			power_anim["t"] = maxf(power_anim["t"], power_anim["dur"] - 0.2)    # Z adelanta
