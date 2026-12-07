@@ -26,8 +26,8 @@ func _run():
 			if not scene.prize_anim.is_empty() and scene.prize_anim[0].get("choose", false) and scene.anim_cartas._prize_showing():
 				scene.paneles._pick_prize(steps % 4)
 				picks += 1
-			if scene.setup_screen == "mull":
-				scene.setup_screen = ""            # como apretar X en la pantalla del mulligan
+			if scene.setup_screen in ["mull", "peek"]:
+				scene.setup_screen = ""            # como apretar X en la pantalla del mulligan (o de la mano mirada)
 			scene._process(0.05)
 			steps += 1
 			var g: Game = scene.game

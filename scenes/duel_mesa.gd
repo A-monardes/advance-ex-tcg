@@ -549,8 +549,8 @@ func _body_tab_rects() -> Array:
 ## el nombre corto, va en el hueco del rival donde está la cartita del Estadio (y la tapa).
 func _layout_stadium_tab() -> void:
 	d._stadium_layout = {}
-	if d.game == null or d.mode != "duel" or d.game.stadium == "" or d._dbl():
-		return
+	if d.game == null or d.mode != "duel" or d.game.stadium == "" or d._dbl() or d.border_info():
+		return          # (con el marco, el Estadio va en la columna de la izquierda)
 	var full = CardDB.card_name(d.game.stadium)
 	var y := 50.0
 	var band = Rect2(0, y, d.W, 12)

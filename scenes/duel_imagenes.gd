@@ -1044,7 +1044,8 @@ func badge(kind: String) -> Texture2D:
 
 
 ## Fila con texto e íconos: [["text", "Weakness "], ["icon", "Fire"], ["badge", "Poké-Power"], ...]
-func _draw_icon_row(pos: Vector2, row: Array) -> void:
+## max_w: el ancho del renglón (para el daño de un ataque, que va pegado a la derecha).
+func _draw_icon_row(pos: Vector2, row: Array, max_w: float = -1.0) -> void:
 	var x := pos.x
 	for item in row:
 		if item[0] == "badge":
@@ -1067,10 +1068,25 @@ func _draw_icon_row(pos: Vector2, row: Array) -> void:
 			x += d.font_bold.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE).x + 2
 		elif item[0] == "atk":       # nombre de un ataque: negrita; amarillo sobre la ficha oscura
 			var ca: Color = Color("#f8e070") if d.text_light else d.C_TEXT
+			var dmg: String = str(item[2]) if item.size() > 2 else ""
+			var name_w: float = d.font_bold.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE).x + 1
+			var room := -1.0
+			if max_w > 0:
+				# El daño, pegado al borde derecho; el nombre, en lo que queda (desfila si no entra)
+				var dw: float = d._text_w(dmg) if dmg != "" else 0.0
+				room = pos.x + max_w - x - (dw + 8 if dmg != "" else 0.0)
+				if dmg != "":
+					d._text(Vector2(pos.x + max_w - dw - 2, pos.y), dmg, d.C_TEXT if not d.text_light else d.C_LIGHT)
 			d.text_light = false
-			d._text_bold(Vector2(x, pos.y), item[1], ca)
+			if room > 0 and name_w > room:
+				d._text_scroll(Vector2(x, pos.y), item[1], ca, room - 1, "ficha_atk_" + item[1], true)
+			else:
+				d._text_bold(Vector2(x, pos.y), item[1], ca)
 			d.text_light = ca != d.C_TEXT
-			x += d.font_bold.get_string_size(item[1], HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE).x + 1
+			x += name_w
+			if max_w <= 0 and dmg != "":
+				d._text(Vector2(x, pos.y), "  " + dmg, d.C_TEXT)
+				x += d._text_w("  " + dmg)
 		elif item[0] == "bold":
 			var c: Color = item[2] if item.size() > 2 else d.C_TEXT
 			d._text_bold(Vector2(x, pos.y), item[1], c)

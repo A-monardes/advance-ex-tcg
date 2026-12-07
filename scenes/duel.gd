@@ -16,7 +16,11 @@ const LINE := 13        # renglones del cuadro de texto (como en los juegos de G
 const LINE_S := 11      # renglones de las listas (registro, mano, fichas)
 const BOX_Y := 112
 const VISIBLE_LINES := 3
-const AI_DELAY := 1.1      # pausa entre jugadas de la IA (Z la adelanta)
+const AI_DELAY := 1.3      # pausa entre jugadas de la IA (Z la adelanta)
+## Todo va un poco más lento que antes (que se pueda seguir lo que hace el rival), y Z / A
+## adelanta: prende el "turbo" hasta que te vuelve a tocar a vos.
+const BASE_SPEED := 0.75
+const TURBO_SPEED := 3.5
 const INFO_IMG := 40       # imagen en la ficha de carta
 const BANNER_W := 76       # arte completo (apaisado) arriba a la derecha de la ficha
 const BANNER_H := 50
@@ -214,6 +218,10 @@ var hand_cursor := 0
 # Pantallas de la preparación: "mull" (las manos de los mulligans, la tuya y la del rival)
 # y "hand" (tu mano, para poner el Activo y la Banca). X la cierra y M la vuelve a abrir.
 var setup_screen := ""
+## Ataque con decisiones (efecto optativo, cuántas Energías, a quién apuntar, qué tipo): después
+## de elegir el ataque se pregunta paso a paso. {"stage": "opt"|"tg", "kind": "yesno"|"count"|"list"|
+## "target", "cands": índices de menu_items que siguen en juego, "choices": [{"label", "i"}], "sel"}
+var atk_prompt: Dictionary = {}
 var peek_cards: Array = []     # la mano del rival que se está mirando (setup_screen "peek")
 var peek_what := "hand"        # "hand", "deck" (arriba del mazo rival), "own" (arriba del tuyo) o "shown" (te las muestra el rival)
 var peek_label := ""          # carta que hizo mostrar las cartas (con "shown")
@@ -263,6 +271,7 @@ var pause_view := ""          # "" | "controls" | "quit"
 var quit_yes := false
 const PAUSE_ITEMS := ["Resume", "Animations", "Battles", "Sound FX", "Music", "Table", "Controls", "Concede"]
 var anim_speed := 0           # índice en ANIM_SPEEDS
+var turbo := false            # Z / A durante el turno rival o una animación: todo más rápido
 var battle_mode := 1          # al atacar: 0 en la mesa, 1 mini pelea (Mystery Dungeon)
 const BATTLE_MODES := ["Off", "Mini"]
 var ai_level := 3             # dificultad del rival: 1 Principiante … 5 Experto
@@ -337,6 +346,14 @@ func _ready() -> void:
 
 var border_on := true          # opción "Border": la pantalla va en el medio de 320x224
 var _border: Node2D = null
+var border_names := {}         # {"me", "rival"}: lo que dice el marco debajo de YOU / RIVAL
+var _pending_names := {}
+
+
+## Con el marco puesto, los premios, las cartas de cada pila y el Estadio van en el marco y
+## no sobre la mesa (en la batalla doble la mesa los sigue mostrando).
+func border_info() -> bool:
+	return _border != null and _border.info_on() and not _dbl() and not doubles_preview
 
 
 func _setup_border() -> void:
@@ -392,6 +409,7 @@ func _start_duel() -> void:
 	var names := deck_names()
 	campaign_rival = ""
 	reverse_ids = {}
+	_pending_names = {"me": names[my_deck], "rival": names[opp_deck]}
 	_begin_duel(Decks.get_deck(names[my_deck]), Decks.get_deck(names[opp_deck]), ai_level,
 			"Your deck: %s. Opponent: %s." % [names[my_deck], names[opp_deck]])
 
@@ -404,6 +422,7 @@ func start_campaign_duel(mine: Array[String], theirs: Array[String], level: int,
 		if campaign.st.reverse[id] > 0:
 			reverse_ids[id] = true
 	var rv: Dictionary = campaign.st.rival(rival_id)
+	_pending_names = {"me": campaign.st.player_name, "rival": str(rv.get("nombre", rival_id))}
 	_begin_duel(mine, theirs, level, "Campaign: duel against %s." % rv.get("nombre", rival_id))
 	var rsprite := ""
 	for n in campaign.world.npcs:
@@ -439,6 +458,8 @@ func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, d
 
 
 func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_line: String, seed_value: int = 0) -> void:
+	border_names = _pending_names       # los nombres que muestra el marco (mazo o rival)
+	_pending_names = {}
 	if seed_value == 0:
 		_net_close()
 		human = 0
@@ -545,7 +566,13 @@ func _opening_call(heads: bool) -> void:
 
 
 func _process(delta_real: float) -> void:
-	var delta: float = delta_real * ANIM_SPEEDS[anim_speed]   # velocidad de las animaciones
+	var delta: float = delta_real * ANIM_SPEEDS[anim_speed] * BASE_SPEED   # velocidad de las animaciones
+	if turbo:
+		# Se apaga cuando te toca jugar (o terminó la partida)
+		if game == null or mode != "duel" or game.phase == "over" or (game.actor() == human and _board_idle()):
+			turbo = false
+		else:
+			delta *= TURBO_SPEED
 	if touch_ui:
 		_touch_update()
 	_update_trans(delta_real)
@@ -689,8 +716,6 @@ func _process(delta_real: float) -> void:
 		if vs_anim["t"] >= 1.0:
 			vs_anim = {}
 			_rebuild_menu()
-	elif mode == "duel" and anim_ataques._check_vs():
-		pass
 	elif mode == "duel" and _check_setup_screen():
 		pass
 	elif mode == "duel" and game.pending_choice_kind() == "prize" and game.actor() == human:
@@ -711,6 +736,35 @@ func _process(delta_real: float) -> void:
 ## ¿Estamos en una lección del tutorial?
 func _tutorial_on() -> bool:
 	return tutorial != null and tutorial.active and mode == "duel"
+
+
+## Durante el turno del rival (o una animación larga), abajo a la derecha de la caja de texto:
+## "Z: speed up ▶▶" (con la botonera, "A: ..."). Con el turbo prendido no hace falta.
+func _draw_speed_hint() -> void:
+	if turbo or game == null or game.phase == "over" or board_view or not prize_view.is_empty() \
+			or (_tutorial_on() and tutorial.talking()):
+		return
+	if game.actor() == human and _board_idle():
+		return          # tu turno, con la mesa quieta: te toca a vos
+	if anim.get("scene", false) or not vs_anim.is_empty():
+		return          # escena del ataque o cartel de VS: ocupan la parte de abajo
+	var s := "Z: speed up"
+	var w := _text_w(s) + 13
+	var x := W - 8 - w
+	var y := H - 12
+	_text(Vector2(x, y), s, C_DIM)
+	for i in 2:
+		var tx := x + w - 11 + i * 5
+		draw_colored_polygon(PackedVector2Array([Vector2(tx, y + 2), Vector2(tx, y + 8), Vector2(tx + 4, y + 5)]), C_DIM)
+
+
+## "▶▶" arriba a la derecha mientras está adelantado (titila suave).
+func _draw_turbo_mark() -> void:
+	var a := 0.65 + 0.35 * sin(Clock.ms() / 120.0)
+	for i in 2:
+		var x := W - 15.0 + i * 6
+		draw_colored_polygon(PackedVector2Array([Vector2(x, 3), Vector2(x, 11), Vector2(x + 5, 7)]), Color(1, 1, 1, a))
+		draw_polyline(PackedVector2Array([Vector2(x, 3), Vector2(x, 11), Vector2(x + 5, 7), Vector2(x, 3)]), Color(0, 0, 0, a * 0.8), 1.0)
 
 
 ## La mesa está quieta: no hay animaciones, monedas, carteles ni pantallas encima.
@@ -934,6 +988,7 @@ func _check_recovered(piles: Array) -> void:
 
 func _rebuild_menu() -> void:
 	paneles._atk_bodies.clear()
+	atk_prompt = {}
 	stadium_ready = mode == "duel" and game != null and game.phase == "main" and game.actor() == human \
 			and game.legal_actions().any(func(x): return x["t"] == "power" and x.get("s", 0) == Trainers.STADIUM_SLOT)
 	bodies_now = game.bodies_in_effect() if mode == "duel" and game != null and game.phase == "main" \
@@ -996,19 +1051,12 @@ func _rebuild_menu() -> void:
 			menu_items.append({"label": c, "category": c})
 
 
-## Lista de ataques: ▲▼ cambia de ataque y ◀▶ elige entre las variantes del mismo ataque
-## (cuántas Energías descartar en Crush and Burn, Burn Down...: una opción por cantidad).
+## Lista de ataques: ▲▼ cambia de ataque (un renglón por ataque, aunque tenga varias opciones:
+## las decisiones se preguntan después de elegirlo, ver _start_attack_prompt).
 func _attack_nav(k: int) -> void:
-	var cur_a: int = int(menu_items[cursor]["action"].get("a", -1))
-	if k in [KEY_LEFT, KEY_RIGHT]:
-		var same: Array = attack_variants(cur_a)
-		if same.size() < 2:
-			return
-		var i := same.find(cursor)
-		cursor = same[clampi(i + (1 if k == KEY_RIGHT else -1), 0, same.size() - 1)]
-		snd.play("move")
+	if not k in [KEY_UP, KEY_DOWN]:
 		return
-	# El primer renglón de cada ataque, en orden
+	var cur_a: int = int(menu_items[cursor]["action"].get("a", -1))
 	var firsts: Array = []
 	var seen := {}
 	for i in menu_items.size():
@@ -1025,14 +1073,141 @@ func _attack_nav(k: int) -> void:
 	marquee_t0.clear()
 
 
-## Las opciones del menú que son el mismo ataque (variantes con distinto "opt" entero).
-func attack_variants(a_idx: int) -> Array:
+## Las opciones del menú que son el mismo ataque (todas sus variantes, en el orden del menú).
+func attack_variants_of(act: Dictionary) -> Array:
 	var out: Array = []
 	for i in menu_items.size():
-		var act: Dictionary = menu_items[i].get("action", {})
-		if act.get("t", "") == "attack" and int(act.get("a", -1)) == a_idx and act.get("opt") is int:
+		var other: Dictionary = menu_items[i].get("action", {})
+		if other.get("t", "") == "attack" and int(other.get("a", -1)) == int(act.get("a", -2)):
 			out.append(i)
 	return out
+
+
+## Elegiste un ataque que tiene decisiones: primero la opción ("opt": sí/no, cuántas, qué tipo...)
+## y después, si queda más de un objetivo posible, a quién apuntar.
+func _start_attack_prompt(cands: Array) -> void:
+	atk_prompt = {"cands": cands}
+	if not _prompt_opt_stage():
+		_prompt_tg_stage()
+
+
+func _prompt_opt_stage() -> bool:
+	var cands: Array = atk_prompt["cands"]
+	var by_opt := {}
+	var order: Array = []
+	for i in cands:
+		var o = menu_items[i]["action"].get("opt", false)
+		var key := var_to_str(o)
+		if not by_opt.has(key):
+			by_opt[key] = i
+			order.append(o)
+	if order.size() < 2:
+		return false
+	var kind := "list"
+	if order.all(func(o): return o is int):
+		kind = "count"
+		order.sort()
+	elif order.all(func(o): return o is bool):
+		kind = "yesno"
+		order = [true, false]
+	var choices: Array = []
+	for o in order:
+		var lab := ""
+		if kind == "yesno":
+			lab = "Yes" if o else "No"
+		elif kind == "count":
+			lab = str(o)
+		else:
+			lab = _opt_label(o, menu_items[by_opt[var_to_str(o)]]["action"])
+		choices.append({"label": lab, "i": by_opt[var_to_str(o)], "opt": o})
+	atk_prompt["stage"] = "opt"
+	atk_prompt["kind"] = kind
+	atk_prompt["choices"] = choices
+	atk_prompt["sel"] = 0
+	cursor = choices[0]["i"]
+	return true
+
+
+func _prompt_tg_stage() -> bool:
+	var cands: Array = atk_prompt["cands"]
+	var by_tg := {}
+	for i in cands:
+		var tg := int(menu_items[i]["action"].get("tg", -2))
+		if not by_tg.has(tg):
+			by_tg[tg] = i
+	if by_tg.size() < 2:
+		return false
+	# Del Activo a la Banca, de izquierda a derecha
+	var tgs: Array = by_tg.keys()
+	tgs.sort_custom(func(x, y): return _tg_order(x) < _tg_order(y))
+	var choices: Array = []
+	for tg in tgs:
+		choices.append({"label": "", "i": by_tg[tg], "tg": tg})
+	atk_prompt["stage"] = "tg"
+	atk_prompt["kind"] = "target"
+	atk_prompt["choices"] = choices
+	atk_prompt["sel"] = 0
+	cursor = choices[0]["i"]
+	return true
+
+
+func _tg_order(tg: int) -> int:
+	if tg == -1:
+		return -3
+	if tg == PlayerState.ACTIVE2:
+		return -2
+	return tg
+
+
+## Cómo se llama una opción de la lista: el tipo de Energía, la carta de la mano, el ataque copiado.
+func _opt_label(o, act: Dictionary) -> String:
+	if o is String:
+		if o == "":
+			return "None"
+		if not CardDB.get_card(o).is_empty():
+			return CardDB.card_name(o)
+		return o
+	if o is Dictionary and o.has("cp_card"):
+		var atks: Array = CardDB.get_card(str(o["cp_card"])).get("attacks", [])
+		var j := int(o.get("cp_a", 0))
+		return str(atks[j].get("name", "")) if j < atks.size() else "?"
+	return game.describe(act)
+
+
+## Teclas mientras se responde la pregunta del ataque.
+func _attack_prompt_input(k: int, accept: bool, back: bool) -> void:
+	var choices: Array = atk_prompt["choices"]
+	var n := choices.size()
+	if k in [KEY_UP, KEY_LEFT] or k in [KEY_DOWN, KEY_RIGHT]:
+		var step := -1 if k in [KEY_UP, KEY_LEFT] else 1
+		if atk_prompt["kind"] == "count" and k in [KEY_UP, KEY_DOWN]:
+			step = -step       # ▲ sube la cantidad
+		var sel: int = atk_prompt["sel"]
+		if atk_prompt["kind"] == "count":
+			sel = clampi(sel + step, 0, n - 1)
+		else:
+			sel = posmod(sel + step, n)
+		atk_prompt["sel"] = sel
+		cursor = choices[sel]["i"]
+		marquee_t0.clear()
+	elif back:
+		# X: vuelve a la lista de ataques, sin atacar
+		var first: int = atk_prompt["cands"][0]
+		atk_prompt = {}
+		cursor = first
+	elif accept:
+		var ch: Dictionary = choices[atk_prompt["sel"]]
+		if atk_prompt["stage"] == "opt":
+			var o = ch["opt"]
+			atk_prompt["cands"] = atk_prompt["cands"].filter(func(i): return var_to_str(menu_items[i]["action"].get("opt", false)) == var_to_str(o))
+			if _prompt_tg_stage():
+				return
+		var act: Dictionary = menu_items[ch["i"]]["action"]
+		atk_prompt = {}
+		ai_timer = AI_DELAY
+		menu_level = "root"
+		category = ""
+		_do(act)
 
 
 ## Jugadas que buscan una carta de tu mazo y la eligen en el menú (Energy Search, Poké Ball...):
@@ -1144,6 +1319,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _tutorial_on() and tutorial.talking():
 		tutorial.input(accept and not event.echo)     # Lanette habla: Z sigue
 		return
+	if accept and not event.echo and game != null and game.phase != "over" and (game.actor() != human or not _board_idle()):
+		turbo = true          # Z: adelantar (hasta que te toque); además Z adelanta lo que se está viendo
 	if not power_anim.is_empty():
 		if accept and not event.echo:
 			power_anim["t"] = maxf(power_anim["t"], power_anim["dur"] - 0.2)    # Z adelanta
@@ -1302,9 +1479,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_RIGHT: cursor = cursor + 1 if cursor % 2 == 0 and cursor + 1 < n else cursor
 		marquee_t0.clear()
 		return
+	if not atk_prompt.is_empty():
+		_attack_prompt_input(k, accept and not event.echo, back and not event.echo)
+		return
 	if menu_level == "list" and category == "Attack" and not game.is_doubles() \
 			and k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] and menu_items[cursor].has("action"):
 		_attack_nav(k)
+		return
+	if accept and not event.echo and menu_level == "list" and category == "Attack" and not game.is_doubles() \
+			and menu_items[cursor].get("action", {}).get("t", "") == "attack" \
+			and attack_variants_of(menu_items[cursor]["action"]).size() > 1:
+		_start_attack_prompt(attack_variants_of(menu_items[cursor]["action"]))
 		return
 	if k == KEY_UP:
 		cursor = (cursor - 1 + menu_items.size()) % menu_items.size()
@@ -1395,6 +1580,8 @@ func _draw() -> void:
 	pokedex.draw()
 	if gallery_id != "":
 		fichas._draw_gallery()
+	if turbo and mode == "duel":
+		_draw_turbo_mark()
 	_draw_trans()          # arriba de todo (también de la Pokédex)
 
 
@@ -1449,10 +1636,11 @@ func _draw_screen() -> void:
 	else:
 		for pl: PlayerState in [opp, me]:
 			mesa._draw_bench_cards(pl)
-			mesa._draw_counters(pl)
+			if not border_info():
+				mesa._draw_counters(pl)
 	anim_cartas._draw_supporters_on_table()
 	mesa._layout_stadium_tab()
-	if game.stadium != "" and not dbl and not _stadium_layout.get("reserve", false):
+	if game.stadium != "" and not dbl and not _stadium_layout.get("reserve", false) and not border_info():
 		mesa._draw_stadium_card(game.stadium)
 	for pl: PlayerState in ([] if dbl else [opp, me]):
 		var off := anim_ataques._anim_offset(pl.index) + anim_pokemon._idle_bob(pl)
@@ -1495,6 +1683,7 @@ func _draw_screen() -> void:
 	paneles._draw_prize_hint()
 	paneles._draw_prize_view()
 	paneles._draw_textbox()
+	_draw_speed_hint()
 	anim_cartas._draw_energy_anim()
 	anim_cartas._draw_trainer_anim()
 	anim_cartas._draw_power_anim()
@@ -2635,9 +2824,13 @@ func _text_fit(pos: Vector2, s: String, color: Color, width: float) -> void:
 
 
 ## Si el texto no entra, se desplaza letra por letra (pausa al principio y al final).
-func _text_scroll(pos: Vector2, s: String, color: Color, width: float, key: String) -> void:
+## bold: en negrita (el nombre de un ataque en la ficha).
+func _text_scroll(pos: Vector2, s: String, color: Color, width: float, key: String, bold := false) -> void:
 	if _text_w(s) <= width:
-		_text(pos, s, color)
+		if bold:
+			_text_bold(pos, s, color)
+		else:
+			_text(pos, s, color)
 		return
 	var max_off := 0
 	while max_off < s.length() - 1 and _text_w(s.substr(max_off)) > width:
@@ -2653,7 +2846,10 @@ func _text_scroll(pos: Vector2, s: String, color: Color, width: float, key: Stri
 	var sub := s.substr(off)
 	while sub.length() > 1 and _text_w(sub) > width:
 		sub = sub.left(-1)
-	_text(pos, sub, color)
+	if bold:
+		_text_bold(pos, sub, color)
+	else:
+		_text(pos, sub, color)
 
 
 var _base_off := Vector2.ZERO        # desplazamiento de todo lo que se dibuja (ventanas que entran, temblores)

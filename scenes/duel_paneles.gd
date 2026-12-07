@@ -323,6 +323,9 @@ const ATK_SCROLL_HOLD := 2.2    # segundos quieto al principio y al final del te
 
 func _draw_attack_menu() -> void:
 	var box := Rect2(0, d.BOX_Y, d.W, d.H - d.BOX_Y)
+	if d.atk_prompt.get("kind", "") == "target":
+		_draw_target_prompt(box)
+		return
 	d.draw_rect(box, d.C_INK)
 	d.draw_rect(box.grow(-1), d.C_YELLOW_D)
 	d.draw_rect(box.grow(-2), d.C_YELLOW)
@@ -358,6 +361,11 @@ func _draw_attack_menu() -> void:
 		if rows[r][1] == d.cursor:
 			sel_row = r
 	var first := clampi(sel_row - 2, 0, maxi(0, rows.size() - 3))
+	if not d.atk_prompt.is_empty():
+		rows = []       # la pregunta del ataque ocupa la lista
+		var me_card: String = d.game.current_player().active.top()
+		var atk_q: Dictionary = all_atks[int(act.get("a", 0))] if int(act.get("a", 0)) < all_atks.size() else {}
+		_draw_attack_question(box, me_card, atk_q)
 	for r in range(first, mini(first + 3, rows.size())):
 		var y := box.position.y + 5 + (r - first) * 13
 		var usable: bool = rows[r][1] >= 0
@@ -411,14 +419,24 @@ func _draw_attack_menu() -> void:
 		x += 11
 	# El daño, en la placa roja; antes, qué lo cambia (sin Debilidad, un Poké-Body, el Estadio)
 	var dmg: String = str(atk.get("damage_text", ""))
-	# Ataques con variantes (cuántas Energías descartar...): ◀ cantidad ▶ y el daño que hace
-	var variants: Array = d.attack_variants(int(act["a"])) if not d.game.is_doubles() else []
+	# Ataques con decisiones: en la lista, "30+" y "UP TO 90" (lo máximo que puede hacer);
+	# mientras se responde la pregunta, el daño de la opción marcada
 	var var_tag := ""
-	if variants.size() > 1:
-		var v := _variant_info(act, atk)
-		var_tag = v[0]
-		if v[1] != "":
-			dmg = v[1]
+	if not d.game.is_doubles():
+		var variants: Array = d.attack_variants_of(act)
+		if not d.atk_prompt.is_empty():
+			var v := _variant_info(act, atk)
+			if v[1] != "":
+				dmg = v[1]
+		elif variants.size() > 1:
+			var dmgs: Array = []
+			for i in variants:
+				var v2 := _variant_info(d.menu_items[i]["action"], atk)
+				if str(v2[1]).is_valid_int():
+					dmgs.append(int(v2[1]))
+			if dmgs.size() > 1 and dmgs.max() > dmgs.min():
+				dmg = "%d+" % dmgs.min()
+				var_tag = "UP TO %d" % dmgs.max()
 	var plate_x := inner.end.x
 	if dmg != "":
 		var dw: float = d._text_w(dmg)
@@ -432,7 +450,7 @@ func _draw_attack_menu() -> void:
 	if var_tag != "":
 		tag = var_tag
 	if tag != "":
-		var arrows := 5 if var_tag != "" else 0      # ◀ ▶ a los costados: se cambia con la cruz
+		var arrows := 0
 		var tr := Rect2(plate_x - tag.length() * 4 - 6 - arrows, ty + 1, tag.length() * 4 + 3, 9)
 		d.draw_rect(tr, d.anim_pokemon.C_BODY if var_tag == "" else Color("#2850c8"))
 		d.imagenes._draw_tiny(Vector2(tr.position.x + 2, tr.position.y + 2), tag, Color.WHITE)
@@ -482,6 +500,15 @@ func _atk_scroll_offset(n: int) -> float:
 ## Poké-Body lo reduce o lo evita) o "STADIUM". Vacío si nada.
 ## [etiqueta "DISCARD 2" (con flechitas al dibujarla), daño que hace con esa cantidad ("" si depende de monedas)]
 func _variant_info(act: Dictionary, atk: Dictionary) -> Array:
+	if not act.get("opt") is int:
+		var dmg_b := ""
+		if act.get("opt") is bool:
+			# "Si lo hacés, +N de daño" (Electron Crush...): con la opción suma, sin ella no
+			var parsed: Dictionary = AttackEffects.parse(d.game.current_player().active.top(), atk)
+			for op in parsed["ops"]:
+				if op.get("k", "") == "bonus" and op.get("c", "") == "did" and str(atk.get("damage", "")).is_valid_int():
+					dmg_b = str(int(atk["damage"]) + (int(op["n"]) if act["opt"] else 0))
+		return ["", dmg_b]
 	var n: int = int(act.get("opt", 0))
 	var v: Dictionary = AttackEffects.parse(d.game.current_player().active.top(), atk)["variable"]
 	var mode := str(v.get("mode", ""))
@@ -493,6 +520,90 @@ func _variant_info(act: Dictionary, atk: Dictionary) -> Array:
 	if v.has("base") and not mode in ["discard_flips", "discard_all_flips", "hand_discard_draw"]:
 		dmg = str(int(v["base"]) + int(v.get("per", 0)) * n)
 	return [word, dmg]
+
+
+## La pregunta de un ataque con decisiones, en el lugar de la lista: "Discard?" Sí/No,
+## "How many Energy?" ◀ 2 ▶ /3, o la lista de tipos / cartas para elegir.
+func _draw_attack_question(box: Rect2, card: String, atk: Dictionary) -> void:
+	var p: Dictionary = d.atk_prompt
+	var choices: Array = p.get("choices", [])
+	var sel: int = p.get("sel", 0)
+	var y0 := box.position.y + 5
+	var w := ATK_LIST_W - 24
+	var q := _attack_question(card, atk)
+	match p.get("kind", ""):
+		"yesno":
+			d._text_fit(Vector2(14, y0), q[0], Color("#806010"), w + 8)
+			for j in 2:
+				var yy := y0 + 13 * (j + 1)
+				if j == sel:
+					d._text(Vector2(13, yy), "▶", d.C_TEXT)
+				d._text(Vector2(22, yy), choices[j]["label"], d.C_TEXT)
+		"count":
+			d._text_fit(Vector2(14, y0), q[0], Color("#806010"), w + 8)
+			d._text_fit(Vector2(14, y0 + 13), q[1], Color("#806010"), w + 8)
+			var yy := y0 + 26
+			var num: String = choices[sel]["label"]
+			var nx := 30.0
+			var cy := yy + 6.0
+			if sel > 0:
+				d.draw_colored_polygon(PackedVector2Array([Vector2(nx - 3, cy - 4), Vector2(nx - 3, cy + 4), Vector2(nx - 7, cy)]), d.C_TEXT)
+			d._text(Vector2(nx, yy), num, d.C_TEXT)
+			var ex: float = nx + d._text_w(num) + 3
+			if sel < choices.size() - 1:
+				d.draw_colored_polygon(PackedVector2Array([Vector2(ex, cy - 4), Vector2(ex, cy + 4), Vector2(ex + 4, cy)]), d.C_TEXT)
+			d.imagenes._draw_tiny(Vector2(ex + 8, yy + 4), "/" + str(choices[-1]["label"]), Color("#806010"))
+		_:
+			d._text_fit(Vector2(14, y0), q[0], Color("#806010"), w + 8)
+			var first := clampi(sel - 1, 0, maxi(0, choices.size() - 2))
+			for j in range(first, mini(first + 2, choices.size())):
+				var yy := y0 + 13 * (j - first + 1)
+				if j == sel:
+					d._text(Vector2(13, yy), "▶", d.C_TEXT)
+					d._text_scroll(Vector2(22, yy), choices[j]["label"], d.C_TEXT, w, "menu")
+				else:
+					d._text_fit(Vector2(22, yy), choices[j]["label"], d.C_TEXT, w)
+			if first > 0:
+				d._text(Vector2(ATK_LIST_W - 10, box.position.y + 1), "▲", d.C_TEXT)
+			if first + 2 < choices.size():
+				d._text(Vector2(ATK_LIST_W - 10, box.end.y - 12), "▼", d.C_TEXT)
+
+
+## Las palabras de la pregunta: del texto del ataque ("You may discard..." → "Discard?").
+func _attack_question(card: String, atk: Dictionary) -> Array:
+	var kind: String = d.atk_prompt.get("kind", "")
+	if kind == "count":
+		var v: Dictionary = AttackEffects.parse(card, atk)["variable"]
+		match str(v.get("mode", "")):
+			"return": return ["How many", "to return?"]
+			"self_counters": return ["How many", "counters?"]
+		return ["How many", "Energy?"]
+	if kind == "yesno":
+		var rx := RegEx.new()
+		rx.compile("(?i)you may (\\w+)")
+		var m := rx.search(str(atk.get("text", "")))
+		if m != null and not m.get_string(1).to_lower() in ["have", "use", "choose", "do"]:
+			return [m.get_string(1).capitalize() + "?", ""]
+		return ["Use effect?", ""]
+	var opts: Array = d.atk_prompt.get("choices", []).map(func(c): return c.get("opt"))
+	if opts.all(func(o): return o is String and (o in Energy.BASIC_TYPES or o == "")):
+		return ["Which type?", ""]
+	if opts.all(func(o): return o is String and not CardDB.get_card(o).is_empty()):
+		return ["Which card?", ""]
+	return ["Which one?", ""]
+
+
+## "Elegí a quién": el recuadro de abajo con la consigna; el objetivo marcado titila en la mesa
+## (la flecha del ataque lo sigue).
+func _draw_target_prompt(box: Rect2) -> void:
+	d.draw_rect(box, d.C_INK)
+	d.draw_rect(box.grow(-1), d.C_FRAME_MID)
+	d.draw_rect(box.grow(-2), d.C_PANEL)
+	var any_active: bool = d.atk_prompt.get("choices", []).any(func(c): return PlayerState.is_active_slot(int(c["tg"])))
+	var y := box.position.y + 5
+	d._text(Vector2(8, y), "Choose 1 of your opponent's", d.C_TEXT)
+	d._text(Vector2(8, y + 13), "Pokémon." if any_active else "Benched Pokémon.", d.C_TEXT)
+	d._text(Vector2(8, y + 28), "◀▶ choose · Z ok · X back", d.C_DIM)
 
 
 func _attack_tag(act: Dictionary, atk: Dictionary) -> String:

@@ -137,8 +137,8 @@ func _attack_lines(lines: Array, c: Dictionary) -> void:
 		if atk.get("cost", []).is_empty():
 			row.append(["text", "(no cost)"])
 		row.append(["text", " "])
-		row.append(["atk", atk["name"]])
-		row.append(["text", "  " + atk.get("damage_text", "")])
+		# El daño va fijo a la derecha; si el nombre no entra, desfila (ver _draw_icon_row)
+		row.append(["atk", atk["name"], str(atk.get("damage_text", ""))])
 		lines.append({"row": row})
 		if str(atk.get("text", "")) != "":
 			lines.append_array(_para(str(atk["text"]), d.C_TEXT))
@@ -348,7 +348,7 @@ func _info_flow(lines: Array, y: float, bottom: float, x0: float, width: float, 
 					break
 				if bg != null:
 					d.draw_rect(Rect2(5, y, d.W - 10, rh), bg)
-				d.imagenes._draw_icon_row(Vector2(x0, y), _fit_row(line["row"], width) if d.text_light else line["row"])
+				d.imagenes._draw_icon_row(Vector2(x0, y), _fit_row(line["row"], width) if d.text_light else line["row"], width)
 				y += rh
 			continue
 		var s: String = d._type_marks(line)
