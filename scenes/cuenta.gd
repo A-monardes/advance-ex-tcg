@@ -33,6 +33,7 @@ var synced_hash := {}     # tipo -> md5 del archivo la última vez que coincidi�
 var last_sync := 0.0      # cuándo fue la última sincronización buena
 var wins := 0
 var losses := 0
+var last_net_error := 0  # el último HTTPRequest.RESULT_* que falló (para el aviso)
 var busy := ""            # qué se está haciendo ("" = nada): "Signing in", "Syncing"...
 var _auto_t := 0.0
 
@@ -98,6 +99,9 @@ func _resume() -> void:
 func _req(method: int, path: String, body = null, auth := false, extra: Array = []) -> Dictionary:
 	var http := HTTPRequest.new()
 	http.timeout = 20.0
+	# En la web el navegador ya descomprime la respuesta, pero Godot ve "Content-Encoding: gzip"
+	# y la intenta descomprimir de nuevo: falla con las respuestas grandes (los mazos).
+	http.accept_gzip = false
 	d.add_child(http)
 	var headers := ["apikey: " + KEY, "Content-Type: application/json"] + extra
 	if auth:
@@ -111,7 +115,10 @@ func _req(method: int, path: String, body = null, auth := false, extra: Array = 
 	http.queue_free()
 	var text: String = (res[3] as PackedByteArray).get_string_from_utf8()
 	var parsed = JSON.parse_string(text) if text != "" else null
-	return {"code": int(res[1]) if int(res[0]) == HTTPRequest.RESULT_SUCCESS else 0, "body": parsed if parsed != null else text}
+	if int(res[0]) != HTTPRequest.RESULT_SUCCESS:
+		last_net_error = int(res[0])
+		return {"code": 0, "body": null}
+	return {"code": int(res[1]), "body": parsed if parsed != null else text}
 
 
 ## Un pedido con sesión: si el token venció, lo renueva primero.
@@ -120,6 +127,10 @@ func _auth_req(method: int, path: String, body = null, extra: Array = []) -> Dic
 		if not await _refresh():
 			return {"code": 401, "body": null}
 	return await _req(method, path, body, true, extra)
+
+
+func _no_net() -> String:
+	return "Can't reach the server. Check your connection. (%d)" % last_net_error
 
 
 func _email(name: String) -> String:
@@ -163,7 +174,7 @@ func _name_problem(name: String) -> String:
 			return "Use only letters, numbers or _."
 	var r := await _req(HTTPClient.METHOD_POST, "/rest/v1/rpc/check_username", {"name": name})
 	if r["code"] == 0:
-		return "Can't reach the server. Check your connection."
+		return _no_net()
 	match str(r["body"]) if r["body"] != null else "":
 		"banned": return "That name isn't allowed. Please choose another one."
 		"taken": return "That name is taken. Please choose another one."
@@ -183,6 +194,8 @@ func create_account(name: String, password: String) -> String:
 		synced_hash = {}
 		_take_session(r["body"])
 		return ""
+	if r["code"] == 200:      # se creó pero sin sesión: el proyecto pide confirmar el correo
+		return "The account was created but needs confirming (turn off \"Confirm email\" in Supabase)."
 	return _auth_error(r)
 
 
@@ -221,7 +234,7 @@ func sign_out() -> void:
 
 func _auth_error(r: Dictionary) -> String:
 	if r["code"] == 0:
-		return "Can't reach the server. Check your connection."
+		return _no_net()
 	var b = r["body"]
 	var code := ""
 	var text := ""
@@ -229,6 +242,8 @@ func _auth_error(r: Dictionary) -> String:
 		code = str(b.get("error_code", b.get("code", b.get("error", ""))))
 		text = str(b.get("msg", b.get("message", b.get("error_description", ""))))
 	var low := text.to_lower()
+	if code == "email_not_confirmed" or "not confirmed" in low:
+		return "This account isn't confirmed yet. Ask the game admin to confirm it."
 	if code in ["invalid_credentials", "invalid_grant"] or "invalid login" in low:
 		return "Wrong name or password."
 	if code in ["user_already_exists", "email_exists"] or "already registered" in low:
@@ -271,7 +286,7 @@ func sync() -> String:
 	var r := await _auth_req(HTTPClient.METHOD_GET, "/rest/v1/saves?select=kind,data,updated_at")
 	if r["code"] != 200 or not (r["body"] is Array):
 		online = r["code"] != 0 and online
-		return "Can't reach the server. Check your connection." if r["code"] == 0 else "Couldn't sync (%d)." % r["code"]
+		return _no_net() if r["code"] == 0 else "Couldn't sync (%d)." % r["code"]
 	var cloud := {}
 	for it in r["body"]:
 		if it is Dictionary and it.get("data") is Dictionary:
@@ -505,10 +520,13 @@ func _do(action: String) -> void:
 			var why := await create_account(fields[0], fields[1])
 			if why == "":
 				busy = "Syncing"
-				await sync()       # la primera vez sube lo que hay en el equipo
+				var s := await sync()       # la primera vez sube lo que hay en el equipo
 				busy = ""
 				_goto("account")
-				_set_msg("Account created! Your decks are saved.", true)
+				if s == "":
+					_set_msg("Account created! Your decks are saved.", true)
+				else:
+					_set_msg("Account created, but: " + s)
 			else:
 				busy = ""
 				_set_msg(why)
