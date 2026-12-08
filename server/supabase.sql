@@ -11,8 +11,9 @@
 --   banned_words  las palabras que no puede contener un nombre (se edita desde Table Editor)
 --
 -- Cómo entra un jugador: el juego crea la cuenta con nombre + contraseña. Supabase pide un
--- correo, así que el juego usa uno armado con el nombre ("ash_92@players.advance-ex-tcg.app",
--- que no existe ni recibe nada); por eso hay que apagar "Confirm email" en
+-- correo, así que el juego usa uno armado con el nombre sobre la casilla del juego
+-- ("advanceextcg+ash_92@gmail.com": Supabase rechaza dominios sin correo de verdad) y no se le
+-- manda nada; por eso hay que apagar "Confirm email" en
 -- Authentication → Providers → Email. El nombre de verdad va en los datos del usuario.
 --
 -- Seguridad (Row Level Security): cada jugador solo puede leer y escribir sus propios

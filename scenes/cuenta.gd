@@ -4,12 +4,15 @@ extends RefCounted
 ## También lleva las victorias y derrotas de los duelos online.
 ## Sin cuenta, el juego guarda todo solo en el equipo, como siempre.
 ##
-## El correo no se le pide al jugador: se arma con el nombre (nombre@players.advance-ex-tcg.app)
-## y no recibe nada ("Confirm email" está apagado en el proyecto).
+## El correo no se le pide al jugador: se arma con el nombre sobre la casilla del juego
+## (advanceextcg+nombre@gmail.com; Gmail junta todo lo que va con "+" en la misma casilla) y no
+## se le manda nada ("Confirm email" está apagado en el proyecto). Hace falta un dominio que
+## reciba correo de verdad: Supabase rechaza los que no tienen registros MX.
 
 const URL := "https://fvvebkpwsikwipxeaihh.supabase.co"
 const KEY := "sb_publishable_cZZBUNN0ONPr58VwW2hNsg_0RCgGZKZ"     # pública por diseño
-const MAIL_DOMAIN := "players.advance-ex-tcg.app"
+const MAIL_USER := "advanceextcg"
+const MAIL_DOMAIN := "gmail.com"
 const CFG := "user://cuenta.cfg"
 const MIN_PASS := 6
 ## Lo que se guarda en la nube: tipo -> archivo del equipo
@@ -120,7 +123,7 @@ func _auth_req(method: int, path: String, body = null, extra: Array = []) -> Dic
 
 
 func _email(name: String) -> String:
-	return name.strip_edges().to_lower() + "@" + MAIL_DOMAIN
+	return MAIL_USER + "+" + name.strip_edges().to_lower() + "@" + MAIL_DOMAIN
 
 
 func _take_session(body) -> void:
@@ -224,17 +227,20 @@ func _auth_error(r: Dictionary) -> String:
 	var text := ""
 	if b is Dictionary:
 		code = str(b.get("error_code", b.get("code", b.get("error", ""))))
-		text = str(b.get("msg", b.get("message", b.get("error_description", "")))).to_lower()
-	if code in ["invalid_credentials", "invalid_grant"] or "invalid login" in text:
+		text = str(b.get("msg", b.get("message", b.get("error_description", ""))))
+	var low := text.to_lower()
+	if code in ["invalid_credentials", "invalid_grant"] or "invalid login" in low:
 		return "Wrong name or password."
-	if code in ["user_already_exists", "email_exists"] or "already registered" in text:
+	if code in ["user_already_exists", "email_exists"] or "already registered" in low:
 		return "That name is taken. Please choose another one."
-	if code == "weak_password" or "password" in text:
+	if code == "weak_password" or "password should" in low:
 		return "The password needs at least %d characters." % MIN_PASS
-	if "database error" in text:
+	if "database error" in low:
 		return "That name isn't allowed. Please choose another one."
 	if code == "over_request_rate_limit" or r["code"] == 429:
 		return "Too many tries. Wait a minute and try again."
+	if text != "":       # algo que no conocemos: el mensaje del servidor, tal cual
+		return "Server error (%d): %s" % [r["code"], text]
 	return "Something went wrong (%d)." % r["code"]
 
 

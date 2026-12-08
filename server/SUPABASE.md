@@ -8,7 +8,9 @@ victorias/derrotas. Sin cuenta, el juego sigue guardando todo solo en el equipo.
 1. Crear una cuenta en https://supabase.com y un proyecto nuevo (por ejemplo
    `advance-ex-tcg`), en la región más cercana a los jugadores.
 2. **Authentication → Providers → Email**: apagar **Confirm email**. El juego no pide
-   correo: arma uno con el nombre del jugador, y esa dirección no recibe nada.
+   correo: arma uno con el nombre del jugador sobre la casilla del juego
+   (`advanceextcg+nombre@gmail.com`) y no se le manda nada. Tiene que ser un dominio que
+   reciba correo de verdad: Supabase rechaza los que no tienen registros MX.
 3. **SQL Editor → New query**: pegar `server/supabase.sql` entero y apretar **Run**.
    Se puede volver a correr cuando se actualice: no borra datos.
 4. **Project Settings → API**: copiar la **Project URL** y la clave **anon public** y
