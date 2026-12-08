@@ -107,19 +107,37 @@ const ACT_FADE := 0.35              # segundos que tarda una bolita en apagarse 
 const CONTROLS := [["Z", "OK"], ["X", "BACK"], ["C", "INFO"], ["B", "TABLE"], ["M", "HAND"],
 		["D", "DISCARD"], ["Tab", "LOG"]]
 
+var _xoff := Vector2.ZERO           # desplazamiento de la columna del Estadio (mientras entra)
+var _info_t := 0.0                  # segundos desde que empezó el duelo en pantalla (entrada)
+var _tint := 0.0                    # 0 = tu turno (azul), 1 = turno del rival (bordó)
+var _sweep_t := -1.0                # brillo que recorre tu panel al empezar tu turno
+const ENTER_S := 0.5                # lo que tarda el marco en entrar
+const TINT_S := 0.4                 # fundido del color del turno
+const SWEEP_S := 0.45
+const C_BG_RIVAL := Color8(44, 14, 28)
+const C_STRIPE_RIVAL := Color8(34, 10, 22)
 var _act_lv := {}                   # "jugador:acción" -> brillo que se ve (0 apagada, 1 prendida)
 var _balls := {}                    # ángulo -> textura de la Poké Ball de premio
 var _wobble := {}                   # la Poké Ball que gira ahora: {"p", "i", "t"}
 var _next_wobble := 6.0
-var _tiny: Font = null
 
 
 func _tick(delta: float) -> void:
 	if not info_on():
 		_wobble = {}
+		_info_t = 0.0
 		_st_tick(delta, "")
 		return
 	var g = d.game
+	_info_t += delta
+	var want_tint := 1.0 if g.current != d.human else 0.0
+	if want_tint == 0.0 and _tint > 0.5 and _sweep_t < 0.0:
+		_sweep_t = 0.0                  # empieza tu turno: un brillo recorre tu panel
+	_tint = move_toward(_tint, want_tint, delta / TINT_S)
+	if _sweep_t >= 0.0:
+		_sweep_t += delta
+		if _sweep_t > SWEEP_S:
+			_sweep_t = -1.0
 	for p in g.players:
 		var used := [p.energy_attached, p.retreated, p.supporter_played]
 		for k in 3:
@@ -143,22 +161,42 @@ func _tick(delta: float) -> void:
 
 
 func _draw_duel_border() -> void:
+	# Al empezar el duelo el fondo aparece desde negro y los paneles y columnas entran
+	# deslizándose desde los bordes; el fondo toma el color de quien juega (azul / bordó)
+	var e := 1.0 - pow(1.0 - clampf(_info_t / ENTER_S, 0.0, 1.0), 3.0)
+	var bg := C_BG.lerp(C_BG_RIVAL, _tint)
+	var stripe := C_STRIPE.lerp(C_STRIPE_RIVAL, _tint)
+	var fade := clampf(_info_t / (ENTER_S * 0.6), 0.0, 1.0)
+	bg = Color.BLACK.lerp(bg, fade)
+	stripe = Color.BLACK.lerp(stripe, fade)
 	# El fondo alrededor de la pantalla del juego (la del medio no se tapa)
-	draw_rect(Rect2(0, 0, FW, OFF.y), C_BG)
-	draw_rect(Rect2(0, OFF.y + 160, FW, FH - OFF.y - 160), C_BG)
-	draw_rect(Rect2(0, OFF.y, OFF.x, 160), C_BG)
-	draw_rect(Rect2(OFF.x + 240, OFF.y, FW - OFF.x - 240, 160), C_BG)
+	draw_rect(Rect2(0, 0, FW, OFF.y), bg)
+	draw_rect(Rect2(0, OFF.y + 160, FW, FH - OFF.y - 160), bg)
+	draw_rect(Rect2(0, OFF.y, OFF.x, 160), bg)
+	draw_rect(Rect2(OFF.x + 240, OFF.y, FW - OFF.x - 240, 160), bg)
 	# Rayado de las columnas
 	for y in range(int(OFF.y), int(OFF.y) + 160, 4):
-		draw_rect(Rect2(0, y, OFF.x - 1, 1), C_STRIPE)
-		draw_rect(Rect2(OFF.x + 241, y, FW - OFF.x - 241, 1), C_STRIPE)
+		draw_rect(Rect2(0, y, OFF.x - 1, 1), stripe)
+		draw_rect(Rect2(OFF.x + 241, y, FW - OFF.x - 241, 1), stripe)
 	var g = d.game
 	var me = g.players[d.human]
 	var opp = g.players[1 - d.human]
+	draw_set_transform(Vector2(0, roundf(-30.0 * (1.0 - e))))
 	_draw_band(1, opp, "rival")
+	draw_set_transform(Vector2(0, roundf(30.0 * (1.0 - e))))
 	_draw_band(FH - 29, me, "me")
+	if _sweep_t >= 0.0:
+		var sx := -40.0 + (FW + 80.0) * (_sweep_t / SWEEP_S)
+		var top := FH - 26.0
+		draw_colored_polygon(PackedVector2Array([Vector2(sx, top), Vector2(sx + 14, top),
+				Vector2(sx + 4, top + 22), Vector2(sx - 10, top + 22)]), Color(1, 1, 1, 0.35))
+	_xoff = Vector2(roundf(-40.0 * (1.0 - e)), 0)
+	draw_set_transform(_xoff)
 	_draw_stadium_column()
+	_xoff = Vector2.ZERO
+	draw_set_transform(Vector2(roundf(40.0 * (1.0 - e)), 0))
 	_draw_controls_column()
+	draw_set_transform(Vector2.ZERO)
 
 
 # --- Texto ------------------------------------------------------------------
@@ -174,27 +212,20 @@ func _tw(s: String) -> float:
 	return d._text_w(s)
 
 
-## Letra chica (Tiny5) para los controles; si no está, la de siempre.
-func _tiny_font() -> Font:
-	if _tiny == null:
-		var f = load("res://fonts/Tiny5-Regular.ttf") if ResourceLoader.exists("res://fonts/Tiny5-Regular.ttf") else null
-		if f is FontFile:
-			f = f.duplicate()
-			f.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-			f.hinting = TextServer.HINTING_NONE
-			f.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-			_tiny = f
-		else:
-			_tiny = d.font
-	return _tiny
-
-
+## Letra chica: la de 3x5 de las etiquetas del juego (mayúsculas, 4 píxeles por letra).
 func _tiny_w(s: String) -> float:
-	return _tiny_font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	return s.length() * 4 - 1
 
 
 func _tiny_t(pos: Vector2, s: String, c: Color) -> void:
-	draw_string(_tiny_font(), (pos + Vector2(0, 7)).floor(), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, c)
+	var x := pos.x
+	for ch in s.to_upper():
+		var g: Array = d.imagenes.TINY.get(ch, [])
+		for row in g.size():
+			for col in 3:
+				if g[row][col] == "1":
+					draw_rect(Rect2(x + col, pos.y + row, 1, 1), c)
+		x += 4
 
 
 # --- Paneles de los jugadores -----------------------------------------------
@@ -346,12 +377,12 @@ func _draw_controls_column() -> void:
 		var k: String = CONTROLS[i][0]
 		var w := _tiny_w(k) + 5
 		var x := roundf(cx - (w + 1) / 2.0)
-		draw_rect(Rect2(x + 1, y + 1, w + 1, 10), Color.BLACK)
-		draw_rect(Rect2(x, y, w + 1, 10), C_LIGHT)
-		draw_rect(Rect2(x + 1, y + 1, w - 1, 8), Color8(48, 88, 184))
-		_tiny_t(Vector2(x + 3, y + 1), k, Color.WHITE)
+		draw_rect(Rect2(x + 1, y + 1, w + 1, 9), Color.BLACK)
+		draw_rect(Rect2(x, y, w + 1, 9), C_LIGHT)
+		draw_rect(Rect2(x + 1, y + 1, w - 1, 7), Color8(48, 88, 184))
+		_tiny_t(Vector2(x + 3, y + 2), k, Color.WHITE)
 		var lab: String = CONTROLS[i][1]
-		_tiny_t(Vector2(roundf(cx - _tiny_w(lab) / 2.0), y + 10), lab, C_LIGHT)
+		_tiny_t(Vector2(roundf(cx - _tiny_w(lab) / 2.0), y + 11), lab, C_LIGHT)
 
 
 # --- Columna izquierda: el Estadio ------------------------------------------
@@ -489,7 +520,7 @@ func _draw_stadium_column() -> void:
 	var shown_w := minf(minf(nw, room), reveal)
 	if owner >= 0:
 		draw_rect(Rect2(7, bottom - shown_w, 2, shown_w), oc)
-	draw_set_transform(Vector2(13, bottom), -PI / 2.0)
+	draw_set_transform(Vector2(13, bottom) + _xoff, -PI / 2.0)
 	if nw <= room:
 		_t_clip(Vector2.ZERO, name, Color.WHITE, reveal)
 	else:
@@ -499,7 +530,7 @@ func _draw_stadium_column() -> void:
 		var t := fmod(_st_clock, cyc * 2.0)
 		var off := clampf((t - 0.9) / (cyc - 1.8) * over, 0.0, over) if t < cyc else clampf(over - (t - cyc - 0.9) / (cyc - 1.8) * over, 0.0, over)
 		_t_clip(Vector2(-off, 0), name, Color.WHITE, reveal, off, room)
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform(_xoff)
 
 
 ## Texto que solo se ve entre x0 y x0+w (y hasta `reveal` píxeles): letra por letra.
@@ -516,8 +547,8 @@ func _t_clip(pos: Vector2, s: String, c: Color, reveal: float, x0 := 0.0, w := 9
 func _st_para(o: Vector2, u: Vector2, v: Vector2, id: String, lighten: bool) -> void:
 	var pts := PackedVector2Array([o + Vector2(1, 1), o + u + Vector2(1, 1), o + u + v + Vector2(1, 1), o + v + Vector2(1, 1)])
 	draw_colored_polygon(pts, Color8(80, 80, 88))
-	draw_set_transform_matrix(Transform2D(u / ST_SIZE.x, -v / ST_SIZE.y, o + v))
+	draw_set_transform_matrix(Transform2D(u / ST_SIZE.x, -v / ST_SIZE.y, o + v + _xoff))
 	_st_draw_face(Rect2(Vector2.ZERO, ST_SIZE), id)
 	if lighten:
 		draw_rect(Rect2(Vector2.ZERO, ST_SIZE), Color(1, 1, 1, 0.4))
-	draw_set_transform(Vector2.ZERO)
+	draw_set_transform(_xoff)

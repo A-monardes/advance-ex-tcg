@@ -27,7 +27,7 @@ func _title_input(k: int, accept: bool) -> void:
 				elif d.opt_cursor == 5:
 					_toggle_border()
 			KEY_X, KEY_ESCAPE, KEY_BACKSPACE:
-				d.title_view = ""
+				d._go(func(): d.title_view = "", "blinds")
 				d.snd.play("back")
 		if accept:
 			if d.opt_cursor == 6:         # Card art: bajar el arte de todas las cartas
@@ -47,6 +47,12 @@ func _title_input(k: int, accept: bool) -> void:
 		return
 	if d.title_view == "online":
 		return       # la maneja online.input (necesita el evento entero para escribir)
+	if d.title_view == "duel_menu":
+		_duel_menu_input(k, accept)
+		return
+	if d.title_view == "ladder":
+		d.ladder.input(k, accept)
+		return
 	match k:
 		KEY_UP:
 			d.title_row = (d.title_row + d.TITLE_ROWS - 1) % d.TITLE_ROWS
@@ -70,11 +76,11 @@ func _title_input(k: int, accept: bool) -> void:
 				d.snd.play("error")
 				return
 			d.snd.play("ok")
-			d.title_view = "tutorial"
+			d._go(func(): d.title_view = "tutorial", "blinds")
 		"Options":
 			d.snd.play("ok")
-			d.title_view = "options"
 			d.opt_cursor = 0
+			d._go(func(): d.title_view = "options", "blinds")
 		"Edit decks":
 			d.snd.play("ok")
 			d._go(func():
@@ -83,15 +89,129 @@ func _title_input(k: int, accept: bool) -> void:
 		"Pokédex & Glossary":
 			d.snd.play("ok")
 			d._go(func(): d.pokedex.open_list(), "dex")
-		"Free duel":
+		"Duel":
 			d.snd.play("ok")
-			d.title_view = "duel"
+			d._go(func(): d.title_view = "duel_menu", "blinds")
+
+
+## Submenú DUEL: ladder, duelo online con código y duelo libre contra la máquina.
+const DUEL_MENU := [
+	["LADDER", "Ranked/Random", "ladder"],
+	["ONLINE", "Duel a friend", "online"],
+	["FREE DUEL", "Play vs CPU", "duel"],
+]
+const DUEL_MENU_COLS := [Color("#7848b8"), Color("#3870d8"), Color("#38b048")]
+
+
+func _duel_menu_input(k: int, accept: bool) -> void:
+	match k:
+		KEY_LEFT, KEY_RIGHT:
+			d.duel_row = (d.duel_row + (1 if k == KEY_RIGHT else 2)) % 3
+			d.snd.play("move")
+		KEY_X, KEY_ESCAPE, KEY_BACKSPACE:
+			d._go(func(): d.title_view = "", "blinds")
+			d.snd.play("back")
+	if not accept:
+		return
+	d.snd.play("ok")
+	d.free_popup = ""
+	match DUEL_MENU[d.duel_row][2]:
+		"duel":
 			d.free_cell = 5                   # el cursor arranca en "Start duel!"
-			d.free_popup = ""
-		"Online duel":
-			d.snd.play("ok")
-			d.title_view = "online"
-			d.online.open()
+			d._go(func(): d.title_view = "duel", "blinds")
+		"online":
+			d._go(func():
+				d.title_view = "online"
+				d.online.open(), "blinds")
+		"ladder":
+			d._go(func():
+				d.title_view = "ladder"
+				d.ladder.open(), "blinds")
+
+
+## Tres columnas con una imagen cada una (mundo/propios/menu_duelo/ladder|online|libre.png,
+## 72x112, del usuario) y una placa abajo con el nombre. La elegida va a color, más alta y con
+## las esquinas rojas; las otras, apagadas. Sin imagen, la columna va con su color y un dibujito.
+const DM_W := 72.0
+const DM_H := 112.0
+const DM_X := [8.0, 84.0, 160.0]
+const DM_FILES := ["ladder", "online", "libre"]
+var _dm_tex := {}       # i -> [a color, apagada] (o [] si no hay imagen)
+
+
+func _dm_art(i: int) -> Array:
+	if not _dm_tex.has(i):
+		_dm_tex[i] = []
+		var img := ImgLoad.load("res://mundo/propios/menu_duelo/%s.png" % DM_FILES[i])
+		if img != null:
+			img.convert(Image.FORMAT_RGBA8)
+			var dim: Image = img.duplicate()
+			for y in dim.get_height():
+				for x in dim.get_width():
+					var c := dim.get_pixel(x, y)
+					var g := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
+					dim.set_pixel(x, y, Color(lerpf(g, c.r, 0.35), lerpf(g, c.g, 0.35), lerpf(g, c.b, 0.35)) * 0.55)
+			_dm_tex[i] = [ImageTexture.create_from_image(img), ImageTexture.create_from_image(dim)]
+	return _dm_tex[i]
+
+
+func _draw_duel_menu() -> void:
+	_pb_bg([Color("#283878"), Color("#304088")])
+	_pb_title(8, "DUEL")
+	for i in 3:
+		var sel: bool = i == d.duel_row
+		var r := Rect2(DM_X[i], 22.0 if sel else 26.0, DM_W, DM_H)
+		var col: Color = DUEL_MENU_COLS[i]
+		d.draw_rect(r.grow(2), PB_INK)
+		d.draw_rect(r.grow(1), col if sel else Color("#3c3c50"))
+		var tex := _dm_art(i)
+		if tex.is_empty():
+			_pb_bg([col.lightened(0.15), col] if sel else [col.darkened(0.45), col.darkened(0.55)], r)
+			_duel_menu_icon(r.get_center() - Vector2(0, 12), i, sel)
+		else:
+			d.draw_texture(tex[0 if sel else 1], r.position)
+		# Placa con el nombre y una línea corta
+		var py := r.end.y - 22
+		d.draw_rect(Rect2(r.position.x, py, DM_W, 22), Color("#f8f8f8") if sel else Color("#b0b0b8"))
+		d.draw_rect(Rect2(r.position.x, py, DM_W, 2), col if sel else Color("#60606e"))
+		var t: String = DUEL_MENU[i][0]
+		var sub: String = DUEL_MENU[i][1]
+		d._text(Vector2(roundf(r.get_center().x - d._text_w(t) / 2.0), py + 1), t, PB_INK if sel else Color("#585860"))
+		d._text_fit(Vector2(roundf(r.get_center().x - minf(d._text_w(sub), DM_W - 4) / 2.0), py + 11), sub,
+				Color("#707080") if sel else Color("#787880"), DM_W - 4)
+		if sel:
+			_pb_corners(r.grow(1))
+
+
+## El dibujito de cada opción: una Poké Ball (ladder), dos que se enfrentan (online) y una
+## pantallita de consola (contra la máquina).
+func _duel_menu_icon(c: Vector2, i: int, sel: bool) -> void:
+	var lit := Color.WHITE if sel else Color("#d0d0d0")
+	match i:
+		0:
+			_mini_ball(c, 9.0, Color("#e83030") if sel else Color("#a04040"), lit)
+		1:
+			_mini_ball(c + Vector2(-5, -4), 6.0, Color("#e83030") if sel else Color("#a04040"), lit)
+			_mini_ball(c + Vector2(5, 4), 6.0, Color("#3870d8") if sel else Color("#405890"), lit)
+		2:
+			var sr := Rect2(c - Vector2(10, 8), Vector2(20, 14))
+			d.draw_rect(sr.grow(1), PB_INK)
+			d.draw_rect(sr, Color("#a8c068") if sel else Color("#889868"))
+			d.draw_rect(Rect2(sr.position.x + 3, sr.position.y + 4, 4, 4), PB_INK)
+			d.draw_rect(Rect2(sr.end.x - 7, sr.position.y + 4, 4, 4), PB_INK)
+			d.draw_rect(Rect2(c.x - 6, sr.end.y + 2, 12, 3), PB_INK)
+
+
+func _mini_ball(c: Vector2, rad: float, top: Color, bottom: Color) -> void:
+	d.draw_circle(c, rad + 1, PB_INK)
+	d.draw_circle(c, rad, bottom)
+	var pts := PackedVector2Array()
+	for a in 13:
+		pts.append(c + Vector2(cos(PI + a * PI / 12.0), sin(PI + a * PI / 12.0)) * rad)
+	d.draw_colored_polygon(pts, top)
+	d.draw_rect(Rect2(c.x - rad, c.y - 1, rad * 2, 2), PB_INK)
+	d.draw_circle(c, maxf(2.0, rad * 0.35), PB_INK)
+	d.draw_circle(c, maxf(1.0, rad * 0.35 - 1), Color.WHITE)
 
 
 ## Armado del duelo libre: una grilla de casillas (mazo propio, rival, dificultad, formato,
@@ -111,7 +231,7 @@ func _duel_setup_input(k: int, accept: bool, n: int) -> void:
 			d.snd.play("move")
 		return
 	if k in [KEY_X, KEY_ESCAPE, KEY_BACKSPACE]:
-		d.title_view = ""
+		d._go(func(): d.title_view = "duel_menu", "blinds")
 		d.snd.play("back")
 		return
 	if not accept:
@@ -222,43 +342,73 @@ func _draw_duel_setup() -> void:
 	# Estilo de la elección de mesa de Pokémon Pinball: rayas verdes, barra de título y cajas
 	_pb_bg(PB_GREEN)
 	_pb_title(8, "FREE DUEL")
-	var x1 := 108.0         # fin de la columna de los mazos
-	var x2 := 172.0         # fin de la columna del formato
-	var top := 20.0
-	var bot := 142.0
+	var open: bool = d.free_popup == ""
 	# Izquierda: los dos mazos (nombre, si es legal en el formato y su carta) y la dificultad
 	for i in 2:
-		var box := Rect2(4, top + i * 44, x1 - 4, 42)
-		var inn := _fd_box(box, "YOUR DECK" if i == 0 else "OPPONENT", i)
-		d.draw_rect(inn, Color(C_FD_ME if i == 0 else C_FD_OPP, 0.55))     # tu mazo en azul, el rival en rojo
-		var nm: String = names[d.my_deck if i == 0 else d.opp_deck]
-		d._text_fit(Vector2(inn.position.x + 2, inn.position.y + 1), ("★ " if Decks.is_user(nm) else "") + nm, d.C_TEXT, 62)
-		var legal = d._deck_legal(nm, r)
-		d.imagenes._draw_tiny(Vector2(inn.position.x + 2, inn.end.y - 7), "LEGAL TO USE" if legal else "NOT LEGAL HERE",
-				Color("#388850") if legal else d.C_HP_LOW)
-		var cover := _deck_cover(nm)
-		var ir := Rect2(inn.end.x - 27, inn.position.y + 1, 26, 26)
-		d.draw_rect(ir.grow(1), d.C_INK)
-		if cover != "":
-			d.imagenes._draw_card_image_lazy("fd_%d" % i, ir, cover)
-	var dbox := Rect2(4, top + 88, x1 - 4, bot - top - 88)
-	var din := _fd_box(dbox, "DIFFICULTY", 2)
+		_fd_deck_cell(Rect2(4, FD_TOP + i * 44, FD_X1 - 4, 42), "YOUR DECK" if i == 0 else "OPPONENT",
+				names[d.my_deck if i == 0 else d.opp_deck], r, open and d.free_cell == i, i)
+	var din := _fd_box_sel(Rect2(4, FD_TOP + 88, FD_X1 - 4, FD_BOT - FD_TOP - 88), "DIFFICULTY", open and d.free_cell == 2)
 	var lv = "%d · %s" % [d.ai_level, SimpleAI.LEVEL_NAMES[d.ai_level - 1]]
 	d._text(Vector2(din.get_center().x - d._text_w(lv) / 2.0, din.position.y + 3), lv, d.C_TEXT)
-	# Centro: el formato (con el logo del Mundial)
-	var fin := _fd_box(Rect2(x1 + 4, top, x2 - x1 - 4, bot - top), "FORMAT", 3)
+	_fd_format_cell(r, open and d.free_cell == 3)
+	_fd_battle_cell(open and d.free_cell == 4)
+	_fd_start_button(_fd_button_rect(), open and d.free_cell == 5, "START", not open)
+	match d.free_popup:
+		"deck_me", "deck_opp":
+			_fd_deck_window(names, r)
+		"deck_cards":
+			_fd_deck_window(names, r)
+			_draw_deck_cards()
+		"diff":
+			_fd_diff_window()
+		"battle":
+			_fd_battle_window()
+
+
+## La grilla de las pantallas de duelo (libre, online y ladder): columna de la izquierda hasta
+## FD_X1, el formato hasta FD_X2 y a la derecha la batalla y el botón grande.
+const FD_X1 := 108.0
+const FD_X2 := 172.0
+const FD_TOP := 20.0
+const FD_BOT := 142.0
+
+
+func _fd_button_rect() -> Rect2:
+	return Rect2(FD_X2 + 4, FD_TOP + 78, d.W - FD_X2 - 8, FD_BOT - FD_TOP - 78)
+
+
+## Casilla de un mazo: nombre, si es legal en el formato y su carta (key: para la imagen).
+func _fd_deck_cell(box: Rect2, header: String, nm: String, r: RuleSet, sel: bool, tint: int) -> void:
+	var inn := _fd_box_sel(box, header, sel)
+	d.draw_rect(inn, Color(C_FD_ME if tint == 0 else C_FD_OPP, 0.55))     # tu mazo en azul, el rival en rojo
+	d._text_fit(Vector2(inn.position.x + 2, inn.position.y + 1), ("★ " if Decks.is_user(nm) else "") + nm, d.C_TEXT, 62)
+	var legal = d._deck_legal(nm, r)
+	d.imagenes._draw_tiny(Vector2(inn.position.x + 2, inn.end.y - 7), "LEGAL TO USE" if legal else "NOT LEGAL HERE",
+			Color("#388850") if legal else d.C_HP_LOW)
+	var cover := _deck_cover(nm)
+	var ir := Rect2(inn.end.x - 27, inn.position.y + 1, 26, 26)
+	d.draw_rect(ir.grow(1), d.C_INK)
+	if cover != "":
+		d.imagenes._draw_card_image_lazy("fd_%d" % tint, ir, cover)
+
+
+## Columna del medio: el formato (con el logo del Mundial o el rango de sets del Custom).
+func _fd_format_cell(r: RuleSet, sel: bool, note: String = "") -> void:
+	var fin := _fd_box_sel(Rect2(FD_X1 + 4, FD_TOP, FD_X2 - FD_X1 - 4, FD_BOT - FD_TOP), "FORMAT", sel)
 	var fcx := fin.get_center().x
 	var fname: String = str(RuleSet.SEASONS[d.season_idx]["worlds"]).to_upper() if d.format_upto < 0 \
 			else "CUSTOM " + str(RuleSet.SEASONS[d.season_idx]["id"])
 	d.imagenes._draw_tiny(Vector2(roundf(fcx - fname.length() * 2.0), fin.position.y + 2), fname, d.C_TEXT)
 	var year = str(RuleSet.SEASONS[d.season_idx]["worlds"]).right(4)
 	var logo: Texture2D = d.fmt_menu._logo(year)
-	var lb = Rect2(fin.position.x + 1, fin.position.y + 10, fin.size.x - 2, fin.size.y - 22)
+	var lb = Rect2(fin.position.x + 1, fin.position.y + 10, fin.size.x - 2, fin.size.y - 22 - (8 if note != "" else 0))
 	# Abajo, chiquito: con cuántos sets se juega (los POP aparte; las promos no cuentan)
 	var ls: Array = r.legal_sets.filter(func(c): return not str(c).begins_with("np"))
 	var n_pop := ls.filter(func(c): return str(c).begins_with("pop")).size()
 	var cnt = "%d SETS" % (ls.size() - n_pop) + (" + %d POP" % n_pop if n_pop > 0 else "")
 	d.imagenes._draw_tiny(Vector2(roundf(fcx - cnt.length() * 2.0), fin.end.y - 8), cnt, d.C_DIM)
+	if note != "":     # p. ej. cuándo cierra la temporada del ladder
+		d.imagenes._draw_tiny(Vector2(roundf(fcx - note.length() * 2.0), fin.end.y - 16), note, C_FD_SEL)
 	if d.format_upto >= 0:
 		# Custom: del set más viejo (arriba) al último que entra (abajo), con una flecha
 		var rng := _fd_set_range()
@@ -274,24 +424,15 @@ func _draw_duel_setup() -> void:
 		d.draw_texture_rect(logo, Rect2(lb.position + (lb.size - sz) / 2.0, sz), false)
 	else:
 		d._text(Vector2(fcx - d._text_w(year) / 2.0, lb.get_center().y - 5), year, d.C_TEXT)
-	# Derecha: tipo de batalla (con su dibujo) y el botón de empezar (un recuadro naranja)
-	var bin := _fd_box(Rect2(x2 + 4, top, d.W - x2 - 8, 72), "BATTLE", 4)
+
+
+## Arriba a la derecha: tipo de batalla, con su dibujo.
+func _fd_battle_cell(sel: bool) -> void:
+	var bin := _fd_box_sel(Rect2(FD_X2 + 4, FD_TOP, d.W - FD_X2 - 8, 72), "BATTLE", sel)
 	d.draw_rect(bin, Color(C_FD_ME if d.doubles_mode else C_FD_OPP, 0.55))     # simples rojo, dobles azul
 	var bt = "Doubles" if d.doubles_mode else "Singles"
 	d._text(Vector2(bin.get_center().x - d._text_w(bt) / 2.0, bin.position.y + 1), bt, d.C_TEXT)
 	_fd_battle_icon(Vector2(bin.get_center().x, bin.position.y + 34), 14.0, d.doubles_mode)
-	var sel_start: bool = d.free_cell == 5 and d.free_popup == ""
-	_fd_start_button(Rect2(x2 + 4, top + 78, d.W - x2 - 8, bot - top - 78), sel_start)
-	match d.free_popup:
-		"deck_me", "deck_opp":
-			_fd_deck_window(names, r)
-		"deck_cards":
-			_fd_deck_window(names, r)
-			_draw_deck_cards()
-		"diff":
-			_fd_diff_window()
-		"battle":
-			_fd_battle_window()
 
 
 ## Botón de empezar: rojo en degradé como el OK de la elección de Pokémon iniciales
@@ -300,12 +441,12 @@ func _draw_duel_setup() -> void:
 var _duel_btn: Texture2D
 
 
-func _fd_start_button(r: Rect2, sel: bool) -> void:
+func _fd_start_button(r: Rect2, sel: bool, label: String = "START", lit: bool = false) -> void:
 	if _duel_btn == null:
 		var img := ImgLoad.load("res://ui/boton_duelo.png")
 		if img != null:
 			_duel_btn = ImageTexture.create_from_image(img)
-	var dim := 1.0 if sel or d.free_popup != "" else 0.78
+	var dim := 1.0 if sel or lit else 0.78
 	var dc := Color(dim, dim, dim)
 	d.draw_rect(r.grow(1), PB_INK)
 	var h := int(r.size.y)
@@ -314,7 +455,6 @@ func _fd_start_button(r: Rect2, sel: bool) -> void:
 		d.draw_rect(Rect2(r.position.x, r.position.y + y, r.size.x, 1), Color8(int(240 - 90 * k), int(88 - 56 * k), int(64 - 32 * k)) * dc)
 	d.draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1), Color8(255, 168, 136) * dc)
 	d.draw_rect(Rect2(r.position.x, r.end.y - 2, r.size.x, 2), Color8(96, 16, 24))
-	var label := "START"
 	var tx := roundf(r.get_center().x - (label.length() * 4 - 1) / 2.0)
 	for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
 		d.imagenes._draw_tiny(Vector2(tx, r.position.y + 7) + o, label, Color8(96, 16, 24))
@@ -329,8 +469,7 @@ func _fd_start_button(r: Rect2, sel: bool) -> void:
 
 
 ## Caja del duelo libre: la de Pinball, con las esquinas rojas si es la elegida.
-func _fd_box(r: Rect2, header: String, cell: int) -> Rect2:
-	var sel: bool = cell == d.free_cell and d.free_popup == ""
+func _fd_box_sel(r: Rect2, header: String, sel: bool) -> Rect2:
 	var inner := _pb_box(r, header, sel)
 	if sel:
 		_pb_corners(r)
@@ -667,9 +806,13 @@ func _draw_title() -> void:
 		_draw_tutorial_list()
 	elif d.title_view == "online":
 		d.online.draw()
+	elif d.title_view == "ladder":
+		d.ladder.draw()
+	elif d.title_view == "duel_menu":
+		_draw_duel_menu()
 	else:
 		# Menú principal: caja de Pinball con su pestaña y la flechita amarilla
-		var panel := Rect2(62, 48, 116, 102)
+		var panel := Rect2(62, 52, 116, 4 + 11 + d.TITLE_ROWS * 12 + 4)
 		d.draw_rect(panel.grow(2), Color(0, 0, 0, 0.25))
 		var inner := _pb_box(panel, "MENU", true)
 		for i in d.TITLE_ROWS:
@@ -700,7 +843,7 @@ func _draw_title() -> void:
 					else (d.arte.batch_text() if d.arte.batch_text() != "" else "Get all"))
 			var vs = ("◀ " + v + " ▶") if sel and i < 6 else (("Z " + v) if sel else v)
 			d._text(Vector2(o.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
-	if d.title_view in ["options", "duel", "online", "format", "tutorial"]:
+	if d.title_view in ["options", "duel", "online", "format", "tutorial", "ladder", "duel_menu"]:
 		d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)          # la ayuda va sobre una franja negra
 	if d.title_msg != "":
 		d._text_scroll(Vector2(6, 149), d.title_msg, Color("#f8a090"), 228, "title_msg")
@@ -721,7 +864,17 @@ func _draw_title() -> void:
 			hint = "▲▼◀▶ move · Z start duel · X back"
 		d._text(Vector2(6, 149), hint, d.C_LIGHT)
 	elif d.title_view == "online":
-		d._text_scroll(Vector2(6, 149), d.online.keys_text(), d.C_LIGHT, 228, "online_keys")
+		if d.online.msg != "":
+			d._text_scroll(Vector2(6, 149), d.online.msg, Color("#f8a090"), 228, "online_msg")
+		else:
+			d._text_scroll(Vector2(6, 149), d.online.keys_text(), d.C_LIGHT, 228, "online_keys")
+	elif d.title_view == "ladder":
+		if d.ladder.msg != "":
+			d._text_scroll(Vector2(6, 149), d.ladder.msg, Color("#f8a090"), 228, "ladder_msg")
+		else:
+			d._text_scroll(Vector2(6, 149), d.ladder.keys_text(), d.C_LIGHT, 228, "ladder_keys")
+	elif d.title_view == "duel_menu":
+		d._text(Vector2(6, 149), "◀▶ select · Z accept · X back", d.C_LIGHT)
 	else:
 		d._text(Vector2(6, 149), "▲▼ select · Z accept", d.C_LIGHT)
 
@@ -737,6 +890,7 @@ const PB_ORANGE := [Color("#f8a000"), Color("#f87000")]
 const PB_GREEN := [Color("#58d068"), Color("#38b048")]
 const PB_BLUE := [Color("#5890f0"), Color("#3870d8")]
 const PB_RED := [Color("#f06858"), Color("#d84838")]
+const PB_PURPLE := [Color("#9868d8"), Color("#7848b8")]
 const PB_YELLOW := [Color("#f8e800"), Color("#f8d000")]
 const PB_INK := Color("#202020")
 
@@ -933,8 +1087,9 @@ func _tutorial_input(k: int, accept: bool) -> void:
 			d.tutorial_row = (d.tutorial_row + 1) % n
 			d.snd.play("move")
 		KEY_X, KEY_ESCAPE, KEY_BACKSPACE:
-			d.title_view = ""
+			d._go(func(): d.title_view = "", "blinds")
 			d.snd.play("back")
+			return
 	if accept:
 		d.snd.play("ok")
 		var idx: int = d.tutorial_row

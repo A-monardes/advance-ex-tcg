@@ -161,8 +161,9 @@ var over_sound_done := false
 var editor                   # editor de mazos (scenes/deck_editor.gd)
 var title_msg := ""
 var title_row := 0           # fila elegida en el menú principal (ver _draw_title)
-const TITLE_ITEMS := ["Campaign", "Tutorial", "Options", "Edit decks", "Pokédex & Glossary", "Free duel", "Online duel"]
-const TITLE_ROWS := 7
+const TITLE_ITEMS := ["Campaign", "Duel", "Tutorial", "Edit decks", "Pokédex & Glossary", "Options"]
+const TITLE_ROWS := 6
+var duel_row := 2          # opción elegida en el submenú DUEL (0 ladder · 1 online · 2 duelo libre)
 var free_cell := 5           # casilla elegida en el duelo libre (title_view "duel"; ver FREE_MOVES)
 var free_popup := ""         # ventana abierta en el duelo libre: deck_me, deck_opp, diff, battle
 var popup_cursor := 0
@@ -190,6 +191,7 @@ var net_in := 0                  # acciones del rival ya aplicadas
 var net_out := 0                 # acciones tuyas ya mandadas
 var net_lost := ""               # se cortó la conexión o se perdió la sincronía: mensaje
 var online                       # pantalla de "Online duel" (scenes/online.gd)
+var ladder                       # pantalla del ladder (scenes/ladder.gd; por ahora solo la interfaz)
 var ai_timer := 0.0
 
 var menu_level := "root"     # root | list
@@ -308,7 +310,7 @@ func _ready() -> void:
 	title_scene.pick()          # sin escenas propias (como en la web) queda solo el fondo y el logo
 	title_attract = true        # siempre: ahí va el aviso de proyecto de fans
 	if not CAMPAIGN_ON:
-		title_row = TITLE_ITEMS.find("Free duel")
+		title_row = TITLE_ITEMS.find("Duel")
 	font = _load_pixel_font()
 	tutorial = load("res://scenes/tutorial.gd").new(self)
 	_load_settings()
@@ -316,6 +318,7 @@ func _ready() -> void:
 	CardDB.load_db()
 	editor = DeckEditorScript.new(self)
 	online = load("res://scenes/online.gd").new(self)
+	ladder = load("res://scenes/ladder.gd").new(self)
 	fmt_menu = load("res://scenes/format_menu.gd").new(self)
 	campaign = CampaignScript.new(self)
 	snd = SoundScript.new()
@@ -349,7 +352,10 @@ func _ready() -> void:
 
 var border_on := true          # opción "Border": la pantalla va en el medio de 320x224
 var _border: Node2D = null
-var border_names := {}         # {"me", "rival"}: lo que dice el marco debajo de YOU / RIVAL
+var border_names := {}
+var _last_menu_level := ""     # para saber cuándo se abrió una categoría (el menú sube)
+var _menu_slide_t0 := 0
+const MENU_SLIDE_S := 0.22         # {"me", "rival"}: lo que dice el marco debajo de YOU / RIVAL
 var _pending_names := {}
 
 
@@ -1290,6 +1296,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				snd.play("accept")
 				_go(func(): title_attract = false, "iris")
 			return
+		if not info_lines.is_empty() and title_view in ["online", "ladder"]:     # ficha desde la lista de un mazo
+			fichas._info_keys(k, accept, back, event.echo)
+			return
 		if title_view == "online":
 			online.input(event)
 			return
@@ -1696,7 +1705,22 @@ func _draw_screen() -> void:
 	anim_pokemon._draw_ko_overlay()
 	paneles._draw_prize_hint()
 	paneles._draw_prize_view()
+	# Al abrir una categoría, el recuadro de opciones sube desde abajo
+	if menu_level == "list" and _last_menu_level != "list":
+		_menu_slide_t0 = Clock.ms()
+	_last_menu_level = menu_level
+	var slide := 0.0
+	if menu_level == "list" and animations_on and Clock.frozen < 0:
+		var st := clampf((Clock.ms() - _menu_slide_t0) / 1000.0 / MENU_SLIDE_S, 0.0, 1.0)
+		slide = roundf((H - BOX_Y) * pow(1.0 - st, 3.0))
+	if slide > 0.0:
+		draw_rect(Rect2(0, BOX_Y, W, H - BOX_Y), C_INK)
+		_base_off = Vector2(0, slide)
+		_reset_xf()
 	paneles._draw_textbox()
+	if slide > 0.0:
+		_base_off = Vector2.ZERO
+		_reset_xf()
 	_draw_speed_hint()
 	anim_cartas._draw_energy_anim()
 	anim_cartas._draw_trainer_anim()
@@ -3246,7 +3270,7 @@ const TRANS_TIME := 0.45
 ##   "door"    fundido a negro, como al cruzar una puerta (con su sonido)
 ##   "battle"  entrada a un duelo: destellos blancos y franjas que se cruzan desde los costados
 const TRANS_STYLES := {"bands": [TRANS_TIME, 0.5], "door": [0.5, 0.5], "battle": [1.25, 0.72], "iris": [1.0, 0.5],
-	"dex": [0.55, 0.5]}
+	"dex": [0.55, 0.5], "blinds": [0.42, 0.5]}
 
 
 func _go(then: Callable, style: String = "bands") -> void:
@@ -3314,6 +3338,18 @@ func _draw_trans() -> void:
 			_draw_iris(Vector2(W / 2.0, H / 2.0), (1.0 - k) * 160.0)
 		"dex":
 			_draw_trans_dex(t)
+		"blinds":
+			# Persianas: franjas de 8 px que entran alternadas desde los costados, tapan la
+			# pantalla y se van hacia el lado contrario (entre pantallas del menú)
+			var closing := t < 0.5
+			var k := t * 2.0 if closing else (1.0 - t) * 2.0
+			k = 1.0 - pow(1.0 - clampf(k, 0.0, 1.0), 3.0)
+			var w := ceilf(W * k)
+			var i := 0
+			for y in range(0, int(H), 8):
+				var from_left := (i % 2 == 0) == closing
+				draw_rect(Rect2(0.0 if from_left else W - w, y, w, 8), Color("#181828"))
+				i += 1
 		"door":
 			var a := t * 2.0 if t < 0.5 else (1.0 - t) * 2.0
 			draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, clampf(a * 1.15, 0.0, 1.0)))

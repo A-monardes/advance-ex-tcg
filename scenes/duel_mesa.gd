@@ -1111,6 +1111,20 @@ func _draw_counters(p: PlayerState) -> void:
 		d.draw_rect(Rect2(ix + 1, y + 1, 3, 4), cols[k])
 		d.imagenes._draw_tiny(Vector2(ix + 8, y + 1), str(vals[k]), d.C_INK)
 		d.imagenes._draw_tiny(Vector2(ix + 7, y), str(vals[k]), d.C_LIGHT)
+	# Sin el marco (celular): las tres acciones de una vez por turno, en bolitas chicas
+	# (unir Energía, retirarse, Supporter): arriba de los premios del rival, debajo de los tuyos
+	var used := [p.energy_attached, p.retreated, p.supporter_played]
+	var dy := 21.0 if mine else -7.0
+	for k in 3:
+		var on: Color = ACT_DOTS[k][1] if used[k] else ACT_DOTS[k][0]
+		var cpos = o + Vector2(3 + k * 7, dy + 3)
+		d.draw_circle(cpos + Vector2(1, 1), 2.8, Color(0, 0, 0, 0.6))
+		d.draw_circle(cpos, 2.8, d.C_INK)
+		d.draw_circle(cpos, 2.0, on)
+
+
+const ACT_DOTS := [[Color8(248, 208, 48), Color8(96, 84, 40)], [Color8(72, 152, 248), Color8(40, 60, 96)],
+		[Color8(240, 104, 64), Color8(96, 52, 44)]]
 
 
 # ===========================================================================
