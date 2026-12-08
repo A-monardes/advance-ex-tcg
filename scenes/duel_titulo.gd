@@ -92,6 +92,11 @@ func _title_input(k: int, accept: bool) -> void:
 		"Duel":
 			d.snd.play("ok")
 			d._go(func(): d.title_view = "duel_menu", "blinds")
+		"Account":
+			d.snd.play("ok")
+			d._go(func():
+				d.title_view = "account"
+				d.cuenta.open(), "blinds")
 
 
 ## Submenú DUEL: ladder, duelo online con código y duelo libre contra la máquina.
@@ -810,9 +815,12 @@ func _draw_title() -> void:
 		d.ladder.draw()
 	elif d.title_view == "duel_menu":
 		_draw_duel_menu()
+	elif d.title_view == "account":
+		d.cuenta.draw()
 	else:
+		d.cuenta.draw_chip()
 		# Menú principal: caja de Pinball con su pestaña y la flechita amarilla
-		var panel := Rect2(62, 52, 116, 4 + 11 + d.TITLE_ROWS * 12 + 4)
+		var panel := Rect2(62, 48, 116, 4 + 11 + d.TITLE_ROWS * 12 + 4)
 		d.draw_rect(panel.grow(2), Color(0, 0, 0, 0.25))
 		var inner := _pb_box(panel, "MENU", true)
 		for i in d.TITLE_ROWS:
@@ -843,7 +851,7 @@ func _draw_title() -> void:
 					else (d.arte.batch_text() if d.arte.batch_text() != "" else "Get all"))
 			var vs = ("◀ " + v + " ▶") if sel and i < 6 else (("Z " + v) if sel else v)
 			d._text(Vector2(o.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
-	if d.title_view in ["options", "duel", "online", "format", "tutorial", "ladder", "duel_menu"]:
+	if d.title_view in ["options", "duel", "online", "format", "tutorial", "ladder", "duel_menu", "account"]:
 		d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)          # la ayuda va sobre una franja negra
 	if d.title_msg != "":
 		d._text_scroll(Vector2(6, 149), d.title_msg, Color("#f8a090"), 228, "title_msg")
@@ -875,6 +883,8 @@ func _draw_title() -> void:
 			d._text_scroll(Vector2(6, 149), d.ladder.keys_text(), d.C_LIGHT, 228, "ladder_keys")
 	elif d.title_view == "duel_menu":
 		d._text(Vector2(6, 149), "◀▶ select · Z accept · X back", d.C_LIGHT)
+	elif d.title_view == "account":
+		d._text(Vector2(6, 149), d.cuenta.keys_text(), d.C_LIGHT)
 	else:
 		d._text(Vector2(6, 149), "▲▼ select · Z accept", d.C_LIGHT)
 

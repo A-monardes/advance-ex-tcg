@@ -161,8 +161,8 @@ var over_sound_done := false
 var editor                   # editor de mazos (scenes/deck_editor.gd)
 var title_msg := ""
 var title_row := 0           # fila elegida en el menú principal (ver _draw_title)
-const TITLE_ITEMS := ["Campaign", "Duel", "Tutorial", "Edit decks", "Pokédex & Glossary", "Options"]
-const TITLE_ROWS := 6
+const TITLE_ITEMS := ["Campaign", "Duel", "Tutorial", "Edit decks", "Pokédex & Glossary", "Options", "Account"]
+const TITLE_ROWS := 7
 var duel_row := 2          # opción elegida en el submenú DUEL (0 ladder · 1 online · 2 duelo libre)
 var free_cell := 5           # casilla elegida en el duelo libre (title_view "duel"; ver FREE_MOVES)
 var free_popup := ""         # ventana abierta en el duelo libre: deck_me, deck_opp, diff, battle
@@ -192,6 +192,7 @@ var net_out := 0                 # acciones tuyas ya mandadas
 var net_lost := ""               # se cortó la conexión o se perdió la sincronía: mensaje
 var online                       # pantalla de "Online duel" (scenes/online.gd)
 var ladder                       # pantalla del ladder (scenes/ladder.gd; por ahora solo la interfaz)
+var cuenta                       # cuenta del jugador en Supabase (scenes/cuenta.gd)
 var ai_timer := 0.0
 
 var menu_level := "root"     # root | list
@@ -319,6 +320,8 @@ func _ready() -> void:
 	editor = DeckEditorScript.new(self)
 	online = load("res://scenes/online.gd").new(self)
 	ladder = load("res://scenes/ladder.gd").new(self)
+	cuenta = load("res://scenes/cuenta.gd").new(self)
+	cuenta.start()
 	fmt_menu = load("res://scenes/format_menu.gd").new(self)
 	campaign = CampaignScript.new(self)
 	snd = SoundScript.new()
@@ -595,6 +598,8 @@ func _process(delta_real: float) -> void:
 		_net_poll()
 	if mode == "title" and title_view == "online":
 		online.update(delta_real)
+	if cuenta != null:
+		cuenta.update(delta_real)
 	if mode == "title" and title_attract:
 		_attract_t += delta_real
 	if mode == "campaign":
@@ -1302,6 +1307,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if title_view == "online":
 			online.input(event)
 			return
+		if title_view == "account":
+			cuenta.input(event)
+			return
 		if title_view == "format":
 			fmt_menu.input(k, accept and not event.echo, k in [KEY_X, KEY_ESCAPE, KEY_BACKSPACE] and not event.echo)
 			return
@@ -2003,6 +2011,8 @@ func _text_state() -> Array:
 			return ["Room code (4 letters)", online.typed, 4, true]
 		if online.screen == "server":
 			return ["Server address", online.typed, 120, false]
+	if mode == "title" and title_view == "account" and cuenta != null:
+		return cuenta.text_state()
 	return []
 
 
@@ -3103,6 +3113,8 @@ func _update_music() -> void:
 		return
 	over_sound_done = true
 	var won: bool = game.winner == human
+	if net != null and cuenta != null:
+		cuenta.record(won)          # victorias y derrotas de los duelos online, en la cuenta
 	snd.music("win" if won else "lose")
 	snd.play("win" if won else "lose")
 
