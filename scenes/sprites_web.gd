@@ -5,6 +5,8 @@ extends Node
 ## página (carpeta sprites/) y se bajan cuando hacen falta: los de los dos mazos al empezar
 ## un duelo, y cualquier otro la primera vez que se dibuja. Se guardan en user://sprites
 ## (el navegador los recuerda para la próxima). data/sprites_web.json lista los archivos.
+## Si la página trae bundles.json (versión de itch.io), los sprites vienen agrupados en
+## paquetes spritesz/<paquete>.zip: pedir uno baja y desarma su paquete entero.
 
 signal listo(archivo: String)
 
@@ -18,6 +20,9 @@ var _busy := {}            # HTTPRequest -> archivo
 var _failed := {}          # archivo -> true (no se reintenta en esta sesión)
 var _pool: Array[HTTPRequest] = []
 var _base := ""
+var _bundle_of := {}       # archivo -> paquete (vacío: archivos sueltos)
+var _waiting: Array[String] = []
+var _probe: HTTPRequest = null
 
 
 func _ready() -> void:
@@ -27,6 +32,11 @@ func _ready() -> void:
 			_files[str(f).get_basename()] = str(f)
 	if OS.has_feature("web"):
 		_base = str(JavaScriptBridge.eval("new URL('sprites/', window.location.href).href"))
+		_probe = HTTPRequest.new()
+		_probe.accept_gzip = false
+		add_child(_probe)
+		_probe.request_completed.connect(_probe_done)
+		_probe.request(_base.trim_suffix("sprites/") + "bundles.json")
 	for i in PARALLEL:
 		var h := HTTPRequest.new()
 		h.timeout = 30.0
@@ -50,11 +60,40 @@ func ready(file: String) -> bool:
 	return ImgLoad.exists("%s/%s" % [USER_DIR, file])
 
 
-## Pide un archivo (si todavía no está bajado ni pedido).
+func _probe_done(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+		var j = JSON.parse_string(body.get_string_from_utf8())
+		if j is Dictionary and j.get("sprites", {}) is Dictionary:
+			for b in j["sprites"]:
+				for f in j["sprites"][b]:
+					_bundle_of[str(f)] = str(b)
+			if not _bundle_of.is_empty():
+				_base = _base.trim_suffix("sprites/") + "spritesz/"
+	_probe.queue_free()
+	_probe = null
+	var w := _waiting.duplicate()
+	_waiting.clear()
+	for f in w:
+		want(f)
+
+
+## Pide un archivo (si todavía no está bajado ni pedido). Con paquetes, se pide su paquete.
 func want(file: String) -> void:
-	if file == "" or ready(file) or _failed.has(file) or file in _queue or file in _busy.values():
+	if file == "" or ready(file) or _failed.has(file):
 		return
-	_queue.append(file)
+	if _probe != null:
+		if not file in _waiting:
+			_waiting.append(file)
+		return
+	var req := file
+	if not _bundle_of.is_empty():
+		if not _bundle_of.has(file):
+			_failed[file] = true
+			return
+		req = str(_bundle_of[file]) + ".zip"
+	if req in _queue or req in _busy.values():
+		return
+	_queue.append(req)
 	_next()
 
 
@@ -78,12 +117,19 @@ func _done(result: int, code: int, _h: PackedStringArray, body: PackedByteArray,
 		return
 	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
 		DirAccess.make_dir_recursive_absolute(USER_DIR)
-		var f := FileAccess.open("%s/%s" % [USER_DIR, file], FileAccess.WRITE)
-		if f != null:
-			f.store_buffer(body)
-			f.close()
-			listo.emit(file)
+		if not _bundle_of.is_empty():
+			for got in PmdWeb.unpack(body, USER_DIR):
+				listo.emit(got)
+		else:
+			var f := FileAccess.open("%s/%s" % [USER_DIR, file], FileAccess.WRITE)
+			if f != null:
+				f.store_buffer(body)
+				f.close()
+				listo.emit(file)
 	else:
 		print("sprites: no se pudo bajar %s (resultado %d, código %d)" % [file, result, code])
 		_failed[file] = true
+		for f2 in _bundle_of:       # con paquetes: todos los de ese paquete (no se reintentan)
+			if str(_bundle_of[f2]) + ".zip" == file:
+				_failed[f2] = true
 	_next()

@@ -4,6 +4,8 @@ extends Node
 ## quedan como archivos sueltos en la página (carpeta pmd/). Al empezar un duelo se bajan
 ## los de los Pokémon de los dos mazos y se guardan en user://pmd (el navegador los
 ## recuerda para la próxima). data/pmd_web.json lista qué archivos tiene cada especie.
+## Si la página trae bundles.json (versión de itch.io, que admite pocos archivos), cada especie
+## viene en un solo paquete pmdz/<especie>.zip que se baja y se desarma en user://pmd.
 
 signal listo(sp: String)
 
@@ -14,6 +16,9 @@ var _queue: Array = []     # [especie, archivo]
 var _busy := {}            # HTTPRequest -> [especie, archivo]
 var _pool: Array[HTTPRequest] = []
 var _base := ""
+var _zips := false         # los de cada especie vienen en un .zip (ver bundles.json)
+var _waiting: Array = []   # especies pedidas antes de saber si hay paquetes
+var _probe: HTTPRequest = null
 const PARALLEL := 6
 
 
@@ -23,6 +28,12 @@ func _ready() -> void:
 		_files = j
 	if OS.has_feature("web"):
 		_base = str(JavaScriptBridge.eval("new URL('pmd/', window.location.href).href"))
+		# ¿Vienen en paquetes? (bundles.json al lado de la página)
+		_probe = HTTPRequest.new()
+		_probe.accept_gzip = false
+		add_child(_probe)
+		_probe.request_completed.connect(_probe_done)
+		_probe.request(_base.trim_suffix("pmd/") + "bundles.json")
 	for i in PARALLEL:
 		var h := HTTPRequest.new()
 		h.timeout = 30.0
@@ -61,7 +72,32 @@ func want_cards(ids: Array) -> void:
 				break
 
 
+func _probe_done(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+		var j = JSON.parse_string(body.get_string_from_utf8())
+		if j is Dictionary and j.get("pmd", false):
+			_zips = true
+			_base = _base.trim_suffix("pmd/") + "pmdz/"
+	_probe.queue_free()
+	_probe = null
+	var w := _waiting.duplicate()
+	_waiting.clear()
+	for sp in w:
+		want(sp)
+
+
 func want(sp: String) -> void:
+	if _probe != null:          # todavía no se sabe si vienen en paquetes
+		if not sp in _waiting:
+			_waiting.append(sp)
+		return
+	if _zips:
+		var item := [sp, sp + ".zip"]
+		var missing: bool = _files.get(sp, []).any(func(f): return not ImgLoad.exists("%s/%s/%s" % [MiniBattle.USER_DIR, sp, f]))
+		if missing and not item in _queue and not item in _busy.values():
+			_queue.append(item)
+		_next()
+		return
 	for f in _files.get(sp, []):
 		var item := [sp, str(f)]
 		if not ImgLoad.exists("%s/%s/%s" % [MiniBattle.USER_DIR, sp, f]) and not item in _queue \
@@ -78,7 +114,8 @@ func _next() -> void:
 			continue
 		var item: Array = _queue.pop_front()
 		_busy[h] = item
-		if h.request(_base + "%s/%s" % [item[0], item[1]]) != OK:
+		var url: String = _base + (item[1] if _zips else "%s/%s" % [item[0], item[1]])
+		if h.request(url) != OK:
 			_busy.erase(h)
 
 
@@ -92,11 +129,38 @@ func _done(result: int, code: int, _h: PackedStringArray, body: PackedByteArray,
 		print("pmd: no se pudo bajar %s/%s (resultado %d, código %d)" % [sp, item[1], result, code])
 	if result == HTTPRequest.RESULT_SUCCESS and code == 200:
 		DirAccess.make_dir_recursive_absolute("%s/%s" % [MiniBattle.USER_DIR, sp])
-		var f := FileAccess.open("%s/%s/%s" % [MiniBattle.USER_DIR, sp, item[1]], FileAccess.WRITE)
-		if f != null:
-			f.store_buffer(body)
-			f.close()
+		if _zips:
+			unpack(body, "%s/%s" % [MiniBattle.USER_DIR, sp])
+		else:
+			var f := FileAccess.open("%s/%s/%s" % [MiniBattle.USER_DIR, sp, item[1]], FileAccess.WRITE)
+			if f != null:
+				f.store_buffer(body)
+				f.close()
 	if not _queue.any(func(it): return it[0] == sp) and not _busy.values().any(func(it): return it[0] == sp):
 		MiniBattle.forget(sp)
 		listo.emit(sp)
 	_next()
+
+
+## Desarma un .zip (en memoria) en la carpeta dada; devuelve los archivos que sacó.
+static func unpack(body: PackedByteArray, dir: String) -> Array:
+	var tmp := dir.path_join("_paquete.zip")
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return []
+	f.store_buffer(body)
+	f.close()
+	var out: Array = []
+	var z := ZIPReader.new()
+	if z.open(tmp) == OK:
+		for name in z.get_files():
+			if name.ends_with("/"):
+				continue
+			var w := FileAccess.open(dir.path_join(name.get_file()), FileAccess.WRITE)
+			if w != null:
+				w.store_buffer(z.read_file(name))
+				w.close()
+				out.append(name.get_file())
+		z.close()
+	DirAccess.remove_absolute(tmp)
+	return out
