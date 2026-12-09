@@ -36,12 +36,17 @@ func _run() -> void:
 	c.last_sync = Time.get_unix_time_from_system() - 130
 	c.wins = 12
 	c.losses = 7
+	c.avatar = "torchic"
 	c._goto("account")
-	c.msg = "Welcome back, Ash_92!"
-	c.msg_ok = true
+	c.msg = ""
 	await shot("4_cuenta")
+	c._goto("icon")
+	c.icon_cur = 12
+	await shot("4b_iconos")
+	c._goto("account")
 	scene.title_view = ""
 	scene.title_row = 6
+	c.avatar = "torchic"
 	await shot("5_titulo")
 	c.refresh_token = ""
 	c._save_cfg()

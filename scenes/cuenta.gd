@@ -18,7 +18,18 @@ const MIN_PASS := 6
 ## Lo que se guarda en la nube: tipo -> archivo del equipo
 const FILES := {"decks": "user://mis_mazos.json", "campaign": "user://campana.json", "options": "user://ajustes.cfg"}
 const KIND_NAMES := {"decks": "decks", "campaign": "campaign", "options": "options"}
-const AUTO_SYNC_S := 20.0      # cada cuánto se fija si cambió algo para subirlo
+const AUTO_SYNC_S := 20.0
+## Íconos para elegir (mundo/propios/iconos/<id>.png, cuadrados, del usuario). En la cuenta se
+## guarda solo el id; si falta la imagen, ese ícono no aparece en la grilla.
+const ICONS := [
+	["charizard", "Charizard"], ["armaldo", "Armaldo"], ["rayquaza", "Rayquaza"], ["torchic", "Torchic"],
+	["mew", "Mew"], ["celebi", "Celebi"], ["latias", "Latias"], ["latios", "Latios"],
+	["bulbasaur", "Bulbasaur"], ["absol", "Absol"], ["jirachi", "Jirachi"], ["deoxys", "Deoxys"],
+	["gardevoir", "Gardevoir"], ["marshtomp", "Marshtomp"], ["treecko", "Treecko"],
+]
+const ICON_DIR := "res://mundo/propios/iconos/"
+const ICON_COLS := 5
+const ICON_CELL := 30.0      # cada cuánto se fija si cambió algo para subirlo
 
 var d                     # la escena del duelo (scenes/duel.gd)
 
@@ -33,6 +44,9 @@ var synced_hash := {}     # tipo -> md5 del archivo la última vez que coincidi�
 var last_sync := 0.0      # cuándo fue la última sincronización buena
 var wins := 0
 var losses := 0
+var avatar := ""          # id del ícono elegido ("" = ninguno: una Poké Ball)
+var _icon_tex := {}       # "id:tamaño" -> Texture2D (o null si no hay imagen)
+var icon_cur := 0         # en la grilla de íconos
 var last_net_error := 0  # el último HTTPRequest.RESULT_* que falló (para el aviso)
 var busy := ""            # qué se está haciendo ("" = nada): "Signing in", "Syncing"...
 var _auto_t := 0.0
@@ -59,6 +73,7 @@ func _init(duel) -> void:
 		last_sync = float(cfg.get_value("cuenta", "ultima", 0.0))
 		wins = int(cfg.get_value("cuenta", "victorias", 0))
 		losses = int(cfg.get_value("cuenta", "derrotas", 0))
+		avatar = str(cfg.get_value("cuenta", "icono", ""))
 
 
 func _save_cfg() -> void:
@@ -71,6 +86,7 @@ func _save_cfg() -> void:
 		cfg.set_value("cuenta", "ultima", last_sync)
 		cfg.set_value("cuenta", "victorias", wins)
 		cfg.set_value("cuenta", "derrotas", losses)
+		cfg.set_value("cuenta", "icono", avatar)
 	cfg.save(CFG)
 
 
@@ -229,6 +245,7 @@ func sign_out() -> void:
 	synced_hash = {}
 	wins = 0
 	losses = 0
+	avatar = ""
 	_save_cfg()
 
 
@@ -322,6 +339,7 @@ func sync() -> String:
 			else:
 				return "Couldn't upload your %s (%d)." % [KIND_NAMES[kind], up["code"]]
 	await _load_stats()
+	await _load_profile()
 	last_sync = Time.get_unix_time_from_system()
 	_save_cfg()
 	_apply(changed_local)
@@ -358,6 +376,25 @@ func _auto_sync() -> void:
 	busy = "Syncing"
 	await sync()
 	busy = ""
+
+
+func _load_profile() -> void:
+	var r := await _auth_req(HTTPClient.METHOD_GET, "/rest/v1/profiles?select=avatar&id=eq." + user_id)
+	if r["code"] == 200 and r["body"] is Array and not r["body"].is_empty():
+		var a = r["body"][0].get("avatar")
+		if a != null:
+			avatar = str(a)
+
+
+## Cambia el ícono: queda en el equipo enseguida y se guarda en la cuenta.
+func set_avatar(id: String) -> String:
+	avatar = id
+	_save_cfg()
+	var r := await _auth_req(HTTPClient.METHOD_PATCH, "/rest/v1/profiles?id=eq." + user_id,
+			{"avatar": id}, ["Prefer: return=minimal"])
+	if r["code"] in [200, 204]:
+		return ""
+	return _no_net() if r["code"] == 0 else "Couldn't save the icon (%d)." % r["code"]
 
 
 func _load_stats() -> void:
@@ -398,7 +435,8 @@ func _rows() -> Array:
 		"signin": return ["Name", "Password", "Sign in"]
 		"create": return ["Name", "Password", "Repeat", "Create"]
 		"password": return ["New password", "Repeat", "Save"]
-		"account": return ["Sync now", "Change password", "Sign out"]
+		"account": return ["Change icon", "Sync now", "Change password", "Sign out"]
+		"icon": return []
 	return []
 
 
@@ -419,6 +457,9 @@ func input(event: InputEventKey) -> void:
 	if editing >= 0:
 		_typing(event, k)
 		return
+	if screen == "icon":
+		_icon_input(k, accept, back)
+		return
 	var rows := _rows()
 	match k:
 		KEY_UP, KEY_DOWN:
@@ -433,7 +474,7 @@ func input(event: InputEventKey) -> void:
 			msg = ""
 		elif screen == "password":
 			screen = "account"
-			row = 1
+			row = 2
 			msg = ""
 		else:
 			d._go(func(): d.title_view = "", "blinds")
@@ -544,6 +585,11 @@ func _do(action: String) -> void:
 				_set_msg(s)
 		"Change password":
 			_goto("password")
+		"Change icon":
+			_goto("icon")
+			var ids := _icon_ids()
+			icon_cur = maxi(0, ids.find(avatar))
+			d.snd.play("ok")
 		"Save":
 			if fields[0].length() < MIN_PASS:
 				_set_msg("The password needs at least %d characters." % MIN_PASS)
@@ -565,6 +611,76 @@ func _do(action: String) -> void:
 			_set_msg("Signed out. Your things stay on this device.", true)
 
 
+## Los íconos que tienen imagen.
+func _icon_ids() -> Array:
+	var out := []
+	for it in ICONS:
+		if icon_tex(it[0], 30) != null:
+			out.append(it[0])
+	return out
+
+
+func _icon_name(id: String) -> String:
+	for it in ICONS:
+		if it[0] == id:
+			return it[1]
+	return id
+
+
+func _icon_input(k: int, accept: bool, back: bool) -> void:
+	var ids := _icon_ids()
+	var n := ids.size()
+	if back:
+		_goto("account")
+		d.snd.play("back")
+		return
+	if n == 0:
+		return
+	var mv := {KEY_LEFT: -1, KEY_RIGHT: 1, KEY_UP: -ICON_COLS, KEY_DOWN: ICON_COLS}
+	if mv.has(k):
+		var to: int = icon_cur + mv[k]
+		if to >= 0 and to < n:
+			icon_cur = to
+			d.snd.play("move")
+		return
+	if not accept:
+		return
+	var id: String = ids[icon_cur]
+	_goto("account")
+	busy = "Saving"
+	var why := await set_avatar(id)
+	busy = ""
+	if why == "":
+		_set_msg("Your icon is now %s." % _icon_name(id), true)
+	else:
+		_set_msg(why)
+
+
+## La imagen de un ícono, achicada al tamaño pedido (se arma una vez y se guarda).
+func icon_tex(id: String, size: int) -> Texture2D:
+	var key := "%s:%d" % [id, size]
+	if not _icon_tex.has(key):
+		_icon_tex[key] = null
+		if id != "":
+			var img := ImgLoad.load(ICON_DIR + id + ".png")
+			if img != null:
+				img.convert(Image.FORMAT_RGBA8)
+				img.resize(size, size, Image.INTERPOLATE_LANCZOS)
+				_icon_tex[key] = ImageTexture.create_from_image(img)
+	return _icon_tex[key]
+
+
+## El ícono del jugador en un cuadro (con borde); sin ícono, una Poké Ball.
+func draw_icon(r: Rect2, id: String = avatar, border: Color = Color("#202020")) -> void:
+	d.draw_rect(r.grow(1), border)
+	var tex := icon_tex(id, int(r.size.x))
+	if tex != null:
+		d.draw_texture(tex, r.position)
+	else:
+		d.draw_rect(r, Color("#c8d8f0"))
+		d.titulo._mini_ball(r.get_center(), r.size.x * 0.3, Color("#e83030"), Color.WHITE)
+
+
 func _goto(s: String) -> void:
 	screen = s
 	row = 0
@@ -575,6 +691,10 @@ func _goto(s: String) -> void:
 
 
 func keys_text() -> String:
+	if screen == "icon":
+		var ids := _icon_ids()
+		var nm := _icon_name(ids[icon_cur]) + " · " if icon_cur < ids.size() else ""
+		return nm + "▲▼◀▶ choose · Z use · X back"
 	if editing >= 0:
 		return "Type · Enter next · Esc stop"
 	return "▲▼ select · Z accept · X back"
@@ -589,10 +709,12 @@ func text_state() -> Array:
 func draw() -> void:
 	var t = d.titulo
 	t._pb_bg(t.PB_BLUE)
-	var titles := {"guest": "ACCOUNT", "account": "ACCOUNT", "signin": "SIGN IN", "create": "CREATE ACCOUNT", "password": "PASSWORD"}
+	var titles := {"guest": "ACCOUNT", "account": "ACCOUNT", "signin": "SIGN IN", "create": "CREATE ACCOUNT",
+			"password": "PASSWORD", "icon": "ICON"}
 	t._pb_title(8, titles[screen])
 	var panel := Rect2(6, 22, d.W - 12, 120)
-	var inn: Rect2 = t._pb_box(panel, "NEW PLAYER" if screen == "create" else "PLAYER", true)
+	var head := "NEW PLAYER" if screen == "create" else ("CHOOSE" if screen == "icon" else "PLAYER")
+	var inn: Rect2 = t._pb_box(panel, head, true)
 	var x0 := inn.position.x + 6
 	var xv := inn.position.x + 64
 	var y := inn.position.y + 2
@@ -607,8 +729,12 @@ func draw() -> void:
 			var tip: Array = d._wrap("With an account your decks, campaign and options follow you.", inn.size.x - 12)
 			for i in tip.size():
 				d._text(Vector2(x0, inn.end.y - 24 + i * 11), str(tip[i]), d.C_DIM)
+		"icon":
+			_draw_icon_grid(inn)
 		"account":
-			_pair(x0, xv, y, "Name", username, d.C_TEXT)
+			draw_icon(Rect2(x0, y + 1, 32, 32))
+			var xn := x0 + 40
+			d._text(Vector2(xn, y), username, d.C_TEXT)
 			var cloud := "Offline"
 			var cc: Color = d.C_HP_LOW
 			if busy != "":
@@ -617,10 +743,10 @@ func draw() -> void:
 			elif online and last_sync > 0:
 				cloud = "Synced " + _ago(last_sync)
 				cc = Color("#388850")
-			_pair(x0, xv, y + 12, "Cloud", cloud, cc)
-			_pair(x0, xv, y + 24, "Saved", _saved_text(), d.C_TEXT)
-			_pair(x0, xv, y + 36, "Record", "%d wins · %d losses" % [wins, losses], d.C_TEXT)
-			_menu_rows(inn, y + 52, rows)
+			d._text_fit(Vector2(xn, y + 11), cloud, cc, inn.end.x - xn - 4)
+			d._text_fit(Vector2(xn, y + 22), "%d wins · %d losses" % [wins, losses], d.C_DIM, inn.end.x - xn - 4)
+			_pair(x0, xv, y + 37, "Saved", _saved_text(), d.C_TEXT)
+			_menu_rows(inn, y + 51, rows)
 		_:
 			for i in rows.size():
 				var ry := y + i * 14 + (6 if i == rows.size() - 1 else 0)
@@ -645,6 +771,26 @@ func draw() -> void:
 		_box(inn, busy + ".".repeat(1 + int(_t * 2.5) % 3), d.C_TEXT, Color("#e8eef8"))
 	elif msg != "":
 		_box(inn, msg, Color("#388850") if msg_ok else Color("#c02818"), Color("#e8f4e8") if msg_ok else Color("#f8e0dc"))
+
+
+func _draw_icon_grid(inn: Rect2) -> void:
+	var ids := _icon_ids()
+	if ids.is_empty():
+		d._text(Vector2(inn.position.x + 6, inn.position.y + 4), "No icons yet.", d.C_DIM)
+		return
+	var gw := ICON_COLS * 40.0 - 10
+	var x0 := roundf(inn.get_center().x - gw / 2.0)
+	for i in ids.size():
+		var r := Rect2(x0 + (i % ICON_COLS) * 40, inn.position.y + 3 + (i / ICON_COLS) * 34, ICON_CELL, ICON_CELL)
+		var on := i == icon_cur
+		draw_icon(r, ids[i], Color("#f8d800") if on else Color("#202020"))
+		if on:
+			d.draw_rect(r.grow(2), Color("#f8d800"), false, 1.0)
+			d.titulo._pb_corners(r.grow(4))
+		if ids[i] == avatar:      # el que se usa ahora
+			var m := Rect2(r.end.x - 7, r.position.y + 1, 6, 6)
+			d.draw_rect(m.grow(1), Color("#202020"))
+			d.draw_rect(m, Color("#40b060"))
 
 
 func _pair(x0: float, xv: float, y: float, label: String, value: String, col: Color) -> void:
@@ -698,9 +844,10 @@ func _ago(ts: float) -> String:
 func draw_chip() -> void:
 	if not signed_in():
 		return
-	var w: float = d._text_w(username) + 14
-	var r := Rect2(d.W - w - 4, 3, w, 12)
+	var w: float = d._text_w(username) + 28
+	var r := Rect2(d.W - w - 4, 3, w, 14)
 	d.draw_rect(r.grow(1), d.titulo.PB_INK)
 	d.draw_rect(r, Color("#f8f8f8"))
-	d.draw_circle(Vector2(r.position.x + 5, r.get_center().y), 3.0, Color("#40c060") if online else Color("#a0a0a8"))
-	d._text(Vector2(r.position.x + 10, r.position.y + 1), username, d.C_TEXT)
+	draw_icon(Rect2(r.position, Vector2(14, 14)))
+	d._text(Vector2(r.position.x + 18, r.position.y + 2), username, d.C_TEXT)
+	d.draw_circle(Vector2(r.end.x - 5, r.get_center().y), 2.5, Color("#40c060") if online else Color("#a0a0a8"))

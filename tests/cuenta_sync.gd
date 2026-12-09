@@ -17,6 +17,7 @@ func _run() -> void:
 var server := {}      # kind -> text
 var stats := {"wins": 0, "losses": 0}
 var calls := []
+var avatar_srv = null
 func _req(method: int, path: String, body = null, auth := false, extra: Array = []) -> Dictionary:
 	calls.append(path)
 	await d.get_tree().process_frame
@@ -34,6 +35,11 @@ func _req(method: int, path: String, body = null, auth := false, extra: Array = 
 	if path.begins_with("/rest/v1/saves"):
 		server[body["kind"]] = body["data"]["text"]
 		return {"code": 201, "body": null}
+	if path.begins_with("/rest/v1/profiles") and method == HTTPClient.METHOD_GET:
+		return {"code": 200, "body": [{"avatar": avatar_srv}]}
+	if path.begins_with("/rest/v1/profiles"):
+		avatar_srv = body["avatar"]
+		return {"code": 204, "body": null}
 	if path.begins_with("/rest/v1/stats") and method == HTTPClient.METHOD_GET:
 		return {"code": 200, "body": [stats]}
 	if path.begins_with("/rest/v1/stats"):
@@ -75,6 +81,10 @@ func _req(method: int, path: String, body = null, auth := false, extra: Array = 
 	await c.record(false)
 	await c.record(true)
 	check(c.stats["wins"] == 2 and c.stats["losses"] == 1, "victorias y derrotas")
+	check(await c.set_avatar("mew") == "" and c.avatar_srv == "mew", "guarda el ícono en la cuenta")
+	c.avatar = ""
+	await c.sync()
+	check(c.avatar == "mew", "el ícono vuelve desde la cuenta")
 	c.sign_out()
 	check(not c.signed_in(), "cerrar sesión")
 	for k in saved:

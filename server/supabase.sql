@@ -209,4 +209,20 @@ drop policy if exists "mis estadísticas" on public.stats;
 create policy "mis estadísticas" on public.stats for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 grant execute on function public.check_username(text) to anon, authenticated;
+
+-- Los proyectos nuevos de Supabase no dejan usar las tablas desde la API sin permiso explícito
+-- (las reglas de arriba deciden después qué filas ve cada uno). banned_words no se da: solo la
+-- usan las funciones de arriba.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant select, insert, update, delete on public.saves to authenticated;
+grant select on public.stats to anon, authenticated;
+grant update on public.stats to authenticated;
+
+-- Ícono del jugador: solo el id (la imagen está en el juego). Cada uno cambia solo el suyo.
+alter table public.profiles add column if not exists avatar text
+  check (avatar is null or avatar ~ '^[a-z0-9_]{1,24}$');
+drop policy if exists "mi ícono" on public.profiles;
+create policy "mi ícono" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
+grant update (avatar) on public.profiles to authenticated;
 revoke execute on function public.username_problem(text) from anon, authenticated;
