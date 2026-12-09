@@ -399,32 +399,44 @@ func _draw_attack_menu() -> void:
 		info[0] = me.active.attacks()
 		info[1] = me.active.top())
 	var all_atks: Array = info[0]
-	# Renglones de la lista: en dobles, las opciones tal cual (ataque → objetivo); si no, todos
-	# los ataques del Pokémon, con los que no se pueden usar apagados
+	# Renglones de la lista: todos los ataques del Pokémon que ataca, con los que no se pueden
+	# usar apagados (en dobles, el Activo elegido con ◀▶: su nombre va arriba)
+	var dbl: bool = d.game.is_doubles()
+	var who: bool = d.attack_attacker(act)
 	var rows: Array = []      # [texto, índice en menu_items o -1]
-	if d.game.is_doubles():
+	for k in all_atks.size():
+		var mi := -1
 		for i in d.menu_items.size():
-			rows.append([str(d.menu_items[i]["label"]), i])
-	else:
-		for k in all_atks.size():
-			var mi := -1
-			for i in d.menu_items.size():
-				if d.menu_items[i].get("action", {}).get("a", -1) == k:
-					mi = i
-					break
-			rows.append([str(all_atks[k].get("name", "")), mi])
+			var a2: Dictionary = d.menu_items[i].get("action", {})
+			if a2.get("t", "") == "attack" and int(a2.get("a", -1)) == k and d.attack_attacker(a2) == who:
+				mi = i
+				break
+		rows.append([str(all_atks[k].get("name", "")), mi])
+	var head := 0         # renglones de arriba ocupados por el nombre del atacante
+	if dbl and d.atk_prompt.is_empty():
+		head = 1
+		var other: bool = d.menu_items.any(func(it): return it.get("action", {}).get("t", "") == "attack" \
+				and d.attack_attacker(it["action"]) != who)
+		var nm: String = CardDB.card_name(str(info[1]))
+		var hy := box.position.y + 5
+		if other:
+			d._text(Vector2(13, hy), "◀", Color("#a07820"))
+			d._text(Vector2(ATK_LIST_W - 12, hy), "▶", Color("#a07820"))
+		d._text_fit(Vector2(22, hy), nm, Color("#806010"), ATK_LIST_W - 36)
+	var vis := 3 - head
 	var sel_row := 0
 	for r in rows.size():
 		if rows[r][1] == d.cursor:
 			sel_row = r
-	var first := clampi(sel_row - 2, 0, maxi(0, rows.size() - 3))
+	var first := clampi(sel_row - (vis - 1), 0, maxi(0, rows.size() - vis))
 	if not d.atk_prompt.is_empty():
 		rows = []       # la pregunta del ataque ocupa la lista
-		var me_card: String = d.game.current_player().active.top()
+		var card_box := [""]
+		d.game.with_ctx(act.get("ctx", null), func(): card_box[0] = d.game.current_player().active.top())
 		var atk_q: Dictionary = all_atks[int(act.get("a", 0))] if int(act.get("a", 0)) < all_atks.size() else {}
-		_draw_attack_question(box, me_card, atk_q)
-	for r in range(first, mini(first + 3, rows.size())):
-		var y := box.position.y + 5 + (r - first) * 13
+		_draw_attack_question(box, card_box[0], atk_q)
+	for r in range(first, mini(first + vis, rows.size())):
+		var y := box.position.y + 5 + (r - first + head) * 13
 		var usable: bool = rows[r][1] >= 0
 		if r == sel_row:
 			d._text(Vector2(13, y), "▶", d.C_TEXT)
@@ -434,8 +446,8 @@ func _draw_attack_menu() -> void:
 		if usable and d._tutorial_on() and d.tutorial.highlight_item(d.menu_items[rows[r][1]]):
 			d.tutorial.draw_highlight(Rect2(11, y - 1, ATK_LIST_W - 12, d.LINE - 1))
 	if first > 0:
-		d._text(Vector2(ATK_LIST_W - 10, box.position.y + 1), "▲", d.C_TEXT)
-	if first + 3 < rows.size():
+		d._text(Vector2(ATK_LIST_W - 10, box.position.y + 1 + head * 13), "▲", d.C_TEXT)
+	if first + vis < rows.size():
 		d._text(Vector2(ATK_LIST_W - 10, box.end.y - 12), "▼", d.C_TEXT)
 	# La tarjeta del ataque elegido
 	if not act.has("a") or int(act["a"]) >= all_atks.size():
@@ -479,12 +491,13 @@ func _draw_attack_menu() -> void:
 	# Ataques con decisiones: en la lista, "30+" y "UP TO 90" (lo máximo que puede hacer);
 	# mientras se responde la pregunta, el daño de la opción marcada
 	var var_tag := ""
-	if not d.game.is_doubles():
+	var dm := [dmg, var_tag]
+	d.game.with_ctx(act.get("ctx", null), func():     # en dobles, con el Activo que ataca
 		var variants: Array = d.attack_variants_of(act)
 		if not d.atk_prompt.is_empty():
 			var v := _variant_info(act, atk)
 			if v[1] != "":
-				dmg = v[1]
+				dm[0] = v[1]
 		elif variants.size() > 1:
 			var dmgs: Array = []
 			for i in variants:
@@ -492,8 +505,10 @@ func _draw_attack_menu() -> void:
 				if str(v2[1]).is_valid_int():
 					dmgs.append(int(v2[1]))
 			if dmgs.size() > 1 and dmgs.max() > dmgs.min():
-				dmg = "%d+" % dmgs.min()
-				var_tag = "UP TO %d" % dmgs.max()
+				dm[0] = "%d+" % dmgs.min()
+				dm[1] = "UP TO %d" % dmgs.max())
+	dmg = dm[0]
+	var_tag = dm[1]
 	var plate_x := inner.end.x
 	if dmg != "":
 		var dw: float = d._text_w(dmg)

@@ -1183,8 +1183,9 @@ func _draw_doubles_board(opp: PlayerState, me: PlayerState) -> void:
 				bench_marks.append([pl.bench[i], Vector2(r.get_center().x - 8, r.position.y - 9).floor()])
 			else:
 				d._outline(r, d.C_LINE if mine else Color("#c87060"))
-		# Premios, mazo, mano y descarte al lado de la Banca
-		_draw_counters_at(pl, d._counters_pos(pl.index) if d._dbl() else (Vector2(d.W - 4 - 46, 1) if not mine else Vector2(4, 87)))
+		# Premios, mazo, mano y descarte al lado de la Banca (con el marco, van en el marco)
+		if not d.counters_elsewhere():
+			_draw_counters_at(pl, d._counters_pos(pl.index) if d._dbl() else (Vector2(d.W - 4 - 46, 1) if not mine else Vector2(4, 87)))
 		# Los dos Activos
 		var acts = _dbl_actives(pl)
 		for i in 2:
@@ -1208,7 +1209,7 @@ func _draw_doubles_board(opp: PlayerState, me: PlayerState) -> void:
 		for bm in bench_marks:       # encima de los cuadros de los Activos, que tapan la Banca
 			_draw_markers(bm[0], bm[1])
 		bench_marks.clear()
-	if d.game.stadium != "":
+	if d.game.stadium != "" and not d.border_info():      # con el marco, el Estadio va en su columna
 		_draw_stadium_card_at(d.game.stadium, Vector2(112, 1))
 	# Acción marcada en el menú: el Activo propio que actúa (amarillo) y el del rival que
 	# recibe el ataque (rojo, titila)
@@ -1328,6 +1329,14 @@ func _draw_counters_at(p: PlayerState, o: Vector2) -> void:
 		d.draw_rect(Rect2(ix + 1, y + 1, 3, 4), cols[k])
 		d.imagenes._draw_tiny(Vector2(ix + 8, y + 1), str(vals[k]), d.C_INK)
 		d.imagenes._draw_tiny(Vector2(ix + 7, y), str(vals[k]), d.C_LIGHT)
+	# Las tres acciones de una vez por turno, en una columna a la derecha de los números
+	var used := [p.energy_attached, p.retreated, p.supporter_played]
+	for k in 3:
+		var on: Color = ACT_DOTS[k][1] if used[k] else ACT_DOTS[k][0]
+		var cpos = o + Vector2(53, 3 + k * 7)
+		d.draw_circle(cpos + Vector2(1, 1), 2.8, Color(0, 0, 0, 0.6))
+		d.draw_circle(cpos, 2.8, d.C_INK)
+		d.draw_circle(cpos, 2.0, on)
 
 
 func _draw_stadium_card_at(id: String, at: Vector2) -> void:

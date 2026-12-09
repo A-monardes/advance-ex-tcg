@@ -366,8 +366,14 @@ var _pending_icons := {}
 
 ## Con el marco puesto, los premios, las cartas de cada pila y el Estadio van en el marco y
 ## no sobre la mesa (en la batalla doble la mesa los sigue mostrando).
+## Los contadores de cada jugador (premios, mano, mazo, descarte y acciones) van fuera de la
+## mesa: en el marco de la computadora o en las franjas del celular.
+func counters_elsewhere() -> bool:
+	return border_info() or _strips_on
+
+
 func border_info() -> bool:
-	return _border != null and _border.info_on() and not _dbl() and not doubles_preview
+	return _border != null and _border.info_on() and not doubles_preview
 
 
 func _setup_border() -> void:
@@ -382,7 +388,28 @@ func _setup_border() -> void:
 	_apply_border()
 
 
+## Celular: las franjas de arriba y abajo en el duelo (el juego se hace más alto) y, fuera del
+## duelo, la pantalla de siempre. La página acomoda el lienzo a la proporción nueva.
+func _apply_strips() -> void:
+	if _strips == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 50
+		add_child(layer)
+		_strips = load("res://scenes/franjas.gd").new()
+		_strips.d = self
+		layer.add_child(_strips)
+	_strips.visible = _strips_on
+	var sh := STRIP_H
+	position = Vector2(0, sh) if _strips_on else Vector2.ZERO
+	var size := Vector2i(W, H + 2 * sh) if _strips_on else Vector2i(W, H)
+	get_window().content_scale_size = size
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.exSetRatio && window.exSetRatio(%f)" % (float(size.x) / size.y), true)
+
+
 func _apply_border() -> void:
+	if touch_ui:
+		_apply_strips()
 	if _border == null:
 		return
 	var on := border_on and not touch_ui      # en el celular, sin marco: el juego se ve más grande
@@ -615,6 +642,11 @@ func _process(delta_real: float) -> void:
 		online.update(delta_real)
 	if cuenta != null:
 		cuenta.update(delta_real)
+	# Celular: las franjas solo durante el duelo
+	var want_strips := touch_ui and mode == "duel" and game != null
+	if want_strips != _strips_on:
+		_strips_on = want_strips
+		_apply_border()
 	if mode == "title" and title_attract:
 		_attract_t += delta_real
 	if mode == "campaign":
@@ -1087,33 +1119,74 @@ func _rebuild_menu() -> void:
 
 
 ## Lista de ataques: ▲▼ cambia de ataque (un renglón por ataque, aunque tenga varias opciones:
-## las decisiones se preguntan después de elegirlo, ver _start_attack_prompt).
+## las decisiones se preguntan después de elegirlo, ver _start_attack_prompt). En dobles, ◀▶
+## cambia de Pokémon atacante (tus dos Activos) y ▲▼ recorre solo los ataques de ese.
 func _attack_nav(k: int) -> void:
-	if not k in [KEY_UP, KEY_DOWN]:
+	var cur: Dictionary = menu_items[cursor]["action"]
+	var who := attack_attacker(cur)
+	if k in [KEY_LEFT, KEY_RIGHT]:
+		if not game.is_doubles():
+			return
+		for i in menu_items.size():
+			var a: Dictionary = menu_items[i].get("action", {})
+			if a.get("t", "") == "attack" and attack_attacker(a) != who:
+				cursor = i
+				marquee_t0.clear()
+				snd.play("move")
+				return
 		return
-	var cur_a: int = int(menu_items[cursor]["action"].get("a", -1))
 	var firsts: Array = []
 	var seen := {}
 	for i in menu_items.size():
-		var a: int = int(menu_items[i].get("action", {}).get("a", -1))
-		if not seen.has(a):
-			seen[a] = true
+		var a: Dictionary = menu_items[i].get("action", {})
+		if a.get("t", "") != "attack" or attack_attacker(a) != who:
+			continue
+		var key := int(a.get("a", -1))
+		if not seen.has(key):
+			seen[key] = true
 			firsts.append(i)
+	if firsts.size() < 2:
+		return
 	var at := 0
 	for j in firsts.size():
-		if int(menu_items[firsts[j]]["action"].get("a", -1)) == cur_a:
+		if int(menu_items[firsts[j]]["action"].get("a", -1)) == int(cur.get("a", -1)):
 			at = j
 	at = posmod(at + (1 if k == KEY_DOWN else -1), firsts.size())
 	cursor = firsts[at]
 	marquee_t0.clear()
 
 
+## En dobles, qué Activo propio ataca: false el primero, true el segundo (según "ctx").
+func attack_attacker(act: Dictionary) -> bool:
+	var c = act.get("ctx", null)
+	if c == null or not (c is Array) or game == null:
+		return false
+	return bool(c[game.actor()]) if game.actor() >= 0 else false
+
+
+## El Pokémon del rival que recibe el ataque, como lugar real en la mesa (-1 Activo,
+## ACTIVE2 el segundo Activo, 0.. la Banca): en dobles sale de "ctx" y de "tg".
+func attack_target_slot(act: Dictionary) -> int:
+	var tg := int(act.get("tg", -2))
+	var c = act.get("ctx", null)
+	var swapped := false
+	if c is Array and game != null and game.actor() >= 0:
+		swapped = bool(c[1 - game.actor()])
+	if tg == -2 or tg == -1:
+		return PlayerState.ACTIVE2 if swapped else -1
+	if tg == PlayerState.ACTIVE2 and swapped:
+		return -1
+	return tg
+
+
 ## Las opciones del menú que son el mismo ataque (todas sus variantes, en el orden del menú).
 func attack_variants_of(act: Dictionary) -> Array:
 	var out: Array = []
+	var who := attack_attacker(act)
 	for i in menu_items.size():
 		var other: Dictionary = menu_items[i].get("action", {})
-		if other.get("t", "") == "attack" and int(other.get("a", -1)) == int(act.get("a", -2)):
+		if other.get("t", "") == "attack" and int(other.get("a", -1)) == int(act.get("a", -2)) \
+				and attack_attacker(other) == who:
 			out.append(i)
 	return out
 
@@ -1167,7 +1240,7 @@ func _prompt_tg_stage() -> bool:
 	var cands: Array = atk_prompt["cands"]
 	var by_tg := {}
 	for i in cands:
-		var tg := int(menu_items[i]["action"].get("tg", -2))
+		var tg := attack_target_slot(menu_items[i]["action"])    # en dobles, también cuál Activo
 		if not by_tg.has(tg):
 			by_tg[tg] = i
 	if by_tg.size() < 2:
@@ -1528,11 +1601,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not atk_prompt.is_empty():
 		_attack_prompt_input(k, accept and not event.echo, back and not event.echo)
 		return
-	if menu_level == "list" and category == "Attack" and not game.is_doubles() \
+	if menu_level == "list" and category == "Attack" \
 			and k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT] and menu_items[cursor].has("action"):
 		_attack_nav(k)
 		return
-	if accept and not event.echo and menu_level == "list" and category == "Attack" and not game.is_doubles() \
+	if accept and not event.echo and menu_level == "list" and category == "Attack" \
 			and menu_items[cursor].get("action", {}).get("t", "") == "attack" \
 			and attack_variants_of(menu_items[cursor]["action"]).size() > 1:
 		_start_attack_prompt(attack_variants_of(menu_items[cursor]["action"]))
@@ -1682,7 +1755,7 @@ func _draw_screen() -> void:
 	else:
 		for pl: PlayerState in [opp, me]:
 			mesa._draw_bench_cards(pl)
-			if not border_info():
+			if not counters_elsewhere():
 				mesa._draw_counters(pl)
 	anim_cartas._draw_supporters_on_table()
 	mesa._layout_stadium_tab()
@@ -1931,6 +2004,9 @@ func _pad_re() -> RegEx:
 
 var pad_labels := false       # las ayudas nombran botones (botonera o joystick) en vez de teclas
 var touch_ui := false         # en un celular, con la botonera en pantalla
+var _strips: Node2D = null    # las franjas del celular (scenes/franjas.gd)
+var _strips_on := false
+const STRIP_H := 16           # alto de cada franja (igual que en scenes/franjas.gd)
 var _js_pad_cb = null         # la función que llama la botonera (hay que guardarla)
 
 func _set_pad_labels(on: bool) -> void:
