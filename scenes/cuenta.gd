@@ -203,8 +203,13 @@ func create_account(name: String, password: String) -> String:
 	var why := await _name_problem(name)
 	if why != "":
 		return why
-	var r := await _req(HTTPClient.METHOD_POST, "/auth/v1/signup",
-			{"email": _email(name), "password": password, "data": {"username": name}})
+	var body := {"email": _email(name), "password": password, "data": {"username": name}}
+	var tok := await _captcha()
+	if tok in ["cancel", "error"]:
+		return "Sign-up cancelled." if tok == "cancel" else "The check didn't work. Please try again."
+	if tok != "":
+		body["gotrue_meta_security"] = {"captcha_token": tok}
+	var r := await _req(HTTPClient.METHOD_POST, "/auth/v1/signup", body)
 	if r["code"] == 200 and r["body"] is Dictionary and r["body"].has("access_token"):
 		username = name
 		synced_hash = {}
@@ -213,6 +218,26 @@ func create_account(name: String, password: String) -> String:
 	if r["code"] == 200:      # se creó pero sin sesión: el proyecto pide confirmar el correo
 		return "The account was created but needs confirming (turn off \"Confirm email\" in Supabase)."
 	return _auth_error(r)
+
+
+## En la web, si la página tiene CAPTCHA (web/shell.html, Turnstile): lo muestra encima del
+## juego y espera la ficha. Devuelve la ficha, "" si no hay CAPTCHA, o "cancel" / "error".
+func _captcha() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	if not bool(JavaScriptBridge.eval("!!(window.exCaptchaOn && window.exCaptchaOn())", true)):
+		return ""
+	busy = "Checking"
+	JavaScriptBridge.eval("window.exCaptchaStart()", true)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 180000:
+		await d.get_tree().process_frame
+		var tok := str(JavaScriptBridge.eval("window.exCaptchaToken || ''", true))
+		if tok != "":
+			busy = "Creating"
+			return tok
+	JavaScriptBridge.eval("document.getElementById('captcha').style.display = 'none'", true)
+	return "error"
 
 
 func sign_in(name: String, password: String) -> String:
@@ -267,6 +292,8 @@ func _auth_error(r: Dictionary) -> String:
 		return "That name is taken. Please choose another one."
 	if code == "weak_password" or "password should" in low:
 		return "The password needs at least %d characters." % MIN_PASS
+	if "captcha" in low:
+		return "The check didn't work. Please try again."
 	if "database error" in low:
 		return "That name isn't allowed. Please choose another one."
 	if code == "over_request_rate_limit" or r["code"] == 429:
@@ -751,6 +778,14 @@ func draw() -> void:
 			for i in rows.size():
 				var ry := y + i * 14 + (6 if i == rows.size() - 1 else 0)
 				var sel := i == row
+				if busy == "":
+					# Un campo: clic y a escribir; el botón de abajo: clic y listo
+					d.raton.add(Rect2(inn.position.x + 2, ry - 2, inn.size.x - 4, 13), func():
+						if editing >= 0 and editing != i:
+							editing = -1
+						row = i
+						if editing != i:
+							d.raton.press(KEY_Z))
 				if _is_field(i):
 					var label: String = rows[i]
 					d._text(Vector2(x0, ry), label, Color("#c03028") if sel else d.C_DIM)
@@ -783,6 +818,7 @@ func _draw_icon_grid(inn: Rect2) -> void:
 	for i in ids.size():
 		var r := Rect2(x0 + (i % ICON_COLS) * 40, inn.position.y + 3 + (i / ICON_COLS) * 34, ICON_CELL, ICON_CELL)
 		var on := i == icon_cur
+		d.raton.row(r.grow(3), func(): icon_cur = i)
 		draw_icon(r, ids[i], Color("#f8d800") if on else Color("#202020"))
 		if on:
 			d.draw_rect(r.grow(2), Color("#f8d800"), false, 1.0)
@@ -802,6 +838,10 @@ func _menu_rows(inn: Rect2, y: float, rows: Array) -> void:
 	for i in rows.size():
 		var ry := y + i * 12
 		var sel := i == row
+		if busy == "" or screen == "account":
+			d.raton.row(Rect2(inn.position.x + 2, ry - 1, inn.size.x - 4, 12), func():
+				row = i
+				editing = -1)
 		if sel:
 			d.titulo._pb_corners(Rect2(inn.position.x + 2, ry - 1, inn.size.x - 4, 11))
 		d._text(Vector2(inn.position.x + 6, ry), rows[i], Color("#c03028") if sel else d.C_TEXT)

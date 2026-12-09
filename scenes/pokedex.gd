@@ -378,6 +378,7 @@ func _relatives(n: String) -> Array:
 func draw() -> void:
 	if not is_open:
 		return
+	d.raton.modal()
 	_bg()
 	match view:
 		"glossary": _draw_gloss()
@@ -385,8 +386,13 @@ func draw() -> void:
 		"info": _draw_info()
 		"evo": _draw_evo()
 		"cards": _draw_cards()
+	if view in ["info", "evo"]:
+		# Mouse: la mitad izquierda va a la evolución, la derecha a las cartas (como ◀ ▶)
+		d.raton.add(Rect2(0, 20, d.W / 2.0, d.H - 20), func(): d.raton.press(KEY_LEFT))
+		d.raton.add(Rect2(d.W / 2.0, 20, d.W / 2.0, d.H - 20), func(): d.raton.press(KEY_RIGHT))
 	if card_info and not d.info_lines.is_empty():
 		d.fichas._draw_info()
+		d._mouse_info()
 
 
 func _img(path: String) -> Texture2D:
@@ -748,6 +754,7 @@ func _draw_cards() -> void:
 		var i := card_top + r
 		var y := 40 + r * 19
 		d.draw_rect(Rect2(14, y, 150, 17), Color(0, 0, 0, 0.75))
+		d.raton.row(Rect2(14, y, 150, 18), func(): card_cur = i)
 		if i == card_cur:
 			d.draw_rect(Rect2(14, y, 150, 17), C_BOX, false, 1.0)
 		var tex: Texture2D = d.imagenes._card_texture(ids[i], 16)
@@ -806,11 +813,16 @@ func _draw_list() -> void:
 	_outline(Vector2(30, 18), "Pokédex", Color.WHITE, 2.0)
 	if not gloss.is_empty():
 		_outline(Vector2(228 - d._text_w("Tab: Glossary"), 6), "Tab: Glossary", Color("#a8d0ff"))
+		d.raton.add(Rect2(226 - d._text_w("Tab: Glossary"), 4, d._text_w("Tab: Glossary") + 4, 13), func(): d.raton.press(KEY_TAB))
 	for r in mini(LIST_ROWS, nums.size() - list_top):
 		var i := list_top + r
 		var n: String = nums[i]
 		var y := 40 + r * 19
 		d.draw_rect(Rect2(14, y, 150, 17), Color(0, 0, 0, 0.75))
+		d.raton.row(Rect2(14, y, 150, 18), func():
+			if idx != i:
+				idx = i
+				_want(nums[idx]))
 		if i == idx:
 			d.draw_rect(Rect2(14, y, 150, 17), C_BOX, false, 1.0)
 		_icon(Vector2(24, y + 8), n)
@@ -842,10 +854,12 @@ func _draw_gloss() -> void:
 	_frame("cards")
 	_outline(Vector2(30, 18), "Glossary", Color.WHITE, 2.0)
 	_outline(Vector2(228 - d._text_w("Tab: Pokédex"), 6), "Tab: Pokédex", Color("#a8d0ff"))
+	d.raton.add(Rect2(226 - d._text_w("Tab: Pokédex"), 4, d._text_w("Tab: Pokédex") + 4, 13), func(): d.raton.press(KEY_TAB))
 	for r in mini(GLOSS_ROWS, gloss.size() - gloss_top):
 		var i := gloss_top + r
 		var y := 38 + r * 13
 		d.draw_rect(Rect2(14, y, 104, 12), Color(0, 0, 0, 0.75))
+		d.raton.add(Rect2(14, y, 104, 13), func(): gloss_i = i, func(): gloss_i = i)
 		if i == gloss_i:
 			d.draw_rect(Rect2(14, y, 104, 12), C_BOX, false, 1.0)
 		d._text_fit(Vector2(18, y + 1), str(gloss[i]["term"]), Color.WHITE if i == gloss_i else Color("#c8d8f8"), 98)

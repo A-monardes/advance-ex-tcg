@@ -117,6 +117,12 @@ func draw() -> void:
 	t._fd_format_cell(r, free and cell == 3, "SEASON 1")
 	t._fd_battle_cell(free and cell == 4)
 	t._fd_start_button(t._fd_button_rect(), free and cell == 5, "FIND", not free)
+	if free:
+		for c in [0, 2, 3, 4, 5]:
+			d.raton.row(t.FD_CELLS[c], func(): cell = c)
+		d.raton.add(t.FD_CELLS[1], func():
+			cell = 1
+			d.raton.press(KEY_RIGHT), func(): cell = 1)      # el modo: cambia Ranked / Random
 	match d.free_popup:
 		"deck_me":
 			t._fd_deck_window(names, r)

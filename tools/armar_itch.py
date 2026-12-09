@@ -62,6 +62,14 @@ def main():
         p = os.path.join(a.pages, f)
         if os.path.exists(p):
             shutil.copy2(p, os.path.join(a.salida, f))
+    # Sin el código de acceso de la página: en itch.io la puerta la pone la página del juego
+    # (borrador, o "Restricted" con contraseña)
+    gate = "unlocked().then((ok) => (ok ? bootGame() : askCode()));"
+    if gate in html:
+        html = html.replace(gate, "bootGame();")
+        open(os.path.join(a.salida, "index.html"), "w").write(html)
+    else:
+        print("¡OJO! no encontré el código de acceso en index.html; quedó como está")
     # Mystery Dungeon: un .zip por especie
     need_fijas = usadas(a.repo)
     os.makedirs(os.path.join(a.salida, "pmdz"))

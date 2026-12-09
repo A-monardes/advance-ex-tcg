@@ -309,6 +309,20 @@ func draw() -> void:
 	t._fd_battle_cell(free and cell == 4)
 	var label := "CANCEL" if screen == "link" else ("JOIN" if join else "CREATE")
 	t._fd_start_button(t._fd_button_rect(), (free and cell == 5) or screen == "link", label, d.free_popup != "")
+	if free:
+		for c in [0, 3, 4, 5]:
+			d.raton.row(t.FD_CELLS[c], func(): cell = c)
+		# La sala: ◀ y ▶ cambian entre crear y unirse; el resto, elegirla (y escribir el código)
+		var room := Rect2(4, t.FD_TOP + 44, t.FD_X1 - 4, t.FD_BOT - t.FD_TOP - 44)
+		d.raton.add(room, func():
+			cell = 1
+			var p: Vector2 = d.raton._pos
+			if p.y < room.position.y + 24 and (p.x < room.position.x + 20 or p.x > room.end.x - 20):
+				d.raton.press(KEY_LEFT)
+			else:
+				d.raton.press(KEY_Z), func(): cell = 1)
+	elif screen == "link":
+		d.raton.add(t._fd_button_rect(), func(): d.raton.press(KEY_Z))      # CANCEL
 	match d.free_popup:
 		"deck_me":
 			t._fd_deck_window(names, r)

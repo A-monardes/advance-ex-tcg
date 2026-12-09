@@ -796,6 +796,21 @@ func _draw_list() -> void:
 		var sel := i == cursor
 		var rr := Rect2(4, y - 1, left.size.x - 8, 12)
 		d._stripe(rr, i)
+		if screen == "list":
+			if rows[i]["kind"] == "copy":
+				# "+ Copy ◀ mazo ▶": las flechas cambian el mazo a copiar; el resto copia
+				var ii := i
+				d.raton.add(rr, func():
+					cursor = ii
+					var px: float = d.raton._pos.x
+					if px > 46 and px < 60:
+						d.raton.press(KEY_LEFT)
+					elif px > rr.end.x - 14:
+						d.raton.press(KEY_RIGHT)
+					else:
+						d.raton.press(KEY_Z), func(): cursor = ii)
+			else:
+				d.raton.row(rr, func(): cursor = i)
 		if sel:
 			d.draw_rect(rr, Color("#d8e4f8"))
 			d._text(Vector2(6, y), "▶", d.C_TEXT)
@@ -843,6 +858,7 @@ func _draw_list() -> void:
 	if screen == "rename":
 		# Ventana para escribir el nombre
 		var w := Rect2(20, 58, d.W - 40, 40)
+		d.raton.modal()
 		d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0, 0, 0, 0.35))
 		_popup(w)
 		d._text(Vector2(w.position.x + 8, w.position.y + 5), "Deck name (Enter saves · Esc cancels):", d.C_DIM)
@@ -861,6 +877,9 @@ func _draw_list() -> void:
 	if confirm_delete:
 		keys = "Delete this deck? Press D again to confirm"
 	d._text_scroll(Vector2(6, 150), keys, d.C_HP_LOW if confirm_delete else d.C_LIGHT, 228, "edkeys")
+	d.raton.hint(Vector2(6, 150), keys, 228)
+	if confirm_delete:
+		d.raton.add(Rect2(0, 148, d.W, 12), func(): d.raton.press(KEY_D))
 
 
 func _draw_edit() -> void:
@@ -881,9 +900,19 @@ func _draw_edit() -> void:
 		var r := Rect2(x, 16, w, 13)
 		d.draw_rect(r, d.titulo.PB_INK)
 		d.draw_rect(r.grow(-1), d.titulo.PB_YELLOW[0] if i == tab else Color("#e0e0e0"))
+		if not fpanel and not searching and i != tab:
+			var ti := i
+			d.raton.add(r, func():
+				tab = ti
+				cursor = 0
+				scroll = 0
+				family = []
+				d.snd.play("move"))
 		d._text(Vector2(x + 4, 17), label, d.titulo.PB_INK if i == tab else d.C_DIM)
 		x += w + 1
 	var sbox := Rect2(x + 2, 17, d.W - x - 4, 11)
+	if not fpanel and not searching:
+		d.raton.add(sbox, func(): d.raton.press(KEY_F))
 	d.draw_rect(sbox, d.C_INK)
 	d.draw_rect(sbox.grow(-1), d.C_PANEL)
 	if searching or search != "":
@@ -902,6 +931,20 @@ func _draw_edit() -> void:
 		d._stripe(Rect2(4, y - 1, list_w - 8, ROW_H), i)
 		if sel:
 			d.draw_rect(Rect2(4, y - 1, list_w - 8, ROW_H), Color("#d8e4f8"))
+		# Mouse: el renglón elige la carta; en el elegido, − y + sacan y ponen una copia
+		var ii := i
+		if not fpanel and not searching:
+			d.raton.add(Rect2(4, y - 1, list_w - 8, ROW_H), func(): cursor = ii, func(): cursor = ii)
+		var pm_x := list_w - 58.0
+		if sel:
+			for b in 2:
+				var br := Rect2(pm_x + b * 12, y, 10, ROW_H - 2)
+				d.draw_rect(br, d.C_INK)
+				d.draw_rect(br.grow(-1), Color("#f8f8f8"))
+				d._text(Vector2(br.position.x + 2, y - 1), "-" if b == 0 else "+", d.C_TEXT)
+				if not fpanel and not searching:
+					var kk := KEY_LEFT if b == 0 else KEY_RIGHT
+					d.raton.add(br, func(): d.raton.press(kk))
 		d.draw_rect(Rect2(7, y + 2, 7, 7), d.C_INK)
 		d.draw_rect(Rect2(8, y + 3, 5, 5), d.paneles._card_chip_color(id))
 		var n: int = counts.get(id, 0)
@@ -910,7 +953,8 @@ func _draw_edit() -> void:
 			d._text_scroll(Vector2(17, y), CardDB.card_name(id), d.C_TEXT, name_w, "ed_card")
 		else:
 			d._text_fit(Vector2(17, y), CardDB.card_name(id), d.C_TEXT, name_w)
-		d.imagenes._draw_tiny(Vector2(list_w - 56, y + 2), id.to_upper(), d.C_DIM)
+		if not sel:
+			d.imagenes._draw_tiny(Vector2(list_w - 56, y + 2), id.to_upper(), d.C_DIM)
 		if camp != null and not CardDB.is_basic_energy(id):
 			# En la campaña: en el mazo / las que tenés
 			var own := "%d/%d" % [n, camp.owned(id)]
@@ -929,6 +973,8 @@ func _draw_edit() -> void:
 	# Derecha: la carta grande y sus datos en renglones cortos
 	var side := Rect2(150, 28, d.W - 150, 98)
 	_box(side)
+	if not fpanel and not searching:
+		d.raton.add(side, func(): d.raton.press(KEY_C))       # la carta grande: su ficha
 	var id_sel: String = cards[cursor] if cursor < cards.size() else ""
 	if id_sel != "":
 		var isz := 56.0
@@ -961,6 +1007,7 @@ func _draw_edit() -> void:
 		d._text_scroll(Vector2(6, 150), "%s  (%d)" % [summary, cards.size()], Color("#a8c8ff"), 228, "ed_filt")
 	else:
 		d._text_scroll(Vector2(6, 150), "◀▶ -/+ · Tab · F find · V filter · G family · C card · X done", d.C_LIGHT, 228, "ed_keys")
+		d.raton.hint(Vector2(6, 150), "◀▶ -/+ · Tab · F find · V filter · G family · C card · X done", 228)
 	if fpanel:
 		_draw_filter_panel()
 
@@ -1304,6 +1351,7 @@ func _family_cards() -> Array:
 func _draw_filter_panel() -> void:
 	var r := Rect2(4, 22, d.W - 8, 134)
 	d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0, 0, 0, 0.35))
+	d.raton.modal()
 	d.draw_rect(Rect2(r.position + Vector2(2, 2), r.size), d.C_INK)
 	d.draw_rect(r, Color("#f8f8e8"))
 	d._outline(r, Color("#484850"))
@@ -1325,6 +1373,10 @@ func _draw_filter_panel() -> void:
 				var lbl := "◀ %s ▶" % _spin_label(row["key"], v)
 				var w: float = d._text_w(lbl) + 8
 				var cr := Rect2(x, y - 1, w, 13)
+				var rri := ri
+				d.raton.add(cr, func():
+					frow = rri
+					d.raton.press(KEY_LEFT if d.raton._pos.x < cr.get_center().x else KEY_RIGHT))
 				d.draw_rect(cr, C_FILTER if v >= 0 else Color("#e8e8e0"))
 				d._outline(cr, Color("#484850"))
 				d._text(Vector2(x + 4, y + 1), lbl, d.C_LIGHT if v >= 0 else d.C_TEXT)
@@ -1353,4 +1405,13 @@ func _draw_filter_panel() -> void:
 						x += w + 4
 					if here and oi == fcol and blink:
 						d._outline(cr.grow(2), d.C_ACCENT)
+					var rri := ri
+					var ooi := oi
+					d.raton.add(cr, func():
+						frow = rri
+						fcol = ooi
+						d.raton.press(KEY_Z))
 	d._text_fit(Vector2(r.position.x + 5, r.end.y - 13), "Z on/off · ◀▶ change · Y clear all · V done", d.C_DIM, r.size.x - 10)
+	var yw: float = d._text_w("Z on/off · ◀▶ change · ")
+	d.raton.add(Rect2(r.position.x + 3 + yw, r.end.y - 15, d._text_w("Y clear all"), 13), func(): d.raton.press(KEY_Y))
+	d.raton.add(Rect2(r.end.x - 50, r.end.y - 15, 48, 13), func(): d.raton.press(KEY_V))

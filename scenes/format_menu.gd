@@ -95,6 +95,8 @@ func draw() -> void:
 		var r := Rect2(x, 17, w, 12)
 		d.draw_rect(r.grow(1), t.PB_INK)
 		d.draw_rect(r, t.PB_YELLOW[0] if i == tab else Color("#e0e0e0"))
+		if i != tab:
+			d.raton.add(r, func(): d.raton.press(KEY_TAB))      # la otra pestaña
 		d._text(Vector2(x + 6, 18), TABS[i], t.PB_INK if i == tab else d.C_DIM)
 		x += w + 3
 	var right := "Fixed · for ranked play" if tab == 0 else "Free · for fun"
@@ -133,6 +135,10 @@ func _draw_official() -> void:
 	var s: Dictionary = RuleSet.SEASONS[row]
 	# Arriba: ◀ Worlds 2005 ▶ (con ✓ si es el elegido)
 	d.draw_rect(Rect2(4, 37, 112, 12), Color("#d8e4f8"))
+	# Mouse: ◀ y ▶ cambian de Mundial; el resto de la caja lo elige
+	d.raton.add(Rect2(3, 33, 115, 84), func(): d.raton.press(KEY_Z))
+	d.raton.add(Rect2(3, 35, 16, 16), func(): d.raton.press(KEY_LEFT))
+	d.raton.add(Rect2(102, 35, 16, 16), func(): d.raton.press(KEY_RIGHT))
 	d._text(Vector2(6, 38), "◀", d.C_TEXT)
 	d._text(Vector2(108, 38), "▶", d.C_TEXT)
 	var title := str(s["worlds"])
@@ -204,6 +210,9 @@ func _draw_custom() -> void:
 	var mine: bool = c_season == d.season_idx       # la temporada del formato elegido
 	var chosen: int = (d.format_upto if d.format_upto >= 0 else steps.size()) if mine else -1
 	var y := 38.0
+	d.raton.add(Rect2(4, y - 2, d.W - 8, 12), func():
+		row = 0
+		d.raton.press(KEY_LEFT if d.raton._pos.x < 90 else KEY_RIGHT), func(): row = 0)
 	if row == 0:
 		d.draw_rect(Rect2(4, y - 1, d.W - 8, 11), Color("#d8e4f8"))
 	d._text(Vector2(9, y), "Season", d.C_TEXT)
@@ -215,6 +224,7 @@ func _draw_custom() -> void:
 	for j in steps.size() + 1:
 		var yy := y0 + j * lh
 		var on := chosen >= j
+		d.raton.row(Rect2(4, yy - 1, d.W - 8, lh), func(): row = j + 1)
 		if row == j + 1:
 			d.draw_rect(Rect2(4, yy - 1, d.W - 8, lh), Color("#d8e4f8"))
 		d.draw_rect(Rect2(11, yy + 2, 5, 5), C_ON if on else d.C_DIM)

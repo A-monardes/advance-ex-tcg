@@ -118,6 +118,9 @@ func _duel_menu_input(k: int, accept: bool) -> void:
 			d.snd.play("back")
 	if not accept:
 		return
+	if d.duel_row in DM_SOON:
+		d.snd.play("error")
+		return
 	d.snd.play("ok")
 	d.free_popup = ""
 	match DUEL_MENU[d.duel_row][2]:
@@ -141,6 +144,7 @@ const DM_W := 72.0
 const DM_H := 112.0
 const DM_X := [8.0, 84.0, 160.0]
 const DM_FILES := ["ladder", "online", "libre"]
+const DM_SOON := [0]        # columnas que todavía no se pueden usar (el ladder)
 var _dm_tex := {}       # i -> [a color, apagada] (o [] si no hay imagen)
 
 
@@ -156,7 +160,18 @@ func _dm_art(i: int) -> Array:
 					var c := dim.get_pixel(x, y)
 					var g := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
 					dim.set_pixel(x, y, Color(lerpf(g, c.r, 0.35), lerpf(g, c.g, 0.35), lerpf(g, c.b, 0.35)) * 0.55)
-			_dm_tex[i] = [ImageTexture.create_from_image(img), ImageTexture.create_from_image(dim)]
+			var tex := [ImageTexture.create_from_image(img), ImageTexture.create_from_image(dim)]
+			if i in DM_SOON:     # todavía no está: en blanco y negro (elegida, un poco más clara)
+				var gray: Image = img.duplicate()
+				var gdim: Image = img.duplicate()
+				for y in gray.get_height():
+					for x in gray.get_width():
+						var c := gray.get_pixel(x, y)
+						var g := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
+						gray.set_pixel(x, y, Color(g, g, g) * 0.9)
+						gdim.set_pixel(x, y, Color(g, g, g) * 0.5)
+				tex = [ImageTexture.create_from_image(gray), ImageTexture.create_from_image(gdim)]
+			_dm_tex[i] = tex
 	return _dm_tex[i]
 
 
@@ -166,7 +181,8 @@ func _draw_duel_menu() -> void:
 	for i in 3:
 		var sel: bool = i == d.duel_row
 		var r := Rect2(DM_X[i], 22.0 if sel else 26.0, DM_W, DM_H)
-		var col: Color = DUEL_MENU_COLS[i]
+		d.raton.row(Rect2(DM_X[i], 22.0, DM_W, DM_H + 4), func(): d.duel_row = i)
+		var col: Color = DUEL_MENU_COLS[i] if not i in DM_SOON else Color("#707078")
 		d.draw_rect(r.grow(2), PB_INK)
 		d.draw_rect(r.grow(1), col if sel else Color("#3c3c50"))
 		var tex := _dm_art(i)
@@ -186,6 +202,12 @@ func _draw_duel_menu() -> void:
 				Color("#707080") if sel else Color("#787880"), DM_W - 4)
 		if sel:
 			_pb_corners(r.grow(1))
+		if i in DM_SOON:       # cartel de "COMING SOON" cruzado
+			var cy := r.position.y + 44
+			d.draw_rect(Rect2(r.position.x, cy, DM_W, 13), Color("#202020"))
+			d.draw_rect(Rect2(r.position.x, cy + 1, DM_W, 11), Color("#f8d800") if sel else Color("#a89020"))
+			var cs := "COMING SOON"
+			d.imagenes._draw_tiny(Vector2(roundf(r.get_center().x - cs.length() * 2.0), cy + 4), cs, Color("#202020"))
 
 
 ## El dibujito de cada opción: una Poké Ball (ladder), dos que se enfrentan (online) y una
@@ -358,6 +380,9 @@ func _draw_duel_setup() -> void:
 	_fd_format_cell(r, open and d.free_cell == 3)
 	_fd_battle_cell(open and d.free_cell == 4)
 	_fd_start_button(_fd_button_rect(), open and d.free_cell == 5, "START", not open)
+	if open:
+		for c in FD_CELLS:
+			d.raton.row(FD_CELLS[c], func(): d.free_cell = c)
 	match d.free_popup:
 		"deck_me", "deck_opp":
 			_fd_deck_window(names, r)
@@ -376,6 +401,14 @@ const FD_X1 := 108.0
 const FD_X2 := 172.0
 const FD_TOP := 20.0
 const FD_BOT := 142.0
+
+
+## Dónde está cada casilla de la grilla (para el mouse): 0-2 la columna de la izquierda
+## (dos de 42 y la de abajo), 3 el formato, 4 la batalla y 5 el botón.
+const FD_CELLS := {
+	0: Rect2(4, 20, 104, 42), 1: Rect2(4, 64, 104, 42), 2: Rect2(4, 108, 104, 34),
+	3: Rect2(112, 20, 60, 122), 4: Rect2(176, 20, 56, 72), 5: Rect2(176, 98, 56, 44),
+}
 
 
 func _fd_button_rect() -> Rect2:
@@ -616,9 +649,11 @@ func _fd_deck_window(names: Array, r: RuleSet) -> void:
 	var win = Rect2(10, 14, d.W - 20, 128)
 	_fd_window(win, "YOUR DECK" if d.free_popup == "deck_me" else "OPPONENT'S DECK")
 	var lw := 150.0
+	d.raton.modal()
 	for i in range(d.popup_scroll, mini(d.popup_scroll + FD_LIST_ROWS, names.size())):
 		var y = win.position.y + 17 + (i - d.popup_scroll) * 11
 		var nm: String = names[i]
+		d.raton.row(Rect2(win.position.x + 4, y - 1, lw, 11), func(): d.popup_cursor = i)
 		if i == d.popup_cursor:
 			d.draw_rect(Rect2(win.position.x + 4, y - 1, lw, 11), Color("#f8f0a0"))
 			_pb_corners(Rect2(win.position.x + 4, y - 1, lw, 11))
@@ -655,8 +690,10 @@ func _fd_deck_window(names: Array, r: RuleSet) -> void:
 func _fd_diff_window() -> void:
 	var win := Rect2(60, 44, 120, 76)
 	_fd_window(win, "DIFFICULTY")
+	d.raton.modal()
 	for i in 5:
 		var y = win.position.y + 17 + i * 11
+		d.raton.row(Rect2(win.position.x + 4, y - 1, win.size.x - 8, 11), func(): d.popup_cursor = i)
 		if i == d.popup_cursor:
 			d.draw_rect(Rect2(win.position.x + 4, y - 1, win.size.x - 8, 11), Color("#f8f0a0"))
 			_pb_corners(Rect2(win.position.x + 4, y - 1, win.size.x - 8, 11))
@@ -678,10 +715,12 @@ func _fd_battle_window() -> void:
 	d.draw_rect(win.grow(1), PB_INK)
 	_pb_box(win)            # caja a rayitas blancas, como la elección de mesa de Pokémon Pinball
 	var half = win.size.x / 2.0
+	d.raton.modal()
 	for i in 2:
 		var hx = win.position.x + i * half
 		var sel = i == d.popup_cursor
 		var card := Rect2(hx + 7, win.position.y + 8, half - 14, win.size.y - 16)
+		d.raton.row(card, func(): d.popup_cursor = i)
 		var ri := _pinball_card(card, sel)
 		d.draw_rect(ri, C_FD_ME if i == 1 else C_FD_OPP)
 		_fd_battle_icon(Vector2(ri.get_center().x, ri.position.y + 42), 19.0, i == 1)
@@ -750,6 +789,7 @@ func _pinball_tab(r: Rect2, label: String, sel: bool) -> void:
 
 ## Pantalla de título animada: la escena al azar de data/titulos.json, el logo y "PRESS START".
 func _draw_attract() -> void:
+	d.raton.add(Rect2(0, 0, d.W, d.H), func(): d.raton.press(KEY_Z))
 	d.draw_rect(Rect2(0, 0, d.W, d.H), d.C_BG)
 	d.title_scene.draw(d, d._attract_t)
 	_draw_logo(4, d._attract_t)
@@ -792,6 +832,32 @@ func _draw_logo(y: float, t: float = -1.0) -> void:
 		var f := int(fmod(t, 4.0) / 0.035)     # pasa en ~0.7 s, cada 4 s
 		if f < n:
 			d.draw_texture_rect_region(_logo_shine, Rect2(pos, Vector2(w, h)), Rect2(f * w, 0, w, h))
+	if PLAYTEST:
+		_draw_playtest_tag(pos + Vector2(w - 18, h - 9))
+
+
+## Versión de prueba: una etiqueta roja inclinada sobre la esquina del logo.
+const PLAYTEST := true
+
+func _draw_playtest_tag(at: Vector2) -> void:
+	var label := "PLAYTEST"
+	var tw: float = d._text_w(label)
+	var r := Rect2(-tw / 2.0 - 4, -6, tw + 8, 12)
+	d.draw_set_transform(at.round(), -0.14)
+	d.draw_rect(r.grow(1), Color("#202020"))
+	d.draw_rect(r, Color("#d82828"))
+	d.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 1)), Color("#f06050"))
+	d._text(Vector2(roundf(-tw / 2.0), -6), label, Color.WHITE)
+	d.draw_set_transform(Vector2.ZERO)
+
+## La ayuda de la barra de abajo: se dibuja y cada tecla nombrada se puede tocar.
+func _bar(text: String, key: String = "") -> void:
+	if key == "":
+		d._text(Vector2(6, 149), text, d.C_LIGHT)
+	else:
+		d._text_scroll(Vector2(6, 149), text, d.C_LIGHT, 228, key)
+	d.raton.hint(Vector2(6, 149), text, 228)
+
 
 func _draw_title() -> void:
 	if d.title_attract:
@@ -834,6 +900,8 @@ func _draw_title() -> void:
 			if sel:
 				_pb_corners(Rect2(inner.position.x + 2, y - 1, inner.size.x - 4, 11))
 			d._text(Vector2(inner.position.x + 8, y), label, col)
+			if d.title_view == "":
+				d.raton.row(Rect2(inner.position.x + 2, y - 1, inner.size.x - 4, 12), func(): d.title_row = i)
 	if d.title_view == "options":
 		# Pantalla de opciones de Pinball: rayas naranjas, barra de título y una caja
 		_pb_bg(PB_ORANGE)
@@ -851,12 +919,22 @@ func _draw_title() -> void:
 					else (d.arte.batch_text() if d.arte.batch_text() != "" else "Get all"))
 			var vs = ("◀ " + v + " ▶") if sel and i < 6 else (("Z " + v) if sel else v)
 			d._text(Vector2(o.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
+			var rr := Rect2(o.position.x + 5, y - 1, o.size.x - 10, 12)
+			var vx: float = o.end.x - 8 - d._text_w(vs)
+			if i < 6:
+				# a la izquierda del valor: ◀; sobre el valor: ▶
+				d.raton.add(rr, func():
+					d.opt_cursor = i
+					d.raton.press(KEY_LEFT if d.raton._pos.x < vx + 8 else KEY_RIGHT), func(): d.opt_cursor = i)
+			else:
+				d.raton.row(rr, func(): d.opt_cursor = i)
 	if d.title_view in ["options", "duel", "online", "format", "tutorial", "ladder", "duel_menu", "account"]:
 		d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)          # la ayuda va sobre una franja negra
+		d.raton.add(Rect2(0, 146, d.W, 14), func(): d.raton.press(KEY_ESCAPE))     # tocarla: volver
 	if d.title_msg != "":
 		d._text_scroll(Vector2(6, 149), d.title_msg, Color("#f8a090"), 228, "title_msg")
 	elif d.title_view == "tutorial":
-		d._text(Vector2(6, 149), "▲▼ choose · Z start · X back", d.C_LIGHT)
+		_bar("▲▼ choose · Z start · X back")
 		d._text(Vector2(d.W - 6 - d._text_w("Sprites by kyledove"), 149), "Sprites by kyledove", Color("#8890a0"))
 	elif d.title_view == "duel":
 		var hint := "▲▼◀▶ move · Z open · X back"
@@ -870,23 +948,23 @@ func _draw_title() -> void:
 			hint = "Z: all formats (Official / Custom)"
 		elif d.free_cell == 5:
 			hint = "▲▼◀▶ move · Z start duel · X back"
-		d._text(Vector2(6, 149), hint, d.C_LIGHT)
+		_bar(hint)
 	elif d.title_view == "online":
 		if d.online.msg != "":
 			d._text_scroll(Vector2(6, 149), d.online.msg, Color("#f8a090"), 228, "online_msg")
 		else:
-			d._text_scroll(Vector2(6, 149), d.online.keys_text(), d.C_LIGHT, 228, "online_keys")
+			_bar(d.online.keys_text(), "online_keys")
 	elif d.title_view == "ladder":
 		if d.ladder.msg != "":
 			d._text_scroll(Vector2(6, 149), d.ladder.msg, Color("#f8a090"), 228, "ladder_msg")
 		else:
-			d._text_scroll(Vector2(6, 149), d.ladder.keys_text(), d.C_LIGHT, 228, "ladder_keys")
+			_bar(d.ladder.keys_text(), "ladder_keys")
 	elif d.title_view == "duel_menu":
-		d._text(Vector2(6, 149), "◀▶ select · Z accept · X back", d.C_LIGHT)
+		_bar("Ladder: coming soon! · ◀▶ select · X back" if d.duel_row in DM_SOON else "◀▶ select · Z accept · X back")
 	elif d.title_view == "account":
-		d._text(Vector2(6, 149), d.cuenta.keys_text(), d.C_LIGHT)
+		_bar(d.cuenta.keys_text())
 	else:
-		d._text(Vector2(6, 149), "▲▼ select · Z accept", d.C_LIGHT)
+		_bar("▲▼ select · Z accept")
 
 
 # ===========================================================================
@@ -1119,6 +1197,7 @@ func _draw_tutorial_list() -> void:
 		var i := first + r
 		var y := oi.position.y + 3 + r * 14
 		var sel: bool = i == d.tutorial_row
+		d.raton.row(Rect2(o.position.x + 5, y - 1, o.size.x - 10, 13), func(): d.tutorial_row = i)
 		if sel:
 			_pb_corners(Rect2(o.position.x + 5, y - 1, o.size.x - 10, 11))
 		d._text(Vector2(o.position.x + 10, y), "%d  %s" % [i + 1, str(ls[i].get("name", ""))], Color("#c03028") if sel else d.C_TEXT)

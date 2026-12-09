@@ -193,6 +193,7 @@ var net_lost := ""               # se cortó la conexión o se perdió la sincro
 var online                       # pantalla de "Online duel" (scenes/online.gd)
 var ladder                       # pantalla del ladder (scenes/ladder.gd; por ahora solo la interfaz)
 var cuenta                       # cuenta del jugador en Supabase (scenes/cuenta.gd)
+var raton                        # mouse y toques en la pantalla (scenes/raton.gd)
 var ai_timer := 0.0
 
 var menu_level := "root"     # root | list
@@ -321,6 +322,7 @@ func _ready() -> void:
 	online = load("res://scenes/online.gd").new(self)
 	ladder = load("res://scenes/ladder.gd").new(self)
 	cuenta = load("res://scenes/cuenta.gd").new(self)
+	raton = load("res://scenes/raton.gd").new(self)
 	cuenta.start()
 	fmt_menu = load("res://scenes/format_menu.gd").new(self)
 	campaign = CampaignScript.new(self)
@@ -1366,6 +1368,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed:
 		_joypad(event)
 		return
+	if event is InputEventMouse:
+		if _trans.is_empty() and raton != null:
+			raton.handle(event)
+		return
 	if not (event is InputEventKey and event.pressed):
 		return
 	if not _trans.is_empty():
@@ -1680,6 +1686,7 @@ const FREE_MOVES := {      # casilla -> [arriba, abajo, izquierda, derecha]
 # ===========================================================================
 
 func _draw() -> void:
+	raton.begin()
 	_draw_screen()
 	if mode == "duel" and anim.get("scene", false) and not anim.get("waiting", false):
 		if anim.get("mini", false):
@@ -1699,9 +1706,12 @@ func _draw() -> void:
 	pokedex.draw()
 	if gallery_id != "":
 		fichas._draw_gallery()
+		raton.modal()
+		raton.add(Rect2(0, 0, W, H), func(): raton.press(KEY_X))
 	if turbo and mode == "duel":
 		_draw_turbo_mark()
 	_draw_trans()          # arriba de todo (también de la Pokédex)
+	raton.draw_debug()
 
 
 ## En línea: "Esperando al rival…" mientras elige, o el aviso si se cortó la conexión.
@@ -1728,16 +1738,19 @@ func _draw_screen() -> void:
 		titulo._draw_title()
 		if not info_lines.is_empty():
 			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
+			_mouse_info()
 		return
 	if mode == "editor":
 		editor.draw()
 		if not info_lines.is_empty():
 			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
+			_mouse_info()
 		return
 	if mode == "campaign":
 		campaign.draw()
 		if not info_lines.is_empty():
 			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
+			_mouse_info()
 		return
 	var me := game.players[human]
 	var opp := game.players[1 - human]
@@ -1789,6 +1802,7 @@ func _draw_screen() -> void:
 	anim_pokemon._draw_evo()
 	anim_pokemon._draw_ex_shine()
 	paneles._draw_target_highlight()
+	paneles._mouse_board()
 	if quake != Vector2.ZERO:
 		_base_off = Vector2.ZERO
 		draw_set_transform(Vector2.ZERO)
@@ -1830,12 +1844,15 @@ func _draw_screen() -> void:
 	anim_pokemon._draw_rival_intro()
 	if show_log:
 		anim_cartas._draw_slid(anim_cartas._slide_off("log") * H, paneles._draw_full_log)
+		raton.modal()
+		raton.add(Rect2(0, 0, W, H), func(): raton.press(KEY_X))
 	if pile_view != "":
 		anim_cartas._draw_slid(anim_cartas._slide_off("hand") * H, paneles._draw_hand)
 	if setup_screen != "" and move_anim.is_empty() and deck_anim.is_empty() and not board_view and pile_view == "":
 		_draw_setup_screen()
 	if not info_lines.is_empty():
 		anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
+		_mouse_info()
 	elif _info_ghost_t >= 0.0:
 		var keep := info_lines
 		info_lines = _info_ghost
@@ -1843,6 +1860,14 @@ func _draw_screen() -> void:
 		info_lines = keep
 	if paused:
 		paneles._draw_pause()
+
+
+## La ficha de una carta abierta: tapa lo de abajo; la mitad izquierda va a la anterior, la
+## derecha a la siguiente (si hay varias) y la rueda la recorre; clic derecho la cierra.
+func _mouse_info() -> void:
+	raton.modal()
+	raton.add(Rect2(0, 0, W / 2.0, H), func(): raton.press(KEY_LEFT))
+	raton.add(Rect2(W / 2.0, 0, W / 2.0, H), func(): raton.press(KEY_RIGHT))
 
 
 var _tsize := FONT_SIZE      # tamaño de letra actual (algunos lugares usan uno más chico)
@@ -2875,8 +2900,13 @@ func _draw_setup_screen() -> void:
 	# A la izquierda, si entra: con qué teclas se mira la mesa y la mano sin cerrar la ventana
 	var keys_tab := "B table" if setup_screen == "hand" or mull and setup_screen == "mull" else "B table · M hand"
 	var kw := _text_w(keys_tab) + 12
+	raton.modal()
 	if kw + 6 < tr.position.x:
 		var kr := Rect2(4, BOX_Y - 11, kw, 12)
+		var bw := _text_w("B table") + 9
+		raton.add(Rect2(kr.position, Vector2(bw, 12)), func(): raton.press(KEY_B))
+		if kw > bw + 4:
+			raton.add(Rect2(kr.position.x + bw, kr.position.y, kw - bw, 12), func(): raton.press(KEY_M))
 		draw_rect(kr, C_INK)
 		draw_rect(kr.grow(-1), Color("#e8e8e0"))
 		_text(Vector2(kr.position.x + 6, kr.position.y + 1), keys_tab, C_DIM)
@@ -2887,6 +2917,7 @@ func _draw_setup_screen() -> void:
 	for i in range(top, mini(top + SETUP_TILES, rows.size())):
 		var r: Dictionary = rows[i]
 		var cell := Rect2(7 + (i - top) * 28, BOX_Y + 5, 26, 26)
+		raton.row(cell.grow(1), func(): setup_cursor = i)
 		if r.get("done", false):
 			draw_rect(cell, C_INK)
 			if _ok_tex == null:
@@ -2915,8 +2946,10 @@ func _draw_setup_screen() -> void:
 			tutorial.draw_highlight(cell)       # la carta que pide Lanette
 	if top > 0:
 		_text(Vector2(1, BOX_Y + 12), "◀", C_DIM)
+		raton.add(Rect2(0, BOX_Y + 5, 7, 26), func(): raton.press(KEY_LEFT))
 	if top + SETUP_TILES < rows.size():
 		_text(Vector2(W - 7, BOX_Y + 12), "▶", C_DIM)
+		raton.add(Rect2(W - 8, BOX_Y + 5, 8, 26), func(): raton.press(KEY_RIGHT))
 	# Debajo: la carta marcada y qué hace Z
 	var y := BOX_Y + 34
 	var hw := _text_w(hint)
@@ -2931,6 +2964,10 @@ func _draw_setup_screen() -> void:
 	elif sel.get("done", false):
 		_text(Vector2(9, y), "Active: " + (me.active.display_name() if me.active != null else "—"), C_TEXT)
 	_text(Vector2(W - 9 - hw, y), hint, C_DIM)
+	if hint != "":
+		# Tocar la ayuda hace lo que dice ("X: OK" cierra; si no, Z)
+		var hk := KEY_X if hint.begins_with("X") or hint.ends_with("X: OK") and not hint.begins_with("Z: choose") else KEY_Z
+		raton.add(Rect2(W - 12 - hw, y - 2, hw + 8, 13), func(): raton.press(hk))
 
 
 const REASON_COL := {"est_aviso": Color("#b02818"), "est_escudo": Color("#2858a8"), "est_mas": Color("#1c7a2c"),

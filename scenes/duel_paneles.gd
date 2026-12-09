@@ -22,6 +22,7 @@ func _draw_textbox() -> void:
 		_draw_command_menu()
 		return
 	d._frame(box)
+	d.raton.add(box, func(): d.raton.press(KEY_Z))      # en los mensajes, tocar el cuadro = Z
 	if d.game.phase == "over" and not d.anim_cartas._prize_showing():
 		var msg = "YOU WON!" if d.game.winner == d.human else ("Draw" if d.game.winner == 2 else "You lost...")
 		d._text(Vector2(x, y), msg, d.C_TEXT)
@@ -180,6 +181,10 @@ func _draw_command_menu() -> void:
 	d._text(Vector2(9, y), "What will", d.C_TEXT)
 	d._text_scroll(Vector2(9, y + d.LINE), (act.display_name() if act != null else "") + " do?", d.C_TEXT, 94, "cmd_name")
 	d._text(Vector2(9, y + d.LINE * 2), "B table · M hand", d.C_DIM)
+	d.raton.add(Rect2(0, d.BOX_Y, 112, d.H - d.BOX_Y), func(): pass)
+	var bw: float = d._text_w("B table ")
+	d.raton.add(Rect2(7, y + d.LINE * 2 - 1, bw, 12), func(): d.raton.press(KEY_B))
+	d.raton.add(Rect2(7 + bw, y + d.LINE * 2 - 1, d._text_w("· M hand") + 2, 12), func(): d.raton.press(KEY_M))
 	var n = d.menu_items.size()
 	var rows = ceili(n / 2.0)
 	var lh = d.LINE if rows <= 3 else 10
@@ -187,6 +192,7 @@ func _draw_command_menu() -> void:
 		var ox = 124 + (i % 2) * 58
 		var oy = y + (i / 2) * lh
 		d._stripe(Rect2(ox - 9, oy - 1, 57, lh), (i / 2 + i % 2))
+		d.raton.row(Rect2(ox - 9, oy - 1, 57, lh), func(): d.cursor = i)
 		var label: String = d.menu_items[i]["label"]
 		if label == "End turn":
 			label = "End turn"
@@ -221,9 +227,11 @@ func _draw_list_menu() -> void:
 	d._frame(left)
 	d._frame(right)
 	var y = d.BOX_Y + 4.0
+	d.raton.add(Rect2(0, d.BOX_Y, d.W, d.H - d.BOX_Y), func(): pass)       # el resto del cuadro no hace nada
 	for i in range(d.scroll, mini(d.scroll + d.MENU_LINES, d.menu_items.size())):
 		var ly = y + (i - d.scroll) * d.LINE
 		d._stripe(Rect2(4, ly - 1, left.size.x - 8, d.LINE), i)
+		d.raton.row(Rect2(4, ly - 1, left.size.x - 8, d.LINE), func(): d.cursor = i)
 		var lx := 17.0
 		var ia: Dictionary = d.menu_items[i].get("action", {})
 		if ia.get("t", "") == "power" and ia.get("s", 0) == Trainers.STADIUM_SLOT:
@@ -420,6 +428,8 @@ func _draw_attack_menu() -> void:
 		var nm: String = CardDB.card_name(str(info[1]))
 		var hy := box.position.y + 5
 		if other:
+			d.raton.add(Rect2(10, hy - 1, 12, 12), func(): d.raton.press(KEY_LEFT))
+			d.raton.add(Rect2(ATK_LIST_W - 14, hy - 1, 12, 12), func(): d.raton.press(KEY_RIGHT))
 			d._text(Vector2(13, hy), "◀", Color("#a07820"))
 			d._text(Vector2(ATK_LIST_W - 12, hy), "▶", Color("#a07820"))
 		d._text_fit(Vector2(22, hy), nm, Color("#806010"), ATK_LIST_W - 36)
@@ -438,6 +448,9 @@ func _draw_attack_menu() -> void:
 	for r in range(first, mini(first + vis, rows.size())):
 		var y := box.position.y + 5 + (r - first + head) * 13
 		var usable: bool = rows[r][1] >= 0
+		if usable:
+			var mi: int = rows[r][1]
+			d.raton.row(Rect2(10, y - 1, ATK_LIST_W - 12, 13), func(): d.cursor = mi)
 		if r == sel_row:
 			d._text(Vector2(13, y), "▶", d.C_TEXT)
 			d._text_scroll(Vector2(22, y), rows[r][0], d.C_TEXT, ATK_LIST_W - 24, "menu")
@@ -608,6 +621,7 @@ func _draw_attack_question(box: Rect2, card: String, atk: Dictionary) -> void:
 			d._text_fit(Vector2(14, y0), q[0], Color("#806010"), w + 8)
 			for j in 2:
 				var yy := y0 + 13 * (j + 1)
+				d.raton.row(Rect2(10, yy - 1, ATK_LIST_W - 12, 13), func(): d.atk_prompt["sel"] = j)
 				if j == sel:
 					d._text(Vector2(13, yy), "▶", d.C_TEXT)
 				d._text(Vector2(22, yy), choices[j]["label"], d.C_TEXT)
@@ -617,6 +631,10 @@ func _draw_attack_question(box: Rect2, card: String, atk: Dictionary) -> void:
 			var yy := y0 + 26
 			var num: String = choices[sel]["label"]
 			var nx := 30.0
+			# ◀ y ▶ cambian el número; el número (o el resto) lo confirma
+			d.raton.add(Rect2(10, yy - 2, ATK_LIST_W - 12, 14), func(): d.raton.press(KEY_Z))
+			d.raton.add(Rect2(nx - 10, yy - 2, 10, 14), func(): d.raton.press(KEY_LEFT))
+			d.raton.add(Rect2(nx + d._text_w(num) + 1, yy - 2, 10, 14), func(): d.raton.press(KEY_RIGHT))
 			var cy := yy + 6.0
 			if sel > 0:
 				d.draw_colored_polygon(PackedVector2Array([Vector2(nx - 3, cy - 4), Vector2(nx - 3, cy + 4), Vector2(nx - 7, cy)]), d.C_TEXT)
@@ -630,6 +648,7 @@ func _draw_attack_question(box: Rect2, card: String, atk: Dictionary) -> void:
 			var first := clampi(sel - 1, 0, maxi(0, choices.size() - 2))
 			for j in range(first, mini(first + 2, choices.size())):
 				var yy := y0 + 13 * (j - first + 1)
+				d.raton.row(Rect2(10, yy - 1, ATK_LIST_W - 12, 13), func(): d.atk_prompt["sel"] = j)
 				if j == sel:
 					d._text(Vector2(13, yy), "▶", d.C_TEXT)
 					d._text_scroll(Vector2(22, yy), choices[j]["label"], d.C_TEXT, w, "menu")
@@ -676,6 +695,7 @@ func _draw_target_prompt(box: Rect2) -> void:
 	d._text(Vector2(8, y), "Choose 1 of your opponent's", d.C_TEXT)
 	d._text(Vector2(8, y + 13), "Pokémon." if any_active else "Benched Pokémon.", d.C_TEXT)
 	d._text(Vector2(8, y + 28), "◀▶ choose · Z ok · X back", d.C_DIM)
+	d.raton.add(box, func(): d.raton.press(KEY_Z))
 
 
 func _attack_tag(act: Dictionary, atk: Dictionary) -> String:
@@ -836,9 +856,13 @@ func _draw_hand() -> void:
 		d._text(Vector2(14, 26), "No cards." if d.pile_view == "discard" else "You have no cards in your hand.", d.C_TEXT)
 	d.hand_cursor = clampi(d.hand_cursor, 0, maxi(0, rows.size() - 1))
 	var top = clampi(d.hand_cursor - HAND_ROWS + 1, 0, maxi(0, rows.size() - HAND_ROWS))
+	d.raton.modal()
+	if d.pile_view == "discard":
+		d.raton.add(Rect2(d.W - 70, 0, 70, 14), func(): d.raton.press(KEY_RIGHT))     # ◀▶ cambia de descarte
 	for i in range(top, mini(top + HAND_ROWS, rows.size())):
 		var id: String = rows[i][0]
 		var y = 22 + (i - top) * d.LINE_S
+		d.raton.row(Rect2(6, y - 1, 154, d.LINE_S), func(): d.hand_cursor = i)
 		d._stripe(Rect2(6, y - 1, 154, d.LINE_S), i)
 		if i == d.hand_cursor:
 			d.draw_rect(Rect2(6, y - 1, 154, d.LINE_S), bg)
@@ -877,6 +901,7 @@ func _draw_hand() -> void:
 		d._text(Vector2(152, 22 + (HAND_ROWS - 1) * d.LINE_S), "▼" if top + HAND_ROWS < rows.size() else "", d.C_DIM)
 	var keys = "Z/C view card · M hand · D discard · X close"
 	d._text_fit(Vector2(10, d.H - 15), keys, d.C_DIM, d.W - 20)
+	d.raton.add(Rect2(0, d.H - 17, d.W, 17), func(): d.raton.press(KEY_X))      # la ayuda de abajo: cerrar
 
 
 func _card_chip_color(id: String) -> Color:
@@ -1000,6 +1025,71 @@ func _menu_targets() -> Array:
 			if power:
 				return [[me, a["s"], "target"]]
 	return []
+
+
+## Mouse en la mesa: tocar un Pokémon. Si se está eligiendo a quién (el objetivo de un ataque
+## o de una carta), lo elige; si no, abre su ficha.
+func _mouse_board() -> void:
+	if d.game == null or d.paused or d.pile_view != "" or not d.info_lines.is_empty() or d.show_log:
+		return
+	var prompt_tg: bool = d.atk_prompt.get("stage", "") == "tg"
+	# Qué opción del menú apunta a cada Pokémon ("jugador:lugar" -> opción)
+	var aims := {}
+	if not prompt_tg and d.menu_level == "list" and d.game.actor() == d.human:
+		var keep: int = d.cursor
+		for i in d.menu_items.size():
+			d.cursor = i
+			for tg in _menu_targets():
+				var key := "%d:%d" % [tg[0], tg[1]]
+				if tg[2] == "target" and not aims.has(key):
+					aims[key] = i
+		d.cursor = keep
+	for pl in [1 - d.human, d.human]:
+		for slot in d.game.players[pl].slots():
+			var r: Rect2 = d.anim_pokemon._slot_rect(pl, slot)
+			if r.size == Vector2.ZERO:
+				continue
+			var plc: int = pl
+			var slc: int = slot
+			var rects := [r]
+			if slot == -1 and not d._dbl():
+				rects.append(Rect2(d._info_rect(pl).position, d.INFO_SIZE))     # el recuadro con los PS también
+			for rr in rects.slice(1):
+				_board_hit(rr, plc, slc, prompt_tg, aims)
+			_board_hit(r, plc, slc, prompt_tg, aims)
+
+
+func _board_hit(r: Rect2, plc: int, slc: int, prompt_tg: bool, aims: Dictionary) -> void:
+	if prompt_tg:
+		var ch: Array = d.atk_prompt.get("choices", [])
+		for j in ch.size():
+			if plc != d.human and int(ch[j]["tg"]) == slc:
+				var jj := j
+				d.raton.row(r, func(): d.atk_prompt["sel"] = jj)
+		return
+	var key := "%d:%d" % [plc, slc]
+	if aims.has(key):
+		var it: int = aims[key]
+		d.raton.row(r, func(): d.cursor = it)
+	elif d.menu_level == "root" or d.game.actor() != d.human:
+		d.raton.add(r, func(): _board_open(plc, slc))
+
+
+## Abre la ficha de un Pokémon de la mesa (como B + Z sobre él).
+func _board_open(pl: int, slot: int) -> void:
+	var all := _board_slots()
+	var cur := 0
+	for j in all.size():
+		if all[j][0] == pl and all[j][1] == slot:
+			cur = j
+	var entries: Array = []
+	for sl in all:
+		var p2: int = sl[0]
+		var s2: int = sl[1]
+		entries.append(func(): return _board_info(p2, s2))
+	d.board_sel = [pl, slot]
+	d.fichas._open_info(entries, cur, func(j: int): d.board_sel = all[j])
+	d.snd.play("ok")
 
 
 func _draw_target_highlight() -> void:
@@ -1250,6 +1340,7 @@ func _draw_prize_choice(pz: Dictionary) -> void:
 		var sel = i == d.prize_cursor
 		var lift = -3.0 - sin(now * 6.0) if sel else 0.0
 		var r = Rect2(c - PRIZE_CARD / 2 + Vector2(0, lift), PRIZE_CARD)
+		d.raton.row(Rect2(c - PRIZE_CARD / 2 - Vector2(1, 4), PRIZE_CARD + Vector2(2, 5)), func(): d.prize_cursor = i)
 		d.draw_rect(Rect2(r.position + Vector2(1, 2), r.size), Color(0, 0, 0, 0.4))
 		if i < pile.size() and pile[i][1]:
 			d.imagenes._draw_card_image(r, pile[i][0])      # boca arriba: se ve qué es
@@ -1373,6 +1464,8 @@ func _draw_pause() -> void:
 	d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0, 0, 0, 0.5))
 	if d.pause_view == "controls":
 		d._page(Rect2(0, 0, d.W, d.H), Rect2(4, 3, d.W - 8, d.H - 19))
+		d.raton.modal()
+		d.raton.add(Rect2(0, 0, d.W, d.H), func(): d.raton.press(KEY_Z))
 		d._text(Vector2(10, 5), "CONTROLS", d.C_DIM)
 		d._text(Vector2(100, 5), "Keyboard", d.C_DIM)
 		d._text(Vector2(165, 5), "Control", d.C_DIM)
@@ -1388,9 +1481,17 @@ func _draw_pause() -> void:
 	var r := Rect2(44, 14, 152, 111)
 	d._frame(r)
 	d._text_center(r.position.y + 4, "PAUSE", d.C_TEXT)
+	d.raton.modal()
 	for i in d.PAUSE_ITEMS.size():
 		var y = r.position.y + 16 + i * 11
 		var sel = i == d.pause_cursor
+		var rr := Rect2(r.position.x + 4, y - 1, r.size.x - 8, 11)
+		if _pause_value(i) != "":
+			d.raton.add(rr, func():
+				d.pause_cursor = i
+				d.raton.press(KEY_LEFT if d.raton._pos.x < r.get_center().x + 10 else KEY_RIGHT), func(): d.pause_cursor = i)
+		elif d.pause_view == "":
+			d.raton.row(rr, func(): d.pause_cursor = i)
 		d._stripe(Rect2(r.position.x + 4, y - 1, r.size.x - 8, 11), i)
 		if sel:
 			d._text(Vector2(r.position.x + 8, y), "▶", d.C_TEXT)
@@ -1403,6 +1504,13 @@ func _draw_pause() -> void:
 	if d.pause_view == "quit":
 		var q := Rect2(30, 122, 180, 36)
 		d._frame(q)
+		d.raton.modal()
+		d.raton.add(Rect2(q.position.x + 18, q.position.y + 15, 50, 13), func():
+			d.quit_yes = false
+			d.raton.press(KEY_Z))
+		d.raton.add(Rect2(q.position.x + 88, q.position.y + 15, 50, 13), func():
+			d.quit_yes = true
+			d.raton.press(KEY_Z))
 		d._text(Vector2(q.position.x + 9, q.position.y + 4), "Leave this lesson?" if d._tutorial_on() else "Concede? You lose this game.", d.C_TEXT)
 		d._text(Vector2(q.position.x + 30, q.position.y + 17), "No", d.C_TEXT)
 		d._text(Vector2(q.position.x + 100, q.position.y + 17), "Yes", d.C_TEXT)
@@ -1419,6 +1527,7 @@ func _results_showing() -> bool:
 
 func _draw_results() -> void:
 	d._page(Rect2(0, 0, d.W, d.H), Rect2(3, 3, d.W - 6, d.H - 6))
+	d.raton.add(Rect2(0, 0, d.W, d.H), func(): d.raton.press(KEY_Z))
 	var won = d.game.winner == d.human
 	var title = "YOU WON!" if won else ("DRAW" if d.game.winner == 2 else "YOU LOST")
 	if won:
@@ -1625,6 +1734,8 @@ func _draw_tiny_letter_r(p: Vector2) -> void:
 func _draw_prize_view() -> void:
 	if d.prize_view.is_empty():
 		return
+	d.raton.modal()
+	d.raton.add(Rect2(0, 0, d.W, d.H), func(): d.raton.press(KEY_X))      # tocar: cerrar
 	var t: float = d.prize_view["t"]
 	var e = 1.0 - pow(1.0 - t, 3.0)
 	var slide = (PV_W + 5.0) * e
