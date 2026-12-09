@@ -340,7 +340,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"mainPack":"index-970aa59.pck","args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-970aa59.pck":39032368,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"mainPack":"index-d4f146a.pck","args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index-d4f146a.pck":39038800,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 // En un celular (pantalla táctil): botonera abajo y el lienzo del juego solo arriba (o en el
 // medio, de costado). El lienzo lo acomoda esta página, no Godot (canvasResizePolicy 0).
 const touchUI = window.matchMedia('(pointer: coarse)').matches && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
@@ -358,6 +358,14 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 	const pad = document.getElementById('pad');
 	const canvas = document.getElementById('canvas');
+	// Proporción del juego (ancho / alto): 3:2, o más alta en el duelo con las franjas
+	let ratio = 1.5;
+	window.exSetRatio = function (r) {
+		if (r > 0 && Math.abs(r - ratio) > 0.001) {
+			ratio = r;
+			layout();
+		}
+	};
 	function layout() {
 		const dpr = window.devicePixelRatio || 1;
 		const w = window.innerWidth;
@@ -365,13 +373,13 @@ const engine = new Engine(GODOT_CONFIG);
 		let cw, ch, left = 0;
 		if (h >= w * 1.1) {          // vertical: el juego arriba, a todo el ancho
 			cw = w;
-			ch = Math.round(w * 2 / 3);
+			ch = Math.round(w / ratio);
 			pad.classList.add('on', 'vert');
 			pad.classList.remove('horiz');
 		} else {                     // horizontal: el juego en el medio, a todo el alto
 			ch = h;
-			cw = Math.min(w, Math.round(h * 1.5));
-			ch = Math.round(cw * 2 / 3);
+			cw = Math.min(w, Math.round(h * ratio));
+			ch = Math.round(cw / ratio);
 			left = Math.round((w - cw) / 2);
 			pad.classList.add('on', 'horiz');
 			pad.classList.remove('vert');
