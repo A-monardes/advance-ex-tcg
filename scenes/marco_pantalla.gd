@@ -268,17 +268,22 @@ func _draw_band(y0: float, p, side: String) -> void:
 	var st: Dictionary = SIDE[side]
 	draw_texture(_panel_tex(side, Vector2i(FW - 2, 28)), Vector2(1, y0))
 	var y := y0 + 3
+	# Ícono del jugador (el de su cuenta; la máquina, su ícono de CPU)
+	var ir := Rect2(6, y0 + 3, 22, 22)
+	_draw_player_icon(ir, str(d.border_icons.get(side, "")))
+	var tx := ir.end.x + 4
 	var who := "RIVAL" if side == "rival" else "YOU"
-	_t(Vector2(8, y), who, st["label"])
+	_t(Vector2(tx, y), who, st["label"])
 	var nm: String = d.border_names.get(side, "")
 	if nm != "":
-		while nm.length() > 1 and _tw(nm) > 66:
+		while nm.length() > 1 and _tw(nm) > 118 - tx:
 			nm = nm.left(-1)
-		_t(Vector2(8, y + 11), nm, C_INK)
-	# Premios
-	_t(Vector2(80, y), "PRIZES", st["label"])
+		_t(Vector2(tx, y + 11), nm, C_INK)
+	# Premios: 3 x 2, con el título en letra chica arriba
+	var px := 126.0
+	_tiny_t(Vector2(px + 1, y0 + 2), "PRIZES", st["label"])
 	for i in 6:
-		var pos := Vector2(80 + i * 11, y + 13)
+		var pos := Vector2(px + (i % 3) * 10, y0 + 9 + (i / 3) * 9)
 		if i < p.prizes.size():
 			var ang := 0
 			var dx := 0
@@ -291,21 +296,52 @@ func _draw_band(y0: float, p, side: String) -> void:
 	# Mano, mazo y descarte
 	var vals := [["HAND", p.hand.size()], ["DECK", p.deck.size()], ["DISCARD", p.discard.size()]]
 	for k in 3:
-		var x := 150.0 + k * 40
+		var x := 166.0 + k * 40
 		_t(Vector2(x, y), vals[k][0], st["label"])
 		_t(Vector2(x, y + 11), str(vals[k][1]), C_INK)
-	# Las tres acciones de una vez por turno
+	# Las tres acciones de una vez por turno, una abajo de la otra
 	for k in 3:
 		var lv: float = _act_lv.get("%d:%d" % [p.index, k], 1.0)
 		var on: Color = ACTS[k][0]
 		var off: Color = ACTS[k][1]
 		var c := off.lerp(on, lv)
-		var cpos := Vector2(289 + k * 11, y0 + 14)
-		draw_circle(cpos + Vector2(1, 1), 4.5, Color.BLACK)
-		draw_circle(cpos, 4.5, Color8(24, 24, 32))
-		draw_circle(cpos, 3.6, c)
+		var cpos := Vector2(306, y0 + 6 + k * 8)
+		draw_circle(cpos + Vector2(1, 1), 3.5, Color.BLACK)
+		draw_circle(cpos, 3.5, Color8(24, 24, 32))
+		draw_circle(cpos, 2.7, c)
 		if lv > 0.5:
-			draw_rect(Rect2(cpos + Vector2(-2, -2), Vector2(2, 1)), c.lerp(Color.WHITE, (lv - 0.5) * 2.0))
+			draw_rect(Rect2(cpos + Vector2(-1, -2), Vector2(1, 1)), c.lerp(Color.WHITE, (lv - 0.5) * 2.0))
+
+
+func _draw_player_icon(r: Rect2, id: String) -> void:
+	draw_rect(r.grow(1), C_INK)
+	if id == "cpu":
+		# la máquina: una pantallita de consola
+		draw_rect(r, Color8(88, 96, 120))
+		var sr := Rect2(r.position + Vector2(3, 4), Vector2(16, 11))
+		draw_rect(sr.grow(1), C_INK)
+		draw_rect(sr, Color8(168, 192, 104))
+		draw_rect(Rect2(sr.position + Vector2(3, 3), Vector2(3, 3)), C_INK)
+		draw_rect(Rect2(sr.position + Vector2(10, 3), Vector2(3, 3)), C_INK)
+		draw_rect(Rect2(r.position + Vector2(6, 17), Vector2(10, 2)), C_INK)
+		return
+	var tex: Texture2D = d.cuenta.icon_tex(id, int(r.size.x)) if d.cuenta != null else null
+	if tex != null:
+		draw_texture(tex, r.position)
+		return
+	# Sin ícono: una Poké Ball
+	draw_rect(r, Color8(200, 216, 240))
+	var c := r.get_center()
+	var rad := r.size.x * 0.34
+	draw_circle(c, rad + 1, C_INK)
+	draw_circle(c, rad, Color.WHITE)
+	var pts := PackedVector2Array()
+	for a in 13:
+		pts.append(c + Vector2(cos(PI + a * PI / 12.0), sin(PI + a * PI / 12.0)) * rad)
+	draw_colored_polygon(pts, Color8(232, 48, 48))
+	draw_rect(Rect2(c.x - rad, c.y - 1, rad * 2, 2), C_INK)
+	draw_circle(c, 2.5, C_INK)
+	draw_circle(c, 1.5, Color.WHITE)
 
 
 # --- Poké Balls de premio (dibujadas en píxeles, con su giro) ---------------

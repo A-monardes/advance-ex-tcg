@@ -214,7 +214,7 @@ func update(delta: float) -> void:
 	if link.status != "ready":
 		return
 	if link.you == 1 and not _hello_sent:
-		link.send({"k": "hello", "deck": _my_deck(), "ver": version()})
+		link.send({"k": "hello", "deck": _my_deck(), "ver": version(), "name": d.cuenta.username, "icon": d.cuenta.avatar})
 		_hello_sent = true
 	for j in link.inbox.size():
 		var m: Dictionary = link.inbox[j]
@@ -234,7 +234,8 @@ func update(delta: float) -> void:
 						return
 					var l := link
 					link = null
-					d._go(func(): d.start_net_duel(l, m["decks"], int(m["seed"]), int(m["season"]), bool(m["doubles"]), int(m.get("upto", -1))))
+					var who: Dictionary = {"names": m.get("names", ["", ""]), "icons": m.get("icons", ["", ""])}
+					d._go(func(): d.start_net_duel(l, m["decks"], int(m["seed"]), int(m["season"]), bool(m["doubles"]), int(m.get("upto", -1)), who))
 					return
 			"bad":
 				link.inbox.remove_at(j)
@@ -262,10 +263,13 @@ func _host_answer(m: Dictionary) -> void:
 		return
 	var seed_value := randi() % 2000000000 + 1
 	var decks := [_my_deck(), theirs]
-	link.send({"k": "go", "decks": decks, "seed": seed_value, "season": d.season_idx, "upto": d.format_upto, "doubles": d.doubles_mode, "ver": version()})
+	# Nombre e ícono de cada uno (de sus cuentas; vacíos si no iniciaron sesión), para el marco
+	var who := {"names": [d.cuenta.username, str(m.get("name", ""))], "icons": [d.cuenta.avatar, str(m.get("icon", ""))]}
+	link.send({"k": "go", "decks": decks, "seed": seed_value, "season": d.season_idx, "upto": d.format_upto,
+			"doubles": d.doubles_mode, "ver": version(), "names": who["names"], "icons": who["icons"]})
 	var l := link
 	link = null
-	d._go(func(): d.start_net_duel(l, decks, seed_value, d.season_idx, d.doubles_mode, d.format_upto))
+	d._go(func(): d.start_net_duel(l, decks, seed_value, d.season_idx, d.doubles_mode, d.format_upto, who))
 
 
 # ===========================================================================

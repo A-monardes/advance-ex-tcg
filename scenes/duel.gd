@@ -356,10 +356,12 @@ func _ready() -> void:
 var border_on := true          # opción "Border": la pantalla va en el medio de 320x224
 var _border: Node2D = null
 var border_names := {}
+var border_icons := {}           # ícono de cada jugador en el marco ("me"/"rival" -> id; "cpu" = la máquina)
 var _last_menu_level := ""     # para saber cuándo se abrió una categoría (el menú sube)
 var _menu_slide_t0 := 0
 const MENU_SLIDE_S := 0.22         # {"me", "rival"}: lo que dice el marco debajo de YOU / RIVAL
 var _pending_names := {}
+var _pending_icons := {}
 
 
 ## Con el marco puesto, los premios, las cartas de cada pila y el Estadio van en el marco y
@@ -422,6 +424,7 @@ func _start_duel() -> void:
 	campaign_rival = ""
 	reverse_ids = {}
 	_pending_names = {"me": names[my_deck], "rival": names[opp_deck]}
+	_pending_icons = {"me": cuenta.avatar, "rival": "cpu"}
 	_begin_duel(Decks.get_deck(names[my_deck]), Decks.get_deck(names[opp_deck]), ai_level,
 			"Your deck: %s. Opponent: %s." % [names[my_deck], names[opp_deck]])
 
@@ -435,6 +438,7 @@ func start_campaign_duel(mine: Array[String], theirs: Array[String], level: int,
 			reverse_ids[id] = true
 	var rv: Dictionary = campaign.st.rival(rival_id)
 	_pending_names = {"me": campaign.st.player_name, "rival": str(rv.get("nombre", rival_id))}
+	_pending_icons = {"me": cuenta.avatar, "rival": ""}       # el rival de la Liga: una Poké Ball
 	_begin_duel(mine, theirs, level, "Campaign: duel against %s." % rv.get("nombre", rival_id))
 	var rsprite := ""
 	for n in campaign.world.npcs:
@@ -451,7 +455,8 @@ func format_rules() -> RuleSet:
 	return RuleSet.from_point(season_idx, format_upto)
 
 
-func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, doubles: bool, upto: int = -1) -> void:
+func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, doubles: bool, upto: int = -1,
+		who: Dictionary = {}) -> void:
 	net = link
 	net_in = 0
 	net_out = 0
@@ -465,6 +470,13 @@ func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, d
 	var b: Array[String] = []
 	a.assign(decks[0])
 	b.assign(decks[1])
+	# Nombres e íconos de las cuentas ([quien creó la sala, quien se unió])
+	var nms: Array = who.get("names", ["", ""])
+	var ics: Array = who.get("icons", ["", ""])
+	var me := link.you
+	if nms.size() == 2 and ics.size() == 2:
+		_pending_names = {"me": str(nms[me]), "rival": str(nms[1 - me])}
+		_pending_icons = {"me": str(ics[me]), "rival": str(ics[1 - me])}
 	_begin_duel(a, b, ai_level, "Online duel · room %s." % link.room, seed_value)
 	human = link.you
 
@@ -472,6 +484,9 @@ func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, d
 func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_line: String, seed_value: int = 0) -> void:
 	border_names = _pending_names       # los nombres que muestra el marco (mazo o rival)
 	_pending_names = {}
+	# Los íconos del marco: si nadie los puso (tutorial), el tuyo y la máquina
+	border_icons = _pending_icons if not _pending_icons.is_empty() else {"me": cuenta.avatar if cuenta != null else "", "rival": "cpu"}
+	_pending_icons = {}
 	if seed_value == 0:
 		_net_close()
 		human = 0
