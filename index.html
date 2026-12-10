@@ -625,7 +625,7 @@ const engine = new Engine(GODOT_CONFIG);
 	// CAPTCHA al crear una cuenta (Cloudflare Turnstile; se activa en Supabase con la clave
 	// secreta). Clave de sitio (pública): vacía = sin CAPTCHA. El juego llama a exCaptchaStart()
 	// y lee window.exCaptchaToken ('' esperando, 'cancel' o 'error', o la ficha).
-	const TURNSTILE_SITEKEY = '';
+	const TURNSTILE_SITEKEY = '0x4AAAAAAGpAxiqMOpCgotEM';
 	window.exCaptchaOn = function () {
 		return TURNSTILE_SITEKEY !== '';
 	};
