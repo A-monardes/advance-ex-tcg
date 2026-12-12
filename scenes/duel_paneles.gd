@@ -1390,6 +1390,7 @@ func _draw_prize_choice(pz: Dictionary) -> void:
 # ===========================================================================
 
 func _open_pause() -> void:
+	d.titulo.report_msg = ""
 	d.paused = true
 	d.pause_cursor = 0
 	d.pause_view = ""
@@ -1475,6 +1476,9 @@ func _pause_input(k: int, accept: bool, back: bool) -> void:
 				d.pause_view = "quit"
 				d.quit_yes = false
 				d.snd.play("ok")
+			8:
+				d.titulo.send_report()      # copia el registro de esta partida y abre la página
+				d.snd.play("ok")
 			_:
 				_pause_change(d.pause_cursor, 1)
 				d.snd.play("ok")
@@ -1508,7 +1512,7 @@ func _draw_pause() -> void:
 		d._page_hint(Vector2(10, d.H - 14), "X in the menu also pauses")
 		d._page_hint(Vector2(d.W - 10 - d._text_w("Z: back"), d.H - 14), "Z: back")
 		return
-	var r := Rect2(44, 14, 152, 111)
+	var r := Rect2(44, 6, 152, 122)
 	d._frame(r)
 	d._text_center(r.position.y + 4, "PAUSE", d.C_TEXT)
 	d.raton.modal()
@@ -1526,13 +1530,15 @@ func _draw_pause() -> void:
 		if sel:
 			d._text(Vector2(r.position.x + 8, y), "▶", d.C_TEXT)
 		var plabel: String = d.PAUSE_ITEMS[i] if not (i == 7 and d._tutorial_on()) else "Quit lesson"
+		if i == 8 and d.titulo.report_msg != "" and sel:
+			plabel = "Report page opened"
 		d._text(Vector2(r.position.x + 17, y), plabel, Color("#c03028") if i == 7 else d.C_TEXT)
 		var v = _pause_value(i)
 		if v != "":
 			var vs = ("◀ " + v + " ▶") if sel else v
 			d._text(Vector2(r.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
 	if d.pause_view == "quit":
-		var q := Rect2(30, 122, 180, 36)
+		var q := Rect2(30, 124, 180, 36)
 		d._frame(q)
 		d.raton.modal()
 		d.raton.add(Rect2(q.position.x + 18, q.position.y + 15, 50, 13), func():

@@ -4039,7 +4039,7 @@ static func _use_supporter(g: Game, me: PlayerState, opp: PlayerState, op: Dicti
 static func _supporter_label(g: Game, me: PlayerState, id: String, prm: Dictionary) -> String:
 	var s := CardDB.card_name(id)
 	if prm.has("pick"):
-		s += " (" + CardDB.card_name(prm["pick"]) + ")"
+		s += " (" + (CardDB.card_name(prm["pick"]) if str(prm["pick"]) != "" else "take nothing") + ")"
 	if prm.has("tg"):
 		s += " → " + g.slot_name(me, prm["tg"])
 	if prm.has("b"):

@@ -201,7 +201,7 @@ func _prize_showing() -> bool:
 
 func _update_prize(delta: float) -> void:
 	if d.prize_anim[0].get("choose", false):
-		if d.paneles._prize_pile_size(d.prize_anim[0]["p"]) <= 1:
+		if d.paneles._prize_pile_size(d.prize_anim[0]["p"]) <= 1 and not (d._tutorial_on() and d.tutorial.prize_locked()):
 			d.paneles._pick_prize(0)        # queda uno solo: no hay nada que elegir
 		return
 	d.prize_anim[0]["t"] += delta / d.PRIZE_TIME

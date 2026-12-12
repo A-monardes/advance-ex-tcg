@@ -1,0 +1,59 @@
+{
+  "_ayuda": "Créditos (Options → Credits). Cada sección: título y renglones (se cortan solos). Lo que está entre <> hay que completarlo.",
+  "secciones": [
+    {
+      "titulo": "",
+      "lineas": [
+        "A fan-made Pokémon TCG game in the style of the GBA era. Free and non-profit.",
+        "Not affiliated with or endorsed by Nintendo, Creatures Inc., GAME FREAK inc. or The Pokémon Company.",
+        "Pokémon and all related names, characters and images are trademarks and © of their respective owners."
+      ]
+    },
+    {
+      "titulo": "GAME",
+      "lineas": [
+        "Design and direction: transmetropolitan",
+        "Programming: transmetropolitan, with Claude (Anthropic)"
+      ]
+    },
+    {
+      "titulo": "CARDS",
+      "lineas": [
+        "Card data: Pokémon TCG API (pokemontcg.io)",
+        "Card scans: The Pokémon Company International, via pokemon.com and pokemontcg.io"
+      ]
+    },
+    {
+      "titulo": "SPRITES AND GRAPHICS",
+      "lineas": [
+        "Mystery Dungeon portraits and sprites: PMDCollab / SpriteCollab contributors",
+        "Animated Emerald sprites: Bulbagarden Archives",
+        "Prof. Birch intro rip: Rocket Seviper Shadow",
+        "Overworld Pokémon: Guille (Anoe), edited by Team Aqua Grunt Chrisean",
+        "POKémapPARTS: TimmY (Underscore)",
+        "Ruby/Sapphire objects: Bacon",
+        "Other GBA rips: The Spriters Resource contributors",
+        "Pokédex sprites and icons: transmetropolitan"
+      ]
+    },
+    {
+      "titulo": "FONTS",
+      "lineas": [
+        "Tiny5 and Roboto, under the SIL Open Font License"
+      ]
+    },
+    {
+      "titulo": "MUSIC AND SOUND",
+      "lineas": [
+        "Music from Pokémon Shuffle, Pokémon Mystery Dungeon, Pokémon Rumble, Pokémon Quest, Pokémon Dream World, Pokémon Box: Ruby & Sapphire and Pokémon Dash.",
+        "© Nintendo / Creatures Inc. / GAME FREAK inc. / The Pokémon Company."
+      ]
+    },
+    {
+      "titulo": "THANKS",
+      "lineas": [
+        "To everyone playing this playtest. Found a bug? Options → Report a bug."
+      ]
+    }
+  ]
+}

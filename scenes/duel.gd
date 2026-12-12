@@ -274,7 +274,12 @@ var paused := false           # menú de pausa (P / Start, o X en el menú princ
 var pause_cursor := 0
 var pause_view := ""          # "" | "controls" | "quit"
 var quit_yes := false
-const PAUSE_ITEMS := ["Resume", "Animations", "Battles", "Sound FX", "Music", "Table", "Controls", "Concede"]
+const PAUSE_ITEMS := ["Resume", "Animations", "Battles", "Sound FX", "Music", "Table", "Controls", "Concede", "Report a bug"]
+const GAME_VERSION := "playtest 0.1"
+## Adónde se mandan los reportes de errores (Options y pausa: "Report a bug"): un Google Form
+## con el reporte ya cargado en la pregunta "Report" (vínculo prellenado). Vacío: solo se copian.
+const REPORT_URL := "https://docs.google.com/forms/d/e/1FAIpQLSc8ZNAPEhem8Hf2euXfwqxc_TbMZMsqv9HRL-yduDnpYU-kzA/viewform?usp=pp_url"
+const REPORT_ENTRY := "entry.2099618090"      # la pregunta "Report" del formulario
 var anim_speed := 0           # índice en ANIM_SPEEDS
 var turbo := false            # Z / A durante el turno rival o una animación: esa jugada, más rápida
 var _turbo_busy := false       # el turbo ya vio la jugada en curso (se apaga cuando termina)
@@ -1479,7 +1484,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_RIGHT: prize_cursor = mini(n - 1, prize_cursor + 1)
 			KEY_UP: prize_cursor = maxi(0, prize_cursor - 2) if prize_cursor >= 2 else prize_cursor
 			KEY_DOWN: prize_cursor = prize_cursor + 2 if prize_cursor + 2 < n else prize_cursor
-		if accept and not event.echo:
+		if accept and not event.echo and not (_tutorial_on() and tutorial.prize_locked()):
 			paneles._pick_prize(prize_cursor)
 		return
 	if not prize_anim.is_empty() and anim.is_empty() and energy_anim.is_empty():
@@ -1509,6 +1514,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		fichas._info_keys(k, accept, back, event.echo)
 		return
 	if game.phase == "over":
+		if _tutorial_on() and tutorial.waits_for_over():
+			return              # primero habla Lanette (su paso cierra la lección)
 		if accept and not event.echo and paneles._results_showing():
 			snd.play("ok")
 			if campaign_rival != "":
@@ -1590,6 +1597,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if menu_items.is_empty():
 		return
+	cursor = clampi(cursor, 0, menu_items.size() - 1)     # el menú pudo achicarse (un clic viejo)
 	_nav_sound(k, accept and not event.echo, back and not event.echo and menu_level in ["list", "confirm_end"])
 	if back and not event.echo and menu_level == "root" and game.phase == "main":
 		paneles._open_pause()        # X en el menú principal: pausa

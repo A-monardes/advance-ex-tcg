@@ -821,6 +821,7 @@
             "t": "trainer",
             "card": "Lanette's Net Search"
           },
+          "take": "Ralts",
           "say": "Play Lanette's Net Search and take Ralts."
         },
         {
@@ -1391,7 +1392,8 @@
         {
           "do": {
             "t": "power",
-            "s": -1
+            "s": -1,
+            "pick": "Sunny Castform"
           },
           "say": "Use Temperamental Weather and choose Sunny Castform."
         },

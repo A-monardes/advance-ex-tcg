@@ -708,7 +708,7 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 					out.append({"b": b})
 		"Prize Shift":
 			var faceup: Array = me.flags.get("faceup_prizes", [])
-			if me.prizes.size() > faceup.size():
+			if me.prizes.any(func(c): return not faceup.has(c)):
 				for c in _distinct(me.hand, func(_c): return true):
 					out.append({"pick": c})
 		"Reactive Shift":
@@ -1521,6 +1521,8 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			for i in me.prizes.size():
 				if not faceup.has(me.prizes[i]):
 					down.append(i)
+			if down.is_empty():
+				return            # (no queda ningún Premio boca abajo)
 			var k: int = down[g.rng.randi_range(0, down.size() - 1)]
 			var took: String = me.prizes[k]
 			me.hand.erase(prm["pick"])

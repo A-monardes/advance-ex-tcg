@@ -648,6 +648,8 @@ func _forget_square(id: String) -> void:
 
 
 func _sq_save() -> void:
+	if not _sq_adjust is Dictionary:
+		return
 	var out := {}
 	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/recorte_cuadrado.json"))
 	if raw is Dictionary and raw.has("_ayuda"):

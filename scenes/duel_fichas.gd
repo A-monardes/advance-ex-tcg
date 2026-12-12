@@ -35,7 +35,15 @@ func _info_for_cursor() -> Array:
 		var actor_p = d.game.players[d.game.actor()]
 		return _card_lines(actor_p.hand[a["h"]], null)
 	if a["t"] == "attack" or a["t"] == "power":
-		return _card_lines(me.active.top() if a["t"] == "attack" else me.slot(a["s"]).top(), null)
+		var src: PokemonInPlay
+		if a["t"] == "attack":
+			src = me.active2 if d.attack_attacker(a) and me.active2 != null else me.active
+		else:
+			src = me.slot(a["s"])
+		if src == null:
+			# el poder de un Estadio (o un lugar que ya no está): la carta del Estadio, si hay
+			return _card_lines(d.game.stadium, null) if a["t"] == "power" and d.game.stadium != "" else []
+		return _card_lines(src.top(), null)
 	if a["t"] in ["retreat", "choose"] and a.has("b"):
 		var p = d.game.players[d.game.actor()].bench[a["b"]]
 		return _card_lines(p.top(), p)

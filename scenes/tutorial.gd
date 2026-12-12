@@ -266,8 +266,39 @@ func update(delta: float) -> void:
 	if s.has("do"):
 		# La jugada pide elegir algo (la carta que busca un Entrenador, por ejemplo): el paso
 		# termina cuando ya se eligió
-		if (did and d._board_idle() and not _choosing()) or (s.has("done") and _cond(str(s["done"]))):
+		# (el Premio que hay que tomar después de un ataque no cuenta: lo pide su propio paso)
+		var choosing: bool = _choosing() and not (d.game.pending_choice_kind() == "prize" and prize_locked())
+		if (did and d._board_idle() and not choosing) or (s.has("done") and _cond(str(s["done"]))):
 			_next()
+
+
+## ¿Todavía no se puede elegir el Premio? Si más adelante la lección tiene el paso "tomá tu
+## Premio", la elección espera a ese paso: si no, una Z apurada durante las animaciones lo
+## tomaba antes de que Lanette lo explicara y la lección quedaba esperando un Premio que ya
+## no iba a aparecer.
+func prize_locked() -> bool:
+	if not active:
+		return false
+	var s := step()
+	if started and s.get("do", {}) is Dictionary and str(s.get("do", {}).get("t", "")) == "prize":
+		return false
+	for j in range(maxi(i, 0), steps.size()):
+		var d2 = steps[j].get("do", {})
+		if d2 is Dictionary and str(d2.get("t", "")) == "prize":
+			return true
+	return false
+
+
+## ¿Lanette todavía tiene algo que decir cuando termina la partida (un paso "when": "over")?
+## Mientras tanto, Z en la pantalla de resultados no sale del duelo: si no, alguien apurado
+## salía antes del cierre de la lección y la lección no quedaba completada.
+func waits_for_over() -> bool:
+	if not active:
+		return false
+	for j in range(maxi(i, 0), steps.size()):
+		if str(steps[j].get("when", "")) == "over":
+			return true
+	return false
 
 
 ## ¿Lanette está hablando y espera Z?
@@ -363,7 +394,7 @@ func allows(a: Dictionary) -> bool:
 	if not active:
 		return true
 	if a.get("t", "") == "choose":
-		return true        # elecciones que piden las cartas: se dejan
+		return _allows_choice(a)     # elecciones que piden las cartas: se dejan (salvo "take")
 	var pats = _patterns()
 	if pats == null:
 		return true
@@ -371,6 +402,27 @@ func allows(a: Dictionary) -> bool:
 		if _match(p, a):
 			return true
 	return false
+
+
+## Un paso con "take": "Ralts" (Lanette's Net Search) solo deja elegir esa carta mientras
+## no esté en la mano; si no, alguien apurado elegía otra (o "Done") y el paso siguiente
+## ("bajá a Ralts") quedaba imposible.
+func _allows_choice(a: Dictionary) -> bool:
+	var s := step()
+	if not started or not s.has("take"):
+		return true
+	var g: Game = d.game
+	var want := str(s["take"])
+	var me: PlayerState = g.players[d.human]
+	if me.hand.any(func(c): return CardDB.card_name(c) == want):
+		return true
+	var pc := g.pending_choice()
+	var opts: Array = pc.get("options", [])
+	var i := int(a.get("i", -1))
+	if i < 0 or i >= opts.size():
+		return true
+	var id := str(opts[i].get("id", opts[i].get("pick", "")))
+	return CardDB.card_name(id) == want
 
 
 ## Se hizo una jugada: si era la que se pedía, el paso queda hecho.
@@ -398,6 +450,11 @@ func _match(p, a: Dictionary) -> bool:
 					return false
 			"t":
 				if str(a.get("t", "")) != str(p[k]):
+					return false
+			"pick":
+				# la carta que elige el poder (Temperamental Weather: Sunny Castform)
+				var pk := str(a.get("p", {}).get("pick", "")) if a.get("p", {}) is Dictionary else ""
+				if CardDB.card_name(pk) != str(p[k]):
 					return false
 			"who", "at":
 				# dobles: cuál de mis Activos (0 el primero, 1 el segundo) y a cuál del rival

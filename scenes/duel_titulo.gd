@@ -18,7 +18,7 @@ func _title_input(k: int, accept: bool) -> void:
 		# Opciones: Animación, Efectos, Música y Mesa (las mismas de la pausa)
 		match k:
 			KEY_UP, KEY_DOWN:
-				d.opt_cursor = (d.opt_cursor + (1 if k == KEY_DOWN else 5)) % 6
+				d.opt_cursor = (d.opt_cursor + (1 if k == KEY_DOWN else OPT_ROWS - 1)) % OPT_ROWS
 				d.snd.play("move")
 			KEY_LEFT, KEY_RIGHT:
 				if d.opt_cursor < 5:
@@ -30,9 +30,29 @@ func _title_input(k: int, accept: bool) -> void:
 		if accept:
 			if d.opt_cursor == 5:         # Card art: bajar el arte de todas las cartas
 				d.arte.download_all()
+			elif d.opt_cursor == 6:       # Report a bug
+				d.snd.play("ok")
+				report_msg = ""
+				d._go(func(): d.title_view = "report", "blinds")
+				return
+			elif d.opt_cursor == 7:       # Credits
+				d.snd.play("ok")
+				credits_scroll = 0
+				d._go(func(): d.title_view = "credits", "blinds")
+				return
 			else:
 				d.paneles._pause_change(d.opt_cursor + 1, 1)
 			d.snd.play("ok")
+		return
+	if d.title_view in ["report", "credits"]:
+		if k in [KEY_X, KEY_ESCAPE, KEY_BACKSPACE]:
+			d.snd.play("back")
+			d._go(func(): d.title_view = "options", "blinds")
+		elif d.title_view == "report" and accept:
+			d.snd.play("ok")
+			send_report()
+		elif d.title_view == "credits" and k in [KEY_UP, KEY_DOWN]:
+			credits_scroll = clampi(credits_scroll + (1 if k == KEY_DOWN else -1), 0, maxi(0, _credit_lines().size() - CREDITS_ROWS))
 		return
 	if d.title_view == "duel":
 		_duel_setup_input(k, accept, n)
@@ -893,17 +913,17 @@ func _draw_title() -> void:
 		# Pantalla de opciones de Pinball: rayas naranjas, barra de título y una caja
 		_pb_bg(PB_ORANGE)
 		_pb_title(12, "OPTIONS")
-		var o := Rect2(14, 28, d.W - 28, 108)
+		var o := Rect2(14, 25, d.W - 28, 116)
 		var oi := _pb_box(o, "SETTINGS", true)
-		for i in 6:
+		for i in OPT_ROWS:
 			var y := oi.position.y + 3 + i * 12
 			var sel = i == d.opt_cursor
 			if sel:
 				_pb_corners(Rect2(o.position.x + 5, y - 1, o.size.x - 10, 11))
-			var label: String = d.PAUSE_ITEMS[i + 1] if i < 5 else "Card art"
+			var label: String = d.PAUSE_ITEMS[i + 1] if i < 5 else ["Card art", "Report a bug", "Credits"][i - 5]
 			d._text(Vector2(o.position.x + 10, y), label, d.C_TEXT)
 			var v = d.paneles._pause_value(i + 1) if i < 5 \
-					else (d.arte.batch_text() if d.arte.batch_text() != "" else "Get all")
+					else ((d.arte.batch_text() if d.arte.batch_text() != "" else "Get all") if i == 5 else "")
 			var vs = ("◀ " + v + " ▶") if sel and i < 5 else (("Z " + v) if sel else v)
 			d._text(Vector2(o.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
 			var rr := Rect2(o.position.x + 5, y - 1, o.size.x - 10, 12)
@@ -915,7 +935,11 @@ func _draw_title() -> void:
 					d.raton.press(KEY_LEFT if d.raton._pos.x < vx + 8 else KEY_RIGHT), func(): d.opt_cursor = i)
 			else:
 				d.raton.row(rr, func(): d.opt_cursor = i)
-	if d.title_view in ["options", "duel", "online", "format", "tutorial", "ladder", "duel_menu", "account"]:
+	if d.title_view == "report":
+		_draw_report()
+	elif d.title_view == "credits":
+		_draw_credits()
+	if d.title_view in ["options", "duel", "online", "format", "tutorial", "ladder", "duel_menu", "account", "report", "credits"]:
 		d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)          # la ayuda va sobre una franja negra
 		d.raton.add(Rect2(0, 146, d.W, 14), func(): d.raton.press(KEY_ESCAPE))     # tocarla: volver
 	if d.title_msg != "":
@@ -950,6 +974,10 @@ func _draw_title() -> void:
 		_bar("Ladder: coming soon! · ◀▶ select · X back" if d.duel_row in DM_SOON else "◀▶ select · Z accept · X back")
 	elif d.title_view == "account":
 		_bar(d.cuenta.keys_text())
+	elif d.title_view == "report":
+		_bar("Z: open the report page · X back")
+	elif d.title_view == "credits":
+		_bar("▲▼ scroll · X back")
 	else:
 		_bar("▲▼ select · Z accept")
 
@@ -1210,3 +1238,110 @@ func _draw_done_check(p: Vector2) -> void:
 		d.draw_line(p + Vector2(3, 6) + o, p + Vector2(8, 1) + o, d.C_INK, 2.0)
 	d.draw_line(p + Vector2(1, 4), p + Vector2(3, 6), c, 2.0)
 	d.draw_line(p + Vector2(3, 6), p + Vector2(8, 1), c, 2.0)
+
+
+# ===========================================================================
+# Reportar un error y créditos (desde Options)
+# ===========================================================================
+
+const OPT_ROWS := 8               # Animations..Table, Card art, Report a bug, Credits
+const CREDITS_ROWS := 9
+var credits_scroll := 0
+var report_msg := ""
+
+
+func _draw_report() -> void:
+	_pb_bg(PB_RED)
+	_pb_title(12, "REPORT A BUG")
+	var o := Rect2(10, 26, d.W - 20, 112)
+	var oi := _pb_box(o, "HOW IT WORKS")
+	var x := oi.position.x + 4
+	var y := oi.position.y + 2
+	var lines := ["Found a bug, or something that looks wrong?",
+			"1. Press Z. The report page opens, with",
+			"   the info of your last duel filled in.",
+			"2. Tell what happened and send it.",
+			"   Thank you!"]
+	for ln in lines:
+		d._text_fit(Vector2(x, y), ln, d.C_TEXT, oi.size.x - 8)
+		y += 12
+	y += 4
+	d.draw_rect(Rect2(x - 2, y - 2, oi.size.x - 4, 1), Color("#c8c8c8"))
+	d._text_fit(Vector2(x, y), _last_duel_line(), d.C_DIM, oi.size.x - 8)
+	if report_msg != "":
+		d._text_fit(Vector2(x, y + 12), report_msg, Color("#c03028"), oi.size.x - 8)
+	d.raton.add(o, func(): d.raton.press(KEY_Z))
+
+
+func _last_duel_line() -> String:
+	var g: Game = d.game
+	if g == null or g.log_lines.is_empty():
+		return "No duel yet: it sends only the game info."
+	var nm: Dictionary = d.border_names
+	var who := "%s vs %s" % [nm.get("me", "You"), nm.get("rival", "Rival")] if not nm.is_empty() else "Last duel"
+	return "%s · turn %d" % [who, g.turn_number]
+
+
+## El texto del reporte: versión, plataforma y el registro de la última partida (las últimas
+## `log_n` líneas).
+func report_text(log_n := 60) -> String:
+	var out: Array = []
+	out.append("Advance EX TCG %s" % d.GAME_VERSION)
+	out.append("Platform: %s%s" % [OS.get_name(), (" · " + str(JavaScriptBridge.eval("navigator.userAgent", true))) if OS.has_feature("web") else ""])
+	var g: Game = d.game
+	if g != null and not g.log_lines.is_empty():
+		out.append("Duel: %s · rules: %s · phase %s" % [_last_duel_line(), g.rules.name, g.phase])
+		out.append("--- Log (last %d lines) ---" % log_n)
+		out.append_array(g.log_lines.slice(-log_n))
+	return "\n".join(out)
+
+
+## Abre el formulario con el reporte ya cargado (el vínculo tiene un largo máximo: van las
+## últimas 25 líneas del registro) y además copia el reporte completo, por las dudas.
+func send_report() -> void:
+	DisplayServer.clipboard_set(report_text())
+	if d.REPORT_URL == "":
+		report_msg = "Copied! (the report page isn't set yet)"
+		return
+	var short := report_text(25)
+	if short.length() > 1800:
+		short = short.right(1800)
+	var url: String = d.REPORT_URL + "&" + d.REPORT_ENTRY + "=" + short.uri_encode()
+	report_msg = "The report page opened in your browser."
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("window.open(%s, '_blank')" % JSON.stringify(url), true)
+	else:
+		OS.shell_open(url)
+
+
+func _credit_lines() -> Array:
+	var raw = JSON.parse_string(FileAccess.get_file_as_string("res://data/creditos.json"))
+	var out: Array = []
+	if raw is Dictionary:
+		for sec in raw.get("secciones", []):
+			if str(sec.get("titulo", "")) != "":
+				out.append({"t": str(sec["titulo"]), "head": true})
+			for ln in sec.get("lineas", []):
+				for w in d._wrap(str(ln), d.W - 40):
+					out.append({"t": w, "head": false})
+			out.append({"t": "", "head": false})
+	return out
+
+
+func _draw_credits() -> void:
+	_pb_bg(PB_BLUE)
+	_pb_title(12, "CREDITS")
+	var o := Rect2(10, 26, d.W - 20, 116)
+	var oi := _pb_box(o, "ADVANCE EX TCG")
+	var lines := _credit_lines()
+	credits_scroll = clampi(credits_scroll, 0, maxi(0, lines.size() - CREDITS_ROWS))
+	for i in CREDITS_ROWS:
+		var k := credits_scroll + i
+		if k >= lines.size():
+			break
+		var ln: Dictionary = lines[k]
+		d._text(Vector2(oi.position.x + 4, oi.position.y + 2 + i * 11), ln["t"], Color("#3058c0") if ln["head"] else d.C_TEXT)
+	if credits_scroll > 0:
+		d._text(Vector2(o.end.x - 12, o.position.y + 1), "▲", d.C_DIM)
+	if credits_scroll + CREDITS_ROWS < lines.size():
+		d._text(Vector2(o.end.x - 12, o.end.y - 12), "▼", d.C_DIM)
