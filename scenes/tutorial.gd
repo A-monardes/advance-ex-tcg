@@ -523,24 +523,63 @@ func draw() -> void:
 		var top := box.position.y + 4.0 if box == BOX_TOP else box.end.y - tex.get_height() - 2.0
 		var at := Vector2(box.end.x - tex.get_width() - 2, top)
 		var body := Rect2(at, tex.get_size())
-		if not _points().any(func(r: Rect2): return r.grow(2).intersects(body)):
+		if not (_points() + _overlay_in_table()).any(func(r: Rect2): return r.grow(2).intersects(body)):
 			d.draw_texture(tex, at)
 
 
 ## Las zonas de la mesa que señala el paso ("point": [[x, y, ancho, alto], ...]).
+## Si el paso también trae "point_frame" (coordenadas del marco de 320x224) o "point_strip"
+## (las franjas del celular) y esa pantalla está puesta, se señala ahí y no en la mesa: los
+## premios, la mano, el mazo, el descarte y el Estadio viven en el marco.
 func _points() -> Array:
 	var out: Array = []
+	if not _overlay_key().is_empty():
+		return out
 	for r in step().get("point", []):
 		out.append(Rect2(r[0], r[1], r[2], r[3]))
 	return out
 
 
+## Qué lista del paso se usa fuera de la mesa ("" si ninguna).
+func _overlay_key() -> String:
+	var s := step()
+	if s.has("point_frame") and d.border_info():
+		return "point_frame"
+	if s.has("point_strip") and d._strips_on:
+		return "point_strip"
+	return ""
+
+
+## Las zonas señaladas en el marco o en las franjas, en las coordenadas de esa pantalla.
+func overlay_points() -> Array:
+	var out: Array = []
+	if not active or not started or pages.is_empty() or not _visible():
+		return out
+	var key := _overlay_key()
+	if key == "":
+		return out
+	for r in step().get(key, []):
+		out.append(Rect2(r[0], r[1], r[2], r[3]))
+	return out
+
+
+## Las mismas zonas pasadas a coordenadas de la mesa (para que Lanette no las tape).
+func _overlay_in_table() -> Array:
+	var off: Vector2 = d.position
+	return overlay_points().map(func(r: Rect2): return Rect2(r.position - off, r.size))
+
+
 ## Un marco que titila alrededor de cada zona señalada (antes del cuadro de texto).
 func _draw_points() -> void:
+	draw_points_on(d, _points())
+
+
+## Lo dibuja el marco o las franjas, que van por encima de la mesa.
+func draw_points_on(ci: CanvasItem, rects: Array) -> void:
 	var on := int(t * 3.0) % 2 == 0
-	for r: Rect2 in _points():
-		d.draw_rect(r.grow(2), HL_B if on else HL_A, false, 1.0)
-		d.draw_rect(r.grow(1), HL_A if on else HL_B, false, 1.0)
+	for r: Rect2 in rects:
+		ci.draw_rect(r.grow(2), HL_B if on else HL_A, false, 1.0)
+		ci.draw_rect(r.grow(1), HL_A if on else HL_B, false, 1.0)
 
 
 ## La pose de la página k del paso actual.

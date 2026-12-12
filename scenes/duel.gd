@@ -355,7 +355,7 @@ func _ready() -> void:
 # ===========================================================================
 # Solo cuando el duelo es la escena principal (en las pruebas la pantalla queda de 240x160).
 
-var border_on := true          # opción "Border": la pantalla va en el medio de 320x224
+var border_on := true          # el marco: la pantalla va en el medio de 320x224 (siempre, salvo en el celular)
 var _border: Node2D = null
 var border_names := {}
 var border_icons := {}           # ícono de cada jugador en el marco ("me"/"rival" -> id; "cpu" = la máquina)
@@ -2856,7 +2856,8 @@ func _draw_setup_screen() -> void:
 			elif peek_what == "shown":
 				tab = "%s · opponent shows %d" % [peek_label, peek_cards.size()] if peek_label != "" else "The opponent shows %d" % peek_cards.size()
 			elif peek_what == "own":
-				tab = "Top %d of your deck" % peek_cards.size()
+				tab = ("%s · top of your deck" % peek_label) if peek_label != "" and peek_cards.size() == 1 \
+						else "Top %d of your deck" % peek_cards.size()
 			elif peek_what == "picked":
 				tab = "The card you chose"
 			else:
@@ -3075,7 +3076,7 @@ func _load_settings() -> void:
 			battle_mode = clampi(int(cfg.get_value("graficos", "batallas_modo", 1)), 0, 1)   # la vieja "Full" pasa a Mini
 		else:     # opción vieja (On/Off)
 			battle_mode = 1 if bool(cfg.get_value("graficos", "batallas", true)) else 0
-		border_on = bool(cfg.get_value("graficos", "marco", true))
+		border_on = true        # el marco ya no es opcional (los contadores viven ahí)
 		ai_level = clampi(int(cfg.get_value("juego", "dificultad", 3)), 1, 5)
 		if tutorial != null:
 			for id in cfg.get_value("tutorial", "hechas", []):

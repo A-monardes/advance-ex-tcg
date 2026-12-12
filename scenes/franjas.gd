@@ -28,6 +28,8 @@ func _draw() -> void:
 	var opp: PlayerState = d.game.players[1 - d.human]
 	_strip(0, opp, "rival")
 	_strip(STRIP_H + d.H, me, "me")
+	if d.tutorial != null and d.tutorial.active:          # lo que señala Lanette en las franjas
+		d.tutorial.draw_points_on(self, d.tutorial.overlay_points())
 
 
 func _strip(y0: float, p: PlayerState, side: String) -> void:

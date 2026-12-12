@@ -197,6 +197,8 @@ func _draw_duel_border() -> void:
 	draw_set_transform(Vector2(roundf(40.0 * (1.0 - e)), 0))
 	_draw_controls_column()
 	draw_set_transform(Vector2.ZERO)
+	if d.tutorial != null and d.tutorial.active:          # lo que señala Lanette en el marco
+		d.tutorial.draw_points_on(self, d.tutorial.overlay_points())
 
 
 # --- Texto ------------------------------------------------------------------

@@ -256,7 +256,35 @@
           "box": "top"
         },
         {
-          "say": "These squares are the Prize cards. Each Knock Out takes one away.",
+          "say": "These Poké Balls are the Prize cards. Each Knock Out takes one away.",
+          "point_frame": [
+            [
+              124,
+              197,
+              31,
+              26
+            ],
+            [
+              124,
+              3,
+              31,
+              26
+            ]
+          ],
+          "point_strip": [
+            [
+              103,
+              177,
+              47,
+              13
+            ],
+            [
+              103,
+              1,
+              47,
+              13
+            ]
+          ],
           "point": [
             [
               4,
@@ -273,7 +301,35 @@
           ]
         },
         {
-          "say": "Cards in the deck, in the hand, and in the discard pile.",
+          "say": "How many cards are in the hand, in the deck, and in the discard pile.",
+          "point_frame": [
+            [
+              164,
+              197,
+              122,
+              24
+            ],
+            [
+              164,
+              3,
+              122,
+              24
+            ]
+          ],
+          "point_strip": [
+            [
+              158,
+              177,
+              60,
+              13
+            ],
+            [
+              158,
+              1,
+              60,
+              13
+            ]
+          ],
           "point": [
             [
               33,
@@ -307,7 +363,21 @@
           ]
         },
         {
-          "say": "The Stadium in play, if there is one.",
+          "say": "The Stadium in play, if there is one, with its name down the side.",
+          "point_frame": [
+            [
+              2,
+              36,
+              36,
+              32
+            ],
+            [
+              6,
+              72,
+              20,
+              117
+            ]
+          ],
           "point": [
             [
               54,

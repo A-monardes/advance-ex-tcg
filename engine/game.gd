@@ -1514,8 +1514,8 @@ func queue_choice(player_index: int, kind: String) -> void:
 ## Alguien mira cartas ocultas: la mano del rival ("hand"), las de arriba de su mazo ("deck") o
 ## las de arriba del propio ("own"), la primera arriba, o las que el rival te muestra ("shown"). Queda en el registro y en peek_hand,
 ## para que la pantalla de quien mira las muestre.
-func reveal_cards(viewer: int, cards: Array, what := "hand", label := "") -> void:
-	if what == "picked":    # la carta que elegiste sin mirar de la mano del rival
+func reveal_cards(viewer: int, cards: Array, what := "hand", label := "", quiet := false) -> void:
+	if what == "picked" or quiet:     # quiet: quien llama ya lo anotó en el registro    # la carta que elegiste sin mirar de la mano del rival
 		pass
 	elif what == "shown":     # el rival te muestra lo que buscó ("...show them to your opponent")
 		log_msg("  Shows the opponent: %s." % ", ".join(cards.map(func(c): return CardDB.card_name(c))))

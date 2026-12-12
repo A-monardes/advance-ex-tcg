@@ -390,8 +390,7 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 			out.append({})
 		"Crush Draw":
 			if not me.deck.is_empty():
-				for t in me.slots():
-					out.append({"tg": t})
+				out.append({})        # a quién se une se elige después de revelar
 		"Heal Dance":
 			if not me.turn_flags.get("heal_dance", false):
 				for t in me.slots():
@@ -953,11 +952,24 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 					if not x.is_ex():
 						x.damage = 0
 		"Crush Draw":
+			# Se revela la de arriba (la ven los dos); si es una Energía básica, recién ahí se
+			# elige a cuál de tus Pokémon va. Si no, vuelve arriba del mazo.
 			var top: String = me.deck[-1]
 			g.log_msg("  Reveals %s." % CardDB.card_name(top))
-			if CardDB.is_basic_energy(top):
-				me.deck.pop_back()
-				me.slot(prm["tg"]).energy.append(top)
+			g.reveal_cards(me.index, [top], "own", "Crush Draw", true)
+			g.reveal_cards(g.other(me).index, [top], "shown", "Crush Draw", true)
+			if not CardDB.is_basic_energy(top):
+				g.log_msg("  It goes back on top of the deck.")
+			else:
+				var opts: Array = []
+				for sl in me.slots():
+					opts.append({"label": me.slot(sl).display_name(), "s": sl, "ai": 2.0 if sl == -1 else 1.0})
+				g.ask(me.index, "Crush Draw: attach %s to" % CardDB.card_name(top), opts, func(o):
+					if me.deck.is_empty() or me.deck[-1] != top or me.slot(o["s"]) == null:
+						return
+					me.deck.pop_back()
+					me.slot(o["s"]).energy.append(top)
+					g.log_msg("  Attaches %s to %s." % [CardDB.card_name(top), me.slot(o["s"]).display_name()]))
 		"Heal Dance":
 			var t := me.slot(prm["tg"])
 			t.damage = max(0, t.damage - 20)

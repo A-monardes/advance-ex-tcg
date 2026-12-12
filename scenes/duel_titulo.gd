@@ -18,23 +18,18 @@ func _title_input(k: int, accept: bool) -> void:
 		# Opciones: Animación, Efectos, Música y Mesa (las mismas de la pausa)
 		match k:
 			KEY_UP, KEY_DOWN:
-				d.opt_cursor = (d.opt_cursor + (1 if k == KEY_DOWN else 6)) % 7
+				d.opt_cursor = (d.opt_cursor + (1 if k == KEY_DOWN else 5)) % 6
 				d.snd.play("move")
 			KEY_LEFT, KEY_RIGHT:
 				if d.opt_cursor < 5:
 					d.paneles._pause_change(d.opt_cursor + 1, 1 if k == KEY_RIGHT else -1)
 					d.snd.play("ok")
-				elif d.opt_cursor == 5:
-					_toggle_border()
 			KEY_X, KEY_ESCAPE, KEY_BACKSPACE:
 				d._go(func(): d.title_view = "", "blinds")
 				d.snd.play("back")
 		if accept:
-			if d.opt_cursor == 6:         # Card art: bajar el arte de todas las cartas
+			if d.opt_cursor == 5:         # Card art: bajar el arte de todas las cartas
 				d.arte.download_all()
-			elif d.opt_cursor == 5:
-				_toggle_border()
-				return
 			else:
 				d.paneles._pause_change(d.opt_cursor + 1, 1)
 			d.snd.play("ok")
@@ -701,14 +696,6 @@ func _fd_diff_window() -> void:
 				C_FD_SEL if i == d.ai_level - 1 else d.C_TEXT)
 
 
-## Opción "Border": el marco alrededor de la pantalla (ver scenes/marco_pantalla.gd).
-func _toggle_border() -> void:
-	d.border_on = not d.border_on
-	d._apply_border()
-	d._save_settings()
-	d.snd.play("ok")
-
-
 func _fd_battle_window() -> void:
 	var win := Rect2(28, 20, 184, 112)
 	d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0, 0, 0, 0.35))
@@ -908,20 +895,20 @@ func _draw_title() -> void:
 		_pb_title(12, "OPTIONS")
 		var o := Rect2(14, 28, d.W - 28, 108)
 		var oi := _pb_box(o, "SETTINGS", true)
-		for i in 7:
+		for i in 6:
 			var y := oi.position.y + 3 + i * 12
 			var sel = i == d.opt_cursor
 			if sel:
 				_pb_corners(Rect2(o.position.x + 5, y - 1, o.size.x - 10, 11))
-			var label: String = d.PAUSE_ITEMS[i + 1] if i < 5 else ("Border" if i == 5 else "Card art")
+			var label: String = d.PAUSE_ITEMS[i + 1] if i < 5 else "Card art"
 			d._text(Vector2(o.position.x + 10, y), label, d.C_TEXT)
-			var v = d.paneles._pause_value(i + 1) if i < 5 else (("On" if d.border_on else "Off") if i == 5 \
-					else (d.arte.batch_text() if d.arte.batch_text() != "" else "Get all"))
-			var vs = ("◀ " + v + " ▶") if sel and i < 6 else (("Z " + v) if sel else v)
+			var v = d.paneles._pause_value(i + 1) if i < 5 \
+					else (d.arte.batch_text() if d.arte.batch_text() != "" else "Get all")
+			var vs = ("◀ " + v + " ▶") if sel and i < 5 else (("Z " + v) if sel else v)
 			d._text(Vector2(o.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
 			var rr := Rect2(o.position.x + 5, y - 1, o.size.x - 10, 12)
 			var vx: float = o.end.x - 8 - d._text_w(vs)
-			if i < 6:
+			if i < 5:
 				# a la izquierda del valor: ◀; sobre el valor: ▶
 				d.raton.add(rr, func():
 					d.opt_cursor = i
