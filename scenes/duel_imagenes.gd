@@ -204,7 +204,8 @@ func _draw_reverse_box(box: Rect2, id: String) -> void:
 ## Brillo animado de las cartas holo: una franja de luz que cruza la imagen cada tanto y
 ## algunos destellos que titilan. Las holo ex y las secretas brillan con los colores del
 ## arcoíris. small = solo la franja (Banca y miniaturas).
-const HOLO_PERIOD := 3.4       # segundos entre pasadas de la franja
+const HOLO_PERIOD := 9.0       # segundos entre pasadas de la franja (antes 3.4: muy seguido)
+const HOLO_SWEEP := 1.4        # segundos que tarda la franja en cruzar la carta
 func _draw_holo(r: Rect2, id: String, small: bool = false, cosmos: Dictionary = {}) -> void:
 	if id in ICE_IDS:
 		_draw_ice(r, id)
@@ -219,8 +220,8 @@ func _draw_holo(r: Rect2, id: String, small: bool = false, cosmos: Dictionary = 
 		_draw_cosmos(r, cosmos, t, seed)
 	var ph = fmod(t + (seed % 1000) / 1000.0 * HOLO_PERIOD, HOLO_PERIOD) / HOLO_PERIOD
 	var inner = r.grow(-1)
-	# Franja diagonal: cruza en el primer 40% del ciclo y después descansa
-	var k = ph / 0.4
+	# Franja diagonal: cruza al principio del ciclo y después descansa
+	var k = ph * HOLO_PERIOD / HOLO_SWEEP
 	if k < 1.0:
 		var bw = maxf(3.0, inner.size.x * 0.22)
 		var span = inner.size.x + inner.size.y * 0.6 + bw * 2
@@ -247,7 +248,8 @@ func _draw_holo(r: Rect2, id: String, small: bool = false, cosmos: Dictionary = 
 	var n = clampi(int(inner.size.x / 7.0), 2, 7) + (2 if "Secret" in rar else 0)
 	for i in n:
 		var p = (inner.position + Vector2(rng.randf_range(2, inner.size.x - 3), rng.randf_range(2, inner.size.y - 3))).floor()
-		var tw = pow(maxf(0.0, sin(t * rng.randf_range(1.6, 2.6) + rng.randf() * TAU)), 6.0)
+		# Cada destello se prende cada 6-9 segundos (antes, cada 2-4)
+		var tw = pow(maxf(0.0, sin(t * rng.randf_range(0.7, 1.05) + rng.randf() * TAU)), 14.0)
 		if tw < 0.05:
 			continue
 		var c = Color(1.0, 0.95, 0.65, tw)
@@ -266,12 +268,12 @@ func _draw_holo(r: Rect2, id: String, small: bool = false, cosmos: Dictionary = 
 # Sobre la imagen ya reducida se separa el fondo del Pokémon (los colores parecidos a los
 # del borde y conectados con él) y se arman capas aparte: el fondo apagado y con un tinte
 # frío, y varias capas de puntitos de colores que titilan. Al dibujar, esas capas van
-# encima de la imagen original: casi siempre se ve el efecto, y cada tanto se desvanece
-# unos instantes y se ve la ilustración limpia, como al mover una carta de verdad.
+# encima de la imagen original: la mayor parte del tiempo se ve la ilustración limpia y cada
+# tanto aparece el efecto unos segundos, como al inclinar una carta de verdad.
 
-const COSMOS_ON := 5.5        # segundos con el efecto
-const COSMOS_FADE := 0.6      # segundos de transición
-const COSMOS_OFF := 1.4       # segundos viendo la imagen limpia
+const COSMOS_ON := 2.5        # segundos con el efecto (antes 5.5: casi siempre)
+const COSMOS_FADE := 0.8      # segundos de transición
+const COSMOS_OFF := 7.0       # segundos viendo la imagen limpia (antes 1.4)
 const COSMOS_FRAMES := 6      # capas de destellos que se alternan
 const COSMOS_NEAR := 0.35     # qué tan parecido al borde tiene que ser un color para ser fondo
 const COSMOS_STEP := 0.18     # diferencia máxima entre vecinos al recorrer el fondo

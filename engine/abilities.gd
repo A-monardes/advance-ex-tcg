@@ -105,6 +105,9 @@ const EVOLVE_ANYWHERE := ["Attract Energy", "Blissful Support", "Devo Flash", "B
 		"Evolutionary Flame", "Evolutionary Thunder", "Evolutionary Swirl", "Evolutionary Fan", "Emerge Charge", "Darker Ring",
 		"Peal of Thunder", "Evolutionary Call", "Dig Up", "Chilling Breath", "Gleam Eyes", "Earth Fissure"]
 ## Al bajarlos de la mano a la Banca.
+## Poké-Powers cuya elección ("tg"/"b") es un Pokémon del rival (para nombrarlo en el menú).
+const OPP_TARGET := ["Dragon Wind", "Magnetic Flow", "Nectar Pod", "Splash Back", "Magnetic Reversal", "Dark Spell",
+		"Distortion", "Dragon Curse", "Spike Storm", "Imprison"]
 const BENCH_TRIGGER := ["Delta Switch", "Support Navigation", "Time Reversal", "Crush Chance", "Tropical Heal",
 		"Cursed Eyes", "Crimson Ray", "Yellow Ray", "Blue Ray", "Purple Ray", "Dark Ray"]
 const FOSSIL_LINE := ["Omanyte", "Omastar", "Kabuto", "Kabutops", "Kabutops ex"]
@@ -1570,6 +1573,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			var t := opp.slot(prm["tg"])
 			if t != null:
 				t.damage += 20
+				g.log_msg("  Puts 2 damage counters on %s." % t.display_name())
 		"Delta Support":
 			me.discard.erase(prm["pick"])
 			me.hand.append(prm["pick"])

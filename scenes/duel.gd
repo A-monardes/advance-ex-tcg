@@ -6,7 +6,7 @@ extends Node2D
 ##            Tab = registro · C = ver carta · ←/→ en el título = cambiar opción
 
 ## Poké-Powers cuya elección ("b"/"tg") es un Pokémon del rival.
-const OPP_POWERS := ["Dragon Wind", "Magnetic Flow", "Nectar Pod", "Splash Back", "Magnetic Reversal", "Dark Spell", "Distortion", "Dragon Curse", "Spike Storm", "Imprison"]
+const OPP_POWERS := Abilities.OPP_TARGET
 const W := 240
 const H := 160
 const FONT_SIZE := 10   # letra pixel propia (fonts/gba.fnt): celdas de 10 px

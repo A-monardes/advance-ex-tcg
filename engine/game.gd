@@ -1896,7 +1896,8 @@ func _describe_raw(a: Dictionary) -> String:
 			if p.has("pick"):
 				s += " (" + CardDB.card_name(p["pick"]) + ")"
 			if p.has("tg"):
-				s += " → " + slot_name(me, p["tg"])
+				# Dragon Curse, Imprison...: el objetivo es del rival (antes salía tu Pokémon de ese lugar)
+				s += " → " + (("Foe " + slot_name(opp, p["tg"])) if a["n"] in Abilities.OPP_TARGET else slot_name(me, p["tg"]))
 			if p.has("id"):
 				s += " (" + CardDB.card_name(p["id"]) + ")"
 			if p.has("b"):
