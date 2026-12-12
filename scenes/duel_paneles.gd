@@ -329,7 +329,26 @@ func _draw_list_menu() -> void:
 ## El efecto de un Entrenador en el menú: arriba una etiqueta con su clase y debajo lo que
 ## hace (sin las reglas de su tipo), de a dos renglones que van subiendo solos.
 const TR_HOLD := 2.5          # segundos quieto al principio y al final
-const TR_STEP := 1.8          # segundos por renglón
+const TR_SPEED := 7.0         # píxeles por segundo que sube el texto (como en los ataques)
+const TR_EDGE := 6.0          # píxeles en los que aparece el renglón que entra por abajo
+
+
+## Cuánto subió el efecto del Entrenador: quieto, sube hasta ver el último renglón, quieto
+## otra vez y sigue subiendo hasta que el principio vuelve a quedar arriba.
+func _tr_scroll_offset(n: int, t: float) -> float:
+	var a := float((n - 2) * d.LINE)
+	var b := float(3 * d.LINE)
+	var cycle := TR_HOLD * 2 + (a + b) / TR_SPEED
+	t = fmod(t, cycle)
+	if t < TR_HOLD:
+		return 0.0
+	t -= TR_HOLD
+	if t < a / TR_SPEED:
+		return t * TR_SPEED
+	t -= a / TR_SPEED
+	if t < TR_HOLD:
+		return a
+	return a + (t - TR_HOLD) * TR_SPEED
 
 
 func _draw_trainer_effect(id: String, x: float, y: float, w: float) -> void:
@@ -359,23 +378,34 @@ func _draw_trainer_effect(id: String, x: float, y: float, w: float) -> void:
 	if txt == "" and not c.get("attacks", []).is_empty():
 		txt = "Gives the attack " + " / ".join(c["attacks"].map(func(a): return a["name"])) + "."
 	var lines: Array = d._wrap(d._type_marks(txt), w)
-	var k := 0
-	if lines.size() > 2:
-		var now := Clock.ms() / 1000.0
-		var key := "tr_effect"
-		if not d.marquee_t0.has(key) or d.marquee_t0[key][1] != id:
-			d.marquee_t0[key] = [now, id]
-		var steps := lines.size() - 2
-		var cycle := TR_HOLD * 2 + steps * TR_STEP
-		var t := fmod(now - d.marquee_t0[key][0], cycle)
-		k = clampi(int((t - TR_HOLD) / TR_STEP) + 1, 0, steps) if t >= TR_HOLD else 0
-	for i in 2:
-		if k + i < lines.size():
-			d._text(Vector2(x, y + d.LINE * (i + 1)), lines[k + i], d.C_TEXT)
-	if k + 2 < lines.size():
-		var ax: float = x + w - 4
-		var ay: float = y + d.LINE * 3 - 2
-		d.draw_colored_polygon(PackedVector2Array([Vector2(ax - 3, ay), Vector2(ax + 3, ay), Vector2(ax, ay + 3)]), d.C_DIM)
+	if lines.size() <= 2:
+		for i in lines.size():
+			d._text(Vector2(x, y + d.LINE * (i + 1)), lines[i], d.C_TEXT)
+		return
+	# Más de dos renglones: suben despacio, de a un píxel, como el texto de los ataques. Pausa
+	# al principio y al final; después siguen subiendo hasta que el principio vuelve a entrar
+	# por abajo (el texto va repetido después de un renglón vacío, así no salta).
+	var now := Clock.ms() / 1000.0
+	var key := "tr_effect"
+	if not d.marquee_t0.has(key) or d.marquee_t0[key][1] != id:
+		d.marquee_t0[key] = [now, id]
+	var off := _tr_scroll_offset(lines.size(), now - float(d.marquee_t0[key][0]))
+	var top: float = y + d.LINE
+	var bottom: float = y + d.LINE * 2
+	var seq: Array = lines + [""] + lines
+	for i in seq.size():
+		var ly: float = floorf(top + d.LINE * i - off)
+		if ly < y + 1 or ly > bottom + TR_EDGE:
+			continue
+		var tcol: Color = d.C_TEXT
+		if ly > bottom:
+			tcol.a = 1.0 - (ly - bottom) / TR_EDGE      # el que entra por abajo aparece de a poco
+		d._text(Vector2(x, ly), seq[i], tcol)
+	# Lo que sube por encima de los dos renglones se tapa con el fondo del cuadro (y la etiqueta
+	# se vuelve a dibujar encima), así el texto se va justo por el borde.
+	d.draw_rect(Rect2(x - 3, y + 1, w + 4, top - y - 1), d.C_PANEL)
+	d.draw_rect(tag, col)
+	d.imagenes._draw_tiny(tag.position + Vector2(2, 2), kind, Color.WHITE)
 
 
 # ===========================================================================

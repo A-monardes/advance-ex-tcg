@@ -759,7 +759,15 @@ func _draw_split_info() -> void:
 			d.draw_rect(Rect2(lr.position.x, lr.end.y, lr.size.x, 1), d.C_PAGE_LINE)
 			d._text(Vector2(x + 4, 4), label, d.C_TEXT)
 		if mons.is_empty():
-			d._text(Vector2(x + 4, 20), "(no Active Pokémon)", d.C_DIM)
+			d._text_fit(Vector2(x + 4, split_top + 3), "(no Active Pokémon)", d.C_DIM, split_w - 8)
+		elif d.mesa._face_down(mons[0]):
+			# Preparación: el del rival sigue boca abajo hasta que terminen los dos
+			var fr := Rect2(x, split_top, split_w, bottom - split_top)
+			_split_box(fr)
+			d.anim_cartas._draw_card_back(Rect2(fr.position.x + (split_w - 34.0) / 2.0, fr.position.y + 8, 34, 34))
+			d._text_scroll(Vector2(x + 4, fr.position.y + 48), "Face down", d.C_TEXT, split_w - 8, "fd0")
+			d._text_scroll(Vector2(x + 4, fr.position.y + 48 + d.LINE), "Revealed after", d.C_DIM, split_w - 8, "fd1")
+			d._text_scroll(Vector2(x + 4, fr.position.y + 48 + 2 * d.LINE), "the setup.", d.C_DIM, split_w - 8, "fd2")
 		elif mons.size() == 1:
 			_split_full(d.game.players[pl], mons[0], x, split_top, bottom)
 		else:

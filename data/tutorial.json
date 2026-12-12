@@ -1101,7 +1101,7 @@
         },
         {
           "when": "my_turn",
-          "say": "I had a similar question when I built the Storage System.|What happens to a Pokémon that's deposited while it's Poisoned?|I spent weeks running tests. In the end, the transfer itself resets its condition.|When I told Bill, he laughed.|You know Bill, don't you? Of course you do. Every PC you've used runs on his work.|He said I could have just asked Nurse Joy.|...He wasn't wrong."
+          "say": "I had a similar question when I built the Storage System.|What happens to a Pokémon that's deposited while it's Poisoned?|I spent weeks running tests. In the end, the transfer itself resets its condition.|When I told Bill, he laughed.|He said I could have just asked Nurse Joy.|...He wasn't wrong."
         },
         {
           "do": {
