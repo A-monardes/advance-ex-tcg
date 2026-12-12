@@ -24,9 +24,7 @@ var _sprite_wait := {}     # archivo -> cartas que lo esperan
 func _sprite_file(id: String) -> String:
 	if d.sprites_web == null or not d.sprites_web.enabled():
 		return ""
-	var name = CardDB.card_name(id)
-	var species = name.replace("Team Aqua's ", "").replace("Team Magma's ", "").replace("Rocket's ", "").trim_suffix(" ex").trim_suffix(" ★")
-	for n in [id, CardDB.file_id(id), name, species, species.to_lower()]:
+	for n in _sprite_names(id):
 		var f: String = d.sprites_web.file_for(n)
 		if f != "":
 			return "" if d.sprites_web.ready(f) else f
@@ -63,8 +61,9 @@ func _on_arte_listo(id: String) -> void:
 func _load_card_image(id: String) -> Image:
 	if _clean.has(id):
 		return _clean[id]
+	_raw_clean = false
 	var img = _load_card_image_raw(id)
-	if img != null and _is_holo(id):
+	if img != null and _is_holo(id) and not _raw_clean:
 		img = _remove_holo_sparkles(img)
 	_clean[id] = img
 	return img
@@ -76,6 +75,7 @@ func _load_card_image(id: String) -> Image:
 # que en las cartas holo se limpian con un filtro de mediana antes de reducirlas.
 const HOLO_FILTER := true      # false = dejar las imágenes holo tal cual
 const HOLO_WORK := 120         # tamaño intermedio para limpiar (píxeles)
+var _raw_clean := false        # la última imagen de _load_card_image_raw es propia o de la gemela sin holo (sin filtro)
 var _clean := {}               # id -> imagen ya limpia (o la original)
 var _rarity := {}
 
@@ -524,15 +524,14 @@ func _remove_holo_sparkles(src: Image) -> Image:
 
 
 func _load_card_image_raw(id: String) -> Image:
-	var name = CardDB.card_name(id)
-	var species = name.replace("Team Aqua's ", "").replace("Team Magma's ", "").replace("Rocket's ", "").trim_suffix(" ex").trim_suffix(" ★")
 	for dir in d.SPRITE_DIRS:
-		for n in [id, CardDB.file_id(id), name, species, species.to_lower()]:
+		for n in _sprite_names(id):
 			for ext in ["png", "jpg", "webp"]:
 				var path = "%s/%s.%s" % [dir, n, ext]
 				if ImgLoad.exists(path):
 					var img = ImgLoad.load(path)
 					if img != null and not img.is_empty():
+						_raw_clean = true        # sprite propio: se usa tal cual, sin filtro de brillo
 						return img
 	# Web: el sprite está suelto en la página y todavía no se bajó. Se pide y, mientras
 	# llega, se dibuja el emblema (no el arte en alta, que después cambiaría de golpe).
@@ -546,9 +545,25 @@ func _load_card_image_raw(id: String) -> Image:
 	if d.arte != null and not CardDB.get_card(id).get("supertype", "") == "Energy":
 		var hd = d.arte.image(id)
 		if hd != null:
+			_raw_clean = d.arte.is_clean(id)
 			return hd
 		d.arte.want(id)
 	return null
+
+
+## Nombres de archivo que se buscan para el sprite de una carta, en orden: su id, el de su
+## gemela sin holo (data/arte_igual.json), el nombre y la especie.
+func _sprite_names(id: String) -> Array:
+	var name = CardDB.card_name(id)
+	var species = name.replace("Team Aqua's ", "").replace("Team Magma's ", "").replace("Rocket's ", "").trim_suffix(" ex").trim_suffix(" ★")
+	return [id, CardDB.file_id(id)] + _twin_names(id) + [name, species, species.to_lower()]
+
+
+func _twin_names(id: String) -> Array:
+	if d.arte == null or d.arte.source_id(id) == id:
+		return []
+	var t: String = d.arte.source_id(id)
+	return [t, CardDB.file_id(t)]
 
 
 ## Si la imagen es el arte en alta (apaisado), saca el cuadrado: toda la altura, centrado a
@@ -563,7 +578,10 @@ func _square_rect(id: String, w: int, h: int) -> Rect2i:
 		var raw := FileAccess.get_file_as_string("res://data/recorte_cuadrado.json")
 		var parsed = JSON.parse_string(raw) if raw != "" else null
 		_sq_adjust = parsed if parsed is Dictionary else {}
-	var adj: Dictionary = _sq_adjust.get(id, {}) if _sq_adjust.get(id, {}) is Dictionary else {}
+	var key := id
+	if not _sq_adjust.has(id) and d.arte != null and d.arte.from_twin(id):
+		key = d.arte.source_id(id)        # la holo usa el ajuste de su gemela sin holo
+	var adj: Dictionary = _sq_adjust.get(key, {}) if _sq_adjust.get(key, {}) is Dictionary else {}
 	var side = int(mini(w, h) / maxf(1.0, float(adj.get("zoom", 1.0))))
 	var cx = float(adj.get("x", 0.5)) * w
 	var cy = float(adj.get("y", 0.5)) * h

@@ -3,7 +3,8 @@
 ## Busca, en este orden:
 ##   1. res://mundo/propios/arte/<id>.png|.jpg|.webp    imagen propia, solo el arte (ya recortada)
 ##   2. res://mundo/propios/cartas/<id>.png|.jpg|.webp  la carta entera propia (se recorta sola)
-##   3. user://arte/<id>.png                            lo que ya se bajó antes
+##   3. si es una holo con gemela sin holo (data/arte_igual.json), el arte de la gemela
+##   4. user://arte/<id>.png                            lo que ya se bajó antes
 ## Si no está, la baja una sola vez: primero de la base de cartas oficial (pokemon.com, que
 ## muestra el arte sin el brillo holográfico) y, si ahí no está, de images.pokemontcg.io.
 ## Recorta el recuadro del arte y lo guarda. Jugando desde el editor de Godot lo guarda en
@@ -106,20 +107,10 @@ func _ready() -> void:
 func image(id: String) -> Image:
 	if _cache.has(id):
 		return _cache[id]
-	var img: Image = null
-	for ext in ["png", "jpg", "webp"]:
-		var own := "%s/%s.%s" % [OWN_DIR, id, ext]
-		if ImgLoad.exists(own):
-			img = ImgLoad.load(own)
-			break
-	if img == null:
-		for ext in ["png", "jpg", "webp"]:
-			var whole := "%s/%s.%s" % [OWN_CARDS, id, ext]
-			if ImgLoad.exists(whole):
-				var card := ImgLoad.load(whole)
-				if card != null:
-					img = crop(card, id)
-				break
+	var img := _own(id)
+	var twin := source_id(id)
+	if img == null and twin != id:
+		img = image(twin)            # holo con gemela sin holo: usa el arte de la normal
 	if img == null and ImgLoad.exists(_path(id)):
 		img = Image.load_from_file(_path(id))
 	if img != null:
@@ -128,8 +119,43 @@ func image(id: String) -> Image:
 	return img
 
 
+## El arte propio de esta carta (recortado o la carta entera), sin mirar la gemela.
+func _own(id: String) -> Image:
+	for ext in ["png", "jpg", "webp"]:
+		var own := "%s/%s.%s" % [OWN_DIR, id, ext]
+		if ImgLoad.exists(own):
+			return ImgLoad.load(own)
+	for ext in ["png", "jpg", "webp"]:
+		var whole := "%s/%s.%s" % [OWN_CARDS, id, ext]
+		if ImgLoad.exists(whole):
+			var card := ImgLoad.load(whole)
+			return crop(card, id) if card != null else null
+	return null
+
+
+func _has_own(id: String) -> bool:
+	for base in [OWN_DIR, OWN_CARDS]:
+		for ext in ["png", "jpg", "webp"]:
+			if ImgLoad.exists("%s/%s.%s" % [base, id, ext]):
+				return true
+	return false
+
+
+## ¿El arte de esta holo sale de su gemela sin holo? (entonces no hace falta sacarle el brillo)
+func from_twin(id: String) -> bool:
+	return source_id(id) != id and not _has_own(id)
+
+
+## ¿Se usa tal cual, sin filtro de brillo holo? Sí si es arte propio o sale de la gemela;
+## no si es el escaneo bajado de la carta holo.
+func is_clean(id: String) -> bool:
+	return _has_own(id) or from_twin(id)
+
+
 ## Pide el arte: si no está, lo pone en la cola de descarga (una vez por sesión).
 func want(id: String) -> void:
+	if from_twin(id):
+		id = source_id(id)         # se baja (una vez) la normal; la holo la usa
 	if id == "" or image(id) != null or _failed.has(id) or id == _busy or id in _queue:
 		return
 	_queue.append(id)
@@ -138,6 +164,8 @@ func want(id: String) -> void:
 
 ## "loading", "failed" o "" (listo o nunca pedido).
 func state(id: String) -> String:
+	if from_twin(id):
+		id = source_id(id)
 	if id == _busy or id in _queue:
 		return "loading"
 	if _failed.has(id):
@@ -153,12 +181,10 @@ func _path(id: String) -> String:
 
 ## ¿Ya está el arte de esta carta (propio o bajado)? Sin cargar la imagen.
 func has_art(id: String) -> bool:
-	if _cache.has(id):
+	if _cache.has(id) or _has_own(id):
 		return true
-	for base in [OWN_DIR, OWN_CARDS]:
-		for ext in ["png", "jpg", "webp"]:
-			if ImgLoad.exists("%s/%s.%s" % [base, id, ext]):
-				return true
+	if source_id(id) != id and has_art(source_id(id)):
+		return true
 	return ImgLoad.exists("%s/%s.png" % [DIR, id])
 
 
@@ -172,6 +198,8 @@ func download_all() -> void:
 	if OS.has_feature("web") and _web_start():
 		return
 	for id in CardDB.all_ids():
+		if source_id(id) != id:
+			continue                   # la baja su gemela sin holo
 		if not has_art(id) and not id in _queue and id != _busy:
 			_failed.erase(id)
 			_queue.append(id)
@@ -194,6 +222,8 @@ func _web_start() -> bool:
 		return false
 	var list: Array = []
 	for id in CardDB.all_ids():
+		if source_id(id) != id:
+			continue
 		if not has_art(id) and id != _busy:
 			_queue.erase(id)
 			_failed.erase(id)
@@ -241,6 +271,11 @@ func _store(id: String, card: Image) -> void:
 	art.save_png(ProjectSettings.globalize_path(_path(id)))
 	_cache[id] = art
 	listo.emit(id)
+	source_id(id)
+	for holo in _twins:
+		if _twins[holo] == id:
+			_cache.erase(holo)
+			listo.emit(holo)
 
 
 func _url(id: String, source: int) -> String:
@@ -266,37 +301,20 @@ func _next() -> void:
 	_request()
 
 
-## Holo → su gemela sin holo (mismo set, nombre, PS y ataques): en Expedition las holo
-## son 1-32 y las normales 33-64; en Aquapolis y Skyridge las holo son las "H". Así el
-## arte se baja sin el brillo que tapa el fondo.
+## Holo → su gemela sin holo (data/arte_igual.json): en Expedition las holo son 1-32 y las
+## normales 33-70; en Aquapolis y Skyridge las holo son las "H". La holo usa el arte de la
+## normal (el propio o el bajado), salvo que tenga un arte propio con su número.
 var _twins = null
 
 func source_id(id: String) -> String:
 	if _twins == null:
 		_twins = {}
-		var groups := {}
-		for c in CardDB.all_ids():
-			var d: Dictionary = CardDB.get_card(c)
-			if d.get("supertype", "") != "Pokémon" or not str(c).begins_with("ecard"):
-				continue
-			var key := "%s|%s|%s|%s" % [d["set"], d["name"], d.get("hp", ""), str(d.get("attacks", []).map(func(a): return a["name"]))]
-			if not groups.has(key):
-				groups[key] = []
-			groups[key].append(c)
-		for ids in groups.values():
-			if ids.size() < 2:
-				continue
-			var plain: String = ""
-			for c in ids:
-				var num: String = str(c).split("-")[1]
-				if not num.is_valid_int():
-					continue
-				if plain == "" or int(num) > int(plain.split("-")[1]):
-					plain = c
-			if plain != "":
-				for c in ids:
-					if c != plain:
-						_twins[c] = plain
+		var raw := FileAccess.get_file_as_string("res://data/arte_igual.json")
+		var d: Variant = JSON.parse_string(raw) if raw != "" else null
+		if d is Dictionary:
+			for k in d:
+				if k != "_ayuda" and d[k] is String:
+					_twins[k] = d[k]
 	return _twins.get(id, id)
 
 
