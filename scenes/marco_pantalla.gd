@@ -276,6 +276,9 @@ func _draw_band(y0: float, p, side: String) -> void:
 	var tx := ir.end.x + 4
 	var who := "RIVAL" if side == "rival" else "YOU"
 	_t(Vector2(tx, y), who, st["label"])
+	# Reloj del turno (online): solo en la franja del que juega; rojo y titilando al final
+	if d.turn_clock >= 0.0 and d.game != null and p.index == d.game.current and d.game.phase != "over":
+		_clock_pill(Vector2(tx + _tw(who) + 5, y), d.turn_clock)
 	var nm: String = d.border_names.get(side, "")
 	if nm != "":
 		while nm.length() > 1 and _tw(nm) > 118 - tx:
@@ -410,8 +413,16 @@ func _draw_controls_column() -> void:
 	_t(Vector2(cx - _tw("TURN") / 2.0, 34), "TURN", C_GOLD)
 	var n := str(maxi(1, int(d.game.turn_number)))
 	_t(Vector2(cx - _tw(n) / 2.0, 45), n, Color.WHITE)
+	var y0 := 62.0
+	if d.match_clock >= 0.0:
+		# Tiempo que le queda a la partida (online), debajo del número de turno
+		var mt := _mmss(d.match_clock)
+		var low: bool = d.match_clock <= 120.0
+		_tiny_t(Vector2(roundf(cx - _tiny_w("TIME") / 2.0), 57), "TIME", C_GOLD)
+		_t(Vector2(cx - _tw(mt) / 2.0, 63), mt, Color8(248, 112, 88) if low else Color.WHITE)
+		y0 = 78.0
 	for i in CONTROLS.size():
-		var y := 62.0 + i * 18
+		var y := y0 + i * (18.0 if y0 < 70.0 else 16.0)
 		var k: String = CONTROLS[i][0]
 		var w := _tiny_w(k) + 5
 		var x := roundf(cx - (w + 1) / 2.0)
@@ -590,3 +601,21 @@ func _st_para(o: Vector2, u: Vector2, v: Vector2, id: String, lighten: bool) -> 
 	if lighten:
 		draw_rect(Rect2(Vector2.ZERO, ST_SIZE), Color(1, 1, 1, 0.4))
 	draw_set_transform(_xoff)
+
+
+## "2:41"
+func _mmss(sec: float) -> String:
+	var t := maxi(0, int(ceil(sec)))
+	return "%d:%02d" % [t / 60, t % 60]
+
+
+## Píldora con el tiempo del turno: azul; en los últimos 30 segundos, roja y titilando.
+func _clock_pill(pos: Vector2, sec: float) -> void:
+	var txt := _mmss(sec)
+	var w := _tw(txt) + 6
+	var low := sec <= 30.0
+	var on := not low or int(Clock.ms() / 250) % 2 == 0
+	var bg := Color8(200, 56, 48) if low else Color8(48, 88, 184)
+	draw_rect(Rect2(pos.x + 1, pos.y + 1, w, 10), Color(0, 0, 0, 0.5))
+	draw_rect(Rect2(pos.x, pos.y, w, 10), bg if on else bg.darkened(0.35))
+	_t(Vector2(pos.x + 3, pos.y), txt, Color.WHITE)

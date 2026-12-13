@@ -59,6 +59,7 @@ var prize_log: Array = []       # [{"p", "id", "n", "of", "left", "pick"}] Premi
 var prize_pick := [false, false]
 var evolve_log: Array = []      # [{"p", "mon", "from", "to"}] para la animación   # motivo de cada moneda: "", "burn", "sleep"
 var sudden_death := 0           # cuántas veces se pasó a Muerte Súbita en este duelo
+var time_called_turn := -1      # límite de tiempo (online): turno en que se terminó el tiempo
 var sudden_death_enabled := true   # las copias de la IA no la juegan (cuentan el empate)
 var _sudden_pending := false
 var _decks: Array = []          # mazos originales (para la Muerte Súbita)
@@ -118,6 +119,7 @@ func clone(viewer: int = -1, sim_seed: int = 0) -> Game:
 	c.win_reason = win_reason
 	c.sudden_death = sudden_death
 	c.sudden_death_enabled = false
+	c.time_called_turn = time_called_turn
 	c.stadium = stadium
 	c.stadium_owner = stadium_owner
 	c._setup_player = _setup_player
@@ -1019,6 +1021,10 @@ func _finish_setup() -> void:
 
 
 func _begin_turn() -> void:
+	# Se terminó el tiempo: se jugó el turno en curso y 3 más; gana quien tomó más Premios
+	if time_called_turn >= 0 and turn_number >= time_called_turn + 3:
+		_time_result()
+		return
 	var me := current_player()
 	turn_number += 1
 	me.turns_taken += 1
@@ -1381,6 +1387,30 @@ func _start_sudden_death() -> void:
 	_insert_pos = -1
 	_ctx = [false, false]
 	start()
+
+
+## Límite de tiempo (como en los torneos): se termina el turno en curso y se juegan 3 más.
+## Lo llama la pantalla (las dos computadoras en el mismo punto de la partida).
+func call_time() -> void:
+	if phase == "over" or time_called_turn >= 0:
+		return
+	time_called_turn = turn_number
+	log_msg("=== TIME! This turn and 3 more, then the player who took more Prize cards wins ===")
+	changed.emit()
+
+
+func _time_result() -> void:
+	var taken := [rules.prizes - players[0].prizes.size(), rules.prizes - players[1].prizes.size()]
+	log_msg("Time is over. Prize cards taken: Player 1: %d, Player 2: %d." % [taken[0], taken[1]])
+	time_called_turn = -1
+	if taken[0] == taken[1]:
+		if sudden_death_enabled:
+			_sudden_pending = true
+			_game_over(2, "Time is over and it's a tie: Sudden Death!")
+		else:
+			_game_over(2, "Time is over: draw.")
+		return
+	_game_over(0 if taken[0] > taken[1] else 1, "Time is over: took more Prize cards.")
 
 
 ## El jugador abandona la partida: gana el otro.

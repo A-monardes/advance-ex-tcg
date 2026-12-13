@@ -973,8 +973,11 @@ func _draw_banner() -> void:
 	var band = Rect2(x, 39, d.W, 34)
 	var col := Color("#3868c8") if mine else Color("#c04838")     # tu lado azul, el rival rojo
 	var sudden: bool = d.banner.get("sudden", false)
+	var time_up: bool = d.banner.get("time", false)
 	if sudden:
 		col = Color("#6a3c9c")
+	elif time_up:
+		col = Color("#d07018")
 	d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.25 * (1.0 - absf(x) / d.W)))
 	d.draw_rect(band, col)
 	d.draw_rect(Rect2(band.position + Vector2(0, 2), Vector2(d.W, 1)), Color(1, 1, 1, 0.5))
@@ -985,6 +988,10 @@ func _draw_banner() -> void:
 		txt = "SUDDEN DEATH!"
 		art = "muerte_subita"
 		mine = false
+	if time_up:
+		txt = "TIME!"
+		art = "tiempo"
+		mine = false
 	# El texto grande con las letras del título (ui/turno_*.png, de tools/logo_juego.py)
 	var tex := _banner_art(art)
 	if tex != null:
@@ -993,6 +1000,8 @@ func _draw_banner() -> void:
 		var tw = d._text_w(txt) * 2
 		d._text_big(Vector2(x + (d.W - tw) / 2.0, 41), txt, d.C_TEXT if mine else d.C_LIGHT)
 	var sub = "Turn %d" % d.banner["turn"] if not sudden else "It's a tie: a new game with 1 Prize card each"
+	if time_up:
+		sub = "3 more turns. Then, most Prizes taken wins"
 	var sp = Vector2(x + (d.W - d._text_w(sub)) / 2.0, 61)
 	d._text(sp + Vector2(1, 1), sub, Color(0, 0, 0, 0.35))
 	d._text(sp, sub, d.C_LIGHT)

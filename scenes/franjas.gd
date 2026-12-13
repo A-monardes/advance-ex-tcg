@@ -47,9 +47,23 @@ func _strip(y0: float, p: PlayerState, side: String) -> void:
 	var ir := Rect2(3, y, 12, 12)
 	_icon(ir, str(d.border_icons.get(side, "")))
 	var nm: String = d.border_names.get(side, "")
-	while nm.length() > 1 and d._text_w(nm) > 82:
+	var clocks: bool = d.match_clock >= 0.0 and d.game != null and d.game.phase != "over"
+	var room := 52.0 if clocks else 82.0
+	while nm.length() > 1 and d._text_w(nm) > room:
 		nm = nm.left(-1)
 	_text(Vector2(19, y), nm, C_INK)
+	if clocks:
+		# Online: en la franja del que juega, el reloj del turno; en la otra, el de la partida
+		if p.index == d.game.current and d.turn_clock >= 0.0:
+			var tt := _mmss(d.turn_clock)
+			var low: bool = d.turn_clock <= 30.0
+			var on: bool = not low or int(Clock.ms() / 250) % 2 == 0
+			var bg2 := Color8(200, 56, 48) if low else Color8(48, 88, 184)
+			draw_rect(Rect2(74, y, d._text_w(tt) + 6, 10), bg2 if on else bg2.darkened(0.35))
+			_text(Vector2(77, y), tt, Color.WHITE)
+		else:
+			var mt := _mmss(d.match_clock)
+			_text(Vector2(74, y), mt, Color8(200, 56, 48) if d.match_clock <= 120.0 else Color8(96, 96, 112))
 	# Premios: una fila de 6 (los tomados, vacíos)
 	for i in 6:
 		var c := Vector2(108 + i * 8, y + 6)
@@ -116,3 +130,8 @@ func _icon(r: Rect2, id: String) -> void:
 		return
 	draw_rect(r, Color8(200, 216, 240))
 	_ball(r.get_center() + Vector2(0.5, 0.5))
+
+
+func _mmss(sec: float) -> String:
+	var t := maxi(0, int(ceil(sec)))
+	return "%d:%02d" % [t / 60, t % 60]

@@ -360,6 +360,15 @@ func _ready() -> void:
 # ===========================================================================
 # Solo cuando el duelo es la escena principal (en las pruebas la pantalla queda de 240x160).
 
+# Límite de tiempo (duelos online): partida de 30 minutos y 3 por turno. -1 = sin reloj.
+var match_clock := -1.0        # segundos que le quedan a la partida
+var turn_clock := -1.0         # segundos que le quedan al turno en curso
+const MATCH_TIME := 30.0 * 60.0
+const TURN_TIME := 3.0 * 60.0
+var turn_time := TURN_TIME     # (las pruebas lo achican)
+var _clock_turn := -1          # turno al que corresponde turn_clock
+var _time_sent := false        # ya se avisó que se terminó el tiempo de la partida
+var _time_seen := -1           # para mostrar el cartel "TIME!" una vez
 var border_on := true          # el marco: la pantalla va en el medio de 320x224 (siempre, salvo en el celular)
 var _border: Node2D = null
 var border_names := {}
@@ -513,9 +522,16 @@ func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, d
 		_pending_icons = {"me": str(ics[me]), "rival": str(ics[1 - me])}
 	_begin_duel(a, b, ai_level, "Online duel · room %s." % link.room, seed_value)
 	human = link.you
+	match_clock = MATCH_TIME          # online: 30 minutos de partida y 3 por turno
+	turn_clock = TURN_TIME
 
 
 func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_line: String, seed_value: int = 0) -> void:
+	match_clock = -1.0                  # (sin reloj salvo online: start_net_duel lo pone)
+	turn_clock = -1.0
+	_clock_turn = -1
+	_time_sent = false
+	_time_seen = -1
 	border_names = _pending_names       # los nombres que muestra el marco (mazo o rival)
 	_pending_names = {}
 	# Los íconos del marco: si nadie los puso (tutorial), el tuyo y la máquina
@@ -645,6 +661,7 @@ func _process(delta_real: float) -> void:
 	_update_trans(delta_real)
 	if net != null:
 		_net_poll()
+		_update_clocks(delta_real)
 	if mode == "title" and title_view == "online":
 		online.update(delta_real)
 	if cuenta != null:
@@ -861,6 +878,55 @@ func _net_send_action(action: Dictionary) -> void:
 	net_out += 1
 
 
+## Relojes del duelo online: 30 minutos de partida y 3 por turno (en tiempo real).
+## - Se termina el turno: el que tiene que jugar (en su computadora) termina el turno solo, o
+##   elige la primera opción si se le está pidiendo algo.
+## - Se termina la partida: lo avisa quien está jugando su turno (como una jugada más, así las
+##   dos partidas lo aplican en el mismo punto); el motor juega 3 turnos más y decide.
+func _update_clocks(dt: float) -> void:
+	if mode != "duel" or game == null or match_clock < 0.0 or game.phase == "over" or net_lost != "":
+		return
+	if game.time_called_turn >= 0 and _time_seen != game.time_called_turn:
+		_time_seen = game.time_called_turn
+		match_clock = 0.0
+		banner = {"p": -1, "turn": game.turn_number, "t": 0.0, "time": true}
+	if game.turn_number <= 0:
+		return                       # la preparación no cuenta
+	if game.turn_number != _clock_turn:
+		_clock_turn = game.turn_number
+		turn_clock = turn_time
+	match_clock = maxf(0.0, match_clock - dt)
+	turn_clock = maxf(0.0, turn_clock - dt)
+	if game.actor() != human or not _board_idle() or setup_screen != "":
+		return
+	if match_clock <= 0.0 and not _time_sent and game.time_called_turn < 0 and game.current == human:
+		_time_sent = true
+		game.call_time()
+		net.send({"k": "act", "n": net_out, "time": true, "h": _net_hash()})
+		net_out += 1
+		return
+	if turn_clock <= 0.0:
+		var acts := game.legal_actions()
+		if acts.is_empty():
+			return
+		var pick: Dictionary = acts[0]
+		for a in acts:
+			if a["t"] == "end":
+				pick = a
+		menu_level = "root"
+		info_lines = []
+		board_view = false
+		pile_view = ""
+		paused = false
+		log_msg_local("Time's up for this turn.")
+		_do(pick)
+
+
+func log_msg_local(t: String) -> void:
+	if game != null:
+		game.log_lines.append("  " + t)
+
+
 ## Toca jugar al rival: si ya llegó su acción, se aplica como si la hubiera hecho la IA.
 func _net_remote_step() -> void:
 	if net_lost != "":
@@ -872,6 +938,11 @@ func _net_remote_step() -> void:
 		net.inbox.remove_at(j)
 		if int(m.get("n", -1)) != net_in or int(m.get("h", 0)) != _net_hash():
 			net_lost = "Desync: the two games no longer match. The game can't go on."
+			return
+		if m.get("time", false):
+			net_in += 1
+			game.call_time()            # el rival avisó que se terminó el tiempo
+			_time_sent = true
 			return
 		var acts := game.legal_actions()
 		var i := int(m.get("i", -1))
