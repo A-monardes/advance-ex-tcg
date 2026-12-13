@@ -604,7 +604,10 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 		"Form Change":
 			if not me.turn_flags.get("form_change", false) and p.is_basic():
 				var cur := p.top()
-				for c in _distinct(me.deck, func(c): return CardDB.card_name(c) == p.display_name() and c != cur):
+				# "otro Deoxys": la δ no es parte del nombre (Deoxys y Deoxys δ se cambian entre sí;
+				# Deoxys ex solo con Deoxys ex)
+				var nm := CardDB.evo_name(CardDB.card_name(cur))
+				for c in _distinct(me.deck, func(c): return CardDB.evo_name(CardDB.card_name(c)) == nm and c != cur):
 					out.append({"pick": c})
 				if not me.deck.is_empty():
 					out.append({"pick": ""})
@@ -649,7 +652,10 @@ static func _options(g: Game, me: PlayerState, s: int, p: PokemonInPlay, n: Stri
 		"Shuffle", "Duplicate":
 			if not me.turn_flags.get(n, false) and p.is_basic():
 				var cur := p.top()
-				for c in _distinct(me.deck, func(c): return CardDB.card_name(c) == p.display_name() and c != cur):
+				# "otro Deoxys": la δ no es parte del nombre (Deoxys y Deoxys δ se cambian entre sí;
+				# Deoxys ex solo con Deoxys ex)
+				var nm := CardDB.evo_name(CardDB.card_name(cur))
+				for c in _distinct(me.deck, func(c): return CardDB.evo_name(CardDB.card_name(c)) == nm and c != cur):
 					out.append({"pick": c})
 				if not me.deck.is_empty():
 					out.append({"pick": ""})
@@ -1328,7 +1334,8 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			p.cards[0] = prm["pick"]
 			g.shuffle(me.deck)
 			me.deck.append(old)
-			g.log_msg("  Deoxys changes form; the old card goes on top of the deck.")
+			g.log_msg("  %s changes form (%s); the old card goes on top of the deck." % [CardDB.card_name(prm["pick"]),
+					str(CardDB.get_card(prm["pick"]).get("attacks", [{}])[0].get("name", ""))])
 		"Happy Dance":
 			me.turn_flags["happy_dance"] = true
 			for x in me.all_in_play():

@@ -1084,6 +1084,10 @@ func _draw_icon_row(pos: Vector2, row: Array, max_w: float = -1.0) -> void:
 		elif item[0] == "fx":
 			d.anim_ataques._reason_icon(item[1], Vector2(x + 5, pos.y + 4.5))
 			x += 12
+		elif item[0] == "pill":
+			# Nombre de un Poké-Power / Poké-Body sobre fondo oscuro: blanco sobre una franja
+			# roja o verde (el rojo oscuro sobre azul no se leía)
+			x += draw_pill(Vector2(x, pos.y), item[1], item[2] if item.size() > 2 else d.C_POWER) + 2
 		elif item[0] == "bolditalic":
 			var ci: Color = item[2] if item.size() > 2 else d.C_TEXT
 			d._text_bold_italic(Vector2(x, pos.y), item[1], ci)
@@ -1117,6 +1121,19 @@ func _draw_icon_row(pos: Vector2, row: Array, max_w: float = -1.0) -> void:
 			var c: Color = d.C_DIM if item[0] == "dim" else (item[2] if item.size() > 2 else d.C_TEXT)
 			d._text(Vector2(x, pos.y), item[1], c)
 			x += d._text_w(item[1])
+
+
+## Dibuja el nombre en blanco sobre una franja del color de su tipo (Poké-Power rojo,
+## Poké-Body verde) y devuelve el ancho que ocupó.
+func draw_pill(pos: Vector2, text: String, kind_col: Color) -> float:
+	var fill := Color("#c83838") if kind_col == d.C_POWER else (Color("#2e8a40") if kind_col == d.C_BODY else kind_col)
+	var w: float = d.font_bold.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, d.FONT_SIZE).x + 6
+	d.draw_rect(Rect2(pos.x - 2, pos.y, w, 10), fill)
+	var was: bool = d.text_light
+	d.text_light = false
+	d._text_bold(Vector2(pos.x + 1, pos.y), text, Color.WHITE)
+	d.text_light = was
+	return w
 
 
 # Dígitos de 3x5 píxeles (para los PS de la Banca)

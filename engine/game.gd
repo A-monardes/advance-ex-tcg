@@ -1896,7 +1896,14 @@ func _describe_raw(a: Dictionary) -> String:
 				return "%s: %s → %s" % [s, side.call(p["fp"], p["fs"]), side.call(p["tp"], p["ts"])]
 			if p.has("pick"):
 				# pick "": jugarla sin tomar nada (por ejemplo, no hay ninguna que sirva)
-				s += " (" + (CardDB.card_name(p["pick"]) if str(p["pick"]) != "" else "take nothing") + ")"
+				var pk := str(p["pick"])
+				var what := CardDB.card_name(pk) if pk != "" else "take nothing"
+				if a["n"] == "Form Change" and pk != "":
+					# todos se llaman "Deoxys": se distinguen por su ataque
+					var atks: Array = CardDB.get_card(pk).get("attacks", [])
+					if not atks.is_empty():
+						what += ": " + str(atks[0].get("name", ""))
+				s += " (" + what + ")"
 			if p.has("tg"):
 				# Dragon Curse, Imprison...: el objetivo es del rival (antes salía tu Pokémon de ese lugar)
 				s += " → " + (("Foe " + slot_name(opp, p["tg"])) if a["n"] in Abilities.OPP_TARGET else slot_name(me, p["tg"]))

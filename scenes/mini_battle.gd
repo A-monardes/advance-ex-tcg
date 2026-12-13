@@ -196,6 +196,13 @@ static func places_counters(text: String) -> bool:
 	return rx.search(text) != null
 
 
+## ¿El ataque le pega al Pokémon que se elija (Linear Attack, Enraged Linear Attack...)? Si se
+## eligió al Activo, se ve como cualquier golpe al Activo.
+static func snipes(text: String) -> bool:
+	var rx := RegEx.create_from_string("(?i)choose 1 of your opponent's Pok.mon\\. This attack does .*damage.* to that Pok.mon")
+	return rx.search(text) != null
+
+
 ## ¿El texto del ataque deja un estado especial al Pokémon Defensor?
 static func leaves_status(text: String) -> bool:
 	var rx := RegEx.create_from_string("Defending Pok.mon is now (Asleep|Confused|Paralyzed|Poisoned|Burned)")

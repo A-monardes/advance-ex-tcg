@@ -912,7 +912,7 @@ func _split_full(pl: PlayerState, m: PokemonInPlay, x: float, top: float, bottom
 		var dmg: String = row[2]
 		var dw = d._text_w(dmg) if dmg != "" else 0.0
 		if row[3] == d.C_POWER or row[3] == d.C_BODY:
-			d._text_bold(Vector2(rx, y), row[1], row[3])
+			d.imagenes.draw_pill(Vector2(rx, y), row[1], row[3])
 		else:
 			d._text_fit(Vector2(rx, y), row[1], row[3], body.end.x - rx - dw - 6)
 		if dmg != "":
@@ -1275,13 +1275,16 @@ func _gallery_tex(id: String, img: Image, r: Rect2) -> Texture2D:
 func _ability_lines(lines: Array, ab: Dictionary, col: Color) -> void:
 	lines.append({"gap": 3})
 	if EREADER_CARD:
+		# ficha oscura: el nombre en una franja roja/verde y el texto en letra clara (el rojo y
+		# el verde oscuros sobre el azul casi no se leían)
 		lines.append({"row": [["badge", ab["kind"], col]]})
-		lines.append({"row": [["bolditalic", ab["name"], col]]})
+		lines.append({"row": [["pill", ab["name"], col]]})
 		lines.append({"gap": 4})     # 4: con 5 (INFO_GAP) dibujaría la línea de entre ataques
+		lines.append_array(_para(str(ab["text"])))
 	else:
 		lines.append({"row": [["badge", ab["kind"], col], ["bolditalic", ab["name"], col]]})
 		lines.append({"gap": 3})
-	lines.append_array(_para(str(ab["text"]), col))
+		lines.append_array(_para(str(ab["text"]), col))
 
 
 ## El set y el número, en dos renglones debajo de los PS ("EX Ruby & Sapphire" / "3/109").

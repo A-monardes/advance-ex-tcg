@@ -932,6 +932,14 @@ func _do(action: Dictionary) -> void:
 				func(pl): return pl.active == h or pl.active2 == h))
 	match action["t"]:
 		"attack":
+			# Confundido y salió cruz: no ataca, se golpea a sí mismo (animación propia)
+			if _self_hit(action):
+				if not coins.is_empty():
+					_show_coins(coins, func(): anim_ataques._start_selfhit_anim(action, coins[0].size()),
+							_attack_label(action).trim_suffix("!") + "... but it's confused!")
+				else:
+					anim_ataques._start_selfhit_anim(action, 0)
+				return
 			# Ataques que no le hacen daño a nadie (buscar, robar, unir Energía...): como un
 			# Poké-Power, el Pokémon sale de su carta y da dos saltos
 			var style := anim_ataques._attack_style(action)
@@ -1008,6 +1016,17 @@ func _preview_coins(action: Dictionary) -> Array:
 	if n == 0:
 		return []
 	return [sim.coin_log.slice(0, n), sim.coin_reasons.slice(0, n)]
+
+
+## ¿Este ataque termina con el atacante Confundido golpeándose a sí mismo? (se prueba en una
+## copia de la partida, como las monedas)
+func _self_hit(action: Dictionary) -> bool:
+	if game.phase != "main" or action["t"] != "attack":
+		return false
+	var sim := game.clone()
+	var n0 := sim.log_lines.size()
+	sim.apply(action)
+	return sim.log_lines.slice(n0).any(func(l): return str(l).contains("hurts itself"))
 
 
 func _show_coins(coins: Array, then: Callable, label: String) -> void:

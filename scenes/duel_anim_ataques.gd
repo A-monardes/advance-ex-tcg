@@ -73,6 +73,76 @@ func _start_attack_anim(action: Dictionary, coins_shown: int = 0) -> void:
 	_start_attack_anim_raw(action, coins_shown)
 
 
+## Confundido: en vez de atacar, el Pokémon se marea (estrellitas que giran sobre su carta,
+## la carta se tambalea) y se golpea a sí mismo: destello, temblor y el daño en su carta.
+func _start_selfhit_anim(action: Dictionary, coins_shown: int = 0) -> void:
+	if action.has("ctx"):
+		var c: Array = action["ctx"]
+		d.dbl_focus = [1 if c[0] else 0, 1 if c[1] else 0]
+		d.game.with_ctx(c, func(): _start_selfhit_raw(action, coins_shown))
+		return
+	d.dbl_focus = [0, 0]
+	_start_selfhit_raw(action, coins_shown)
+
+
+const SELFHIT_TIME := 2.0       # segundos de toda la animación
+const SELFHIT_IMPACT := 0.6     # en qué momento se pega (fracción)
+
+func _start_selfhit_raw(action: Dictionary, coins_shown: int) -> void:
+	var att = d.game.current_player()
+	var c: Vector2 = d._art_rect(att.index).get_center()
+	d.anim = {
+		"t": 0.0, "action": action, "applied": false, "dmg": 0, "type": "Colorless",
+		"att_card": att.active.top(), "atk_name": str(att.active.attacks()[action["a"]].get("name", "")),
+		"atk_text": "", "atk_dmg_text": "", "att_mon_s": att.active, "att_dmg_s": att.active.damage,
+		"from": c, "to": c, "att": att.index, "def": att.index,
+		"hp_before": att.active.hp_left(), "def_mon": att.active,
+		"label": "%s is confused!" % att.active.display_name(),
+		"coins_shown": coins_shown, "seed": randi(),
+		"dur": SELFHIT_TIME, "impact": SELFHIT_IMPACT, "poison": false, "weak": false,
+		"selfhit": true,
+	}
+
+
+func _draw_selfhit() -> void:
+	var t: float = d.anim["t"]
+	var imp: float = d.anim["impact"]
+	var pi: int = d.anim["att"]
+	var art: Rect2 = d._art_rect(pi)
+	art.position += _anim_offset(pi)
+	var head := Vector2(art.get_center().x, art.position.y + 6)
+	if t < imp + 0.08:
+		# Mareo: tres estrellitas que giran sobre la cabeza (más rápido justo antes del golpe)
+		var k := t / imp
+		var spin := t * SELFHIT_TIME * (5.0 + 5.0 * k)
+		for i in 3:
+			var a := spin + i * TAU / 3.0
+			var p := head + Vector2(cos(a) * 11.0, sin(a) * 3.5)
+			var front := sin(a) > 0.0
+			_draw_star(p, 3.6 if front else 2.6, Color("#ffe040") if front else Color("#c8a830"))
+	else:
+		# El golpe: un "bonk" de estrellas que salta de la carta y se apaga
+		var after := clampf((t - imp) / (1.0 - imp), 0.0, 1.0)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = d.anim["seed"]
+		for i in 6:
+			var ang := -PI / 2.0 + rng.randf_range(-1.2, 1.2)
+			var dist := 6.0 + after * rng.randf_range(10.0, 18.0)
+			var p := art.get_center() + Vector2(cos(ang), sin(ang)) * dist + Vector2(0, after * after * 10.0)
+			_draw_star(p, 2.6 * (1.0 - after * 0.6), Color(1, 0.9, 0.3, 1.0 - after))
+		if after < 0.3:
+			_draw_burst(art.get_center(), 10.0 + after * 40.0, Color(1, 1, 0.75, 0.95 - after * 3.0), 8)
+
+
+func _draw_star(p: Vector2, r: float, c: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var a := -PI / 2.0 + i * PI / 5.0
+		var rr := r if i % 2 == 0 else r * 0.45
+		pts.append(p + Vector2(cos(a), sin(a)) * rr)
+	d.draw_colored_polygon(pts, c)
+
+
 func _start_attack_anim_raw(action: Dictionary, coins_shown: int = 0) -> void:
 	var att = d.game.current_player()
 	var atk: Dictionary = att.active.attacks()[action["a"]]
@@ -115,7 +185,8 @@ func _start_attack_anim_raw(action: Dictionary, coins_shown: int = 0) -> void:
 	# Con la escena de batalla activada, el ataque al Activo se ve como en los juegos de GBA
 	# (tiene prioridad sobre la animación especial de rivales).
 	var hits_active: bool = d.mode == "duel" and target != null and target == def.active \
-			and (str(atk.get("damage_text", "")) != "" or MiniBattle.places_counters(str(atk.get("text", ""))))     # los ataques que son solo efectos, en la mesa
+			and (str(atk.get("damage_text", "")) != "" or MiniBattle.places_counters(str(atk.get("text", ""))) \
+				or MiniBattle.snipes(str(atk.get("text", ""))))     # los ataques que son solo efectos, en la mesa
 	# En la mini pelea también se ven los ataques que solo dejan un estado al Activo rival
 	var status_only: bool = d.mode == "duel" and target != null and target == def.active \
 			and str(atk.get("damage_text", "")) == "" and MiniBattle.leaves_status(str(atk.get("text", "")))
@@ -354,6 +425,8 @@ func _update_anim(delta: float) -> void:
 			if not d.game.players[d.anim["def"]].all_in_play().has(mon) and (not checked or hp_after <= 0):     # quedó KO con el golpe
 				d.anim["dmg"] = d.anim["hp_before"]
 				d.anim["ko"] = true
+		if d.anim.get("selfhit", false):
+			d.anim["label"] = "It hurt itself in its confusion!"
 		if d.anim.get("mini", false):
 			MiniBattle.on_applied(d.anim)
 		if d.anim.get("waiting", false):
@@ -605,6 +678,8 @@ func _draw_status_fx(pl: PlayerState, mon: PokemonInPlay = null, art_r: Rect2 = 
 	var m: PokemonInPlay = mon if mon != null else pl.active
 	if m == null or not d.animations_on:
 		return
+	if d.anim.get("selfhit", false) and d.anim.get("def_mon") == m:
+		return                 # mientras se marea, sus estrellitas reemplazan al ícono de estado
 	# (el Poké-Power ya se ve en la pestaña del Activo: acá no va el ícono de las esferas)
 	var icons = _pmd_icons(pl, m, -1).filter(func(n): return not n.begins_with("est_poder"))
 	if icons.is_empty():
@@ -676,6 +751,10 @@ func _anim_offset(player: int) -> Vector2:
 	var t: float = d.anim["t"]
 	var imp: float = d.anim.get("impact", d.ANIM_IMPACT)
 	var sig: String = d.anim.get("sig", "")
+	if d.anim.get("selfhit", false) and player == d.anim["att"] and t < imp:
+		# mareado: se tambalea de un lado al otro, cada vez más
+		var k := t / imp
+		return Vector2(round(sin(t * SELFHIT_TIME * 9.0) * (1.0 + 2.5 * k)), round(absf(sin(t * SELFHIT_TIME * 4.5)) * -1.5))
 	if player == d.anim["att"] and t < imp:
 		var dir: Vector2 = (d.anim["to"] - d.anim["from"]).normalized()
 		var k = sin(t / imp * PI) * (6.0 if d.anim["type"] in ["Fighting", "Colorless", "Metal"] or sig in ["zangoose", "heracross"] else 3.0)
@@ -711,6 +790,9 @@ func _draw_anim_fx() -> void:
 	var after = clampf((t - imp) / (1.0 - imp), 0.0, 1.0)   # 0..1 después
 	var hit = t >= imp
 	var kind: String = d.anim["type"]
+	if d.anim.get("selfhit", false):
+		_draw_selfhit()
+		return
 	if d.anim.has("sig"):
 		d.SpecialFX.draw_attack(d, d.anim, d.BOX_Y)
 		kind = "special"
