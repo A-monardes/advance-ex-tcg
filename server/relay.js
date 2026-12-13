@@ -10,6 +10,13 @@
 //   cliente -> {"op":"msg","data":{...}}     servidor -> al otro {"op":"msg","data":{...}}
 //   servidor -> {"op":"left"} si el otro se fue · {"op":"error","why":"..."}
 //
+// Reconexión: si un jugador pierde la conexión en plena partida (sin mandar "leave"), su
+// lugar queda reservado AWAY_SEC segundos (90): el otro recibe {"op":"away"} y lo que manda
+// se guarda. Si vuelve con {"op":"rejoin","room","you","token"} (el token llegó en "start"),
+// recibe {"op":"rejoined","got":N} (cuántos mensajes suyos llegaron, para que reenvíe el
+// resto) y lo guardado; el otro recibe {"op":"back"}. Si no vuelve, el otro recibe
+// {"op":"left","why":"timeout"} (y gana la partida).
+//
 // Límites contra el abuso (bots que abren salas sin parar, prueban códigos o mandan basura);
 // se pueden cambiar con variables de entorno del mismo nombre:
 //   MAX_CONN_PER_IP      conexiones abiertas a la vez desde una IP
@@ -39,11 +46,15 @@ const LIM = {
   maxRooms: env("MAX_ROOMS", 500),
   waitMs: env("WAIT_MIN", 15) * 60000,
   idleMs: env("IDLE_MIN", 30) * 60000,
+  awayMs: env("AWAY_SEC", 90) * 1000,
 };
+const crypto = require("crypto");
 const TRUST_PROXY = process.env.TRUST_PROXY === "1";
 const conns = new Map();                           // IP -> conexiones abiertas
 const hits = new Map();                            // "create:IP" / "join:IP" -> [tiempos]
-const roomInfo = new Map();                        // código -> {ip, made, last}
+const roomInfo = new Map();                        // código -> {ip, made, last, tokens, got, away}
+//   tokens: [t0, t1] para volver a entrar · got: [n0, n1] mensajes recibidos de cada uno
+//   away: {slot, since, buf: [data...]} si uno de los dos perdió la conexión
 
 // La IP del cliente. Detrás de un proxy (Render), el último valor de X-Forwarded-For es el que
 // agregó el proxy (los anteriores los puede inventar el cliente).
@@ -74,7 +85,7 @@ function waitingRoomsOf(ip) {
   let n = 0;
   for (const [code, info] of roomInfo) {
     const pair = rooms.get(code);
-    if (info.ip === ip && pair && !pair[1]) n++;
+    if (info.ip === ip && pair && !pair[1] && !info.away && !info.tokens) n++;
   }
   return n;
 }
@@ -97,6 +108,19 @@ function newCode() {
     if (!rooms.has(c)) return c;
   }
   return null;
+}
+
+// Se cortó la conexión de un jugador en plena partida: se le guarda el lugar un rato
+function drop(ws) {
+  const code = ws.room;
+  const pair = code && rooms.get(code);
+  const info = code && roomInfo.get(code);
+  if (!pair || !info || !pair[0] || !pair[1] || !info.tokens) return leave(ws);
+  const slot = pair[0] === ws ? 0 : 1;
+  if (info.away) return leave(ws);                 // se fueron los dos: se cierra
+  pair[slot] = null;
+  info.away = { slot, since: Date.now(), buf: [] };
+  send(pair[1 - slot], { op: "away" });
 }
 
 function leave(ws) {
@@ -151,24 +175,53 @@ wss.on("connection", (ws, req) => {
       const code = String(m.room || "").toUpperCase().trim();
       const pair = rooms.get(code);
       if (!pair) return send(ws, { op: "error", why: "no such room" });
-      if (pair[1]) return send(ws, { op: "error", why: "room full" });
+      const infoJ = roomInfo.get(code);
+      if (pair[1] || (infoJ && infoJ.tokens)) return send(ws, { op: "error", why: "room full" });
       leave(ws);
       pair[1] = ws;
       ws.room = code;
-      send(pair[0], { op: "start", you: 0, room: code });
-      send(pair[1], { op: "start", you: 1, room: code });
+      const info0 = roomInfo.get(code);
+      info0.tokens = [crypto.randomBytes(12).toString("hex"), crypto.randomBytes(12).toString("hex")];
+      info0.got = [0, 0];
+      send(pair[0], { op: "start", you: 0, room: code, token: info0.tokens[0] });
+      send(pair[1], { op: "start", you: 1, room: code, token: info0.tokens[1] });
     } else if (m.op === "msg") {
       const pair = rooms.get(ws.room);
       if (!pair) return send(ws, { op: "error", why: "not in a room" });
       const info = roomInfo.get(ws.room);
       if (info) info.last = now;
-      send(pair[0] === ws ? pair[1] : pair[0], { op: "msg", data: m.data });
+      const slot = pair[0] === ws ? 0 : 1;
+      if (info && info.got) info.got[slot]++;
+      if (info && info.away && info.away.slot === 1 - slot) {
+        info.away.buf.push(m.data);                // el otro no está: se le guarda
+      } else {
+        send(pair[1 - slot], { op: "msg", data: m.data });
+      }
+    } else if (m.op === "rejoin") {
+      if (tooMany("join", ip, LIM.joinsPerMin)) return send(ws, { op: "error", why: "too many tries, wait a minute" });
+      const code = String(m.room || "").toUpperCase().trim();
+      const pair = rooms.get(code);
+      const info = roomInfo.get(code);
+      const slot = parseInt(m.you, 10);
+      if (!pair || !info || !info.away || info.away.slot !== slot || !info.tokens || info.tokens[slot] !== String(m.token || "")) {
+        return send(ws, { op: "error", why: "can't rejoin" });
+      }
+      leave(ws);
+      pair[slot] = ws;
+      ws.room = code;
+      const buf = info.away.buf;
+      info.away = null;
+      info.last = now;
+      send(ws, { op: "rejoined", you: slot, room: code, got: info.got[slot] });
+      for (const data of buf) send(ws, { op: "msg", data });
+      send(pair[1 - slot], { op: "back" });
     } else if (m.op === "leave") {
+      ws.left = true;
       leave(ws);
     }
   });
   ws.on("close", () => {
-    leave(ws);
+    if (!ws.left) drop(ws); else leave(ws);
     const n = (conns.get(ip) || 1) - 1;
     if (n <= 0) conns.delete(ip); else conns.set(ip, n);
   });
@@ -180,7 +233,15 @@ setInterval(() => {
   for (const [code, info] of roomInfo) {
     const pair = rooms.get(code);
     if (!pair) { roomInfo.delete(code); continue; }
-    const waiting = !pair[1];
+    if (info.away && now - info.away.since > LIM.awayMs) {
+      // No volvió a tiempo: el otro gana
+      const other = pair[1 - info.away.slot];
+      if (other) { send(other, { op: "left", why: "timeout" }); other.room = null; }
+      rooms.delete(code);
+      roomInfo.delete(code);
+      continue;
+    }
+    const waiting = !pair[1] && !info.away;
     if ((waiting && now - info.made > LIM.waitMs) || (!waiting && now - info.last > LIM.idleMs)) {
       for (const ws of pair) {
         if (ws) {
@@ -195,7 +256,7 @@ setInterval(() => {
   for (const [k, list] of hits) {
     if (!list.some((t) => now - t < 60000)) hits.delete(k);
   }
-}, 30000);
+}, 5000);
 
 // Latido: cierra conexiones muertas (y mantiene vivas las que pasan por proxies)
 setInterval(() => {

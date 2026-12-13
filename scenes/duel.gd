@@ -524,6 +524,7 @@ func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, d
 	human = link.you
 	match_clock = MATCH_TIME          # online: 30 minutos de partida y 3 por turno
 	turn_clock = TURN_TIME
+	_online_flag(true)
 
 
 func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_line: String, seed_value: int = 0) -> void:
@@ -666,6 +667,7 @@ func _process(delta_real: float) -> void:
 		online.update(delta_real)
 	if cuenta != null:
 		cuenta.update(delta_real)
+		_check_online_flag()
 	# Celular: las franjas solo durante el duelo
 	var want_strips := touch_ui and mode == "duel" and game != null
 	if want_strips != _strips_on:
@@ -873,6 +875,7 @@ func _net_send_action(action: Dictionary) -> void:
 	var i := game.legal_actions().find(action)
 	if i < 0:
 		net_lost = "Desync: your move isn't in the list (bug). The game can't go on."
+		_online_flag(false)
 		return
 	net.send({"k": "act", "n": net_out, "i": i, "h": _net_hash()})
 	net_out += 1
@@ -895,6 +898,8 @@ func _update_clocks(dt: float) -> void:
 	if game.turn_number != _clock_turn:
 		_clock_turn = game.turn_number
 		turn_clock = turn_time
+	if net.reconnecting or net.opp_away:
+		return                       # alguien perdió la conexión: los relojes esperan
 	match_clock = maxf(0.0, match_clock - dt)
 	turn_clock = maxf(0.0, turn_clock - dt)
 	if game.actor() != human or not _board_idle() or setup_screen != "":
@@ -922,6 +927,26 @@ func _update_clocks(dt: float) -> void:
 		_do(pick)
 
 
+## Duelo online en curso (user://duelo_online.cfg): si la página se recarga o se cierra en
+## plena partida, la próxima vez que entres con tu cuenta se anota la derrota (el rival ganó
+## al no volver vos en 90 segundos).
+const ONLINE_FLAG := "user://duelo_online.cfg"
+
+func _online_flag(on: bool) -> void:
+	if on:
+		var f := FileAccess.open(ONLINE_FLAG, FileAccess.WRITE)
+		if f != null:
+			f.store_string(str(Time.get_unix_time_from_system()))
+	elif FileAccess.file_exists(ONLINE_FLAG):
+		DirAccess.remove_absolute(ONLINE_FLAG)
+
+
+func _check_online_flag() -> void:
+	if net == null and FileAccess.file_exists(ONLINE_FLAG) and cuenta != null and cuenta.signed_in():
+		_online_flag(false)
+		cuenta.record(false)
+
+
 func log_msg_local(t: String) -> void:
 	if game != null:
 		game.log_lines.append("  " + t)
@@ -938,6 +963,7 @@ func _net_remote_step() -> void:
 		net.inbox.remove_at(j)
 		if int(m.get("n", -1)) != net_in or int(m.get("h", 0)) != _net_hash():
 			net_lost = "Desync: the two games no longer match. The game can't go on."
+			_online_flag(false)
 			return
 		if m.get("time", false):
 			net_in += 1
@@ -948,6 +974,7 @@ func _net_remote_step() -> void:
 		var i := int(m.get("i", -1))
 		if i < 0 or i >= acts.size():
 			net_lost = "Desync: the opponent's move doesn't exist here."
+			_online_flag(false)
 			return
 		net_in += 1
 		_do(acts[i])
@@ -971,11 +998,18 @@ func _net_poll() -> void:
 		if str(net.inbox[j].get("k", "")) == "concede" and game.phase != "over":
 			net.inbox.remove_at(j)
 			game.concede(1 - human)
+	if net.opp_left and game.phase != "over":
+		game.abandon(1 - human)        # el rival se fue o no volvió en 90 segundos: ganaste
+		return
 	if net.status in ["closed", "error"] and net_lost == "" and game.phase != "over":
 		net_lost = net.error if net.error != "" else "Connection lost."
+		if cuenta != null:
+			cuenta.record(false)       # no pudiste volver: el rival se queda con la partida
+		_online_flag(false)
 
 
 func _net_close() -> void:
+	_online_flag(false)
 	if net != null:
 		net.close()
 	net = null
@@ -1821,6 +1855,17 @@ func _draw_net_overlay() -> void:
 		_text_fit(Vector2(r.position.x + 9, r.position.y + 7), "ONLINE DUEL", C_DIM, r.size.x - 18)
 		_text_scroll(Vector2(r.position.x + 9, r.position.y + 20), net_lost, C_TEXT, r.size.x - 18, "netlost")
 		_text(Vector2(r.position.x + 9, r.position.y + 33), "Z: back to the title", Color("#c03028"))
+		return
+	if game.phase != "over" and (net.reconnecting or net.opp_away):
+		# Se cortó una conexión: cuánto falta para que se dé por perdida
+		var left := net.reconnect_left if net.reconnecting else net.RECONNECT_SEC - (Time.get_ticks_msec() - net.opp_away_t) / 1000.0
+		var t := maxi(0, int(ceil(left)))
+		var msg := ("Connection lost. Reconnecting... %d:%02d" if net.reconnecting \
+				else "The opponent disconnected. Waiting... %d:%02d") % [t / 60, t % 60]
+		var w2 := _text_w(msg) + 10
+		var r2 := Rect2((W - w2) / 2.0, 1, w2, 12)
+		draw_rect(r2, Color(0.45, 0.08, 0.06, 0.85))
+		_text(r2.position + Vector2(5, 1), msg, Color.WHITE)
 		return
 	if game.phase != "over" and game.actor() != human and anim.is_empty() and coin_anim.is_empty():
 		var dots := ".".repeat(1 + int(Clock.ms() / 400) % 3)
@@ -3342,6 +3387,7 @@ func _update_music() -> void:
 	var won: bool = game.winner == human
 	if net != null and cuenta != null:
 		cuenta.record(won)          # victorias y derrotas de los duelos online, en la cuenta
+		_online_flag(false)
 	snd.music("win" if won else "lose")
 	snd.play("win" if won else "lose")
 

@@ -1413,6 +1413,13 @@ func _time_result() -> void:
 	_game_over(0 if taken[0] > taken[1] else 1, "Time is over: took more Prize cards.")
 
 
+## El jugador se fue de la partida online (o no volvió a tiempo): gana el otro.
+func abandon(player: int) -> void:
+	if phase != "over":
+		_game_over(1 - player, "The opponent left the game.")
+		changed.emit()
+
+
 ## El jugador abandona la partida: gana el otro.
 func concede(player: int) -> void:
 	if phase != "over":
