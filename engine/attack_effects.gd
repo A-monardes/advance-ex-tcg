@@ -330,7 +330,7 @@ static func _build() -> void:
 	_m("Discard the top card from your deck\\. If that card is a basic Energy card, attach it to NAME\\.",
 		func(_m): return {"k": "top_energy"})
 	_m("Shuffle your hand into your deck\\. Draw up to (\\d+) cards\\.",
-		func(m): return {"k": "shuffle_draw", "n": int(m.get_string(1))})
+		func(m): return {"k": "shuffle_draw", "n": int(m.get_string(1)), "up_to": true})
 	_m("Remove (\\d+) damage counters? from each of your Pokémon\\. Remove no damage counters from NAME\\.",
 		func(m): return {"k": "heal_mine", "n": int(m.get_string(1)), "skip_self": true})
 	_m("Flip 2 coins\\. If both of them are heads, the Defending Pokémon is Knocked Out\\.",
@@ -963,9 +963,9 @@ static func _build_ecard() -> void:
 	_m("Put an? (\\w+) from your hand onto NAME\\. This counts as evolving NAME\\.",
 		func(m): return {"k": "evolve_from_hand", "name": m.get_string(1)})     # Omanyte
 	_m("Look at the top 3 cards of your opponent's deck\\. Put them back in the same order\\.", func(_m): return {"k": "peek_opp", "n": 3})
-	_m("Look at the top 3 cards of either player's deck and rearrange them as you like\\.", func(_m): return {"k": "peek_opp", "n": 3})
+	_m("Look at the top 3 cards of either player's deck and rearrange them as you like\\.", func(_m): return {"k": "rearrange", "n": 3, "who": "either"})
 	_m("Look at a number of cards on top of your opponent's deck equal to the number of Energy cards attached to the Defending Pokémon\\. Put those cards in any order, and then put them back on top of your opponent's deck\\.",
-		func(_m): return {"k": "peek_opp", "n": 0})
+		func(_m): return {"k": "rearrange", "n": 0, "who": "opp"})
 	_m("Look at your opponent's hand\\. Choose all Technical Machine and Pokémon Tool cards there and put them into his or her deck\\. Your opponent shuffles the deck afterward\\.",
 		func(_m): return {"k": "opp_hand_to_deck", "filter": "tm_or_tool", "all": true})     # Sneasel
 	_m("If heads, look at your opponent's hand\\. If he or she has any (Trainer|Energy) cards there, choose 1 of them\\. Y?o?u?r? ?opponent shuffles that card into his or her deck\\.",
@@ -1151,7 +1151,7 @@ static func _build_ex() -> void:
 	_mf("Discard all Energy cards attached to NAME\\. This attack does (\\d+) damage to each of your opponent's Pokémon-ex\\.",
 		func(m): return [{"k": "discard_self", "count": 99, "etype": ""}, {"k": "spread", "n": int(m.get_string(1)), "scope": "opp_ex"}])     # Rayquaza ★
 	_mf("Look at the top 5 cards of either player's deck and put them back on top of that player's deck in any order\\.",
-		func(_m): return {"k": "peek_opp", "n": 5})     # Lunatone
+		func(_m): return {"k": "rearrange", "n": 5, "who": "either"})     # Lunatone
 	_mf("You may discard as many cards as you like from your hand\\. If you do, remove that many damage counters from NAME\\.",
 		func(_m): return {"k": "discard_hand_heal"})     # Ludicolo
 
@@ -1403,7 +1403,7 @@ static func _build_holon() -> void:
 	_mf("Before doing damage, count the remaining HP of the Defending Pokémon and NAME\\. If the Defending Pokémon has fewer remaining HP than NAME's, this attack does (\\d+) damage instead\\.",
 		func(m): return {"k": "set_base", "n": int(m.get_string(1)), "c": "def_fewer_hp"})     # Politoed ex
 	_mf("Flip a coin\\. If heads, look at the top (\\d+) cards of your opponent's deck, and put them back on top of your opponent's deck in any order\\. If tails, look at the top \\d+ cards of your deck, and put them back on top of your deck in any order\\.",
-		func(_m): return {"k": "peek_opp", "n": 4})     # Celebi ex
+		func(m): return {"k": "rearrange", "n": int(m.get_string(1)), "who": "coin"})     # Celebi ex
 	_mf("Flip a coin\\. If heads, choose 1 of either player's Evolved Pokémon, remove the highest Stage Evolution card from that Pokémon, and put it into that player's hand\\.",
 		func(_m): return [{"k": "coin"}, {"k": "devolve_any", "c": "heads"}])     # Unown D
 	_mf("If your opponent's Bench isn't full, look at his or her hand\\. Choose 1 Basic Pokémon you find there and put it onto your opponent's Bench\\. Then, switch it with the Defending Pokémon\\.(?: Your opponent chooses the Defending Pokémon to switch\\.)?",
@@ -1570,7 +1570,7 @@ static func _build_holon() -> void:
 	_k("Does (\\d+) damage plus (\\d+) more damage for each of your Benched Stage 1 Evolved Pokémon\\.",
 		func(m): return {"k": "formula", "f": "bench_stage1", "n": int(m.get_string(2)), "mode": "plus"})
 	_k("Search your deck for a Pokémon-ex, show it to your opponent, and put it into your hand\\.", func(_m): return {"k": "search_hand", "filter": "ex", "n": 1})
-	_k("Look at the top 5 cards on either player's deck and put them back on top of that player's deck in any order you like\\.", func(_m): return {"k": "peek_opp", "n": 5})
+	_k("Look at the top 5 cards on either player's deck and put them back on top of that player's deck in any order you like\\.", func(_m): return {"k": "rearrange", "n": 5, "who": "either"})
 	_k("Does (\\d+) damage to 1 of your Benched Pokémon\\.", func(m): return {"k": "hit_own", "n": int(m.get_string(1)), "bench": true})
 	_k("Draw (\\d+) cards from the bottom of your deck\\.", func(m): return {"k": "draw_bottom", "n": int(m.get_string(1))})
 	_k("Does (\\d+) damage plus (\\d+) more for each of your Benched Pokémon\\.",
@@ -1714,6 +1714,13 @@ static func _build_dp() -> void:
 # ===========================================================================
 # Resolución
 # ===========================================================================
+
+## La misma op sin tope: para elegir las cartas una por una (el tope lo controla la cantidad).
+static func unlimited(op: Dictionary) -> Dictionary:
+	var o := op.duplicate()
+	o.erase("max")
+	return o
+
 
 ## Energías que se pueden usar en un ataque de "cualquier cantidad" (Land Stream, Hydro Reverse).
 static func any_energy_cards(me: PlayerState, attacker: PokemonInPlay, op: Dictionary) -> Array:
@@ -2051,7 +2058,15 @@ static func _pre(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp:
 			ctx["dmg"] = op["n"] * gone.size()
 		"any_energy":
 			var k: int = int(ctx["opt"]) if ctx["opt"] is int else 0
-			var cards := any_energy_cards(me, a, op)
+			var cards := any_energy_cards(me, a, unlimited(op) if ctx["opt"] is Array else op)
+			if ctx["opt"] is Array:
+				# Elegidas una por una (Crush and Burn): esas, en ese orden
+				var chosen: Array = []
+				for j in ctx["opt"]:
+					if int(j) >= 0 and int(j) < cards.size() and not chosen.has(cards[int(j)]):
+						chosen.append(cards[int(j)])
+				cards = chosen
+				k = cards.size()
 			k = mini(k, cards.size())
 			if op["mode"] == "self_counters":
 				a.damage += 10 * k
@@ -2246,9 +2261,9 @@ static func _pre(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp:
 				o2["count"] = ctx["flips"] - ctx["heads"]
 				if o2["count"] <= 0:
 					return true
-				_discard_own_energy(me, a, o2)
+				_discard_own_energy_choose(g, me, a, o2)
 				return true
-			var ok := _discard_own_energy(me, a, op)
+			var ok := _discard_own_energy_choose(g, me, a, op)
 			ctx["did"] = ok
 			if not ok and op.get("or_nothing", false):
 				return false
@@ -2510,6 +2525,17 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 							opp.discard.append(id)
 							g.log_msg("  The opponent discards %s." % CardDB.card_name(id)),
 						func(): pass)
+			elif opp.hand.size() >= op["min"] and op["to"] == "deck":
+				# Pick On: mirás la mano y elegís cuáles vuelven al mazo
+				g.reveal_cards(me.index, opp.hand)
+				Trainers.chain(g, me.index, "Card to shuffle into the opponent's deck", opp.hand.size() - int(op["keep"]),
+						func(_p): return Trainers._distinct(opp.hand, func(_c): return true), false,
+						func(id):
+							if opp.hand.has(id):
+								opp.hand.erase(id)
+								opp.deck.append(id)
+								g.log_msg("  The opponent loses %s." % CardDB.card_name(id)),
+						func(): g.shuffle(opp.deck))
 			elif opp.hand.size() >= op["min"]:
 				while opp.hand.size() > op["keep"]:
 					var i := g.rng.randi_range(0, opp.hand.size() - 1)
@@ -2529,18 +2555,25 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 					g.log_msg("  The opponent loses %s." % CardDB.card_name(c))
 				if op["to"] == "deck":
 					g.shuffle(opp.deck)
-		"time_spiral":
+		"time_spiral":     # "choose 1 of them and flip a coin": el jugador elige cuál
 			var evolved := opp.all_in_play().filter(func(x): return x.is_evolved())
 			if not evolved.is_empty():
-				evolved.sort_custom(func(x, y): return x.cards.size() > y.cards.size())
-				var t: PokemonInPlay = evolved[0]
-				if g.flip():
-					var cs: Array[String] = t.pop_stage()
-					var c: String = cs[-1]
-					opp.deck.append_array(cs)
-					g.shuffle(opp.deck)
-					t.clear_conditions()
-					g.log_msg("  %s devolves." % CardDB.card_name(c))
+				var opts_t: Array = []
+				for sl in opp.slots():
+					var x := opp.slot(sl)
+					if x != null and x.is_evolved():
+						opts_t.append({"label": x.display_name(), "s": sl, "opp": true, "ai": float(x.cards.size())})
+				g.ask(me.index, "Time Spiral: choose an Evolved Pokémon", opts_t, func(o):
+					var t: PokemonInPlay = opp.slot(o["s"])
+					if t == null or not t.is_evolved():
+						return
+					if g.flip():
+						var cs: Array[String] = t.pop_stage()
+						var c: String = cs[-1]
+						opp.deck.append_array(cs)
+						g.shuffle(opp.deck)
+						t.clear_conditions()
+						g.log_msg("  %s devolves." % CardDB.card_name(c)))
 		"wurmple":
 			for pair in [["Silcoon", "Beautifly"], ["Cascoon", "Dustox"]]:
 				var found := false
@@ -2565,12 +2598,17 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 			var n: int = op["n"]
 			g.ask(me.index, "Attach Energy from the discard pile to...", opts, func(o):
 				var t := me.slot(o["s"])
-				for i in n:
-					var e := Abilities._take(me.discard, func(c): return CardDB.is_basic_energy(c))
-					if e == "":
-						break
-					t.energy.append(e)
-					t.damage += 10)
+				if t == null:
+					return
+				Trainers.chain(g, me.index, "Attach to %s" % t.display_name(), n,
+						func(_p): return Trainers._distinct(me.discard, func(c): return CardDB.is_basic_energy(c)) if me.all_in_play().has(t) else [], true,
+						func(id):
+							if me.discard.has(id) and me.all_in_play().has(t):
+								me.discard.erase(id)
+								t.energy.append(id)
+								t.damage += 10
+								g.log_msg("  Attaches %s to %s." % [CardDB.card_name(id), t.display_name()]),
+						func(): pass))
 		"attach_multi":
 			_ask_attach_multi(g, me, op["types"], op["n"], op["active_only"])
 		"fruition":
@@ -2584,8 +2622,16 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 					var t := me.slot(o["s"])
 					if t == null or a.energy.is_empty() or not me.all_in_play().has(a):
 						return
-					t.energy.append(a.energy.pop_back())
-					t.damage = max(0, t.damage - 10 * n))
+					var es: Array = Trainers._distinct(a.energy, func(_e): return true)
+					var mv := func(e: String) -> void:
+						if a.energy.has(e) and me.all_in_play().has(t):
+							a.energy.erase(e)
+							t.energy.append(e)
+							t.damage = max(0, t.damage - 10 * n)
+					if es.size() == 1:
+						mv.call(es[0])
+					else:
+						g.ask(me.index, "Move which Energy to %s?" % t.display_name(), Trainers._card_options(es, false), func(o2): mv.call(o2["id"])))
 		"search_stadium":
 			var cands := Trainers._distinct(me.deck, func(c): return CardDB.is_stadium(c))
 			if cands.is_empty():
@@ -2611,16 +2657,22 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 					a.damage += 10
 					g.log_msg("  Puts 1 damage counter on %s." % a.display_name()))
 		"scam":
+			# "You may have your opponent shuffle a Supporter card you find there": cuál, o ninguno
 			g.reveal_cards(me.index, opp.hand)
-			for i in opp.hand.size():
-				if CardDB.is_supporter(opp.hand[i]):
-					var c: String = opp.hand[i]
-					opp.hand.remove_at(i)
-					opp.deck.append(c)
+			var sup: Array = Trainers._distinct(opp.hand, func(c): return CardDB.is_supporter(c))
+			if not sup.is_empty():
+				var opts_s: Array = []
+				for c in sup:
+					opts_s.append({"label": CardDB.card_name(c), "id": c, "ai": 1.0})
+				opts_s.append({"label": "Don't", "id": "", "ai": 0.0})
+				g.ask(me.index, "Scam: shuffle which Supporter into the deck?", opts_s, func(o):
+					if o["id"] == "" or not opp.hand.has(o["id"]):
+						return
+					opp.hand.erase(o["id"])
+					opp.deck.append(o["id"])
 					g.shuffle(opp.deck)
 					opp.draw(1)
-					g.log_msg("  %s goes back into the opponent's deck; the opponent draws 1." % CardDB.card_name(c))
-					break
+					g.log_msg("  %s goes back into the opponent's deck; the opponent draws 1." % CardDB.card_name(o["id"])))
 		"next_turn":
 			a.flags["next_until"] = g.turn_number + 2
 			if op.has("base"):
@@ -2685,14 +2737,10 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				var hm: int = op["n"] * (ctx["heads"] if op.get("per_heads", false) else 1)
 				p.damage = max(0, p.damage - 10 * hm)
 		"heal_one":
-			var worst: PokemonInPlay = null
-			for p in me.all_in_play():
-				if op.get("with_energy", false) and p.energy.is_empty():
-					continue
-				if worst == null or p.damage > worst.damage:
-					worst = p
-			if worst != null:
-				worst.damage = max(0, worst.damage - 10 * op["n"] * (int(ctx["heads"]) if op.get("per_heads", false) else 1))
+			# "1 de tus Pokémon": lo elige el jugador. Miltank ("por cada cara, de 1 de tus
+			# Pokémon"): una elección por cada cara.
+			var times: int = int(ctx["heads"]) if op.get("per_heads", false) else 1
+			_ask_heal_one(g, me, int(op["n"]), op.get("with_energy", false), times)
 		"drain":
 			a.damage = max(0, a.damage - ctx["dealt"])
 		"snipe":
@@ -2811,12 +2859,15 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 		"draw_to_opp":
 			me.draw(max(0, opp.hand.size() - me.hand.size()))
 		"draw_opp_basics":
-			me.draw(opp.count_in_play(func(p): return p.is_basic()))
+			Trainers._ask_draw_up_to(g, me, mini(opp.count_in_play(func(p): return p.is_basic()), maxi(0, 10 - me.hand.size())), func(): pass, CardDB.card_name(a.top()))
 		"shuffle_draw":
 			me.deck.append_array(me.hand)
 			me.hand.clear()
 			g.shuffle(me.deck)
-			me.draw(op["n"])
+			if op.get("up_to", false):
+				Trainers._ask_draw_up_to(g, me, int(op["n"]), func(): pass, CardDB.card_name(a.top()))
+			else:
+				me.draw(op["n"])
 		"bench_search":
 			var pred := func(c): return CardDB.is_basic_pokemon(c)
 			if op.has("names"):
@@ -2886,12 +2937,18 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 		"attach":
 			_attach(g, me, a, op)
 			ctx["did"] = true
-		"until_tails_attach":
+		"until_tails_attach":     # se tiran las monedas y después se eligen las Energías, de a una
+			var heads_u := 0
 			while g.flip():
-				var e := Abilities._take(me.discard, func(c): return CardDB.is_basic_energy(c))
-				if e == "":
-					break
-				a.energy.append(e)
+				heads_u += 1
+			Trainers.chain(g, me.index, "Attach to %s" % a.display_name(), heads_u,
+					func(_p): return Trainers._distinct(me.discard, func(c): return CardDB.is_basic_energy(c)) if me.all_in_play().has(a) else [], false,
+					func(id):
+						if me.discard.has(id) and me.all_in_play().has(a):
+							me.discard.erase(id)
+							a.energy.append(id)
+							g.log_msg("  Attaches %s to %s." % [CardDB.card_name(id), a.display_name()]),
+					func(): pass)
 		"top_energy":
 			if not me.deck.is_empty():
 				var c: String = me.deck.pop_back()
@@ -2972,7 +3029,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 			var tails: int = ctx["flips"] - ctx["heads"]
 			if tails >= 1:
 				var o3 := {"count": 99 if tails >= 2 else 2, "etype": ""}
-				_discard_own_energy(me, a, o3)
+				_discard_own_energy_choose(g, me, a, o3)
 		"return_self":
 			if op.get("all", false) and not me.bench.is_empty():
 				g.return_to_hand(me, a)
@@ -2982,14 +3039,27 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				me.discard.append_array(keep)
 				g.return_to_hand(me, a)
 		"evolve_from_deck":
-			var evo := Abilities._take(me.deck, func(c): return CardDB.evolves_onto(c, a.display_name()))
-			if evo != "":
-				g.evolve(me, a, evo)
-			g.shuffle(me.deck)
+			var nm_e := a.display_name()
+			ask_evolve_from(g, me, a, me.deck, func(c): return CardDB.evolves_onto(c, nm_e), func(): g.shuffle(me.deck))
 		"evolve_from_hand":
 			var evo2 := Abilities._take(me.hand, func(c): return CardDB.card_name(c) == op["name"] and CardDB.evolves_from(c) != "")
 			if evo2 != "":
 				g.evolve(me, a, evo2)
+		"rearrange":     # Foresight, Lunatone, Celebi ex: mirar las de arriba y ponerlas en el orden que quieras
+			var rn: int = int(op["n"])
+			if rn == 0:     # tantas como Energías del Pokémon Defensor
+				rn = d.energy.size() if d != null else 0
+			match op["who"]:
+				"opp":
+					_rearrange_deck(g, me, opp, rn)
+				"coin":
+					_rearrange_deck(g, me, opp if g.flip() else me, rn)
+				_:
+					var opts_w: Array = [
+						{"label": "Your deck", "mine": true, "ai": 0.5},
+						{"label": "Opponent's deck", "mine": false, "ai": 1.0}]
+					g.ask(me.index, "Look at whose deck?", opts_w, func(o):
+						AttackEffects._rearrange_deck(g, me, me if o["mine"] else opp, rn))
 		"peek_opp":     # mirar las de arriba del mazo rival: no cambia nada, solo se muestran
 			var top: Array = opp.deck.slice(maxi(0, opp.deck.size() - int(op.get("n", 3))))
 			top.reverse()
@@ -3068,13 +3138,18 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				opts2.append({"label": "Discard %d, draw %d" % [k2, k2], "n": k2, "ai": 0.0})
 			g.ask(me.index, "Discard cards?", opts2, func(o):
 				AttackEffects._hand_cycle(g, me, o["n"], o["n"]))
-		"attach_hand_self":
-			for i in op["n"]:
-				var e := Abilities._take(me.hand, func(c): return CardDB.is_basic_energy(c) and (op["etype"] == "" or CardDB.card_name(c) == op["etype"] + " Energy"))
-				if e == "":
-					break
-				a.energy.append(e)
-				Abilities.on_energy_from_hand(g, me, a, e)
+		"attach_hand_self":     # Growth ("up to 2"), Sudden Growth ("any number"): cuáles y cuántas, de a una
+			var et_h: String = op["etype"]
+			Trainers.chain(g, me.index, "Attach to %s" % a.display_name(), int(op["n"]),
+					func(_p): return Trainers._distinct(me.hand, func(c): return CardDB.is_basic_energy(c) and (et_h == "" or CardDB.card_name(c) == et_h + " Energy")) \
+							if me.all_in_play().has(a) else [], true,
+					func(id):
+						if me.hand.has(id) and me.all_in_play().has(a):
+							me.hand.erase(id)
+							a.energy.append(id)
+							Abilities.on_energy_from_hand(g, me, a, id)
+							g.log_msg("  Attaches %s to %s." % [CardDB.card_name(id), a.display_name()]),
+					func(): pass)
 		"move_energy_any":
 			var opts3: Array = []
 			for s1 in me.slots():
@@ -3229,8 +3304,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 			if not op.get("no_discard", false):
 				if a.energy.is_empty():
 					return
-				var e7: String = a.energy.pop_back()
-				me.discard.append(e7)
+				_discard_own_energy_choose(g, me, a, {"count": 1, "etype": ""})
 			if d != null and not blocked:
 				var tmp := a.damage
 				a.damage = d.damage
@@ -3586,14 +3660,17 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 			for p in me.all_in_play():
 				me.discard.append_array(p.energy)
 				p.energy.clear()
-		"return_own_energy":
-			for i in int(op["n"]):
-				if a.energy.is_empty():
-					break
-				var e9: String = a.energy.pop_back()
-				me.hand.append(e9)
+		"return_own_energy":     # el jugador elige cuáles vuelven a la mano
+			if not a.energy.is_empty():
 				ctx["did"] = true
-				g.log_msg("  %s returns to the hand." % CardDB.card_name(e9))
+			Trainers.chain(g, me.index, "Energy to return to your hand", int(op["n"]),
+					func(_p): return Trainers._distinct(a.energy, func(_e): return true) if me.all_in_play().has(a) else [], false,
+					func(id):
+						if a.energy.has(id) and me.all_in_play().has(a):
+							a.energy.erase(id)
+							me.hand.append(id)
+							g.log_msg("  %s returns to the hand." % CardDB.card_name(id)),
+					func(): pass)
 		"opp_hand_discard":
 			g.reveal_cards(me.index, opp.hand)
 			var tr := Trainers._distinct(opp.hand, func(c): return CardDB.is_trainer(c) and (op["filter"] != "supporter" or CardDB.is_supporter(c)))
@@ -3614,13 +3691,13 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				a.energy.erase(re)
 				me.discard.append(re)
 			else:
-				_discard_own_energy(me, a, {"count": 2, "etype": "Fire"})
+				_discard_own_energy_choose(g, me, a, {"count": 2, "etype": "Fire"})
 		"heal_if_ko":
 			if d != null and d.hp_left() <= 0:
 				a.clear_conditions()
 				a.damage = maxi(0, a.damage - 10 * int(op["n"]))
 		"draw_delta":
-			me.draw(me.all_in_play().filter(func(p): return CardDB.is_delta(p.top())).size())
+			Trainers._ask_draw_up_to(g, me, me.all_in_play().filter(func(p): return CardDB.is_delta(p.top())).size(), func(): pass, CardDB.card_name(a.top()))
 		"weaken_def":
 			if d != null and not blocked:
 				d.flags["weaken"] = [int(op["n"]), g.turn_number + 1]
@@ -3715,6 +3792,53 @@ static func _counter_targets(to: String, opp: PlayerState, target: int) -> Array
 	return out
 
 
+static func _own_energy_ok(e: String, op: Dictionary) -> bool:
+	var et: String = op["etype"]
+	if et.to_lower() == "basic":
+		et = "basic"
+	if op.has("etypes"):
+		return op["etypes"].any(func(t): return CardDB.card_name(e) == str(t) + " Energy")
+	return CardDB.is_basic_energy(e) if et == "basic" else Energy.card_provides(e, et)
+
+
+## "Discard an Energy attached to NAME": si hay Energías distintas que sirven y no van todas,
+## el jugador elige cuáles (de a una). Devuelve si alcanzan (lo mismo que _discard_own_energy).
+static func _discard_own_energy_choose(g: Game, me: PlayerState, p: PokemonInPlay, op: Dictionary) -> bool:
+	var count: int = op["count"]
+	var cands: Array = p.energy.filter(func(e): return _own_energy_ok(e, op))
+	var names := {}
+	for e in cands:
+		names[CardDB.card_name(e)] = true
+	if count >= cands.size() or names.size() < 2:
+		return _discard_own_energy(me, p, op)
+	_discard_own_next(g, me, p, op, count)
+	return true
+
+
+static func _discard_own_next(g: Game, me: PlayerState, p: PokemonInPlay, op: Dictionary, left: int) -> void:
+	if left <= 0 or not me.all_in_play().has(p):     # si quedó KO, sus cartas ya están en el descarte
+		return
+	var opts: Array = []
+	for e in Trainers._distinct(p.energy, func(x): return _own_energy_ok(x, op)):
+		# la IA tira primero la que menos le sirve: las de otro tipo antes que las propias, las especiales al final
+		var v := 0.0 if not CardDB.is_basic_energy(e) else (1.0 if not p.is_type(CardDB.basic_energy_type(e)) else 0.5)
+		opts.append({"label": CardDB.card_name(e), "id": e, "ai": v})
+	if opts.is_empty():
+		return
+	if opts.size() == 1:
+		var only: String = opts[0]["id"]
+		p.energy.erase(only)
+		me.discard.append(only)
+		_discard_own_next(g, me, p, op, left - 1)
+		return
+	g.ask(me.index, "Energy to discard from %s" % p.display_name() + ("" if left <= 1 else " (%d left)" % left), opts, func(o):
+		if me.all_in_play().has(p) and p.energy.has(o["id"]):
+			p.energy.erase(o["id"])
+			me.discard.append(o["id"])
+			g.log_msg("  Discards %s from %s." % [CardDB.card_name(o["id"]), p.display_name()])
+		AttackEffects._discard_own_next(g, me, p, op, left - 1))
+
+
 static func _discard_own_energy(me: PlayerState, p: PokemonInPlay, op: Dictionary) -> bool:
 	var et: String = op["etype"]
 	if et.to_lower() == "basic":
@@ -3734,6 +3858,72 @@ static func _discard_own_energy(me: PlayerState, p: PokemonInPlay, op: Dictionar
 		p.energy.remove_at(i)
 		removed += 1
 	return removed > 0 if count == 99 else removed >= count
+
+
+## Mirar las n de arriba del mazo de `owner` y volver a ponerlas en el orden que elija `me`.
+static func _rearrange_deck(g: Game, me: PlayerState, owner: PlayerState, n: int) -> void:
+	var top: Array = []
+	for i in mini(n, owner.deck.size()):
+		top.append(owner.deck.pop_back())
+	if top.is_empty():
+		return
+	g.log_msg("  Looks at the top %d card(s) of %s deck." % [top.size(), "the" if owner == me else "the opponent's"])
+	_rearrange_next(g, me, owner, top)
+
+
+## De a una, de abajo hacia arriba: la última elegida queda arriba de todo.
+static func _rearrange_next(g: Game, me: PlayerState, owner: PlayerState, cards: Array) -> void:
+	if cards.size() <= 1:
+		owner.deck.append_array(cards)
+		return
+	var mine := owner == me
+	var opts: Array = []
+	for c in Trainers._distinct(cards, func(_c): return true):
+		var v := Trainers._ai_value(c)
+		opts.append({"label": CardDB.card_name(c), "id": c, "ai": -v if mine else v})
+	g.ask(me.index, "%s deck: card to put down first (%d left)" % ["Your" if mine else "Opponent's", cards.size()], opts, func(o):
+		var rest: Array = cards.duplicate()
+		rest.erase(o["id"])
+		owner.deck.append(o["id"])
+		AttackEffects._rearrange_next(g, me, owner, rest))
+
+
+## Evolucionar desde una pila (mazo o mano) eligiendo cuál, si hay más de una carta distinta
+## (Eevee, Vulpix → Ninetales o Ninetales ex). Después llama a `then`.
+static func ask_evolve_from(g: Game, me: PlayerState, p: PokemonInPlay, pile: Array[String], pred: Callable, then: Callable) -> void:
+	var cands: Array = Trainers._distinct(pile, pred)
+	if cands.is_empty():
+		then.call()
+		return
+	if cands.size() == 1:
+		pile.erase(cands[0])
+		g.evolve(me, p, cands[0])
+		then.call()
+		return
+	g.ask(me.index, "Evolve %s into..." % p.display_name(), Trainers._card_options(cands, false), func(o):
+		if pile.has(o["id"]) and me.all_in_play().has(p):
+			pile.erase(o["id"])
+			g.evolve(me, p, o["id"])
+		then.call())
+
+
+static func _ask_heal_one(g: Game, me: PlayerState, n: int, with_energy: bool, times: int) -> void:
+	if times <= 0:
+		return
+	var opts: Array = []
+	for sl in me.slots():
+		var p := me.slot(sl)
+		if p == null or p.damage <= 0 or (with_energy and p.energy.is_empty()):
+			continue
+		opts.append({"label": "%s (%d damage)" % [p.display_name(), p.damage], "s": sl, "ai": float(p.damage)})
+	if opts.is_empty():
+		return
+	g.ask(me.index, "Remove %s damage counters from..." % ("all" if n >= 999 else str(n)), opts, func(o):
+		var t := me.slot(o["s"])
+		if t != null:
+			t.damage = maxi(0, t.damage - 10 * n)
+			g.log_msg("  Removes damage counters from %s." % t.display_name())
+		_ask_heal_one(g, me, n, with_energy, times - 1))
 
 
 ## "Discard N Energy attached to the Defending Pokémon": las elige el atacante, de a una.

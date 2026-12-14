@@ -425,7 +425,11 @@ func _apply_strips() -> void:
 
 func _apply_border() -> void:
 	if touch_ui:
+		# Celular: sin marco, con las franjas (que ya acomodan la pantalla: no pisarlas acá)
+		if _border != null:
+			_border.visible = false
 		_apply_strips()
+		return
 	if _border == null:
 		return
 	var on := border_on and not touch_ui      # en el celular, sin marco: el juego se ve más grande
@@ -872,12 +876,21 @@ func _board_idle() -> bool:
 ## Mandás tu acción: su número en la lista de acciones posibles (las dos partidas tienen la
 ## misma lista) y una huella del estado, para notar si las partidas se separaron.
 func _net_send_action(action: Dictionary) -> void:
+	var picks = null
+	if action.get("opt") is Array:
+		# las Energías elegidas van aparte: en la lista está la variante "descartar N"
+		picks = action["opt"]
+		action = action.duplicate(true)
+		action["opt"] = picks.size()
 	var i := game.legal_actions().find(action)
 	if i < 0:
 		net_lost = "Desync: your move isn't in the list (bug). The game can't go on."
 		_online_flag(false)
 		return
-	net.send({"k": "act", "n": net_out, "i": i, "h": _net_hash()})
+	var msg := {"k": "act", "n": net_out, "i": i, "h": _net_hash()}
+	if picks != null:
+		msg["picks"] = picks
+	net.send(msg)
 	net_out += 1
 
 
@@ -977,7 +990,11 @@ func _net_remote_step() -> void:
 			_online_flag(false)
 			return
 		net_in += 1
-		_do(acts[i])
+		var ra: Dictionary = acts[i]
+		if m.get("picks") is Array:
+			ra = ra.duplicate(true)
+			ra["opt"] = m["picks"].map(func(x): return int(x))
+		_do(ra)
 		return
 
 
@@ -1217,7 +1234,8 @@ func _rebuild_menu() -> void:
 		menu_level = "root"
 		category = ""
 	if menu_level == "confirm_end":
-		menu_items.append({"label": "You can still attack. End your turn anyway?", "confirm": true})
+		# (antes la pregunta misma era la opción "sí", y no se entendía cómo terminar el turno)
+		menu_items.append({"label": "Yes, end turn without attacking", "confirm": true})
 		menu_items.append({"label": "No, go back", "confirm": false})
 		cursor = 1
 		return
@@ -1346,6 +1364,8 @@ func _prompt_opt_stage() -> bool:
 	if order.all(func(o): return o is int):
 		kind = "count"
 		order.sort()
+		if _prompt_picks_stage():
+			return true
 	elif order.all(func(o): return o is bool):
 		kind = "yesno"
 		order = [true, false]
@@ -1364,6 +1384,40 @@ func _prompt_opt_stage() -> bool:
 	atk_prompt["choices"] = choices
 	atk_prompt["sel"] = 0
 	cursor = choices[0]["i"]
+	return true
+
+
+## Crush and Burn y parecidos ("descartá las Energías que quieras de tus Pokémon"): en vez de
+## un número, la lista de Energías de tus Pokémon para marcar cuáles descartar.
+func _prompt_picks_stage() -> bool:
+	var act: Dictionary = menu_items[atk_prompt["cands"][0]]["action"]
+	var me := game.players[human]
+	var att: PokemonInPlay = me.active2 if attack_attacker(act) and me.active2 != null else me.active
+	if att == null:
+		return false
+	var v: Dictionary = AttackEffects.parse(att.top(), att.attacks()[int(act["a"])])["variable"]
+	if str(v.get("k", "")) != "any_energy" or str(v.get("mode", "")) == "self_counters":
+		return false
+	var cards: Array = AttackEffects.any_energy_cards(me, att, AttackEffects.unlimited(v))
+	# Solo vale la pena marcar una por una si no son todas iguales (mismo nombre y mismo Pokémon)
+	var kinds := {}
+	for c in cards:
+		kinds[CardDB.card_name(c[1]) + "@" + str(c[0].get_instance_id() if c[0] != null else 0)] = true
+	if kinds.size() < 2:
+		return false
+	var choices: Array = []
+	for j in cards.size():
+		var h: PokemonInPlay = cards[j][0]
+		var nm := CardDB.card_name(cards[j][1])
+		choices.append({"label": ("%s · %s" % [nm.trim_suffix(" Energy"), h.display_name()]) if h != null else nm,
+				"pick": j, "e": cards[j][1]})
+	choices.append({"label": "", "go": true})
+	atk_prompt["stage"] = "picks"
+	atk_prompt["kind"] = "picks"
+	atk_prompt["choices"] = choices
+	atk_prompt["marked"] = []
+	atk_prompt["max"] = int(v.get("max", 999))
+	atk_prompt["sel"] = 0
 	return true
 
 
@@ -1427,13 +1481,47 @@ func _attack_prompt_input(k: int, accept: bool, back: bool) -> void:
 		else:
 			sel = posmod(sel + step, n)
 		atk_prompt["sel"] = sel
-		cursor = choices[sel]["i"]
+		if choices[sel].has("i"):
+			cursor = choices[sel]["i"]
 		marquee_t0.clear()
 	elif back:
 		# X: vuelve a la lista de ataques, sin atacar
 		var first: int = atk_prompt["cands"][0]
 		atk_prompt = {}
 		cursor = first
+	elif accept and atk_prompt["stage"] == "picks":
+		var chp: Dictionary = choices[atk_prompt["sel"]]
+		var marked: Array = atk_prompt["marked"]
+		if not chp.get("go", false):
+			if chp["pick"] in marked:
+				marked.erase(chp["pick"])
+			elif marked.size() < int(atk_prompt.get("max", 999)):
+				marked.append(chp["pick"])
+			else:
+				snd.play("error")
+				return
+			snd.play("move")
+			return
+		# Atacar descartando las marcadas: la variante con esa cantidad (y después, a quién)
+		var nk := marked.size()
+		atk_prompt["cands"] = atk_prompt["cands"].filter(func(i): return var_to_str(menu_items[i]["action"].get("opt", false)) == var_to_str(nk))
+		if atk_prompt["cands"].is_empty():
+			return
+		var picks: Array = marked.duplicate()
+		picks.sort()
+		atk_prompt["picks"] = picks
+		cursor = atk_prompt["cands"][0]
+		if _prompt_tg_stage():
+			atk_prompt["picks"] = picks
+			return
+		var act0: Dictionary = menu_items[atk_prompt["cands"][0]]["action"].duplicate(true)
+		if nk > 0:
+			act0["opt"] = picks
+		atk_prompt = {}
+		ai_timer = AI_DELAY
+		menu_level = "root"
+		category = ""
+		_do(act0)
 	elif accept:
 		var ch: Dictionary = choices[atk_prompt["sel"]]
 		if atk_prompt["stage"] == "opt":
@@ -1442,6 +1530,9 @@ func _attack_prompt_input(k: int, accept: bool, back: bool) -> void:
 			if _prompt_tg_stage():
 				return
 		var act: Dictionary = menu_items[ch["i"]]["action"]
+		if atk_prompt.has("picks") and not atk_prompt["picks"].is_empty():
+			act = act.duplicate(true)
+			act["opt"] = atk_prompt["picks"]       # las Energías elegidas (Crush and Burn)
 		atk_prompt = {}
 		ai_timer = AI_DELAY
 		menu_level = "root"

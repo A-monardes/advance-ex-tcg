@@ -1555,10 +1555,8 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			g.shuffle(me.deck)
 		"Emerge":
 			if g.flip():
-				var evo := _take(me.deck, func(c): return CardDB.evolves_onto(c, p.display_name()))
-				if evo != "":
-					g.evolve(me, p, evo)
-				g.shuffle(me.deck)
+				var nm_e := p.display_name()
+				AttackEffects.ask_evolve_from(g, me, p, me.deck, func(c): return CardDB.evolves_onto(c, nm_e), func(): g.shuffle(me.deck))
 		"Power Circulation":
 			var cands := _distinct(me.discard, func(c): return CardDB.is_basic_energy(c))
 			g.ask(me.index, "Power Circulation: basic Energy for the top of your deck", Trainers._card_options(cands, false), func(o):
@@ -1626,10 +1624,7 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 		"Volunteer":
 			p.damage = maxi(0, p.damage - 40)
 			me.discard.append(p.cards.pop_back())
-			var evo := _take(me.deck, func(c): return CardDB.card_name(c) in ["Ninetales", "Ninetales ex"])
-			if evo != "":
-				g.evolve(me, p, evo)
-			g.shuffle(me.deck)
+			AttackEffects.ask_evolve_from(g, me, p, me.deck, func(c): return CardDB.card_name(c) in ["Ninetales", "Ninetales ex"], func(): g.shuffle(me.deck))
 		"Dozing":
 			p.damage = maxi(0, p.damage - 20)
 			p.rotation = ""

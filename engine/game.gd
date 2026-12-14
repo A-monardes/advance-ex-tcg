@@ -1965,6 +1965,8 @@ func _describe_raw(a: Dictionary) -> String:
 				s += " → " + slot_name(opp, a["tg"])
 			if a.get("opt", false) is String and a["opt"] != "":
 				s += " (discard %s)" % TYPE_ES.get(a["opt"], a["opt"])
+			elif a.get("opt", false) is Array:
+				s += " (discard %d)" % a["opt"].size()
 			elif a.get("opt", false) is int:
 				var v: Dictionary = AttackEffects.parse(me.active.top(), atk)["variable"]
 				s += " (%s %d)" % [AttackEffects.variable_word(str(v.get("mode", ""))), a["opt"]]

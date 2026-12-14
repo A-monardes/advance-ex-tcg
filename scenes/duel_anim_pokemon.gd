@@ -512,11 +512,6 @@ func _draw_ko_title(t: float, ex: bool, ohko := false, fest := "", dur: float = 
 	d.draw_rect(Rect2(0, top + band_h - 1, d.W, 1), Color(edge, 0.9 * fade))
 	if fest != "":
 		call("_ko_" + fest, (t - t0) * dur, Vector2(d.W / 2.0, top + band_h - 4), fade)
-	if ohko:
-		# Destellos que recorren la franja
-		for i in 3:
-			var sx := fmod(k * 260.0 + i * 90.0, d.W + 40.0) - 20.0
-			d.draw_rect(Rect2(sx, top, 2, band_h), Color(1, 0.95, 0.7, 0.5 * fade))
 	_draw_pop_art("ko_ohko" if ohko else "ko", Vector2(d.W / 2.0, cy), k / 0.1, fade)
 	if ex:
 		_draw_pop_art("ko_premios", Vector2(d.W / 2.0, cy + 18), (k - 0.25) / 0.1, fade)

@@ -647,6 +647,44 @@ func _draw_attack_question(box: Rect2, card: String, atk: Dictionary) -> void:
 	var w := ATK_LIST_W - 24
 	var q := _attack_question(card, atk)
 	match p.get("kind", ""):
+		"picks":
+			# Crush and Burn: marcá las Energías a descartar; la última fila ataca
+			var marked: Array = p.get("marked", [])
+			var per := 0
+			var base := 0
+			var v: Dictionary = AttackEffects.parse(card, atk)["variable"]
+			base = int(v.get("base", 0))
+			per = int(v.get("per", 0))
+			var word := AttackEffects.variable_word(str(v.get("mode", "")))
+			var flips_mode: bool = str(v.get("mode", "")) in ["discard_flips", "discard_all_flips"]
+			d._text_fit(Vector2(14, y0), "%s (%d):" % [word.left(1).to_upper() + word.substr(1), marked.size()], Color("#806010"), w + 8)
+			var first := clampi(sel - 1, 0, maxi(0, choices.size() - 2))
+			for j in range(first, mini(first + 2, choices.size())):
+				var yy := y0 + 13 * (j - first + 1)
+				d.raton.row(Rect2(10, yy - 1, ATK_LIST_W - 12, 13), func(): d.atk_prompt["sel"] = j)
+				if j == sel:
+					d._text(Vector2(13, yy), "▶", d.C_TEXT)
+				var ch: Dictionary = choices[j]
+				if ch.get("go", false):
+					var lab := "Attack"
+					if marked.size() > 0 and not flips_mode and per > 0:
+						lab = "Attack: %d damage" % (base + per * marked.size())
+					elif marked.size() == 0:
+						lab = "Attack without discarding" if word.begins_with("discard") else "Attack without returning any"
+					d._text_fit(Vector2(22, yy), lab, Color("#c03028"), w)
+				else:
+					var on: bool = ch["pick"] in marked
+					d.draw_rect(Rect2(22, yy + 2, 7, 7), d.C_TEXT, false, 1.0)
+					if on:
+						d.draw_rect(Rect2(24, yy + 4, 3, 3), Color("#c03028"))
+					if j == sel:
+						d._text_scroll(Vector2(32, yy), ch["label"], d.C_TEXT, w - 10, "menu")
+					else:
+						d._text_fit(Vector2(32, yy), ch["label"], d.C_TEXT, w - 10)
+			if first > 0:
+				d._text(Vector2(ATK_LIST_W - 10, box.position.y + 1), "▲", d.C_TEXT)
+			if first + 2 < choices.size():
+				d._text(Vector2(ATK_LIST_W - 10, box.end.y - 12), "▼", d.C_TEXT)
 		"yesno":
 			d._text_fit(Vector2(14, y0), q[0], Color("#806010"), w + 8)
 			for j in 2:

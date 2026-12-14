@@ -1051,11 +1051,14 @@ static func _hand_to_deck(g: Game, pl: PlayerState) -> void:
 
 
 ## "Robá hasta N cartas": el jugador elige cuántas.
-static func _ask_draw_up_to(g: Game, pl: PlayerState, n: int, then: Callable) -> void:
+static func _ask_draw_up_to(g: Game, pl: PlayerState, n: int, then: Callable, title := "Desert Shaman") -> void:
 	var opts: Array = []
 	for k in range(mini(n, pl.deck.size()), -1, -1):
 		opts.append({"label": "Draw %d" % k, "n": k, "ai": float(k)})
-	g.ask(pl.index, "Desert Shaman: how many cards do you draw?", opts, func(o):
+	if opts.size() <= 1:
+		then.call()
+		return
+	g.ask(pl.index, "%s: how many cards do you draw?" % title, opts, func(o):
 		pl.draw(o["n"])
 		g.log_msg("  Player %d draws %d." % [pl.index + 1, o["n"]])
 		then.call())

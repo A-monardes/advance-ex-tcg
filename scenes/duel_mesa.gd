@@ -524,7 +524,7 @@ func _draw_body_pop_portrait(q: Rect2, m: PokemonInPlay) -> void:
 const STADIUM_SHORT := {"Team Aqua Hideout": "Aqua Hideout", "Team Magma Hideout": "Magma Hideout",
 		"High Pressure System": "High Pressure", "Low Pressure System": "Low Pressure",
 		"Magnetic Storm": "Mag. Storm"}
-const STADIUM_RESERVE := Rect2(54, 42, 54, 12)   # entre los contadores del rival y su cuadro
+const STADIUM_RESERVE := Rect2(60, 42, 48, 12)   # entre los contadores del rival y su cuadro
 
 
 ## Dónde van las pestañas de Poké-Body (sin dibujarlas).
@@ -556,7 +556,9 @@ func _layout_stadium_tab() -> void:
 	var band = Rect2(0, y, d.W, 12)
 	var avoid := _body_tab_rects()
 	for pl in d.game.players:
-		avoid.append(Rect2(d._counters_pos(pl.index), Vector2(46, 20)))
+		# (con las bolitas de las acciones del turno: a la izquierda tuyas, a la derecha del rival)
+		var co: Vector2 = d._counters_pos(pl.index)
+		avoid.append(Rect2(co - Vector2(10, 0), Vector2(56, 20)) if pl.index == d.human else Rect2(co, Vector2(56, 20)))
 	var blocked: Array = []
 	for bx in avoid:
 		var g: Rect2 = bx.grow(2)
@@ -1112,12 +1114,12 @@ func _draw_counters(p: PlayerState) -> void:
 		d.imagenes._draw_tiny(Vector2(ix + 8, y + 1), str(vals[k]), d.C_INK)
 		d.imagenes._draw_tiny(Vector2(ix + 7, y), str(vals[k]), d.C_LIGHT)
 	# Sin el marco (celular): las tres acciones de una vez por turno, en bolitas chicas
-	# (unir Energía, retirarse, Supporter): arriba de los premios del rival, debajo de los tuyos
+	# (unir Energía, retirarse, Supporter), en columna hacia el centro de la mesa: las tuyas a
+	# la izquierda de tus premios, las del rival a la derecha de sus números.
 	var used := [p.energy_attached, p.retreated, p.supporter_played]
-	var dy := 21.0 if mine else -7.0
 	for k in 3:
 		var on: Color = ACT_DOTS[k][1] if used[k] else ACT_DOTS[k][0]
-		var cpos = o + Vector2(3 + k * 7, dy + 3)
+		var cpos = o + (Vector2(-6, 3 + k * 7) if mine else Vector2(49, 3 + k * 7))
 		d.draw_circle(cpos + Vector2(1, 1), 2.8, Color(0, 0, 0, 0.6))
 		d.draw_circle(cpos, 2.8, d.C_INK)
 		d.draw_circle(cpos, 2.0, on)
