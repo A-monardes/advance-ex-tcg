@@ -1467,7 +1467,7 @@ static func _build_holon() -> void:
 		func(m): return [{"k": "coin"}, {"k": "flag_self", "flag": "prevent_all", "turns": 1, "c": "heads"}, {"k": "next_turn", "base": {m.get_string(1): int(m.get_string(2))}, "c": "tails"}])     # Swellow
 	_mf("Flip 2 coin\\. This attack does (\\d+) damage times the number of heads\\.", func(m): return {"k": "flips", "count": 2, "n": int(m.get_string(1)), "mode": "times"})
 	_mf("Count the number of Pokémon you have in play that has δ on its card\\. Draw up to that many cards\\.", func(_m): return {"k": "draw_delta"})
-	_mf("If there are 2 Defending Pokémon in play, choose 1 of the Defending Pokémon\\. That Pokémon is now Paralyzed\\.", func(_m): return [])
+	_mf("If there are 2 Defending Pokémon in play, choose 1 of the Defending Pokémon\\. That Pokémon is now Paralyzed\\.", func(_m): return {"k": "paralyze_one_of_two"})     # Luvdisc (dobles)
 	_k("Draw (\\d+) cards instead\\.", func(m): return {"k": "draw", "n": int(m.get_string(1)) - 1})
 	_k("[Dd]iscard a Special Energy card attached to the Defending Pokémon, if any\\.", func(_m): return {"k": "discard_def_energy", "count": 1, "special": true})
 	# --- Condiciones ---
@@ -2406,12 +2406,12 @@ static func _formula_value(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerS
 		"names_all":
 			var n := 0
 			for pl in g.players:
-				n += pl.all_in_play().filter(func(p): return p.display_name() in op["names"].map(func(x): return str(x).replace("NAME", a.display_name()))).size()
+				n += pl.all_in_play().filter(func(p): return p.display_name() in Array(op["names"]).map(func(x): return str(x).replace("NAME", a.display_name()))).size()
 			return n
 		"bench_stage1": return me.bench.filter(func(p): return CardDB.stage(p.top()) == 1).size()
 		"my_delta": return me.all_in_play().filter(func(p): return CardDB.is_delta(p.top())).size()
 		"discard_names":
-			var nms: Array = op["names"].map(func(x): return str(x).replace("NAME", a.display_name()))
+			var nms: Array = Array(op["names"]).map(func(x): return str(x).replace("NAME", a.display_name()))
 			return me.discard.filter(func(c): return CardDB.card_name(c) in nms).size()
 		"opp_trainers_in_play":
 			var n := 0
@@ -2990,6 +2990,17 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				any = true
 			if any:
 				a.flags["prevent_all"] = g.turn_number + 1
+		"paralyze_one_of_two":     # solo en dobles, con 2 Pokémon Defensores: uno, a elección
+			if opp.active != null and opp.active2 != null:
+				var opts_p: Array = []
+				for sl in [-1, PlayerState.ACTIVE2]:
+					var x := opp.slot(sl)
+					if x != null:
+						opts_p.append({"label": x.display_name(), "s": sl, "opp": true, "ai": float(x.max_hp() - x.damage)})
+				g.ask(me.index, "Paralyzing Kiss: which Defending Pokémon?", opts_p, func(o):
+					var t := opp.slot(o["s"])
+					if t != null:
+						g.try_condition(t, "paralyzed"))
 		"lizard_poison":
 			if d != null and not blocked:
 				var e := Energy.total(a)
@@ -3687,9 +3698,23 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 			for e in a.energy:
 				if CardDB.card_name(e) == "React Energy":
 					re = e
-			if re != "" and Energy.count_named(a, "Fire Energy") < 2:
-				a.energy.erase(re)
-				me.discard.append(re)
+			var two_fire := Energy.count_named(a, "Fire Energy") >= 2
+			var drop_react := func() -> void:
+				if a.energy.has(re):
+					a.energy.erase(re)
+					me.discard.append(re)
+					g.log_msg("  Discards React Energy from %s." % a.display_name())
+			if re != "" and two_fire:
+				# "Discard 2 Fire Energy or 1 React Energy": elige el jugador
+				g.ask(me.index, "Flame Swirl: discard which?", [
+						{"label": "2 Fire Energy", "fire": true, "ai": 0.0},
+						{"label": "1 React Energy", "fire": false, "ai": 1.0}], func(o):
+					if o["fire"]:
+						AttackEffects._discard_own_energy_choose(g, me, a, {"count": 2, "etype": "Fire"})
+					else:
+						drop_react.call())
+			elif re != "":
+				drop_react.call()
 			else:
 				_discard_own_energy_choose(g, me, a, {"count": 2, "etype": "Fire"})
 		"heal_if_ko":

@@ -218,6 +218,16 @@ static func _stadium_silences(g: Game, p: PokemonInPlay) -> bool:
 
 
 ## Poké-Body de "el" Activo (en dobles, de cualquiera de los dos Activos).
+## Intimidating Fang: casi todas restan 10 antes de Debilidad y Resistencia; ex10-39, después.
+static func _fang(g: Game, pl: PlayerState, after: bool) -> bool:
+	if pl == null:
+		return false
+	for x in [pl.active, pl.active2]:
+		if x != null and body(g, x, "Intimidating Fang") and _ability_text(x, "Intimidating Fang").contains("after applying") == after:
+			return true
+	return false
+
+
 static func active_body(g: Game, pl: PlayerState, ability_name: String) -> bool:
 	return body(g, pl.active, ability_name) or (pl.active2 != null and body(g, pl.active2, ability_name))
 
@@ -1796,7 +1806,8 @@ static func prevents_damage(g: Game, attacker: PokemonInPlay, target: PokemonInP
 	if not is_active:
 		if owner != null and g.owner_of(attacker) != owner and body_in_play(g, owner, "Sand Veil") and fired_pl(g, owner, "Sand Veil"):
 			return true
-		if body(g, target, "Submerge"):
+		# Submerge: ex3-48 solo contra los ataques del rival; ex9-49 y ex14-57, contra todos
+		if body(g, target, "Submerge") and (g.owner_of(attacker) != owner or _ability_text(target, "Submerge").contains("both yours")):
 			return true
 		if body(g, target, "Feathery") and g.owner_of(attacker) != owner and fired(g, target, "Feathery"):
 			return true
@@ -1924,7 +1935,7 @@ static func pre_wr_bonus(g: Game, attacker: PokemonInPlay, target: PokemonInPlay
 		if body(g, attacker, "Overzealous") and tgt_owner.all_in_play().any(func(x): return x.is_ex()) \
 				and fired(g, attacker, "Overzealous"):
 			bonus += 30
-	if active_body(g, tgt_owner, "Intimidating Fang") and fired_pl(g, tgt_owner, "Intimidating Fang"):
+	if att_owner != tgt_owner and _fang(g, tgt_owner, false) and fired_pl(g, tgt_owner, "Intimidating Fang"):
 		bonus -= 10
 	if is_active:
 		bonus += 10 * Energy.count_named(attacker, "R Energy")
@@ -2085,6 +2096,8 @@ static func post_wr(g: Game, attacker: PokemonInPlay, target: PokemonInPlay, is_
 	dmg -= 10 * Energy.count_named(attacker, "Double Rainbow Energy")
 	if ignore_fx:
 		return dmg
+	if tgt_owner != null and g.owner_of(attacker) != tgt_owner and _fang(g, tgt_owner, true) and fired_pl(g, tgt_owner, "Intimidating Fang"):
+		dmg -= 10
 	if target.is_type("Metal"):
 		dmg -= 10 * Energy.count_special_named(target, "Metal Energy")
 	if body(g, target, "Exoskeleton") and fired(g, target, "Exoskeleton"):
@@ -2126,7 +2139,7 @@ static func post_wr(g: Game, attacker: PokemonInPlay, target: PokemonInPlay, is_
 		dmg -= 40
 	if body(g, target, "Dense") and attacker.is_evolved():
 		var txt := _ability_text(target, "Dense")
-		if (opp_attack or not txt.contains("opponent's")) and fired(g, target, "Dense"):
+		if (opp_attack or txt.contains("both yours")) and fired(g, target, "Dense"):
 			dmg -= _first_int(txt, 10)
 	if opp_attack and body(g, target, "Darkness Guard") and Energy.count_type(target, "Darkness") > 0 and fired(g, target, "Darkness Guard"):
 		dmg -= 10

@@ -104,7 +104,7 @@ def glifo_chico(c):
 
 def glifo_medio(c):
     """Letras gruesas medianas (10 x 13) para los carteles del duelo ("YOUR TURN!")."""
-    anchos = {"!": 4, "'": 3, " ": 4, "I": 4, ".": 4, "W": 13}
+    anchos = {"!": 4, "'": 3, " ": 4, "I": 4, ".": 4, "W": 13, "M": 13}
     im = Image.new("L", (anchos.get(c, 10), 13), 0)
     d = ImageDraw.Draw(im)
     R = lambda *r: d.rectangle(r, fill=255)
@@ -152,6 +152,12 @@ def glifo_medio(c):
         d.rounded_rectangle((0, -6, 12, 12), radius=4, fill=255); X(3, 0, 9, 9); R(5, 3, 7, 12)
     elif c == "L":
         R(0, 0, 2, 12); R(0, 10, 8, 12)
+    elif c == "M":
+        R(0, 0, 2, 12); R(10, 0, 12, 12)
+        d.polygon([(0, 0), (3, 0), (6, 5), (9, 0), (12, 0), (7, 8), (5, 8)], fill=255)
+    elif c == "G":
+        d.rounded_rectangle((0, 0, 9, 12), radius=4, fill=255); X(3, 3, 9, 9)
+        R(5, 6, 9, 7); R(7, 6, 9, 10)
     elif c == "2":
         d.rounded_rectangle((0, 0, 9, 8), radius=4, fill=255); X(0, 3, 6, 12)
         d.polygon([(6, 5), (9, 5), (3, 10), (0, 10)], fill=255); R(0, 10, 9, 12)
@@ -319,7 +325,7 @@ def carteles():
     for nombre, texto, paleta in [("turno_tuyo", "YOUR TURN!", ORO), ("turno_rival", "OPPONENT'S TURN", PLATA),
             ("muerte_subita", "SUDDEN DEATH!", ORO), ("ko", "KNOCKED OUT!", ROJO), ("ko_premios", "2 PRIZES!", ORO),
             ("ko_ohko", "ONE HIT KO!", ORO),
-            ("ganaste", "YOU WON!", ORO), ("perdiste", "YOU LOST...", PLATA), ("empate", "DRAW", PLATA)]:
+            ("listo", "READY!", ORO), ("mulligan", "MULLIGAN!", ROJO), ("mulligan_rival", "MULLIGAN!", PLATA), ("ganaste", "YOU WON!", ORO), ("perdiste", "YOU LOST...", PLATA), ("empate", "DRAW", PLATA)]:
         w, m = palabra(texto, paleta, esp=1, letra=glifo_medio, sesgo=4)
         img, _ = con_bordes(w, m, pad=2)
         img.save(os.path.join(SALIDA, nombre + ".png"))

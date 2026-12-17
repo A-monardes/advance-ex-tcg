@@ -164,13 +164,10 @@ static func options(g: Game, me: PlayerState, hand_idx: int) -> Array:
 			if not me.deck.is_empty():
 				out.append({"pick": ""})        # jugarla y no tomar nada (mirar el mazo)
 		"Energy Removal 2":
+			# Se elige el Pokémon; si sale cara y tiene Energías distintas, se elige cuál
 			for s in opp.slots():
-				var seen := {}
-				var p := opp.slot(s)
-				for e in p.energy.size():
-					if not seen.has(p.energy[e]):
-						seen[p.energy[e]] = true
-						out.append({"tg": s, "e": e})
+				if not opp.slot(s).energy.is_empty():
+					out.append({"tg": s})
 		"Energy Restore":
 			if me.discard.any(func(c): return CardDB.is_basic_energy(c)):
 				out.append({})
@@ -635,10 +632,24 @@ static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) ->
 		"Energy Removal 2":
 			if g.flip():
 				var p := opp.slot(prm["tg"])
-				var e: String = p.energy[prm["e"]]
-				p.energy.remove_at(prm["e"])
-				opp.discard.append(e)
-				g.log_msg("  Discards %s from %s." % [CardDB.card_name(e), p.display_name()])
+				if p == null or p.energy.is_empty():
+					return
+				if prm.has("e"):          # partidas viejas (red): la Energía ya venía elegida
+					var e0: String = p.energy[mini(int(prm["e"]), p.energy.size() - 1)]
+					_remove_opp_energy(g, opp, p, e0)
+					return
+				var kinds: Array = _distinct(p.energy, func(_x): return true)
+				if kinds.size() == 1:
+					_remove_opp_energy(g, opp, p, kinds[0])
+					return
+				var opts: Array = []
+				for e in kinds:
+					# la IA saca primero la especial, después la del tipo del Pokémon
+					var v := 1.0 if not CardDB.is_basic_energy(e) else (0.8 if p.is_type(CardDB.basic_energy_type(e)) else 0.4)
+					opts.append({"label": CardDB.card_name(e), "id": e, "ai": v})
+				g.ask(me.index, "Energy Removal 2: discard from %s" % p.display_name(), opts, func(o):
+					if opp.all_in_play().has(p) and p.energy.has(o["id"]):
+						Trainers._remove_opp_energy(g, opp, p, o["id"]))
 		"Energy Restore":
 			var heads := g.flip_many(3)
 			chain(g, me.index, "Energy Restore: basic Energy to your hand", heads,
@@ -1021,6 +1032,12 @@ static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) ->
 
 ## Elecciones encadenadas: hasta max_n cartas, de a una. cands_fn(elegidas) da las opciones;
 ## on_pick(id) se llama con cada elegida y on_done() al terminar. Con allow_stop aparece "Listo".
+static func _remove_opp_energy(g: Game, opp: PlayerState, p: PokemonInPlay, e: String) -> void:
+	p.energy.erase(e)
+	opp.discard.append(e)
+	g.log_msg("  Discards %s from %s." % [CardDB.card_name(e), p.display_name()])
+
+
 static func chain(g: Game, player: int, prompt: String, max_n: int, cands_fn: Callable, allow_stop: bool,
 		on_pick: Callable, on_done: Callable, picked: Array = []) -> void:
 	last_src = []

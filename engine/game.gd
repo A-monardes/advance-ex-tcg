@@ -1609,6 +1609,7 @@ func switch_active(p: PlayerState, bench_idx: int) -> void:
 
 func evolve(me: PlayerState, p: PokemonInPlay, card_id: String) -> void:
 	var before := p.display_name()
+	var before_id := p.top()
 	p.cards.append(card_id)
 	p.turn_played = turn_number
 	p.evolved_turn = turn_number
@@ -1618,7 +1619,7 @@ func evolve(me: PlayerState, p: PokemonInPlay, card_id: String) -> void:
 	p.burned = keep_burn
 	p.clear_attack_effects()
 	p.type_override = []
-	evolve_log.append({"p": me.index, "mon": p, "from": before, "to": CardDB.card_name(card_id)})
+	evolve_log.append({"p": me.index, "mon": p, "from": before, "to": CardDB.card_name(card_id), "from_id": before_id, "to_id": card_id})
 	log_msg("%s evolved into %s!" % [before, CardDB.card_name(card_id)])
 
 
@@ -1627,9 +1628,10 @@ func evolve(me: PlayerState, p: PokemonInPlay, card_id: String) -> void:
 ## evolucionar" ni lo frenan los efectos que impiden evolucionar.
 func level_up(me: PlayerState, p: PokemonInPlay, card_id: String) -> void:
 	var before := p.display_name()
+	var before_id := p.top()
 	p.cards.append(card_id)
 	p.clear_conditions()
-	evolve_log.append({"p": me.index, "mon": p, "from": before, "to": CardDB.card_name(card_id)})
+	evolve_log.append({"p": me.index, "mon": p, "from": before, "to": CardDB.card_name(card_id), "from_id": before_id, "to_id": card_id})
 	log_msg("%s leveled up to %s!" % [before, CardDB.card_name(card_id)])
 
 
@@ -1791,7 +1793,8 @@ func deal_attack_damage(attacker: PokemonInPlay, target: PokemonInPlay, base: in
 			_note_weakness_blocked(attacker, target)
 		if not ignore.get("r", false) and not Abilities.ignores_resistance(self, attacker, target) \
 				and attacker.types().any(func(t): return t in target.data().get("resistances", [])):
-			dmg -= Abilities.resistance_value(self, rules.resistance_value)
+			# Las cartas de Diamond & Pearl traen Resistencia -20 (las de la era EX, -30)
+			dmg -= Abilities.resistance_value(self, 20 if target.top().begins_with("dp") else rules.resistance_value)
 	dmg = Abilities.post_wr(self, attacker, target, is_active, dmg, ignore.get("fx", false))
 	# Silver Wind (Masquerain): +30 al Pokémon marcado, durante el turno siguiente de quien atacó
 	var sw = target.flags.get("silver_wind", null)
@@ -1883,7 +1886,7 @@ func _describe_raw(a: Dictionary) -> String:
 		"setup_bench": return "Bench: " + CardDB.card_name(me.hand[a["h"]])
 		"setup_done": return "Done"
 		"first": return "I'll go first" if a["me"] else "Opponent goes first"
-		"mull_draw": return "Draw %d extra card(s) (opponent's mulligan)" % a["n"] if a["n"] > 0 else "Don't draw extra cards"
+		"mull_draw": return "Draw %d" % a["n"] if a["n"] > 0 else "Don't draw"
 		"choose":
 			if a.has("k"):
 				return "Prize card %d" % (a["k"] + 1)

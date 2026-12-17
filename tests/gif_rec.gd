@@ -187,13 +187,255 @@ func _run() -> void:
 			await rec(10)
 			await attack(int(args[6]) if args.size() > 6 else -1)
 			await rec_until_idle(25)
+		"quieto":
+			# la mesa quieta un rato (insignia ex, barra de PS en rojo, cursor)
+			await board(P(args[2], ["Fire"], int(args[4]) if args.size() > 4 else 0), P(args[3]), [P("ex1-73")], [])
+			scene._rebuild_menu()
+			await rec(int(args[5]) if args.size() > 5 else 400)
+		"banca":
+			# bajar un Básico de la mano a la Banca (con su Poké Ball)
+			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73")], [])
+			me.hand.push_front(args[4])
+			scene._rebuild_menu()
+			await rec(10)
+			var bid: String = args[4]
+			await menu_pick("Pokémon", func(a): return a["t"] == "bench" and me.hand[int(a["h"])] == bid)
+			await rec_until_idle(25)
+		"retirada":
+			await board(P(args[2], ["Fire", "Fire"]), P(args[3]), [P("ex1-73")], [])
+			scene._rebuild_menu()
+			await rec(10)
+			await menu_pick("Retreat", func(a): return a["t"] == "retreat")
+			await rec_until_idle(25)
+		"confuso":
+			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73")], [])
+			me.active.rotation = "confused"
+			scene._rebuild_menu()
+			await rec(150)
+		"er2":
+			# menú de Energy Removal 2 contra un rival con dos tipos de Energía
+			await board(P(args[2], ["Fire"]), P(args[3], ["Water", "Grass", "Water"]), [P("ex1-73")], [P("ex1-59", ["Water", "Fire"])])
+			me.hand.push_front("ex1-80")
+			scene.menu_level = "list"
+			scene.category = "Trainer"
+			scene._rebuild_menu()
+			for it in scene.menu_items:
+				print("ITEM ", it.get("label", ""), " ", it.get("action", {}))
+			g.forced_coins = [true]
+			var act: Dictionary = scene.menu_items[0]["action"]
+			g.apply(act)
+			print("PHASE ", g.phase, " OPTS ", g.choice_options().map(func(o): return o["label"]) if g.phase == "choice" else [])
+			if g.phase == "choice":
+				g.apply({"t": "choose", "i": 1})
+			print("AFTER ", op.active.energy, " discard ", op.discard)
+			await rec(2)
+		"entrenador":
+			# jugar un Entrenador de la mano (Professor Birch: roba y se ven las cartas)
+			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73")], [])
+			var tid: String = args[4]
+			me.hand.push_front(tid)
+			for c in ["ex1-59", "ex1-108", "ex3-97", "ex1-7"]:
+				me.deck.push_front(c)
+			scene._rebuild_menu()
+			await rec(10)
+			await menu_pick("Trainer", func(a): return a["t"] == "trainer" and me.hand[int(a["h"])] == tid)
+			await rec_until_idle(25)
+		"mano":
+			# M: la mano en la tira de abajo con la pestaña de la derecha
+			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73")], [])
+			for c in ["ex1-88", "ex1-59", "ex1-108", "ex1-7", "ex1-89"]:
+				me.hand.push_front(c)
+			scene._rebuild_menu()
+			await rec(10)
+			key(KEY_M)
+			await rec(30)
+			for i in 4:
+				key(KEY_RIGHT)
+				await rec(26)
+			key(KEY_X)
+			await rec(20)
+			key(KEY_M)
+			await rec(16)
+			for i in 6:
+				key(KEY_RIGHT)
+			await rec(20)
+			key(KEY_Z)
+			await rec(40)
+		"descarte":
+			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73")], [])
+			for c in ["ex1-108", "ex1-108", "ex1-108", "ex1-89", "ex1-89", "ex1-73", "ex1-88", "ex1-7", "ex1-59", "ex1-90"]:
+				me.discard.append(c)
+			for c in ["ex1-108", "ex1-59", "ex1-90", "ex1-89"]:
+				op.discard.append(c)
+			scene._rebuild_menu()
+			await rec(10)
+			key(KEY_D)
+			await rec(24)
+			for i in 9:
+				key(KEY_DOWN)
+				await rec(8)
+			key(KEY_RIGHT)
+			await rec(16)
+			for i in 2:
+				key(KEY_DOWN)
+				await rec(12)
+			key(KEY_X)
+			await rec(24)
+		"log":
+			# el registro (TAB) con líneas como las que escribe el motor
+			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73")], [])
+			var you := "Player %d" % (scene.human + 1)
+			var riv := "Player %d" % (2 - scene.human)
+			for l in ["— Turn 3: %s —" % riv, "%s attaches Water Energy to Mudkip." % riv, "Mudkip uses Bubble.", "  Flip: heads.", "  Combusken is now Paralyzed.", "  Combusken takes 10 damage.",
+					"— Turn 4: %s —" % you, "%s draws a card." % you, "%s plays Professor Birch." % you, "  %s draws 3 cards." % you, "%s attaches Fire Energy to Combusken." % you, "Combusken uses Flare.", "  Mudkip takes 20 damage.", "Mudkip is Knocked Out!", "  %s takes a Prize card." % you]:
+				g.log_msg(l)
+			scene._rebuild_menu()
+			await rec(6)
+			key(KEY_TAB)
+			await rec(40)
+			for i in 4:
+				key(KEY_UP)
+				await rec(8)
+			key(KEY_TAB)
+			await rec(20)
+		"vistas":
+			# cómo se ven hoy: la mesa con B y una pregunta de elección
+			await board(P(args[2], ["Fire", "Fire"]), P(args[3], ["Water", "Grass"]), [P("ex1-73")], [P("ex1-59", ["Water"])])
+			scene._rebuild_menu()
+			await rec(6)
+			key(KEY_B)
+			await rec(20)
+			key(KEY_RIGHT)
+			await rec(20)
+			key(KEY_B)
+			await rec(10)
+			me.hand.push_front("ex1-80")
+			g.forced_coins = [true]
+			scene._rebuild_menu()
+			await menu_pick("Trainer", func(a): return a["t"] == "trainer" and me.hand[int(a["h"])] == "ex1-80" and int(a.get("p", a).get("tg", -9)) == -1)
+			await rec(200)
+			key(KEY_RIGHT)
+			await rec(30)
+		"ficha":
+			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73")], [])
+			scene._rebuild_menu()
+			await rec(6)
+			key(KEY_C)
+			await rec(30)
+			key(KEY_DOWN)
+			await rec(20)
+		"inicio":
+			# el principio de una partida tal como lo ve el jugador: moneda, preparación...
+			scene = load("res://scenes/duel.tscn").instantiate()
+			root.add_child(scene)
+			current_scene = scene
+			await tick()
+			if scene._border == null:
+				scene._setup_border()
+			scene._trans = {}
+			scene._start_duel()
+			if args.size() > 2 and args[2] == "mull":
+				# mulligans seguros: tú 2, el rival 1 (mazo en orden, las manos sin Básicos arriba)
+				var g = scene.game
+				g.fixed_order = true
+				var cut := -1
+				for li in g.log_lines.size():
+					if str(g.log_lines[li]).begins_with("Opening coin flip: Player"):
+						cut = li
+				if cut >= 0:
+					g.log_lines.resize(cut)
+				for pi in 2:
+					var pl = g.players[pi]
+					pl.deck.append_array(pl.hand)
+					pl.hand.clear()
+					pl.mulligans = 0
+					pl.mull_hands.clear()
+				for pi in 2:
+					var dk: Array = scene.game.players[pi].deck
+					var nb: Array = dk.filter(func(c): return not CardDB.is_basic_pokemon(c))
+					var bs: Array = dk.filter(func(c): return CardDB.is_basic_pokemon(c))
+					var n: int = 14 if pi == scene.human else 7
+					var top: Array = nb.slice(0, n)
+					var rest: Array = nb.slice(n)
+					rest.append_array(bs)
+					rest.shuffle()
+					top.reverse()
+					rest.append_array(top)
+					scene.game.players[pi].deck.assign(rest)
+				g._deal(g.first_player)
+			# hasta la preparación
+			var guard := 0
+			while scene.setup_screen != "hand" and guard < 90:
+				guard += 1
+				await rec(15)
+				if scene.setup_screen == "mull":
+					if not scene.mull_seq.is_empty() and scene.mull_seq["st"] == "hold":
+						await rec(25)
+						key(KEY_RIGHT)
+						await rec(8)
+						key(KEY_RIGHT)
+						await rec(20)
+						key(KEY_Z)
+
+				else:
+					key(KEY_Z)
+			await rec(30)
+			# mirar una carta que no es Básica, después elegir un Básico de Activo y otro de Banca
+			for step in 2:
+				var rows: Array = scene._setup_rows()
+				var target := -1
+				var other := -1
+				for i in rows.size():
+					if rows[i].has("id") and CardDB.is_basic_pokemon(str(rows[i]["id"])):
+						if target < 0:
+							target = i
+					elif rows[i].has("id") and other < 0:
+						other = i
+				if target < 0:
+					break
+				if step == 0 and other >= 0:
+					while scene.setup_cursor != other:
+						key(KEY_RIGHT if scene.setup_cursor < other else KEY_LEFT)
+						await rec(6)
+					await rec(30)
+				while scene.setup_cursor != target:
+					key(KEY_RIGHT if scene.setup_cursor < target else KEY_LEFT)
+					await rec(6)
+				await rec(20)
+				key(KEY_Z)
+				await rec(90)
+			key(KEY_X)
+			# hasta que termina la preparación del rival, READY! y la vuelta de las cartas
+			var g2 := 0
+			while scene.game.phase == "setup" and g2 < 40:
+				g2 += 1
+				await rec(15)
+				if scene.game.phase == "setup" and scene.anim.is_empty() and scene.move_anim.is_empty():
+					key(KEY_Z)
+			await rec(110)
+		"pausa":
+			# Opción "Text box" de la pausa: se pasa por varios marcos
+			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73")], [])
+			scene._rebuild_menu()
+			await rec(10)
+			scene.paneles._open_pause()
+			await rec(10)
+			for i in 6:
+				key(KEY_DOWN)
+				await rec(6)
+			for i in 8:
+				key(KEY_RIGHT)
+				await rec(24)
+			key(KEY_ESCAPE)
+			await rec(30)
 		"evolucion":
 			await board(P(args[2], ["Fire", "Fire"]), P("ex1-59"), [P("ex1-73")], [])
 			me.hand.push_front(args[3])
 			scene._rebuild_menu()
 			await rec(10)
 			var evo: String = args[3]
-			await menu_pick("Pokémon", func(a): return a["t"] == "evolve" and me.hand[int(a["h"])] == evo and int(a["tg"]) == -1)
+			var tg := int(args[4]) if args.size() > 4 else -1      # -1 el Activo, 0.. la Banca
+			await menu_pick("Pokémon", func(a): return a["t"] == "evolve" and me.hand[int(a["h"])] == evo and int(a["tg"]) == tg)
 			await rec_until_idle(25)
 		"confusion":
 			await board(P(args[2], args[3].split(",")), P(args[4]), [P("ex1-73")], [P("ex1-59")])

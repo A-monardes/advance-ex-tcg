@@ -148,7 +148,9 @@ static func is_tm(id: String) -> bool:
 
 
 static func is_ex(id: String) -> bool:
-	return "ex" in subtypes(id)
+	# (las promos de Nintendo traen "EX" en mayúscula: también son Pokémon-ex de la era)
+	var st := subtypes(id)
+	return "ex" in st or "EX" in st
 
 
 ## Pokémon δ (Delta Species): "que tiene δ en su carta".

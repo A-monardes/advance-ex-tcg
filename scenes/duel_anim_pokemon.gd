@@ -66,9 +66,86 @@ func _slot_rect(player: int, slot: int) -> Rect2:
 	return d._bench_rect(player, slot)
 
 
+## Evolución con ui/evo_fx.png (cuadros de 80x80: 0-2 anillo de puntos azules, 3-7 estallido
+## de rayos, 8 aro dorado): los puntos giran y se cierran sobre la carta mientras se pone
+## blanca, destello, y al aparecer la evolución estallan los rayos con el aro. En la Banca la
+## carta primero crece al tamaño del Activo y al final vuelve a su lugar.
+const EVO_GROW := 0.22      # segundos que tarda la carta de Banca en agrandarse
+const EVO_SHRINK := 0.2
+
 func _draw_evo() -> void:
 	if d.evo_anim.is_empty() or d.evo_anim.has("note_t"):
 		return
+	var fx: Texture2D = d._ui_tex("evo_fx")
+	var e0: Dictionary = d.evo_anim["list"][d.evo_anim["i"]]
+	if fx == null or not e0.has("from_id"):
+		_draw_evo_old()
+		return
+	var e := e0
+	var pl: PlayerState = d.game.players[e["p"]]
+	var mon: PokemonInPlay = e["mon"]
+	var s := pl.slot_of(mon)
+	if s == -2 or (s == -1 and pl.active != mon):
+		return
+	var sec: float = d.evo_anim["t"] * d.EVO_TIME
+	var flash: float = d.EVO_FLASH * d.EVO_TIME
+	var on_bench: bool = s != -1 and not (d._dbl() and PlayerState.is_active_slot(s))
+	var r: Rect2 = d._art_rect(e["p"]) if s == -1 else _slot_rect(e["p"], s)
+	if on_bench:
+		# Al tamaño del Activo, alineada con su lugar en la Banca y sin salirse de la mesa
+		var small := _slot_rect(e["p"], s)
+		var big_side: float = d._art_rect(e["p"]).size.x
+		var big := Rect2(Vector2(small.position.x, small.get_center().y - big_side / 2.0), Vector2(big_side, big_side))
+		big.position.x = clampf(big.position.x, 2.0, d.W - big_side - 4.0)
+		big.position.y = clampf(big.position.y, 2.0, d.BOX_Y - big_side - 4.0)
+		var g := 1.0
+		if sec < EVO_GROW:
+			g = 1.0 - pow(1.0 - sec / EVO_GROW, 3.0)
+		elif sec > d.EVO_TIME - EVO_SHRINK:
+			g = pow(1.0 - (sec - (d.EVO_TIME - EVO_SHRINK)) / EVO_SHRINK, 3.0)
+		r = Rect2(small.position.lerp(big.position, g), small.size.lerp(big.size, g)).abs()
+		r.position = r.position.floor()
+		r.size = r.size.floor()
+	var c: Vector2 = r.get_center().floor()
+	d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.25 * sin(minf(d.evo_anim["t"], 1.0) * PI)))
+	# La carta: la forma anterior hasta el destello, después la nueva; se pone blanca y vuelve
+	var white := 0.0
+	var burst_t := 0.0
+	if sec < flash:
+		white = 0.9 * sec / flash
+	elif sec < flash + 0.13:
+		white = 1.0
+	else:
+		burst_t = clampf((sec - flash - 0.13) / 0.55, 0.0, 1.0)
+		white = maxf(0.0, 1.0 - burst_t * 1.5)
+	var art_id: String = e["from_id"] if sec < flash else e["to_id"]
+	var side := int(r.size.x)
+	if on_bench:
+		d.draw_rect(Rect2(r.position + Vector2(2, 2), r.size + Vector2(1, 1)), Color("#202838"))
+	d.draw_rect(r.grow(1), d.C_INK)
+	var tex: Texture2D = d.mesa._art_texture(art_id, side, side) if side >= 8 else null
+	if tex != null:
+		d.draw_texture_rect(tex, Rect2(r.position, Vector2(side, side)), false)
+	if white > 0.0:
+		d.draw_rect(Rect2(r.position, Vector2(side, side)), Color(1, 1, 1, white))
+	# Efectos, a escala de la carta (en el Activo de singles miden como en la maqueta)
+	var sc: float = r.size.x / 46.0
+	if on_bench and (sec < EVO_GROW or sec > d.EVO_TIME - EVO_SHRINK):
+		return
+	if sec < flash:
+		_evo_cell(fx, [2, 1, 0][int(sec / 0.1) % 3], c, sc, 1.0)
+	elif sec >= flash + 0.13 and burst_t < 1.0:
+		_evo_cell(fx, 8, c, sc * (0.8 + burst_t * 0.8), 1.0 - burst_t * burst_t)
+		var k := burst_t * 16.0
+		_evo_cell(fx, 3 if k < 4.0 else mini(7, 4 + int((k - 4.0) / 3.0)), c, sc, 1.0)
+
+
+func _evo_cell(fx: Texture2D, i: int, c: Vector2, sc: float, alpha: float) -> void:
+	var sz := 80.0 * sc
+	d.draw_texture_rect_region(fx, Rect2((c - Vector2(sz, sz) / 2.0).floor(), Vector2(sz, sz)), Rect2(i * 80, 0, 80, 80), Color(1, 1, 1, alpha))
+
+
+func _draw_evo_old() -> void:
 	var e: Dictionary = d.evo_anim["list"][d.evo_anim["i"]]
 	var pl: PlayerState = d.game.players[e["p"]]
 	var mon: PokemonInPlay = e["mon"]

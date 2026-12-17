@@ -57,8 +57,8 @@ const TRAINER_TIME := 1.4  # carta de Entrenador mostrada en la mesa       # ani
 const BANNER_TIME := 1.2   # cartel de "¡Tu turno!"
 const ANIM_SPEEDS := [1.0, 1.7, 2.6]
 const ANIM_SPEED_NAMES := ["Normal", "Fast", "Very fast"]    # segundos por Premio (Z lo acelera)
-const EVO_TIME := 1.4      # segundos por evolución
-const EVO_FLASH := 0.68    # momento del destello final (fracción)
+const EVO_TIME := 2.0      # segundos por evolución
+const EVO_FLASH := 0.575   # momento del destello final (fracción)
 const COIN_TIME := 1.5     # segundos por moneda
 const COIN_FAST := 0.25    # con Z
 
@@ -237,6 +237,12 @@ var _search_skip = null
 var setup_cursor := 0
 var mull_page := 0
 var _mull_shown := false
+## Los mulligans, de a uno y en orden: el cartel MULLIGAN!, la mano boca arriba sobre la mesa
+## (se mira con ◀▶ y C), vuelve al mazo, se baraja y se roba la mano siguiente.
+## {"pages", "i", "st": "ban"/"in"/"hold"/"out"/"draw", "t", "cur"}
+var mull_seq := {}
+const MULL_BAN := 1.0
+const MULL_OUT := 0.45
 var _setup_closed := false
 var anim := {}               # animación de ataque en curso
 var animations_on := true
@@ -274,7 +280,7 @@ var paused := false           # menú de pausa (P / Start, o X en el menú princ
 var pause_cursor := 0
 var pause_view := ""          # "" | "controls" | "quit"
 var quit_yes := false
-const PAUSE_ITEMS := ["Resume", "Animations", "Battles", "Sound FX", "Music", "Table", "Controls", "Concede", "Report a bug"]
+const PAUSE_ITEMS := ["Resume", "Animations", "Battles", "Sound FX", "Music", "Table", "Text box", "Controls", "Concede", "Report a bug"]
 const GAME_VERSION := "playtest 0.1"
 ## Adónde se mandan los reportes de errores (Options y pausa: "Report a bug"): un Google Form
 ## con el reporte ya cargado en la pregunta "Report" (vínculo prellenado). Vacío: solo se copian.
@@ -580,6 +586,7 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	move_anim = []
 	anim = {}
 	evo_anim = {}
+	ball_open = {}
 	evo_seen = game.evolve_log.size()
 	prize_seen = game.prize_log.size()
 	prize_anim = []
@@ -602,12 +609,17 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	_body_pop = {}
 	supporter_table = [{}, {}]
 	banner = {}
+	mesa._box_mon = [null, null]
+	ready_t = -1.0
+	reveal_t = -99.0
+	_prev_phase = ""
 	turn_seen = 0
 	sudden_seen = 0
 	setup_screen = ""
 	setup_cursor = 0
 	mull_page = 0
 	_mull_shown = false
+	mull_seq = {}
 	_setup_closed = false
 	over_sound_done = false
 	deck_seen = game.deck_log.size()
@@ -625,7 +637,9 @@ func _queue_opening_anims() -> void:
 	for i in 2:
 		deck_anim.append({"k": "shuffle", "p": i, "t": 0.0, "dur": SHUFFLE_TIME})
 	for i in 2:
-		var ids: Array = game.players[i].hand.slice(0, game.rules.hand_size)
+		# con mulligans, primero se roba la primera mano (la que se va a mostrar)
+		var mh: Array = game.players[i].mull_hands
+		var ids: Array = mh[0] if not mh.is_empty() else game.players[i].hand.slice(0, game.rules.hand_size)
 		deck_anim.append({"k": "draw", "p": i, "ids": ids, "t": 0.0, "dur": anim_cartas._draw_duration(ids.size())})
 
 
@@ -649,6 +663,30 @@ func _opening_call(heads: bool) -> void:
 
 func _process(delta_real: float) -> void:
 	var delta: float = delta_real * ANIM_SPEEDS[anim_speed] * BASE_SPEED   # velocidad de las animaciones
+	if mode == "duel":
+		_close_views_for_rival()
+		if game != null:
+			if _prev_phase == "setup" and game.phase != "setup" and animations_on:
+				# Los dos terminaron la preparación: READY! y después se dan vuelta las cartas
+				ready_t = 0.0
+				reveal_t = -READY_S
+			_prev_phase = game.phase
+		mesa._update_box(delta)
+		_update_mull(delta)
+		# READY! y la vuelta de las cartas avanzan con el tiempo del juego
+		if ready_t >= 0.0:
+			ready_t += delta_real
+			if ready_t >= READY_S or not animations_on:
+				ready_t = -1.0
+		if reveal_t > -90.0:
+			reveal_t += delta_real
+			if reveal_t >= REVEAL_S or not animations_on:
+				reveal_t = -99.0
+	if not ball_open.is_empty() and Clock.ms() - float(ball_open["t0"]) >= BALL_OPEN_S * 1000.0:
+		var act: Dictionary = ball_open["act"]
+		ball_open = {}
+		if mode == "duel" and game != null and game.actor() == human:
+			_run_list_action(act)
 	if turbo:
 		# Se apaga cuando termina la jugada que se estaba viendo (o si no empieza ninguna)
 		var idle := _board_idle()
@@ -696,12 +734,16 @@ func _process(delta_real: float) -> void:
 	if was_info and info_lines.is_empty() and not _last_info.is_empty():
 		_info_ghost = _last_info          # se cerró la ficha: sale deslizándose hacia abajo
 		_info_ghost_t = 0.0
+		if _info_zoom_src.has_area() and animations_on and mode == "duel":
+			_info_zoom = {"rect": _info_zoom_src, "t0": Clock.ms(), "closing": true}     # ...o vuelve a la carta
 	_last_info = info_lines
 	if _info_ghost_t >= 0.0:
-		_info_ghost_t += minf(delta_real, 1.0 / 30.0) / SLIDE_TIME
+		_info_ghost_t += minf(delta_real, 1.0 / 30.0) / (ZOOM_S if _info_zoom_src.has_area() else SLIDE_TIME)
 		if _info_ghost_t >= 1.0 or not info_lines.is_empty():
 			_info_ghost_t = -1.0
 			_info_ghost = []
+			if info_lines.is_empty():
+				_info_zoom_src = Rect2()
 	if mode == "duel" and not rival_intro.is_empty():
 		rival_intro["t"] += minf(delta_real, 1.0 / 30.0)
 		if rival_intro["t"] >= RIVAL_INTRO_TIME:
@@ -802,7 +844,8 @@ func _process(delta_real: float) -> void:
 	elif not prize_anim.is_empty():
 		anim_cartas._update_prize(delta)
 	elif not banner.is_empty():
-		banner["t"] += delta / (BANNER_TIME * (2.5 if banner.get("sudden", false) else 1.0))
+		if not _intro_busy():         # el cartel del turno espera a READY! y a que se den vuelta las cartas
+			banner["t"] += delta / (BANNER_TIME * (2.5 if banner.get("sudden", false) else 1.0))
 		if banner["t"] >= 1.0:
 			banner = {}
 			_rebuild_menu()
@@ -818,7 +861,8 @@ func _process(delta_real: float) -> void:
 	elif mode == "duel" and game.pending_choice_kind() == "prize" and game.actor() == human:
 		anim_cartas._ensure_prize_picker()
 	elif mode == "duel" and game.phase != "over" and game.actor() != human and not board_view and intro == "" and not paused and setup_screen == "" \
-			and not (_tutorial_on() and tutorial.talking()):       # el rival espera mientras habla Lanette
+			and not (_tutorial_on() and tutorial.talking()) \
+			and not (net == null and _view_open()):       # contra la IA: el rival espera mientras mirás la mano, el descarte...
 		if net != null:
 			_net_remote_step()
 		else:
@@ -830,6 +874,26 @@ func _process(delta_real: float) -> void:
 	queue_redraw()
 
 
+## ¿Hay una vista abierta (mesa, mano, descarte, registro o ficha)?
+func _view_open() -> bool:
+	return board_view or pile_view != "" or show_log or not info_lines.is_empty()
+
+
+## En línea no se puede frenar al otro jugador: si ataca o deja un Pokémon Fuera de
+## Combate, las vistas se cierran solas para que veas la animación.
+func _close_views_for_rival() -> void:
+	if net == null or not _view_open() or game == null or game.actor() == human:
+		return
+	if anim.is_empty() and ko_anim.is_empty():
+		return
+	board_view = false
+	pile_view = ""
+	show_log = false
+	if not info_lines.is_empty():
+		info_lines = []
+		info_stack.clear()
+
+
 ## ¿Estamos en una lección del tutorial?
 func _tutorial_on() -> bool:
 	return tutorial != null and tutorial.active and mode == "duel"
@@ -838,6 +902,8 @@ func _tutorial_on() -> bool:
 ## Durante el turno del rival (o una animación larga), abajo a la derecha de la caja de texto:
 ## "Z: speed up ▶▶" (con la botonera, "A: ..."). Con el turbo prendido no hace falta.
 func _draw_speed_hint() -> void:
+	if _tb_arrow or (not mull_seq.is_empty() and mull_seq["st"] == "hold"):
+		return
 	if turbo or game == null or game.phase == "over" or board_view or not prize_view.is_empty() \
 			or (_tutorial_on() and tutorial.talking()):
 		return
@@ -1800,7 +1866,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if show_log:
 		if k == KEY_UP:
-			log_scroll = mini(log_scroll + 1, maxi(0, game.log_lines.size() - LOG_LINES_FULL))
+			log_scroll = mini(log_scroll + 1, maxi(0, paneles._log_rows().size() - paneles.LG_ROWS))
 		elif k == KEY_DOWN:
 			log_scroll = maxi(0, log_scroll - 1)
 		elif back:
@@ -1810,7 +1876,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if accept and not event.echo:
 			ai_timer = minf(ai_timer, 0.05)     # Z: que la IA siga sin esperar
 		return
-	if menu_items.is_empty():
+	if menu_items.is_empty() or not ball_open.is_empty():
 		return
 	cursor = clampi(cursor, 0, menu_items.size() - 1)     # el menú pudo achicarse (un clic viejo)
 	_nav_sound(k, accept and not event.echo, back and not event.echo and menu_level in ["list", "confirm_end"])
@@ -1839,6 +1905,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			and attack_variants_of(menu_items[cursor]["action"]).size() > 1:
 		_start_attack_prompt(attack_variants_of(menu_items[cursor]["action"]))
 		return
+	if menu_level == "list" and paneles._choice_cards() and k in [KEY_LEFT, KEY_RIGHT]:
+		k = KEY_UP if k == KEY_LEFT else KEY_DOWN       # elección de cartas en la tira: ◀▶
 	if k == KEY_UP:
 		cursor = (cursor - 1 + menu_items.size()) % menu_items.size()
 		marquee_t0.clear()
@@ -1883,19 +1951,32 @@ func _unhandled_input(event: InputEvent) -> void:
 				_do({"t": "end"})
 				return
 		else:
-			ai_timer = AI_DELAY
-			if item["action"].get("t", "") in ["attack", "end", "trainer"]:
-				# Atacar o terminar: el próximo turno arranca en el menú principal.
-				# Un Trainer también vuelve al menú principal (no se queda en la lista).
-				menu_level = "root"
-				category = ""
-			_do(item["action"])
+			# Pokémon y Entrenadores de la mano: primero se abre su Poké Ball
+			if animations_on and ball_open.is_empty() and paneles._menu_ball(item) >= 0 and _ui_tex("pokeballs") != null:
+				ball_open = {"i": cursor, "t0": Clock.ms(), "act": item["action"]}
+				return
+			_run_list_action(item["action"])
 			return
 		_rebuild_menu()
 	if cursor < scroll:
 		scroll = cursor
 	elif cursor >= scroll + MENU_LINES:
 		scroll = cursor - MENU_LINES + 1
+
+
+## La acción elegida en la lista (después de que se abra la Poké Ball, si tiene).
+func _run_list_action(action: Dictionary) -> void:
+	ai_timer = AI_DELAY
+	if action.get("t", "") in ["attack", "end", "trainer"]:
+		# Atacar o terminar: el próximo turno arranca en el menú principal.
+		# Un Trainer también vuelve al menú principal (no se queda en la lista).
+		menu_level = "root"
+		category = ""
+	_do(action)
+
+
+var ball_open := {}          # Poké Ball del menú que se está abriendo: {"i", "t0", "act"}
+const BALL_OPEN_S := 0.4
 
 
 const FREE_MOVES := {      # casilla -> [arriba, abajo, izquierda, derecha]
@@ -1971,19 +2052,19 @@ func _draw_screen() -> void:
 	if mode == "title":
 		titulo._draw_title()
 		if not info_lines.is_empty():
-			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
+			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, _draw_info_paged)
 			_mouse_info()
 		return
 	if mode == "editor":
 		editor.draw()
 		if not info_lines.is_empty():
-			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
+			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, _draw_info_paged)
 			_mouse_info()
 		return
 	if mode == "campaign":
 		campaign.draw()
 		if not info_lines.is_empty():
-			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
+			anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, _draw_info_paged)
 			_mouse_info()
 		return
 	var me := game.players[human]
@@ -2014,11 +2095,13 @@ func _draw_screen() -> void:
 			_outline(_card_rect(pl.index), C_LINE if pl == me else Color("#c87060"))
 		elif pl.active != null:
 			var ir := Rect2(_info_rect(pl.index).position + anim_pokemon._hp_shake(pl.active), INFO_SIZE)
+			ir.position.x += mesa._box_slide(pl, ir, _card_rect(pl.index))
 			# Pestaña del Poké-Body: la tuya asoma arriba del cuadro (va detrás de él) y
 			# la del rival cuelga abajo (va delante, sobre el borde)
 			if not _dbl() and pl.index == human:
 				mesa._draw_body_tab(ir, pl.active, false)
 			mesa._draw_info_box(ir, pl.active)
+			mesa._hp_fill = 1.0
 			if not _dbl() and pl.index != human:
 				mesa._draw_body_tab(ir, pl.active, true)
 			mesa._draw_big_card(Rect2(_card_rect(pl.index).position + off, CARD_SIZE), pl.active)
@@ -2070,27 +2153,41 @@ func _draw_screen() -> void:
 	anim_cartas._draw_trainer_anim()
 	anim_cartas._draw_power_anim()
 	anim_cartas._draw_prize()
-	anim_pokemon._draw_banner()
+	if not _intro_busy():
+		anim_pokemon._draw_banner()
 	anim_cartas._draw_deck_anim()
 	monedas._draw_coins()
 	if not vs_anim.is_empty():
 		SpecialFX.draw_vs(self, vs_anim)
 	anim_pokemon._draw_rival_intro()
-	if show_log:
-		anim_cartas._draw_slid(anim_cartas._slide_off("log") * H, paneles._draw_full_log)
-		raton.modal()
-		raton.add(Rect2(0, 0, W, H), func(): raton.press(KEY_X))
-	if pile_view != "":
+	_draw_ready()
+	if paneles.log_panel_active():
+		paneles._draw_log_panel()        # el registro: entra desde la derecha
+		if show_log:
+			raton.modal()
+			raton.add(Rect2(0, 0, W, H), func(): raton.press(KEY_X))
+	if paneles.hand_strip_active():
+		paneles._draw_hand_strip()       # la mano: tira abajo + pestaña a la derecha
+	elif paneles.discard_lists_active():
+		paneles._draw_discard_lists()    # el descarte: las dos pilas desde los costados
+	elif pile_view != "":
 		anim_cartas._draw_slid(anim_cartas._slide_off("hand") * H, paneles._draw_hand)
-	if setup_screen != "" and move_anim.is_empty() and deck_anim.is_empty() and not board_view and pile_view == "":
+	if not mull_seq.is_empty() and not board_view and pile_view == "":
+		anim_cartas._draw_mull_seq()
+	elif setup_screen != "" and move_anim.is_empty() and deck_anim.is_empty() and not board_view and pile_view == "":
 		_draw_setup_screen()
 	if not info_lines.is_empty():
-		anim_cartas._draw_slid(anim_cartas._slide_off("info") * H, fichas._draw_info)
+		if not (not _info_zoom.is_empty() and not _info_zoom["closing"] and _draw_info_zoom()):
+			anim_cartas._draw_slid(0.0 if _info_zoom_src.has_area() else anim_cartas._slide_off("info") * H, _draw_info_paged)
 		_mouse_info()
 	elif _info_ghost_t >= 0.0:
 		var keep := info_lines
 		info_lines = _info_ghost
-		anim_cartas._draw_slid(pow(_info_ghost_t, 2) * H, fichas._draw_info)
+		if not (not _info_zoom.is_empty() and _info_zoom["closing"] and _draw_info_zoom()):
+			if _info_zoom_src.has_area():
+				_info_ghost_t = 1.0         # (ya volvió a la carta)
+			else:
+				anim_cartas._draw_slid(pow(_info_ghost_t, 2) * H, fichas._draw_info)
 		info_lines = keep
 	if paused:
 		paneles._draw_pause()
@@ -2134,6 +2231,8 @@ func _type_marks(s: String) -> String:
 
 
 func _text(pos: Vector2, s: String, color: Color = C_TEXT, width: float = -1) -> void:
+	if s == "▶" and color == C_TEXT and animations_on:
+		pos.x += float(int(Clock.ms() / 260.0) % 2)      # el cursor late 1 px, como en R/S
 	if s.contains(ICON_MARK):
 		var x := pos.x
 		var parts := s.split(ICON_MARK)
@@ -2149,6 +2248,8 @@ func _text(pos: Vector2, s: String, color: Color = C_TEXT, width: float = -1) ->
 		return
 	var p := (pos + Vector2(0, TEXT_BASE)).floor()
 	s = _px(s)
+	if _tb_track and color == C_TEXT and pos.y >= _tb_end.y:
+		_tb_end = Vector2(pos.x + _text_w(s), pos.y)
 	if text_light:
 		color = _on_dark(color)
 	# Sombra de los juegos de GBA: a la derecha, abajo y en diagonal.
@@ -2162,6 +2263,9 @@ func _text(pos: Vector2, s: String, color: Color = C_TEXT, width: float = -1) ->
 ## Texto sobre fondo oscuro (la ficha estilo e-Reader): los colores oscuros pensados para el
 ## papel crema se aclaran, conservando su tono (el rojo del Poké-Power sigue rojo).
 var text_light := false
+var _tb_track := false             # dibujando el cuadro de mensajes: se anota dónde termina el último renglón
+var _tb_end := Vector2(-1, -1)
+var _tb_arrow := false             # este cuadro mostró la flechita ▼ (no hace falta "Z: speed up")
 
 func _on_dark(c: Color) -> Color:
 	if c.get_luminance() >= 0.6:
@@ -2177,6 +2281,87 @@ var _xf := Transform2D.IDENTITY
 
 func _set_xf(t: Transform2D) -> void:
 	draw_set_transform_matrix(_xf * Transform2D(0, _base_off) * t)
+
+
+## Fichas con ◀▶: la que se va sale hacia un costado y la nueva entra del otro (PAGE_SLIDE_S).
+const PAGE_SLIDE_S := 0.3
+var _page_slide := {}           # {"t0": ms, "dir": 1/-1, "lines", "offset", "attach"}
+
+
+func start_page_slide(dir: int) -> void:
+	if not animations_on:
+		_page_slide = {}
+		return
+	_page_slide = {"t0": Clock.ms(), "dir": dir, "lines": info_lines, "offset": info_offset, "attach": info_attach}
+
+
+func _draw_info_paged() -> void:
+	if _page_slide.is_empty():
+		fichas._draw_info()
+		return
+	var k := clampf((Clock.ms() - int(_page_slide["t0"])) / 1000.0 / PAGE_SLIDE_S, 0.0, 1.0)
+	if k >= 1.0:
+		_page_slide = {}
+		fichas._draw_info()
+		return
+	var e := 1.0 - pow(1.0 - k, 3.0)           # frena al final
+	var dir: int = _page_slide["dir"]
+	var base := _base_off
+	var dx := roundf(W * e)
+	# La que se va
+	var keep := [info_lines, info_offset, info_attach, info_more]
+	info_lines = _page_slide["lines"]
+	info_offset = _page_slide["offset"]
+	info_attach = _page_slide["attach"]
+	_base_off = base + Vector2(-dx * dir, 0)
+	_reset_xf()
+	fichas._draw_info()
+	info_lines = keep[0]
+	info_offset = keep[1]
+	info_attach = keep[2]
+	info_more = keep[3]
+	# La que llega
+	_base_off = base + Vector2((W - dx) * dir, 0)
+	_reset_xf()
+	fichas._draw_info()
+	_base_off = base
+	_reset_xf()
+	queue_redraw()
+
+
+## C desde la mesa: el visor crece desde la carta del Activo y al cerrarse vuelve a ella.
+const ZOOM_S := 0.3
+var _info_zoom := {}            # {"rect": Rect2, "t0": ms, "closing": bool}
+var _info_zoom_src := Rect2()   # de dónde salió la ficha abierta (para volver al cerrarla)
+
+
+func start_info_zoom(r: Rect2) -> void:
+	_info_zoom_src = r
+	_info_zoom = {"rect": r, "t0": Clock.ms(), "closing": false} if animations_on else {}
+
+
+## Dibuja la ficha (la abierta o la que se está cerrando) achicada dentro del rectángulo del
+## momento. Devuelve false si el zoom ya terminó.
+func _draw_info_zoom() -> bool:
+	if _info_zoom.is_empty():
+		return false
+	var k := clampf((Clock.ms() - int(_info_zoom["t0"])) / 1000.0 / ZOOM_S, 0.0, 1.0)
+	if k >= 1.0:
+		_info_zoom = {}
+		return false
+	var e := 1.0 - pow(1.0 - k, 3.0)
+	if _info_zoom["closing"]:
+		e = 1.0 - e
+	var src: Rect2 = _info_zoom["rect"]
+	var r := Rect2(src.position.lerp(Vector2.ZERO, e), src.size.lerp(Vector2(W, H), e))
+	draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, 0.5 * e))
+	_xf = Transform2D(0, Vector2(maxf(r.size.x / W, 0.01), maxf(r.size.y / H, 0.01)), 0, r.position)
+	_reset_xf()
+	fichas._draw_info()
+	_xf = Transform2D.IDENTITY
+	_reset_xf()
+	queue_redraw()
+	return true
 
 
 func _reset_xf() -> void:
@@ -2633,7 +2818,32 @@ var _frame_for := -1           # table_style para el que se eligió _frame_name
 var _frame_name := "marco"
 
 
+## Marcos del cuadro de texto que se pueden elegir en Opciones ("Auto" = el de la mesa).
+## Son los de R/S y FR/LG que estén en mundo/propios/ui/marcos.
+var text_frame := 0             # 0 = Auto; si no, índice + 1 en text_frames()
+var _text_frames: Array = []
+
+func text_frames() -> Array:
+	if _text_frames.is_empty():
+		for pre in ["rse", "frlg"]:
+			for i in range(1, 21):
+				var n := "marcos/%s_%02d" % [pre, i]
+				if _ui_tex(n) != null:
+					_text_frames.append(n)
+		_text_frames.append("")      # marcador: ya se buscó
+	return _text_frames.slice(0, _text_frames.size() - 1)
+
+
+func text_frame_name() -> String:
+	if text_frame <= 0 or text_frame > text_frames().size():
+		return "Auto"
+	var n: String = text_frames()[text_frame - 1]
+	return ("R/S " if n.contains("rse_") else "FR/LG ") + str(int(n.right(2)))
+
+
 func _table_frame() -> String:
+	if text_frame > 0 and text_frame <= text_frames().size():
+		return text_frames()[text_frame - 1]
 	if _frame_for != table_style:
 		_frame_for = table_style
 		_frame_name = "marco"
@@ -2770,6 +2980,7 @@ func _check_setup_screen() -> bool:
 			setup_screen = "mull"
 			mull_page = 0
 			setup_cursor = 0
+			mull_seq = {"pages": _mull_pages(), "i": 0, "st": "ban", "t": 0.0, "cur": 0}
 			_rebuild_menu()
 			return true
 	if setup_screen == "mull":
@@ -2940,7 +3151,94 @@ func _setup_action_for(id: String) -> Dictionary:
 	return best
 
 
+func _mull_first_of_player() -> bool:
+	var i: int = mull_seq["i"]
+	var pages: Array = mull_seq["pages"]
+	return i == 0 or pages[i - 1]["p"] != pages[i]["p"]
+
+
+func _mull_in_time() -> float:
+	return 0.3 + 0.05 * (mull_seq["pages"][mull_seq["i"]]["cards"].size() - 1)
+
+
+func _update_mull(delta: float) -> void:
+	if mull_seq.is_empty() or not deck_anim.is_empty():
+		return
+	var st: String = mull_seq["st"]
+	mull_seq["t"] += delta
+	var t: float = mull_seq["t"]
+	var go := func(n: String): mull_seq["st"] = n; mull_seq["t"] = 0.0
+	if not animations_on and st in ["ban", "in", "out"]:
+		t = 99.0
+	match st:
+		"ban":
+			# el cartel sale solo en el primer mulligan de cada jugador
+			if not _mull_first_of_player() or t >= MULL_BAN:
+				go.call("in")
+		"in":
+			if t >= _mull_in_time():
+				go.call("hold")
+		"out":
+			if t >= MULL_OUT:
+				# se baraja y se roba la mano siguiente (otro mulligan o la que queda)
+				var pages: Array = mull_seq["pages"]
+				var i: int = mull_seq["i"]
+				var p: int = pages[i]["p"]
+				var nxt: Array
+				if i + 1 < pages.size() and pages[i + 1]["p"] == p:
+					nxt = pages[i + 1]["cards"]
+				else:
+					nxt = game.players[p].hand.slice(0, game.rules.hand_size)
+				if animations_on:
+					deck_anim.append({"k": "shuffle", "p": p, "t": 0.0, "dur": SHUFFLE_TIME})
+					deck_anim.append({"k": "draw", "p": p, "ids": nxt, "t": 0.0, "dur": anim_cartas._draw_duration(nxt.size())})
+				go.call("draw")
+		"draw":
+			mull_seq["i"] += 1
+			mull_seq["cur"] = 0
+			if mull_seq["i"] >= mull_seq["pages"].size():
+				mull_seq = {}
+				setup_screen = ""
+				setup_cursor = 0
+				_rebuild_menu()
+			else:
+				go.call("ban")
+
+
+func _mull_input(k: int, accept: bool, back: bool, echo: bool) -> void:
+	var st: String = mull_seq["st"]
+	var cards: Array = mull_seq["pages"][mull_seq["i"]]["cards"]
+	if st in ["ban", "in"]:
+		if (accept or back) and not echo:        # Z adelanta
+			mull_seq["st"] = "hold"
+			mull_seq["t"] = 0.0
+		return
+	if st != "hold":
+		return
+	if k == KEY_LEFT or k == KEY_RIGHT:
+		snd.play("move")
+		mull_seq["cur"] = clampi(int(mull_seq["cur"]) + (1 if k == KEY_RIGHT else -1), 0, maxi(0, cards.size() - 1))
+		return
+	if echo:
+		return
+	if k == KEY_C and not cards.is_empty():
+		snd.play("ok")
+		var entries: Array = []
+		for cid in cards:
+			var rid: String = cid
+			entries.append(func(): return fichas._card_lines(rid, null))
+		fichas._open_info(entries, int(mull_seq["cur"]), func(j: int): mull_seq["cur"] = j)
+		return
+	if accept or back:
+		snd.play("ok")
+		mull_seq["st"] = "out"
+		mull_seq["t"] = 0.0
+
+
 func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
+	if setup_screen == "mull" and not mull_seq.is_empty():
+		_mull_input(k, accept, back, echo)
+		return
 	var mull := setup_screen in ["mull", "peek", "search"]
 	var pages := _mull_pages()
 	var rows: Array = []
@@ -3007,7 +3305,13 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 		return
 	if back:
 		if not mull:
-			return                    # la preparación se hace en esta pantalla (no hay otro menú)
+			# X: listo con la Banca (si ya hay Activo)
+			if game.legal_actions().any(func(x): return x["t"] == "setup_done"):
+				snd.play("ok")
+				setup_screen = ""
+				_setup_ready()
+				_do({"t": "setup_done"})
+			return
 		snd.play("back")
 		setup_screen = ""
 		setup_cursor = 0          # sigue la preparación
@@ -3021,6 +3325,7 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 		if row.get("done", false):
 			snd.play("ok")
 			setup_screen = ""
+			_setup_ready()
 			_do({"t": "setup_done"})
 			return
 		var a := _setup_action_for(row["id"])
@@ -3030,7 +3335,8 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 			setup_cursor = clampi(setup_cursor, 0, maxi(0, _setup_rows().size() - 1))
 			return
 		if not CardDB.is_basic_pokemon(row["id"]):
-			info = true               # Z sobre algo que no se juega ahora: muestra la carta
+			snd.play("back")          # solo Básicos (la carta se mira con C)
+			return
 		else:
 			snd.play("back")          # la Banca ya está llena
 			return
@@ -3042,6 +3348,55 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 				var rid: String = r["id"]
 				entries.append(func(): return fichas._card_lines(rid, null))
 		fichas._open_info(entries, setup_cursor, func(j: int): setup_cursor = j)
+
+
+## "READY!" (ui/listo.png, con las letras del título): entra rápido desde la derecha, frena
+## en el medio y sale disparado hacia la izquierda con una estela.
+const READY_S := 1.0
+var ready_t := -1.0            # segundos desde que salió READY! (-1: no está)
+var reveal_t := -99.0          # vuelta de las cartas del rival (<0: esperando a READY!; -99: nada)
+const REVEAL_S := 0.5
+var _prev_phase := ""
+
+func _intro_busy() -> bool:
+	return ready_t >= 0.0 or reveal_t > -90.0
+
+
+func _setup_ready() -> void:
+	pass          # READY! sale cuando los dos jugadores terminaron (ver _process)
+
+
+func _draw_ready() -> void:
+	if ready_t < 0.0:
+		return
+	var t := ready_t
+	var tex: Texture2D = anim_pokemon._banner_art("listo")
+	var sc := 2.0
+	var tw: float = (tex.get_width() if tex != null else _text_w("READY!") * 2.0) * sc
+	var th: float = (tex.get_height() if tex != null else 12.0) * sc
+	var mid := (W - tw) / 2.0
+	var y := BOX_Y / 2.0 - th / 2.0
+	var x := mid
+	var trail := 0.0
+	if t < 0.15:
+		var k := t / 0.15
+		x = W + (mid - W) * (1.0 - pow(1.0 - k, 3.0)) - 6.0 * sin(k * PI)
+		trail = 1.0
+	elif t > 0.7:
+		var k := (t - 0.7) / 0.3
+		x = mid - (mid + tw) * k * k
+		trail = -1.0
+	draw_rect(Rect2(0, 0, W, BOX_Y), Color(0, 0, 0, 0.25 * (1.0 - absf(x - mid) / W)))
+	for i in (3 if trail != 0.0 else 0):
+		_ready_tex(tex, Vector2(x + trail * (i + 1) * 10.0, y), sc, 0.3 - i * 0.09)
+	_ready_tex(tex, Vector2(x, y), sc, 1.0)
+
+
+func _ready_tex(tex: Texture2D, p: Vector2, sc: float, a: float) -> void:
+	if tex == null:
+		_text_big(p, "READY!", Color(C_TEXT, a))
+		return
+	draw_texture_rect(tex, Rect2(p.round(), Vector2(tex.get_width(), tex.get_height()) * sc), false, Color(1, 1, 1, a))
 
 
 var _ok_tex: Texture2D
@@ -3098,7 +3453,9 @@ func _draw_setup_screen() -> void:
 				tab = "Opponent's hand · %d cards" % peek_cards.size()
 	else:
 		rows = _setup_rows()
-		tab = "Your hand · Bench %d/%d" % [me.bench.size(), game.rules.bench_size]
+		tab = "Bench %d/%d" % [me.bench.size(), game.rules.bench_size]
+		if me.active != null:
+			tab += " · X: done"
 	setup_cursor = clampi(setup_cursor, 0, maxi(0, rows.size() - 1))
 	var sel: Dictionary = rows[setup_cursor] if not rows.is_empty() else {}
 	var on := int(Clock.ms() / 300.0) % 2 == 0
@@ -3132,11 +3489,19 @@ func _draw_setup_screen() -> void:
 	draw_rect(tr, C_INK)
 	draw_rect(tr.grow(-1), C_MINE_BG.darkened(0.1) if mine else C_OPP_BG.darkened(0.1))
 	_text(Vector2(tr.position.x + 7, tr.position.y + 1), tab, C_TEXT)
+	# En la preparación, a la izquierda el paso que toca (en amarillo)
+	if setup_screen == "hand":
+		var step := "Choose your Active Pokémon" if me.active == null else "Add Pokémon to your Bench"
+		var sw := _text_w(step) + 12
+		var sr := Rect2(4, BOX_Y - 11, sw, 12)
+		draw_rect(sr, C_INK)
+		draw_rect(sr.grow(-1), Color("#f8e078"))
+		_text(Vector2(sr.position.x + 6, sr.position.y + 1), step, C_TEXT)
 	# A la izquierda, si entra: con qué teclas se mira la mesa y la mano sin cerrar la ventana
 	var keys_tab := "B table" if setup_screen == "hand" or mull and setup_screen == "mull" else "B table · M hand"
 	var kw := _text_w(keys_tab) + 12
 	raton.modal()
-	if kw + 6 < tr.position.x:
+	if kw + 6 < tr.position.x and setup_screen != "hand":
 		var kr := Rect2(4, BOX_Y - 11, kw, 12)
 		var bw := _text_w("B table") + 9
 		raton.add(Rect2(kr.position, Vector2(bw, 12)), func(): raton.press(KEY_B))
@@ -3190,6 +3555,8 @@ func _draw_setup_screen() -> void:
 	var hw := _text_w(hint)
 	if sel.has("id") and str(sel["id"]).begins_with("#"):
 		_text(Vector2(9, y), "Face-down card %d of %d" % [int(str(sel["id"]).substr(1)) + 1, rows.size()], C_TEXT)
+	elif sel.has("id") and not mull and not CardDB.is_basic_pokemon(str(sel["id"])):
+		_text(Vector2(9, y), "Only Basic Pokémon now.", Color("#c03028"))      # en la preparación
 	elif sel.has("id"):
 		var sid: String = sel["id"]
 		var line := CardDB.card_name(sid) + " · " + paneles._card_kind(sid)
@@ -3306,6 +3673,8 @@ func _load_settings() -> void:
 			if table_styles[i][0] == want:
 				table_style = i
 		anim_speed = clampi(int(cfg.get_value("graficos", "animaciones", 0)), 0, ANIM_SPEEDS.size() - 1)
+		var tf := str(cfg.get_value("graficos", "marco_texto", ""))
+		text_frame = text_frames().find(tf) + 1 if tf != "" else 0
 		if cfg.has_section_key("graficos", "batallas_modo"):
 			battle_mode = clampi(int(cfg.get_value("graficos", "batallas_modo", 1)), 0, 1)   # la vieja "Full" pasa a Mini
 		else:     # opción vieja (On/Off)
@@ -3356,6 +3725,7 @@ func _save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("graficos", "mesa", table_styles[table_style][0])
 	cfg.set_value("graficos", "animaciones", anim_speed)
+	cfg.set_value("graficos", "marco_texto", text_frames()[text_frame - 1] if text_frame > 0 and text_frame <= text_frames().size() else "")
 	cfg.set_value("graficos", "batallas_modo", battle_mode)
 	cfg.set_value("graficos", "marco", border_on)
 	cfg.set_value("juego", "dificultad", ai_level)

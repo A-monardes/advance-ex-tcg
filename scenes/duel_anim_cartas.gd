@@ -267,17 +267,13 @@ func _draw_prize() -> void:
 	var flip := clampf((t - 0.22) / 0.16, 0.0, 1.0) if mine else 0.0
 	var sx := absf(cos(flip * PI))
 	var face := mine and flip >= 0.5
-	var cw = 40.0 * sx
-	var card = Rect2(cc - Vector2(cw / 2.0, 27), Vector2(cw, 54))
+	var cw = CARD_W * sx
+	var card = Rect2(cc - Vector2(cw / 2.0, CARD_H / 2.0), Vector2(cw, CARD_H))
 	if cw < 1.0:
 		return
 	d.draw_rect(Rect2(card.position + Vector2(2, 2), card.size), Color(0, 0, 0, 0.4 * a))
 	if face:
-		d.draw_rect(card, Color(d.C_PANEL, a))
-		d.draw_rect(card, Color(d.C_TEXT, a), false)
-		var img = Rect2(card.position + Vector2(2 * sx, 3), Vector2(36 * sx, 36))
-		d.imagenes._draw_card_image(img, pz["id"])
-		d.draw_rect(Rect2(card.position + Vector2(3 * sx, 42), Vector2(34 * sx, 2)), Color(d.paneles._card_chip_color(pz["id"]), a))
+		_draw_card_face(card, pz["id"], a)
 	else:
 		_draw_card_back(card, a)
 
@@ -351,6 +347,130 @@ func _load_back() -> void:
 
 ## Dorso de carta: la imagen de mundo/propios/dorso_carta.png (tools/armar_dorso.py) o, si no
 ## está, uno genérico azul con borde claro y una estrellita.
+## Carta de frente como las de la era EX (64x88 a escala 1): borde amarillo, el interior del
+## color del tipo en degradé, arriba la Fase y los PS con la letra chica, la ilustración
+## grande (marco plateado en las ex), abajo el nombre (en dos renglones si es largo) y la
+## zona del texto de ataque más clara. Entrenadores en gris con el rótulo de su clase;
+## Energías con su símbolo grande. r puede venir angosta (la carta dándose vuelta).
+const CARD_W := 64.0
+const CARD_H := 88.0
+const CARD_TYPE := {"Fire": Color("#e84828"), "Water": Color("#3890e0"), "Grass": Color("#60b030"),
+		"Lightning": Color("#f0c818"), "Psychic": Color("#a058c0"), "Fighting": Color("#c06830"),
+		"Darkness": Color("#404050"), "Metal": Color("#98a0b0"), "Colorless": Color("#e0d8c8")}
+const CARD_CLASS := {"Supporter": ["SUPPORTER", Color("#d03828")], "Stadium": ["STADIUM", Color("#3c9848")],
+		"Pokémon Tool": ["TOOL", Color("#7048a8")], "TM": ["TM", Color("#a87018")], "Fossil": ["FOSSIL", Color("#3058b8")],
+		"Item": ["ITEM", Color("#3058b8")]}
+const C_CARD_INK := Color("#282830")
+
+func _draw_card_face(r: Rect2, id: String, a: float = 1.0) -> void:
+	var kx := r.size.x / CARD_W
+	var ky := r.size.y / CARD_H
+	var o := r.position
+	var P := func(x: float, y: float) -> Vector2: return o + Vector2(x * kx, y * ky)
+	var R := func(x: float, y: float, w: float, h: float) -> Rect2: return Rect2(o + Vector2(x * kx, y * ky), Vector2(w * kx, h * ky))
+	var pk := CardDB.is_pokemon(id)
+	var en := CardDB.is_energy(id)
+	var base := Color("#d0d8e0")
+	if pk:
+		var ts := CardDB.types(id)
+		base = CARD_TYPE.get(ts[0] if not ts.is_empty() else "Colorless", CARD_TYPE["Colorless"])
+	elif en:
+		base = CARD_TYPE.get(CardDB.basic_energy_type(id), Color("#e070b8")) if CardDB.is_basic_energy(id) else Color("#e070b8")
+	var top := base.lerp(Color.WHITE, 0.45 if en else 0.55) if (pk or en) else Color("#f0f4f8")
+	# Borde amarillo con contorno
+	d.draw_rect(r, Color("#785810", a))
+	d.draw_rect(R.call(1, 1, CARD_W - 2, CARD_H - 2), Color("#f8d030", a))
+	d.draw_rect(R.call(2, 1, CARD_W - 4, 1), Color("#fff096", a))
+	# Interior en degradé
+	var y := 3.0
+	while y < CARD_H - 3:
+		var k := clampf((y - 3.0) / (CARD_H - 6.0) * 1.4, 0.0, 1.0)
+		d.draw_rect(R.call(3, y, CARD_W - 6, 2), Color(top.lerp(base, k), a))
+		y += 2.0
+	var show_text := kx > 0.95 and ky > 0.95 and a > 0.5
+	var dark := pk and base == CARD_TYPE["Darkness"]
+	var ink := Color("#f8f8f8") if dark else Color("#202028")
+	if en:
+		var et := CardDB.basic_energy_type(id) if CardDB.is_basic_energy(id) else "*"
+		if kx > 0.3:
+			d.imagenes._draw_energy_icon(P.call(CARD_W / 2.0, CARD_H / 2.0 - 6), int(36 * minf(kx, ky)), et)
+		d.draw_rect(R.call(5, CARD_H - 20, CARD_W - 11, 14), Color(base.lerp(Color.WHITE, 0.75), a))
+		if show_text:
+			var nm := CardDB.card_name(id)
+			d._text_fit(P.call(maxf(6.0, (CARD_W - d._text_w(nm)) / 2.0), CARD_H - 19), nm, d.C_TEXT, CARD_W - 12)
+		return
+	# Arriba: Fase y PS (o "TRAINER")
+	if show_text:
+		var tag := ""
+		if pk:
+			tag = "BABY" if CardDB.is_baby(id) else ["BASIC", "STAGE 1", "STAGE 2"][clampi(CardDB.stage(id), 0, 2)]
+			var hs := "HP%d" % CardDB.hp(id)
+			d.imagenes._draw_tiny(P.call(CARD_W - 6 - (hs.length() * 4 - 1), 5), hs, Color("#ffe860") if dark else Color("#b01810"))
+		if pk:
+			d.imagenes._draw_tiny(P.call(6, 5), tag, ink)
+		else:
+			# Entrenador: arriba el rótulo de su clase, con su color
+			var cl0: Array = CARD_CLASS.get(d.paneles._card_kind(id), CARD_CLASS["Item"])
+			d.draw_rect(R.call(4, 3, (cl0[0] as String).length() * 4 + 3, 8), cl0[1])
+			d.imagenes._draw_tiny(P.call(6, 5), cl0[0], Color.WHITE)
+	# Ilustración
+	var ex := pk and CardDB.is_ex(id)
+	var ar: Rect2 = R.call(5, 12, CARD_W - 10, 42)
+	var frame := Color("#b0b8c8") if ex else (Color("#f8e878") if pk else Color("#7888a8"))
+	d.draw_rect(ar.grow(1), Color(C_CARD_INK, a))
+	if ex:
+		d.draw_rect(ar, Color(frame, a))
+		ar = ar.grow(-1)
+	if ar.size.x >= 2.0:
+		var tex: Texture2D = d.mesa._art_texture(id, int(CARD_W - 10 - (2 if ex else 0)), 42 - (2 if ex else 0))
+		if tex != null:
+			d.draw_texture_rect(tex, ar, false, Color(1, 1, 1, a))
+		else:
+			d.imagenes._draw_card_image(ar, id)
+	if ex and show_text:
+		var eb: Rect2 = R.call(CARD_W - 17, 46, 11, 7)
+		d.draw_rect(eb, C_CARD_INK)
+		d._text(eb.position + Vector2(1, -3), "ex", d.C_LIGHT)
+	# Nombre abajo (en dos renglones si no entra)
+	var nm := CardDB.card_name(id)
+	if ex and nm.ends_with(" ex"):
+		nm = nm.left(-3)
+	var lines: Array = [nm]
+	if d._text_w(nm) > CARD_W - 10:
+		var ws := nm.split(" ")
+		var l1 := ""
+		var i := 0
+		while i < ws.size() and d._text_w((l1 + " " + ws[i]).strip_edges()) <= CARD_W - 10:
+			l1 = (l1 + " " + ws[i]).strip_edges()
+			i += 1
+		if l1 == "":
+			lines = [nm]
+		else:
+			lines = [l1, " ".join(ws.slice(i))]
+	var ny := 57.0
+	var nh := 10.0 * lines.size() + 2.0
+	var soft := base.lerp(Color.WHITE, 0.85) if pk else Color("#f8f8f8")
+	d.draw_rect(R.call(4, ny, CARD_W - 9, nh), Color(soft, a))
+	if show_text:
+		for li in lines.size():
+			d._text_fit(P.call(6, ny + 2 + li * 10), lines[li], Color("#282830"), CARD_W - 11)
+	# Texto del ataque (renglones) o rótulo de la clase de Entrenador
+	var ty := ny + nh + 2.0
+	d.draw_rect(R.call(4, ty, CARD_W - 9, CARD_H - 6 - ty), Color(base.lerp(Color.WHITE, 0.72) if pk else Color("#f8f8f8"), a))
+	if not show_text:
+		return
+	if pk:
+		d.draw_circle(P.call(8, ty + 4), 2.0, base.lerp(C_CARD_INK, 0.2))
+		d.draw_rect(R.call(13, ty + 4, CARD_W - 21, 1), Color("#6e6e78"))
+		for k in 2:
+			if ty + 9 + k * 3 < CARD_H - 7:
+				d.draw_rect(R.call(7, ty + 9 + k * 3, CARD_W - 21 - k * 6, 1), Color("#9696a0"))
+	else:
+		for k in 3:
+			if ty + 3 + k * 3 < CARD_H - 7:
+				d.draw_rect(R.call(7, ty + 3 + k * 3, CARD_W - 15 - (k % 2) * 8, 1), Color("#9696a0"))
+
+
 func _draw_card_back(card: Rect2, a: float = 1.0) -> void:
 	if not _back_loaded:
 		_load_back()
@@ -492,7 +612,7 @@ func _draw_closeup(dd_: Dictionary, spot: Vector2) -> void:
 	var u = t - i * per
 	var id: String = dd_["ids"][i]
 	var center = Vector2(d.W / 2.0, d.BOX_Y / 2.0 + 2.0)
-	var big := 1.45
+	var big := 1.0
 	var pos = center
 	var sc := big
 	var sx := 1.0
@@ -511,8 +631,8 @@ func _draw_closeup(dd_: Dictionary, spot: Vector2) -> void:
 		sc = lerpf(big, 0.3, e)
 		dim = 1.0 - e
 	d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.35 * dim))
-	var size = Vector2(48, 64) * sc
-	var r = Rect2(pos - Vector2(size.x * sx, size.y) / 2.0, Vector2(size.x * sx, size.y))
+	var size = Vector2(CARD_W, CARD_H) * sc
+	var r = Rect2((pos - Vector2(size.x * sx, size.y) / 2.0).floor(), Vector2(size.x * sx, size.y).floor())
 	if r.size.x < 1.0:
 		return
 	var face = u >= d.CU_IN * 0.5
@@ -520,13 +640,7 @@ func _draw_closeup(dd_: Dictionary, spot: Vector2) -> void:
 		_draw_card_back(r)
 		return
 	d.draw_rect(Rect2(r.position + Vector2(2, 3) * sc, r.size), Color(0, 0, 0, 0.35))
-	d.imagenes._round_box(r, d.C_PANEL, d.C_TEXT)
-	if sx < 0.95:
-		return
-	d.imagenes._draw_card_image(Rect2(r.position + Vector2(3, 3) * sc, Vector2(42, 42) * sc), id)
-	d.draw_rect(Rect2(r.position.x + 3 * sc, r.position.y + 47 * sc, 42 * sc, 2), d.paneles._card_chip_color(id))
-	if sc > 0.8:
-		d._text_fit(Vector2(r.position.x + 3 * sc, r.position.y + 50 * sc), CardDB.card_name(id), d.C_TEXT, 42 * sc)
+	_draw_card_face(r, id)
 	# Brillo que cruza la carta cuando llega
 	var g = (u - d.CU_IN) / 0.3
 	if g > 0.0 and g < 1.0:
@@ -791,18 +905,12 @@ func _update_trainer(delta: float) -> void:
 
 
 func _draw_trainer_card(center: Vector2, sc: float, id: String, a: float) -> void:
-	var size = Vector2(48, 64) * sc
-	var r = Rect2(center - size / 2.0, size)
+	var size = Vector2(CARD_W, CARD_H) * sc
+	var r = Rect2((center - size / 2.0).floor(), size.floor())
 	if size.x < 3:
 		return
 	d.draw_rect(Rect2(r.position + Vector2(2, 3) * sc, r.size), Color(0, 0, 0, 0.35 * a))
-	d.imagenes._round_box(r, Color(d.C_PANEL, a), Color(d.C_TEXT, a))
-	var img = Rect2(r.position + Vector2(3, 3) * sc, Vector2(42, 42) * sc)
-	d.imagenes._draw_card_image(img, id)
-	if sc > 0.8:
-		var kind_col = d.C_POWER if CardDB.is_supporter(id) else (d.C_BODY if CardDB.is_stadium(id) else d.C_KEYS)
-		d.draw_rect(Rect2(r.position.x + 3 * sc, r.position.y + 47 * sc, 42 * sc, 2), Color(kind_col, a))
-		d._text_fit(Vector2(r.position.x + 3 * sc, r.position.y + 50 * sc), CardDB.card_name(id), Color(d.C_TEXT, a), 42 * sc)
+	_draw_card_face(r, id, a)
 
 
 func _draw_trainer_anim() -> void:
@@ -847,3 +955,113 @@ func _draw_supporters_on_table() -> void:
 		d.draw_rect(r.grow(-1), Color("#f8f8e8"))
 		d.imagenes._draw_card_image(Rect2(pos + Vector2(2, 2), Vector2(12, 12)), st["id"])
 		d.draw_rect(Rect2(pos.x + 2, pos.y + 15, 12, 2), d.C_POWER)
+
+
+# ===========================================================================
+# Mulligans: de a uno. Cartel MULLIGAN! (rojo el tuyo, plateado el del rival; solo en el
+# primero de cada jugador), la mano boca arriba sobre su mitad de la mesa, y al seguir las
+# cartas vuelven al mazo (después se baraja y se roba la mano siguiente).
+# ===========================================================================
+
+const MC_W := 30.0
+const MC_H := 40.0
+const MC_STEP := 32.0
+
+
+func _mull_card_pos(mine: bool, n: int, i: int) -> Vector2:
+	var w: float = d.W
+	return Vector2(w / 2.0 - n * MC_STEP / 2.0 + i * MC_STEP + 1.0, 35.0 if mine else 9.0)
+
+
+## Cartita del mulligan: el arte y abajo qué es (Stage 2, Supporter, Energy...).
+func _draw_mull_card(r: Rect2, id: String, sel: bool) -> void:
+	d.draw_rect(r, d.C_INK)
+	d.draw_rect(r.grow(-1), Color("#f8d030") if not sel else Color("#fff8b0"))
+	var inner := r.grow(-2)
+	var kind := ""
+	var kc := Color("#505060")
+	if CardDB.is_energy(id):
+		var et: String = d.paneles._energy_icon_type(id)
+		var col: Color = d.TYPE_COLORS.get(et, Color("#e0d8c8"))
+		d.draw_rect(inner, col.lerp(Color.WHITE, 0.25))
+		d.imagenes._draw_energy_icon(r.position + Vector2(r.size.x / 2.0, 17), 14, et)
+		kind = "ENERGY"
+	else:
+		var pk := CardDB.is_pokemon(id)
+		var col: Color = d.TYPE_COLORS.get(d._main_type(id), Color("#c8c8d0")) if pk else Color("#c8c8d0")
+		d.draw_rect(inner, col.lerp(Color.WHITE, 0.35))
+		var art := Rect2(r.position + Vector2(3, 3), Vector2(r.size.x - 6, 26))
+		d.draw_rect(art, d.C_INK)
+		var tex: Texture2D = d.mesa._art_texture(id, int(art.size.x) - 2, int(art.size.y) - 2)
+		if tex != null:
+			d.draw_texture_rect(tex, art.grow(-1), false)
+		var k: String = d.paneles._card_kind(id)
+		if pk:
+			kind = k.replace("Stage ", "STAGE").replace(" ex", "").to_upper()
+			kc = Color("#c03028")
+		else:
+			kind = {"Supporter": "SUPP.", "Stadium": "STADM", "Pokémon Tool": "TOOL", "Fossil": "FOSSL"}.get(k, k.to_upper().left(6))
+	d.imagenes._draw_tiny(Vector2(r.position.x + (r.size.x - kind.length() * 4 + 1) / 2.0, r.end.y - 8), kind, kc)
+
+
+func _mull_pill(pos: Vector2, s: String, bg: Color, fg: Color = Color.WHITE) -> float:
+	var w: float = d._text_w(s) + 10.0
+	d.draw_rect(Rect2(pos, Vector2(w, 12)), d.C_INK)
+	d.draw_rect(Rect2(pos + Vector2(1, 1), Vector2(w - 2, 10)), bg)
+	d._text(pos + Vector2(5, 0), s, fg)
+	return w
+
+
+func _draw_mull_seq() -> void:
+	var ms: Dictionary = d.mull_seq
+	if ms.is_empty() or ms["st"] == "draw":
+		return
+	var pg: Dictionary = ms["pages"][ms["i"]]
+	var mine: bool = pg["p"] == d.human
+	var cards: Array = pg["cards"]
+	var n := cards.size()
+	var st: String = ms["st"]
+	var t: float = ms["t"]
+	if st == "ban":
+		var tex: Texture2D = d.anim_pokemon._banner_art("mulligan" if mine else "mulligan_rival")
+		if tex == null:
+			return
+		var tw := tex.get_width() * 2.0
+		var th := tex.get_height() * 2.0
+		var mid: float = (d.W - tw) / 2.0
+		var x: float = mid
+		if t < 0.15:
+			var k := t / 0.15
+			x = d.W + (mid - d.W) * (1.0 - pow(1.0 - k, 3.0))
+		elif t > 0.75:
+			var k := (t - 0.75) / 0.25
+			x = mid - (mid + tw) * k * k
+		d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.22))
+		var y := (55.0 if mine else 30.0) - th / 2.0
+		d.draw_texture_rect(tex, Rect2(Vector2(x, y).round(), Vector2(tw, th)), false)
+		return
+	# la mano: entra desde su lado (abajo la tuya, arriba la del rival) y al seguir va al mazo
+	var deck: Vector2 = Vector2(d.W + 10, d.BOX_Y - 30) if mine else Vector2(d.W + 10, -10)
+	for i in n:
+		var dst := _mull_card_pos(mine, n, i)
+		var src: Vector2 = Vector2(dst.x, d.H + 4) if mine else Vector2(dst.x, -MC_H - 4)
+		var p := dst
+		if st == "in":
+			var k := clampf((t - i * 0.05) / 0.3, 0.0, 1.0)
+			p = src.lerp(dst, 1.0 - pow(1.0 - k, 3.0))
+		elif st == "out":
+			var k := clampf((t - i * 0.04) / 0.25, 0.0, 1.0)
+			p = dst.lerp(deck, k * k)
+		var sel: bool = st == "hold" and i == int(ms["cur"])
+		if sel:
+			p.y -= 3.0
+		_draw_mull_card(Rect2(p, Vector2(MC_W, MC_H)), str(cards[i]), sel)
+		if sel:
+			d._outline(Rect2(p - Vector2(1, 1), Vector2(MC_W + 2, MC_H + 2)), Color("#e03828"))
+	if st == "hold":
+		var lbl := "You: no Basic Pokémon" if mine else "Opponent: no Basic Pokémon"
+		var ly := 21.0 if mine else 52.0
+		_mull_pill(Vector2(4, ly), lbl, Color("#c03028") if mine else Color("#606070"))
+		if int(pg["n"]) > 1:
+			var c := "Mulligan %d of %d" % [int(pg["i"]) + 1, int(pg["n"])]
+			_mull_pill(Vector2(d.W - d._text_w(c) - 14, ly), c, Color("#606070"))

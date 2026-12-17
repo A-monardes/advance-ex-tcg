@@ -21,21 +21,21 @@ func _title_input(k: int, accept: bool) -> void:
 				d.opt_cursor = (d.opt_cursor + (1 if k == KEY_DOWN else OPT_ROWS - 1)) % OPT_ROWS
 				d.snd.play("move")
 			KEY_LEFT, KEY_RIGHT:
-				if d.opt_cursor < 5:
+				if d.opt_cursor < 6:
 					d.paneles._pause_change(d.opt_cursor + 1, 1 if k == KEY_RIGHT else -1)
 					d.snd.play("ok")
 			KEY_X, KEY_ESCAPE, KEY_BACKSPACE:
 				d._go(func(): d.title_view = "", "blinds")
 				d.snd.play("back")
 		if accept:
-			if d.opt_cursor == 5:         # Card art: bajar el arte de todas las cartas
+			if d.opt_cursor == 6:         # Card art: bajar el arte de todas las cartas
 				d.arte.download_all()
-			elif d.opt_cursor == 6:       # Report a bug
+			elif d.opt_cursor == 7:       # Report a bug
 				d.snd.play("ok")
 				report_msg = ""
 				d._go(func(): d.title_view = "report", "blinds")
 				return
-			elif d.opt_cursor == 7:       # Credits
+			elif d.opt_cursor == 8:       # Credits
 				d.snd.play("ok")
 				credits_scroll = 0
 				d._go(func(): d.title_view = "credits", "blinds")
@@ -916,19 +916,19 @@ func _draw_title() -> void:
 		var o := Rect2(14, 25, d.W - 28, 116)
 		var oi := _pb_box(o, "SETTINGS", true)
 		for i in OPT_ROWS:
-			var y := oi.position.y + 3 + i * 12
+			var y := oi.position.y + 2 + i * 11
 			var sel = i == d.opt_cursor
 			if sel:
 				_pb_corners(Rect2(o.position.x + 5, y - 1, o.size.x - 10, 11))
-			var label: String = d.PAUSE_ITEMS[i + 1] if i < 5 else ["Card art", "Report a bug", "Credits"][i - 5]
+			var label: String = d.PAUSE_ITEMS[i + 1] if i < 6 else ["Card art", "Report a bug", "Credits"][i - 6]
 			d._text(Vector2(o.position.x + 10, y), label, d.C_TEXT)
-			var v = d.paneles._pause_value(i + 1) if i < 5 \
-					else ((d.arte.batch_text() if d.arte.batch_text() != "" else "Get all") if i == 5 else "")
-			var vs = ("◀ " + v + " ▶") if sel and i < 5 else (("Z " + v) if sel else v)
+			var v = d.paneles._pause_value(i + 1) if i < 6 \
+					else ((d.arte.batch_text() if d.arte.batch_text() != "" else "Get all") if i == 6 else "")
+			var vs = ("◀ " + v + " ▶") if sel and i < 6 else (("Z " + v) if sel else v)
 			d._text(Vector2(o.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
 			var rr := Rect2(o.position.x + 5, y - 1, o.size.x - 10, 12)
 			var vx: float = o.end.x - 8 - d._text_w(vs)
-			if i < 5:
+			if i < 6:
 				# a la izquierda del valor: ◀; sobre el valor: ▶
 				d.raton.add(rr, func():
 					d.opt_cursor = i
@@ -1244,7 +1244,7 @@ func _draw_done_check(p: Vector2) -> void:
 # Reportar un error y créditos (desde Options)
 # ===========================================================================
 
-const OPT_ROWS := 8               # Animations..Table, Card art, Report a bug, Credits
+const OPT_ROWS := 9               # Animations..Table, Text box, Card art, Report a bug, Credits
 const CREDITS_ROWS := 9
 var credits_scroll := 0
 var report_msg := ""

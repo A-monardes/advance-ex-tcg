@@ -114,12 +114,7 @@ func _draw_selfhit() -> void:
 	if t < imp + 0.08:
 		# Mareo: tres estrellitas que giran sobre la cabeza (más rápido justo antes del golpe)
 		var k := t / imp
-		var spin := t * SELFHIT_TIME * (5.0 + 5.0 * k)
-		for i in 3:
-			var a := spin + i * TAU / 3.0
-			var p := head + Vector2(cos(a) * 11.0, sin(a) * 3.5)
-			var front := sin(a) > 0.0
-			_draw_star(p, 3.6 if front else 2.6, Color("#ffe040") if front else Color("#c8a830"))
+		_draw_dizzy_stars(head, t * SELFHIT_TIME * (5.0 + 5.0 * k), art.size.x / 46.0)
 	else:
 		# El golpe: un "bonk" de estrellas que salta de la carta y se apaga
 		var after := clampf((t - imp) / (1.0 - imp), 0.0, 1.0)
@@ -132,6 +127,35 @@ func _draw_selfhit() -> void:
 			_draw_star(p, 2.6 * (1.0 - after * 0.6), Color(1, 0.9, 0.3, 1.0 - after))
 		if after < 0.3:
 			_draw_burst(art.get_center(), 10.0 + after * 40.0, Color(1, 1, 0.75, 0.95 - after * 3.0), 8)
+
+
+## Tres estrellitas girando en óvalo (las de adelante más grandes y claras).
+func _draw_dizzy_stars(head: Vector2, spin: float, sc: float = 1.0) -> void:
+	sc = clampf(sc, 0.5, 1.0)
+	for i in 3:
+		var a := spin + i * TAU / 3.0
+		var p := head + Vector2(cos(a) * 14.0, sin(a) * 4.0) * sc
+		var front := sin(a) > 0.0
+		_draw_px_star(p.floor(), front)
+
+
+## Estrellita de píxeles (5x5 adelante, 3x3 atrás), como las de los juegos de GBA.
+const PX_STAR_BIG := ["...#...", "..###..", "#######", ".#####.", "..###..", ".##.##.", ".#...#."]
+const PX_STAR_SMALL := ["..#..", ".###.", "#####", ".###.", ".#.#."]
+
+func _draw_px_star(c: Vector2, front: bool) -> void:
+	var rows: Array = PX_STAR_BIG if front else PX_STAR_SMALL
+	var col := Color("#ffe040") if front else Color("#d8b030")
+	var o := c - Vector2(rows[0].length() / 2, rows.size() / 2)
+	var ink := Color("#402808")
+	for y in rows.size():         # contorno oscuro para que se vea sobre cualquier arte
+		for x in rows[y].length():
+			if rows[y][x] == "#":
+				d.draw_rect(Rect2(o + Vector2(x - 1, y - 1), Vector2(3, 3)), ink)
+	for y in rows.size():
+		for x in rows[y].length():
+			if rows[y][x] == "#":
+				d.draw_rect(Rect2(o + Vector2(x, y), Vector2(1, 1)), Color("#fff8c0") if y < 2 and front else col)
 
 
 func _draw_star(p: Vector2, r: float, c: Color) -> void:
@@ -230,11 +254,16 @@ func _is_moving(m: PokemonInPlay) -> bool:
 func _check_moves(before: Dictionary) -> void:
 	if not d.animations_on or not before.has("places"):
 		return
-	if before["phase"] in ["setup", "first"] or d.game.phase in ["setup", "first"]:
-		return      # la preparación se revela con su propia animación
+	# En la preparación lo tuyo sale en su Poké Ball desde la cartita de la tira; lo del rival
+	# entra boca abajo deslizándose desde su lado (se da vuelta al final, después de READY!).
+	var in_setup: bool = before["phase"] in ["setup", "first"] or d.game.phase in ["setup", "first"]
+	if in_setup and d.game.phase != "setup":
+		return
 	var items := []
 	var texts := []
 	for pi in d.game.players.size():
+		if in_setup and pi == d.human and _ball_textures().is_empty():
+			continue
 		var pl: PlayerState = d.game.players[pi]
 		var old: Dictionary = before["places"][pi]
 		var hand_before: Array = before["piles"][pi][1]
@@ -259,11 +288,18 @@ func _check_moves(before: Dictionary) -> void:
 				var bench_r = d.anim_pokemon._slot_rect(pi, now)
 				var from_hand := m.cards[0] in hand_before
 				var start: Rect2
-				if from_hand:
+				if in_setup and not mine:
+					start = Rect2(Vector2(bench_r.position.x, -30), d.MINI_SIZE)
+				elif in_setup:
+					var top := clampi(d.setup_cursor - d.SETUP_TILES + 1, 0, 99)
+					start = Rect2(Vector2(9 + (d.setup_cursor - top) * 28, d.BOX_Y + 7), Vector2(22, 22))
+				elif from_hand:
 					start = Rect2(Vector2(bench_r.position.x, d.H + 4 if mine else -30), d.MINI_SIZE)
 				else:
 					start = Rect2(d._counters_pos(pi) + Vector2(28, -6), d.MINI_SIZE)
 				items.append({"mon": m, "p": pi, "from": start, "kind": "hand" if from_hand else "deck"})
+				if in_setup:
+					continue
 				var who = "You put" if mine else "The opponent puts"
 				var where := "on the Bench" if now >= 0 else "in the Active Spot"
 				var shown = "Pokémon face down" if d.mesa._face_down(m) else m.display_name()
@@ -273,7 +309,14 @@ func _check_moves(before: Dictionary) -> void:
 	if items.is_empty():
 		return
 	var swap := items.any(func(it): return it["kind"] == "swap")
-	d.move_anim.append({"items": items, "t": 0.0, "dur": d.SWAP_TIME if swap else d.MOVE_TIME, "text": texts})
+	var dur: float = d.SWAP_TIME if swap else d.MOVE_TIME
+	if in_setup and items.all(func(it): return d.mesa._face_down(it["mon"])):
+		d.move_anim.append({"items": items, "t": 0.0, "dur": FACE_DOWN_SLIDE, "text": []})
+		d.snd.play("draw", 1.1)
+		return
+	if not _ball_textures().is_empty() and items.any(func(it): return it["kind"] in ["swap", "hand", "deck"]):
+		dur = BALL_SWAP_TIME if swap else BALL_MOVE_TIME      # con Poké Ball tarda un poco más
+	d.move_anim.append({"items": items, "t": 0.0, "dur": dur, "text": texts})
 	d.snd.play("draw", 0.8 if swap else 1.0)
 
 
@@ -290,6 +333,11 @@ func _draw_moves() -> void:
 				continue
 			var to = d.anim_pokemon._slot_rect(it["p"], slot)
 			var from: Rect2 = it["from"]
+			if it["kind"] in ["swap", "hand", "deck"] and not d.mesa._face_down(m):
+				var btx := _ball_textures()
+				if not btx.is_empty():
+					_draw_ball_move(btx, it, m, from, to, t if bi == 0 else 0.0, float(b["dur"]))
+					continue
 			var size: Vector2 = from.size.lerp(to.size, k)
 			var c: Vector2 = from.get_center().lerp(to.get_center(), k)
 			if it["kind"] == "swap":
@@ -305,6 +353,106 @@ func _draw_moves() -> void:
 				for j in 4:
 					var px = to.position.x + (to.size.x if j % 2 else 0.0) + (-3.0 if j % 2 == 0 else 3.0) * (1.0 - a)
 					d.draw_rect(Rect2(Vector2(px, to.end.y - 2 - j / 2 * 3), Vector2(2, 2)), Color(1, 1, 1, a * 0.8))
+
+
+## Con Poké Ball (ui/pokeball_throw.png: por fila Poké, Super y Ultra Ball, 34 cuadros de
+## 20x20: 16 del giro, 16 del brillo, entreabierta y abierta; ui/ball_burst.png: 7 cuadros de
+## 52x70: la energía rosa (0-4) y el humito (5-6)). Al bajar un Pokémon, su Ball vuela
+## girando, rebota, brilla y se abre; sale la energía rosa con la silueta blanca del Pokémon,
+## la Ball se va para arriba y el Pokémon toma color. Al retirarse o pasar al Activo, primero
+## la energía rosa lo mete en su Ball (al revés), la Ball cambia de lugar y ahí sale.
+const FACE_DOWN_SLIDE := 0.35    # el rival pone sus cartas boca abajo en la preparación
+const BALL_MOVE_TIME := 1.7
+const BALL_SWAP_TIME := 2.0
+const BALL_F := 1.0 / 30.0       # un cuadro de la animación
+const BALL_RECALL := [4, 3, 3, 2, 2, 1, 1, 0]
+const BALL_BURST := [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]
+const BALL_SMOKE := [5, 5, 6, 6, -1, -1, -1, -1]
+
+func _ball_textures() -> Array:
+	var th: Texture2D = d._ui_tex("pokeball_throw")
+	var bu: Texture2D = d._ui_tex("ball_burst")
+	return [th, bu] if th != null and bu != null else []
+
+
+func _draw_ball_move(tx: Array, it: Dictionary, m: PokemonInPlay, from: Rect2, to: Rect2, t: float, dur: float) -> void:
+	var th: Texture2D = tx[0]
+	var bu: Texture2D = tx[1]
+	var row := clampi(CardDB.stage(m.top()), 0, 2) if CardDB.is_pokemon(m.top()) else 0
+	var swap: bool = it["kind"] == "swap"
+	var a := from.get_center()
+	var b := to.get_center()
+	var sec := t * dur
+	# Tramos en segundos
+	var t_in := BALL_RECALL.size() * BALL_F + 0.1 if swap else 0.0
+	var t_fly := t_in + 16 * BALL_F
+	var t_bounce := t_fly + 5 * BALL_F
+	var t_glow := t_bounce + 8 * BALL_F
+	var t_open := t_glow + 4 * BALL_F
+	var t_burst := t_open + BALL_BURST.size() * BALL_F
+	var bsc := clampf(to.size.x / 46.0 * 0.9, 0.4, 1.0)
+	if swap and sec < t_in:
+		# La energía rosa lo mete en la Ball: se pone rojo y se achica
+		var i := mini(int(sec / BALL_F), BALL_RECALL.size() - 1)
+		var k := clampf(sec / (BALL_RECALL.size() * BALL_F), 0.0, 1.0)
+		var fsc := clampf(from.size.x / 46.0 * 0.9, 0.4, 1.0)
+		var sz := from.size * maxf(0.05, 1.0 - k)
+		if sz.x >= 2.0:
+			var r := Rect2(a - sz / 2.0, sz)
+			_draw_moving_card(r, m, false)
+			d.draw_rect(r, Color(0.97, 0.38, 0.28, minf(1.0, k * 1.5)))
+		_ball_frame(th, row, 33 if k < 0.5 else (32 if k < 1.0 else 0), a + Vector2(0, 6))
+		if k < 1.0:
+			_burst_frame(bu, BALL_RECALL[i], a, fsc)
+		return
+	if sec < t_fly:
+		var k := (sec - t_in) / (t_fly - t_in)
+		var p := a.lerp(b, k)
+		if swap:
+			var dirv := (b - a).normalized()
+			p += Vector2(-dirv.y, dirv.x) * sin(k * PI) * 18.0
+		else:
+			p.y -= sin(k * PI) * 30.0 * (1.0 if it["p"] == d.human else -1.0)
+		_ball_frame(th, row, int((sec - t_in) / BALL_F) % 16, p)
+		return
+	if sec < t_bounce:
+		var k := (sec - t_fly) / (t_bounce - t_fly)
+		_ball_frame(th, row, 0, b - Vector2(0, roundf(sin(k * PI) * 3.0)))
+		return
+	if sec < t_glow:
+		_ball_frame(th, row, 16 + (int((sec - t_bounce) / BALL_F) * 2) % 16, b)
+		return
+	if sec < t_open:
+		_ball_frame(th, row, 32 if sec - t_glow < 2 * BALL_F else 33, b)
+		return
+	# Sale: energía rosa, la silueta blanca y la Ball abierta que se va para arriba
+	var rise := (sec - t_open) / maxf(0.01, dur - t_open)
+	var ball_p := b - Vector2(0, roundf(rise * 40.0))
+	if sec < t_burst:
+		var i := mini(int((sec - t_open) / BALL_F), BALL_BURST.size() - 1)
+		if BALL_BURST[i] >= 2:
+			_draw_moving_card(to, m, false)
+			d.draw_rect(to, Color(1, 1, 1, 1))
+		_ball_frame(th, row, 33, ball_p)
+		_burst_frame(bu, BALL_BURST[i], b, bsc)
+		return
+	var k := clampf((sec - t_burst) / maxf(0.01, dur - t_burst), 0.0, 1.0)
+	_draw_moving_card(to, m, false)
+	d.draw_rect(to, Color(1, 1, 1, 1.0 - k))
+	if k < 0.6:
+		_ball_frame(th, row, 33, ball_p, 1.0 - k / 0.6)
+	var j := mini(int((sec - t_burst) / BALL_F), BALL_SMOKE.size() - 1)
+	if BALL_SMOKE[j] >= 0:
+		_burst_frame(bu, BALL_SMOKE[j], b, bsc)
+
+
+func _ball_frame(th: Texture2D, row: int, i: int, c: Vector2, alpha: float = 1.0) -> void:
+	d.draw_texture_rect_region(th, Rect2((c - Vector2(10, 10)).floor(), Vector2(20, 20)), Rect2(i * 20, row * 20, 20, 20), Color(1, 1, 1, alpha))
+
+
+func _burst_frame(bu: Texture2D, i: int, c: Vector2, sc: float) -> void:
+	var sz := Vector2(52, 70) * sc
+	d.draw_texture_rect_region(bu, Rect2((c - sz / 2.0).floor(), sz.floor()), Rect2(i * 52, 0, 52, 70))
 
 
 ## Carta en viaje: marco amarillo, color del tipo y la ilustración escalada.
@@ -682,6 +830,13 @@ func _draw_status_fx(pl: PlayerState, mon: PokemonInPlay = null, art_r: Rect2 = 
 		return                 # mientras se marea, sus estrellitas reemplazan al ícono de estado
 	# (el Poké-Power ya se ve en la pestaña del Activo: acá no va el ícono de las esferas)
 	var icons = _pmd_icons(pl, m, -1).filter(func(n): return not n.begins_with("est_poder"))
+	if "est_confuso" in icons:
+		# Confundido: las tres estrellitas del mareo giran sobre su cabeza todo el tiempo
+		var art0 = Rect2(d._art_rect(pl.index).position + _anim_offset(pl.index), d._art_rect(pl.index).size)
+		if art_r.size.x > 0:
+			art0 = art_r
+		_draw_dizzy_stars(Vector2(art0.get_center().x, art0.position.y + 3), Clock.ms() / 1000.0 * 4.0, art0.size.x / 46.0)
+		icons.erase("est_confuso")
 	if icons.is_empty():
 		return
 	# Intermitente: se ve un rato (con su animación desde el principio), desaparece un

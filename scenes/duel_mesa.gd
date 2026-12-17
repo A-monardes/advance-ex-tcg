@@ -382,8 +382,78 @@ func _box_span(b: Array) -> Array:
 	return [best, chan]
 
 
+## Insignia "Ex" en la esquina del Activo (ui/ex_badge.png: 15 cuadros del giro, 3 del
+## destello y 3 de la estrellita, de 16x16). Quieta casi siempre; cada 5 s gira o destella,
+## al azar, cada Pokémon por su lado. Sin la imagen: el cuadrito negro con "ex" de antes.
+const EX_IDLE := 5.0
+const EX_SPIN := [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+const EX_FLASH := [15, 16, 17, 0, 18, 19, 20]
+
+func _draw_ex_badge(q: Rect2, m: PokemonInPlay) -> void:
+	var tex: Texture2D = d._ui_tex("ex_badge")
+	if tex == null:
+		var er = Rect2(q.end - Vector2(14, 10), Vector2(13, 9))
+		d.draw_rect(er, d.C_INK)
+		d._text(er.position + Vector2(1, -2), "ex", d.C_LIGHT)
+		return
+	var fr := 0
+	var star := -1
+	if d.animations_on:
+		var id := absi(m.get_instance_id())
+		var cycle := EX_IDLE + 1.0
+		var t := Clock.ms() / 1000.0 + float(id % 4000) / 1000.0
+		var n := int(t / cycle)
+		var k := fmod(t, cycle) - EX_IDLE
+		if k >= 0.0:
+			var seq: Array = EX_SPIN if (hash(n * 7919 + id) & 1) == 0 else EX_FLASH
+			var i := mini(int(k / (1.0 / seq.size())), seq.size() - 1)
+			fr = seq[i]
+	if fr >= 18:
+		star = fr
+		fr = 0
+	var at := (q.end - Vector2(15, 17)).floor()
+	d.draw_texture_rect_region(tex, Rect2(at, Vector2(16, 16)), Rect2(fr * 16, 0, 16, 16))
+	if star >= 0:
+		d.draw_texture_rect_region(tex, Rect2(at + Vector2(3, -2), Vector2(16, 16)), Rect2(star * 16, 0, 16, 16))
+
+
 ## Activo en la mesa: el retrato cuadrado solo, sin marco de carta.
+## Al terminar la preparación, las cartas del rival se dan vuelta (se angostan mostrando el
+## dorso y se abren mostrando el Pokémon). -1: sin vuelta.
+func _reveal_k(m: PokemonInPlay) -> float:
+	if d.reveal_t <= -90.0 or d.game == null:
+		return -1.0
+	var own = d.game.owner_of(m)
+	if own == null or own.index == d.human:
+		return -1.0
+	var t: float = d.reveal_t / d.REVEAL_S
+	if t >= 1.0:
+		return -1.0
+	return clampf(t, 0.0, 1.0)        # antes de empezar (t < 0) se ve el dorso
+
+
+func _flip_wrap(r: Rect2, m: PokemonInPlay, draw_face: Callable) -> bool:
+	var fk := _reveal_k(m)
+	if fk < 0.0:
+		return false
+	var sx := maxf(absf(cos(fk * PI)), 0.04)
+	var cx := r.get_center().x
+	d._set_xf(Transform2D(0, Vector2(sx, 1), 0, Vector2(cx * (1.0 - sx), 0)))
+	if fk < 0.5:
+		d.anim_cartas._draw_card_back(r)
+	else:
+		draw_face.call()
+	d._reset_xf()
+	return true
+
+
 func _draw_big_card(r: Rect2, m: PokemonInPlay) -> void:
+	if _flip_wrap(r, m, func(): _draw_big_card_face(r, m)):
+		return
+	_draw_big_card_face(r, m)
+
+
+func _draw_big_card_face(r: Rect2, m: PokemonInPlay) -> void:
 	if _face_down(m):
 		d.anim_cartas._draw_card_back(r)
 		return
@@ -411,9 +481,7 @@ func _draw_big_card(r: Rect2, m: PokemonInPlay) -> void:
 			d.imagenes._draw_card_image(tr, id)
 			k += 1
 	if m.is_ex():
-		var er = Rect2(q.end - Vector2(14, 10), Vector2(13, 9))
-		d.draw_rect(er, d.C_INK)
-		d._text(er.position + Vector2(1, -2), "ex", d.C_LIGHT)
+		_draw_ex_badge(q, m)
 	_draw_body_pop_portrait(q, m)
 	_draw_damage_coin(q.position + Vector2(1, 1), m)
 	_draw_markers(m, q.position + Vector2(-5, -5))
@@ -691,13 +759,22 @@ func _portrait_rect(card_pos: Vector2) -> Rect2:
 ## Preparación: los Pokémon que pone el rival van boca abajo (como en el juego real, se dan
 ## vuelta los de los dos recién cuando termina la preparación).
 func _face_down(m: PokemonInPlay) -> bool:
-	if d.game == null or d.game.phase != "setup" or d.mode != "duel":
+	if d.game == null or d.mode != "duel":
 		return false
+	if d.game.phase != "setup":
+		var fk := _reveal_k(m)          # sigue boca abajo hasta la mitad de la vuelta
+		return fk >= 0.0 and fk < 0.5
 	var own = d.game.owner_of(m)
 	return own != null and own.index != d.human
 
 
 func _draw_mini_card(r: Rect2, m: PokemonInPlay, hp_inside: bool = false) -> void:
+	if _flip_wrap(r, m, func(): _draw_mini_card_face(r, m, hp_inside)):
+		return
+	_draw_mini_card_face(r, m, hp_inside)
+
+
+func _draw_mini_card_face(r: Rect2, m: PokemonInPlay, hp_inside: bool = false) -> void:
 	if _face_down(m):
 		d.anim_cartas._draw_card_back(r)
 		return
@@ -828,6 +905,40 @@ func _marker(k: String) -> Texture2D:
 
 
 ## Recuadro con nombre, barra de PS, condiciones y Energías (como en las batallas de GBA).
+## Cuando un Pokémon pasa al puesto Activo, su cuadro de info sale de abajo de la carta
+## (con un pequeño rebote) y después la barra de PS se llena desde cero.
+const BOX_IN := 0.35
+const BOX_HP := 0.45
+var _box_mon := [null, null]
+var _box_t := [9.0, 9.0]
+var _hp_fill := 1.0            # cuánto de la barra de PS se ve (mientras se llena)
+
+
+func _update_box(delta: float) -> void:
+	for i in 2:
+		_box_t[i] += delta
+
+
+func _box_slide(pl: PlayerState, ir: Rect2, card: Rect2) -> float:
+	var i := 0 if pl.index == d.human else 1
+	if _box_mon[i] != pl.active and not _face_down(pl.active):
+		_box_mon[i] = pl.active
+		_box_t[i] = 0.0 if d.animations_on else 9.0
+	var t: float = _box_t[i]
+	_hp_fill = 1.0
+	if t >= BOX_IN + BOX_HP:
+		return 0.0
+	var hk := clampf((t - BOX_IN * 0.6) / BOX_HP, 0.0, 1.0)
+	_hp_fill = 1.0 - pow(1.0 - hk, 3.0)
+	var k := clampf(t / BOX_IN, 0.0, 1.0)
+	var c := 1.7                        # ease out back: se pasa un poquito y vuelve
+	var e := 1.0 + (c + 1.0) * pow(k - 1.0, 3.0) + c * pow(k - 1.0, 2.0)
+	# arranca alineado con la carta (escondido detrás) y sale hacia su lugar
+	var dist: float = ir.position.x - card.position.x if ir.position.x > card.position.x \
+			else ir.end.x - card.end.x
+	return -(1.0 - e) * dist
+
+
 func _draw_info_box(r: Rect2, m: PokemonInPlay) -> void:
 	if _face_down(m):
 		return
@@ -855,7 +966,7 @@ func _draw_info_box(r: Rect2, m: PokemonInPlay) -> void:
 	if not conds.is_empty() and not d.anim_ataques._draw_status_pill(r.position + Vector2(7, 21), conds):
 		for i in conds.size():         # sin las pastillas: los símbolos dibujados
 			_draw_condition_icon(r.position + Vector2(11 + i * 9, 24), conds[i])
-	var hp_txt = "%d/%d" % [maxi(0, roundi(d.anim_pokemon._shown_hp(m))), m.max_hp()]
+	var hp_txt = "%d/%d" % [maxi(0, roundi(d.anim_pokemon._shown_hp(m) * _hp_fill)), m.max_hp()]
 	d._text(Vector2(r.end.x - 5 - d._text_w(hp_txt), r.position.y + 19), hp_txt, tc)
 	d.imagenes._draw_energy(r.position + Vector2(7, 29), m)
 
@@ -1069,14 +1180,18 @@ func _draw_star_mark(r: Rect2) -> void:
 ## Barra de PS con la etiqueta naranja: verde, amarilla o roja según lo que queda.
 func _draw_hp_bar(pos: Vector2, width: int, m: PokemonInPlay) -> void:
 	var shown = d.anim_pokemon._shown_hp(m)
-	var ratio = clampf(shown / max(1, m.max_hp()), 0.0, 1.0)
-	var real := clampf(float(m.hp_left()) / max(1, m.max_hp()), 0.0, 1.0)
+	var ratio0 := clampf(shown / max(1, m.max_hp()), 0.0, 1.0)
+	var ratio = ratio0 * _hp_fill        # mientras se llena, el color es el de los PS reales
+	var real := clampf(float(m.hp_left()) / max(1, m.max_hp()), 0.0, 1.0) * _hp_fill
 	d.draw_rect(Rect2(pos, Vector2(width, 7)), d.C_INK)
 	d.imagenes._draw_tiny(pos + Vector2(2, 1), "HP", Color("#f8b838"))
 	var bx := pos.x + 11
 	var bw := width - 12
 	d.draw_rect(Rect2(bx, pos.y + 2, bw, 3), Color("#506858"))
-	var col: Array = d.HP_COLORS[0 if ratio > 0.5 else (1 if ratio > 0.2 else 2)]
+	var col: Array = d.HP_COLORS[0 if ratio0 > 0.5 else (1 if ratio0 > 0.2 else 2)]
+	# En rojo la barra pulsa (se aclara y vuelve) para que se note el peligro
+	if ratio0 <= 0.2 and ratio0 > 0.0 and d.animations_on and int(Clock.ms() / 260.0) % 2 == 1:
+		col = [Color("#ffb098"), Color("#e07060")]
 	var fill = roundf(bw * ratio)
 	d.draw_rect(Rect2(bx, pos.y + 2, fill, 2), col[0])
 	d.draw_rect(Rect2(bx, pos.y + 4, fill, 1), col[1])

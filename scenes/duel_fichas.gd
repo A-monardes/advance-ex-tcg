@@ -338,9 +338,13 @@ func _info_flow(lines: Array, y: float, bottom: float, x0: float, width: float, 
 				if bg != null:
 					d.draw_rect(Rect2(5, y - 3, d.W - 10, d.TEXT_H + 6), bg)
 				d.draw_line(Vector2(x0, y + 4), Vector2(d.W - 12, y + 4), d.C_PANEL_DARK)
-				var lw = d._text_w(line["sub"]) + 6
-				d.draw_rect(Rect2(14, y - 1, lw, d.TEXT_H + 1), bg if bg != null else d.C_PANEL)
-				d._text(Vector2(17, y - 1), line["sub"], d.C_DIM)
+				# (el rótulo va en la columna del texto: en la ficha e-Reader es el recuadro de la derecha)
+				var lw = minf(d._text_w(line["sub"]) + 6, width)
+				if not d.text_light:
+					d.draw_rect(Rect2(x0 - 3, y - 1, lw, d.TEXT_H + 1), bg if bg != null else d.C_PANEL)
+				else:
+					d.draw_rect(Rect2(x0 - 3, y - 1, lw, d.TEXT_H + 1), Color(0, 0.02, 0.1, 1.0))
+				d._text_fit(Vector2(x0, y - 1), line["sub"], Color("#a8c8f8") if d.text_light else d.C_DIM, width - 3)
 				y += d.TEXT_H + 3
 				narrow_until = -1.0
 				continue
@@ -981,6 +985,8 @@ func _open_info(entries: Array, i: int, sync: Callable = Callable()) -> void:
 	d.info_lines = entries[d.info_nav_i].call() if not entries.is_empty() else []
 	d.info_offset = 0
 	d.info_more = false
+	d._info_zoom_src = Rect2()        # (solo la ficha que se abre desde la mesa crece desde la carta)
+	d._page_slide = {}
 
 
 ## C en la pantalla principal: la ficha de lo que marca el cursor. En el menú principal,
@@ -1004,6 +1010,8 @@ func _open_cursor_info() -> void:
 				var slot: int = sl[1]
 				entries.append(func(): return d.paneles._board_info(pl2, slot))
 		_open_info(entries, 0)
+		if d.mode == "duel" and not d._dbl():
+			d.start_info_zoom(d._card_rect(d.human))
 		return
 	# En una lista (mano, ataques, elegir): las vecinas son las otras opciones de la lista
 	var entries: Array = []
@@ -1058,6 +1066,7 @@ func _info_input(k: int) -> void:
 				d.snd.play("move")
 		KEY_LEFT, KEY_RIGHT:
 			if d.info_nav.size() > 1:
+				d.start_page_slide(1 if k == KEY_RIGHT else -1)
 				d.info_nav_i = (d.info_nav_i + (1 if k == KEY_RIGHT else -1) + d.info_nav.size()) % d.info_nav.size()
 				d.info_attach = []
 				attached_sel = -1
@@ -1388,9 +1397,35 @@ func _draw_board_details(box: Rect2, x: float, y: float) -> void:
 		d._text(Vector2(x, y), "Face-down Pokémon", d.C_TEXT)
 		d._text_scroll(Vector2(x, y + d.LINE), "Opponent's · " + _place_name(d.board_sel[1]) + " · revealed after the setup", d.C_TEXT, w, "b1" + str(d.board_sel))
 	else:
-		d.imagenes._draw_card_image(Rect2(box.end.x - 4 - d.MENU_IMG, box.position.y + 4, d.MENU_IMG, d.MENU_IMG), mon.top())
-		d._text_scroll(Vector2(x, y), "%s  %d/%d HP" % [mon.display_name(), maxi(0, mon.hp_left()), mon.max_hp()], d.C_TEXT, w, "b0" + str(d.board_sel))
+		# La carta va en una pestaña del lado opuesto (para no tapar al Pokémon marcado)
+		w = box.size.x - 18
 		var where = ("Yours · " if mine else "Opponent's · ") + _place_name(d.board_sel[1])
 		var st := mon.conditions_text()
-		d._text_scroll(Vector2(x, y + d.LINE), where + ("  " + st if st != "" else ""), d.C_TEXT, w, "b1" + str(d.board_sel))
+		d._text_scroll(Vector2(x, y), where + ("  " + st if st != "" else ""), d.C_TEXT, w, "b1" + str(d.board_sel))
+		_draw_board_panel(mon)
 	d._text_scroll(Vector2(x, y + d.LINE * 2), "◀▶ browse · ▲ opponent ▼ yours · Z card · X close", d.C_DIM, w, "bkeys")
+
+
+var _bv_side := -1        # 0: pestaña a la izquierda, 1: a la derecha
+var _bv_t0 := 0.0
+var _bv_seen := 0.0
+
+func _draw_board_panel(mon: PokemonInPlay) -> void:
+	var now := Clock.ms() / 1000.0
+	var r: Rect2 = d.anim_pokemon._slot_rect(d.board_sel[0], d.board_sel[1])
+	var side := 1 if r.get_center().x < d.W / 2.0 else 0
+	if side != _bv_side or now - _bv_seen > 0.15:
+		_bv_side = side
+		_bv_t0 = now
+	_bv_seen = now
+	var t := clampf((now - _bv_t0) / d.paneles.HS_SLIDE, 0.0, 1.0) if d.animations_on else 1.0
+	var k := 1.0 - pow(1.0 - t, 3.0)
+	var pw: float = d.paneles.HS_PANEL_W
+	var x0: float = d.W - (pw + 4.0) * k if side == 1 else -pw + (pw + 2.0) * k
+	# fuera del cuadro de texto (que puede venir corrido)
+	var keep_off: Vector2 = d._base_off
+	d._base_off = Vector2.ZERO
+	d._reset_xf()
+	d.paneles._draw_hand_panel(mon.top(), roundf(x0), mon)
+	d._base_off = keep_off
+	d._reset_xf()

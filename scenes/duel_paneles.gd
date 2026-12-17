@@ -9,16 +9,36 @@ func _init(duel) -> void:
 	d = duel
 
 
+## Flechita ▼ roja al final del último renglón del mensaje (como en R/S): avisa que con Z
+## se sigue. Reemplaza al cartel "Z: speed up". No sale en los menús ni en el registro del
+## rival (que tiene su propia flechita en la esquina).
+var _tb_no_arrow := false
+
 func _draw_textbox() -> void:
+	d._tb_end = Vector2(-1, -1)
+	d._tb_arrow = false
+	_tb_no_arrow = false
+	d._tb_track = true
+	_draw_textbox_body()
+	d._tb_track = false
+	if _tb_no_arrow or d._tb_end.x < 0 or d.game.phase == "over":
+		return
+	var bob := 1.0 if int(Clock.ms() / 300.0) % 2 == 0 else 0.0
+	d._text(Vector2(minf(d._tb_end.x + 3.0, d.W - 15.0), d._tb_end.y + bob), "▼", Color("#e03828"))
+	d._tb_arrow = true
+
+
+func _draw_textbox_body() -> void:
 	var box = Rect2(Vector2(0, d.BOX_Y), Vector2(d.W, d.H - d.BOX_Y))
 	var x := 9.0
-	var y = d.BOX_Y + 4.0
+	var y = d.BOX_Y + 6.0      # 2 px de aire entre el borde de arriba y el texto
 	var tw = box.size.x - 18
 	# Menú principal de tu turno: "¿Qué hará...?" y las opciones en dos columnas
 	if d.game.phase == "main" and d.game.actor() == d.human and d.menu_level == "root" and not d.menu_items.is_empty() \
 			and d.prize_view.is_empty() and d.trainer_anim.is_empty() and d.power_anim.is_empty() and d.anim.is_empty() and not d.anim_cartas._deck_showing() and not d.board_view \
 			and not d.anim_cartas._prize_showing() and d.energy_anim.is_empty() and d.evo_anim.is_empty() and d.coin_anim.is_empty() \
 			and d.ko_anim.is_empty() and d.check_anim.is_empty() and d.move_anim.is_empty():
+		_tb_no_arrow = true
 		_draw_command_menu()
 		return
 	d._frame(box)
@@ -30,9 +50,11 @@ func _draw_textbox() -> void:
 		d._text(Vector2(x, y + d.LINE * 2), "Z: back to title", d.C_DIM)
 		return
 	if d.board_view:
+		_tb_no_arrow = true
 		d.fichas._draw_board_details(box, x, y)
 		return
 	if not d.prize_view.is_empty():
+		_tb_no_arrow = true
 		_draw_prize_view_text(x, y)
 		return
 	if not d.coin_anim.is_empty() and str(d.coin_anim.get("label", "")) != "":
@@ -103,6 +125,7 @@ func _draw_textbox() -> void:
 		d._text(Vector2(x, y + d.LINE), "Knocked Out in one hit!" if d.ko_anim[0].get("ohko", false) else "Knocked Out!", d.C_TEXT)
 		return
 	if d.anim_cartas._prize_showing() and d.prize_anim[0].get("choose", false):
+		_tb_no_arrow = true
 		var pc: Dictionary = d.prize_anim[0]
 		var head = "Choose one of your Prize cards" + (" (%d/%d)" % [pc["n"], pc["of"]] if pc["of"] > 1 else "") + "."
 		d._text(Vector2(x, y), head, d.C_TEXT)
@@ -153,21 +176,49 @@ func _draw_textbox() -> void:
 		if d.evo_anim["t"] >= d.EVO_FLASH:
 			d._text_scroll(Vector2(x, y + d.LINE), "It evolved into %s!" % e["to"], d.C_TEXT, tw, "evo1")
 		return
+	if not d.mull_seq.is_empty() and d.deck_anim.is_empty():
+		_draw_mull_text(x, y, box)
+		return
 	if not d.anim.is_empty():
 		d._text_scroll(Vector2(x, y), d.anim["label"], d.C_TEXT, tw, "atk")
 		if d.anim["applied"] and d.anim["dmg"] > 0:
 			d._text(Vector2(x, y + d.LINE), "%d damage!" % d.anim["dmg"], d.C_TEXT)
 		return
 	if (d.game.actor() != d.human and d.intro != "call") or d.menu_items.is_empty():
+		_tb_no_arrow = true
 		var n = d.game.log_lines.size()
 		var start = maxi(0, n - d.VISIBLE_LINES)
 		for i in range(start, n):
-			d._text_fit(Vector2(x, y + (i - start) * d.LINE), d.game.log_lines[i].strip_edges(), d.C_TEXT, tw - 10)
+			d._text_fit(Vector2(x, y + (i - start) * d.LINE), _lg_people(d.game.log_lines[i].strip_edges(), "The opponent"), d.C_TEXT, tw - 10)
 		if d.game.actor() != d.human and d.game.phase != "over":
 			var bob := 1.0 if int(Clock.ms() / 300.0) % 2 == 0 else 0.0
 			d._text(Vector2(box.end.x - 15, box.end.y - 15 + bob), "▼", Color("#e03828"))
 		return
+	_tb_no_arrow = true
 	_draw_list_menu()
+
+
+## Lo que pasa en cada mulligan, en palabras.
+func _draw_mull_text(x: float, y: float, box: Rect2) -> void:
+	_tb_no_arrow = true
+	var ms: Dictionary = d.mull_seq
+	var mine: bool = ms["pages"][ms["i"]]["p"] == d.human
+	var lines: Array = []
+	var col: Color = d.C_TEXT
+	match str(ms["st"]):
+		"ban":
+			lines = ["You have no Basic Pokémon", "in your hand!"] if mine else ["The opponent has no Basic Pokémon", "in their hand!"]
+			col = Color("#c03028")
+		"in", "hold":
+			lines = ["Show your hand, shuffle it back into", "your deck and draw 7 new cards."] if mine \
+					else ["The opponent shows their hand, shuffles", "it back and draws 7 new cards."]
+		_:
+			lines = ["Shuffling your deck..."] if mine else ["The opponent shuffles their deck..."]
+	for i in lines.size():
+		d._text(Vector2(x, y + i * d.LINE), lines[i], col)
+	if ms["st"] == "hold":
+		var hint := "◀▶ · C: info · Z: OK"
+		d._text(Vector2(box.end.x - 9 - d._text_w(hint), box.end.y - 16), hint, d.C_DIM)
 
 
 ## Menú principal estilo GBA: a la izquierda la pregunta, a la derecha las opciones en dos columnas.
@@ -176,7 +227,7 @@ func _draw_command_menu() -> void:
 	var right = Rect2(110, d.BOX_Y, d.W - 110, d.H - d.BOX_Y)
 	d._frame(left)
 	d._frame(right)
-	var y = d.BOX_Y + 4.0
+	var y = d.BOX_Y + 6.0
 	var act = d.game.players[d.human].active
 	d._text(Vector2(9, y), "What will", d.C_TEXT)
 	d._text_scroll(Vector2(9, y + d.LINE), (act.display_name() if act != null else "") + " do?", d.C_TEXT, 94, "cmd_name")
@@ -215,6 +266,9 @@ var _atk_bodies := {}      # ataque -> Pokémon cuyo Poké-Body cambia su result
 
 
 func _draw_list_menu() -> void:
+	if _choice_cards():
+		_draw_choice_strip()
+		return
 	if d.category == "Attack" and d.game.current_player().active != null:
 		_draw_attack_menu()
 		return
@@ -242,6 +296,19 @@ func _draw_list_menu() -> void:
 			d.draw_rect(Rect2(chip.position.x, chip.position.y, chip.size.x, 1), d.TAB_COLORS["power"][1])
 			d.imagenes._draw_tiny(chip.position + Vector2(3, 2), "S", Color.WHITE)
 			lx = 29.0
+		if ia.get("t", "") == "energy" and d.game != null:
+			# Unir Energía: el ícono de su tipo antes del nombre
+			var hand: Array = d.game.current_player().hand
+			var hi: int = int(ia.get("h", -1))
+			if hi >= 0 and hi < hand.size():
+				d.imagenes._draw_energy_icon(Vector2(lx + 4.5, ly + 5.5), 9, _energy_icon_type(hand[hi]))
+				lx += 12.0
+		var ball := _menu_ball(d.menu_items[i])
+		var btex: Texture2D = d._ui_tex("pokeballs") if ball >= 0 else null
+		if btex != null:
+			# Poké Ball según la Fase (Poké, Super, Ultra) o la clase de Entrenador
+			_draw_menu_ball(btex, ball, i, ly)
+			lx = 30.0
 		if i == d.cursor:
 			d._text(Vector2(8, ly), "▶", d.C_TEXT)
 			d._text_scroll(Vector2(lx, ly), d.menu_items[i]["label"], d.C_TEXT, left.size.x - 15 - lx, "menu")
@@ -780,6 +847,86 @@ func _attack_tag(act: Dictionary, atk: Dictionary) -> String:
 	return "STADIUM" if _atk_bodies[key].all(func(h): return h is String) else "BODY"
 
 
+## Una pregunta en la que se eligen cartas (qué Energía descartar, qué carta tomar...):
+## va en la tira de cartitas, como la mano y las búsquedas. Las demás siguen en lista.
+func _choice_cards() -> bool:
+	if d.mode != "duel" or d.game == null or d.game.phase != "choice" or d.game.pending_choice_kind() != "ask" \
+			or d.game.actor() != d.human or d.menu_items.is_empty():
+		return false
+	var opts: Array = d.game.choice_options()
+	for it in d.menu_items:
+		var a: Dictionary = it.get("action", {})
+		if a.get("t", "") != "choose" or not a.has("i") or int(a["i"]) >= opts.size():
+			return false
+		var cid := str(opts[int(a["i"])].get("id", ""))
+		if cid == "" or CardDB.get_card(cid).is_empty():
+			return false
+	return true
+
+
+func _draw_choice_strip() -> void:
+	var opts: Array = d.game.choice_options()
+	var head: String = d.game.pending_prompt()
+	var kr: Rect2 = Rect2(d.W - 4 - (d._text_w(head) + 12), d.BOX_Y - 11, d._text_w(head) + 12, 12)
+	d.draw_rect(kr, d.C_INK)
+	d.draw_rect(kr.grow(-1), d.C_MINE_BG.darkened(0.1))
+	d._text(Vector2(kr.position.x + 6, kr.position.y + 1), head, d.C_TEXT)
+	_draw_choice_target(head)
+	var box: Rect2 = Rect2(0, d.BOX_Y, d.W, d.H - d.BOX_Y)
+	d._frame(box)
+	var on := int(Clock.ms() / 300.0) % 2 == 0
+	var n: int = d.menu_items.size()
+	var top := clampi(d.cursor - HS_TILES + 1, 0, maxi(0, n - HS_TILES))
+	for i in range(top, mini(top + HS_TILES, n)):
+		var cid := str(opts[int(d.menu_items[i]["action"]["i"])]["id"])
+		var cell: Rect2 = Rect2(7 + (i - top) * 28, d.BOX_Y + 5, 26, 26)
+		d.raton.row(cell.grow(1), func(): d.cursor = i)
+		d.draw_rect(cell, d.C_INK)
+		d.draw_rect(cell.grow(-1), Color("#f8f8e8"))
+		d.imagenes._draw_card_image(Rect2(cell.position + Vector2(2, 2), Vector2(22, 22)), cid)
+		if i == d.cursor:
+			d._outline(cell.grow(1), Color("#f85838") if on else Color("#f8d030"))
+			d._outline(cell.grow(2), Color(0, 0, 0, 0.4))
+	if top > 0:
+		d._text(Vector2(1, d.BOX_Y + 12), "◀", d.C_DIM)
+	if top + HS_TILES < n:
+		d._text(Vector2(d.W - 7, d.BOX_Y + 12), "▶", d.C_DIM)
+	var y: float = d.BOX_Y + 34
+	var hint := "Z: choose · C: info"
+	var hw: float = d._text_w(hint)
+	d._text_scroll(Vector2(9, y), str(d.menu_items[d.cursor].get("label", "")), d.C_TEXT, d.W - 30 - hw, "choice_sel")
+	d._text(Vector2(d.W - 9 - hw, y), hint, d.C_DIM)
+	d.raton.add(Rect2(d.W - 13 - hw, y - 2, hw + 8, 12), func(): d.raton.press(KEY_Z))
+
+
+## El Pokémon al que se refiere la pregunta ("discard from Mudkip"): se resalta en la mesa
+## con el marco amarillo que titila y la flechita, como en la vista de la mesa.
+func _draw_choice_target(prompt: String) -> void:
+	var best: Array = []
+	var best_len := 0
+	for pi in 2:
+		var pl: PlayerState = d.game.players[pi]
+		for sl in pl.slots():
+			var m := pl.slot(sl)
+			if m == null:
+				continue
+			var nm := m.display_name()
+			if nm.length() > best_len and prompt.contains(nm):
+				best = [pi, sl]
+				best_len = nm.length()
+	if best.is_empty():
+		return
+	var r: Rect2 = d.anim_pokemon._slot_rect(best[0], best[1])
+	if best[1] == -1 and not d._dbl():
+		r = d._art_rect(best[0])
+	var on := int(Clock.ms() / 300.0) % 2 == 0
+	d._outline(r.grow(1), Color("#f8d030") if on else Color("#f85838"))
+	d._outline(r.grow(2), Color("#f8d030"))
+	var ax := r.get_center().x
+	var ay := r.position.y - 6.0 + (1.0 if on else 0.0)
+	d.draw_colored_polygon(PackedVector2Array([Vector2(ax - 3, ay), Vector2(ax + 4, ay), Vector2(ax + 0.5, ay + 4)]), Color("#f8d030"))
+
+
 func _menu_card_id() -> String:
 	if d.menu_items.is_empty() or d.cursor >= d.menu_items.size():
 		return ""
@@ -835,6 +982,184 @@ func _draw_log_lines(x: float, y: float, width: float, start: int, end: int, lin
 
 
 
+# ===========================================================================
+# Registro (Tab): entra desde la derecha y ocupa el 70% de la pantalla. Cada turno abre
+# con una franja "TURN 4 · YOU" (azul) o "TURN 3 · RIVAL" (roja); cada renglón lleva una
+# rayita del color de quien juega ese turno; los resultados (los renglones con sangría) van
+# en gris, el daño en rojo, las Condiciones Especiales en violeta y los K.O. resaltados.
+# ===========================================================================
+
+const LG_W := 168.0
+const LG_ROWS := 12
+const LG_BLUE := Color("#3868c8")
+const LG_RED := Color("#c83830")
+const LG_COND := Color("#9848b8")
+var _lg_state := ""
+var _lg_t0 := 0.0
+var _lg_cache_key := ""
+var _lg_cache: Array = []
+const LG_VERBS := {"attaches": "attach", "draws": "draw", "plays": "play", "puts": "put", "ends": "end",
+		"takes": "take", "chooses": "choose", "retreats": "retreat", "shuffles": "shuffle", "discards": "discard",
+		"wins": "win", "goes": "go", "searches": "search", "flips": "flip", "evolves": "evolve", "uses": "use",
+		"has": "have", "is": "are", "returns": "return", "moves": "move", "looks": "look", "reveals": "reveal",
+		"keeps": "keep", "mulligans": "mulligan", "shows": "show", "places": "place", "switches": "switch",
+		"attaches,": "attach,", "gets": "get", "can't": "can't", "doesn't": "don't", "loses": "lose", "sends": "send"}
+
+
+func log_panel_active() -> bool:
+	var now := Clock.ms() / 1000.0
+	if d.show_log:
+		if _lg_state != "open":
+			_lg_state = "open"
+			_lg_t0 = now
+	elif _lg_state == "open":
+		_lg_state = "closing"
+		_lg_t0 = now
+	elif _lg_state == "closing" and now - _lg_t0 >= HS_SLIDE:
+		_lg_state = ""
+	return _lg_state != ""
+
+
+## "Player 1" / "Player 2" → "You" / "Rival" (y el verbo sin la s cuando sos vos).
+func _lg_people(line: String, rival := "Rival") -> String:
+	for pi in 2:
+		var me_: bool = pi == d.human
+		var who := "Player %d" % (pi + 1)
+		line = line.replace(who + "'s", "Your" if me_ else rival + "'s")
+		if me_ and line.contains(who + " "):
+			var at := line.find(who + " ")
+			var rest := line.substr(at + who.length() + 1)
+			var sp := rest.find(" ")
+			var verb := rest if sp < 0 else rest.left(sp)
+			if LG_VERBS.has(verb):
+				rest = LG_VERBS[verb] + ("" if sp < 0 else rest.substr(sp))
+			line = line.left(at) + "You " + rest
+		line = line.replace(who, "You" if me_ else rival)
+	return line
+
+
+## Renglones ya partidos: {"kind": "turn"/"main"/"sub"/"ko", "side": 0 tuyo / 1 rival,
+## "segs": [[texto, color]], "x": sangría}. Se recalcula solo cuando cambia el registro.
+func _log_rows() -> Array:
+	var key := "%d|%d|%s" % [d.game.log_lines.size(), d.human, d.game.log_lines[-1] if not d.game.log_lines.is_empty() else ""]
+	if key == _lg_cache_key:
+		return _lg_cache
+	_lg_cache_key = key
+	var rows: Array = []
+	var side := 0
+	var rt := RegEx.new()
+	rt.compile("^— Turn (\\d+): Player (\\d+) —")
+	var rw := RegEx.new()
+	rw.compile("(\\d+ damage|Asleep|Confused|Paralyzed|Poisoned|Burned)")
+	var width := LG_W - 10.0
+	for raw in d.game.log_lines:
+		var m := rt.search(str(raw))
+		if m != null:
+			side = 0 if int(m.get_string(2)) - 1 == d.human else 1
+			rows.append({"kind": "turn", "side": side, "segs": [["TURN %s · %s" % [m.get_string(1), "YOU" if side == 0 else "RIVAL"], Color.WHITE]], "x": 0.0})
+			continue
+		var sub: bool = str(raw).begins_with("  ")
+		var line := _lg_people(str(raw).strip_edges())
+		var kind := "sub" if sub else ("ko" if line.contains("Knocked Out!") else "main")
+		var base: Color = d.C_DIM if sub else (Color("#b01810") if kind == "ko" else d.C_TEXT)
+		var x0 := 12.0 if sub else 5.0
+		# partir en renglones por palabras; los que siguen, con un poco más de sangría
+		var words := line.split(" ")
+		var cur := ""
+		var x := x0
+		for w in words:
+			var t := (cur + " " + w).strip_edges() if cur != "" else w
+			if d._text_w(t) > width - x and cur != "":
+				rows.append({"kind": kind, "side": side, "segs": _lg_segs(cur, base, rw), "x": x})
+				cur = w
+				x = x0 + 6.0
+			else:
+				cur = t
+		rows.append({"kind": kind, "side": side, "segs": _lg_segs(cur, base, rw), "x": x})
+	_lg_cache = rows
+	return rows
+
+
+func _lg_segs(t: String, base: Color, rw: RegEx) -> Array:
+	var out: Array = []
+	var at := 0
+	for m in rw.search_all(t):
+		if m.get_start() > at:
+			out.append([t.substr(at, m.get_start() - at), base])
+		var w := m.get_string()
+		if w.ends_with("damage"):
+			var n := w.get_slice(" ", 0)
+			out.append([n, Color("#c82018")])
+			out.append([w.substr(n.length()), base])
+		else:
+			out.append([w, LG_COND])
+		at = m.get_end()
+	if at < t.length():
+		out.append([t.substr(at), base])
+	return out
+
+
+func _draw_log_panel() -> void:
+	var t := clampf((Clock.ms() / 1000.0 - _lg_t0) / HS_SLIDE, 0.0, 1.0) if d.animations_on else 1.0
+	var e := 1.0 - pow(1.0 - t, 3.0)
+	var k := e if _lg_state == "open" else 1.0 - e
+	var w := LG_W + 4.0
+	var r: Rect2 = Rect2(roundf(d.W - w * k), 0, w, d.H)
+	d.draw_rect(Rect2(r.position - Vector2(2, 0), Vector2(2, d.H)), Color(0, 0, 0, 0.3))
+	_vw_bg(r)
+	_vw_bezel(r, "right")
+	# Placa del título, como "Battle" en la ficha
+	var pr: Rect2 = Rect2(r.position.x + 6, 4, d._text_w("Log") * 2 + 14, 20)
+	d.draw_rect(pr, Color("#040a28"))
+	d._outline(pr, VW_Y1)
+	d.pokedex._outline(pr.position + Vector2(6, 1), "Log", Color.WHITE, 2.0)
+	var rows := _log_rows()
+	var ix := r.position.x + 5.0
+	var iw := w - 16.0
+	var bottom: float = d.H - 18.0
+	# desde el final hacia arriba, lo que entra
+	var end := rows.size() - clampi(d.log_scroll, 0, maxi(0, rows.size() - 1))
+	var start := end
+	var used := 0.0
+	while start > 0:
+		var hh: float = 15.0 if rows[start - 1]["kind"] == "turn" else 11.0
+		if used + hh > bottom - 28.0:
+			break
+		used += hh
+		start -= 1
+	if start > 0:
+		d.pokedex._outline(Vector2(r.end.x - 18, 8), "▲", VW_DM)
+	var y := 28.0
+	for i in range(start, end):
+		var row: Dictionary = rows[i]
+		var col: Color = VW_BLUE if row["side"] == 0 else VW_RED
+		if row["kind"] == "turn":
+			var tt: String = row["segs"][0][0]
+			_vw_head(Rect2(ix, y, iw, 13), col, tt.replace("RIVAL", "FOE"))
+			y += 15
+			continue
+		d.draw_rect(Rect2(ix, y + 1, 2, 10), col.lightened(0.3 if row["kind"] != "sub" else 0.0))
+		if row["kind"] == "ko":
+			d.draw_rect(Rect2(ix + 2, y + 1, iw - 2, 10), Color("#60142a"))
+		var x: float = ix + row["x"]
+		for sg in row["segs"]:
+			var c: Color = sg[1]
+			if c == d.C_TEXT:
+				c = VW_TX
+			elif c == d.C_DIM:
+				c = VW_DM
+			elif c == Color("#b01810"):
+				c = Color("#ff968c")
+			elif c == Color("#c82018"):
+				c = Color("#ff6050")
+			elif c == LG_COND:
+				c = Color("#c896f8")
+			d.pokedex._outline(Vector2(x, y), sg[0], c)
+			x += d._text_w(sg[0])
+		y += 11
+	_vw_strip(r, "▲▼ scroll · Tab close")
+
+
 func _draw_full_log() -> void:
 	var styled = d._ui_tex("fondo") != null
 	d._page(Rect2(Vector2.ZERO, Vector2(d.W, d.H)), Rect2(4, 14, d.W - 8, d.H - 30))
@@ -874,6 +1199,9 @@ func _pile_rows() -> Array:
 
 
 func _hand_input(k: int, accept: bool, back: bool) -> void:
+	if d.pile_view == "hand":
+		_hand_strip_input(k, accept, back)
+		return
 	var rows := _pile_rows()
 	if k == KEY_UP:
 		d.hand_cursor = maxi(0, d.hand_cursor - 1)
@@ -972,6 +1300,444 @@ func _draw_hand() -> void:
 	d.raton.add(Rect2(0, d.H - 17, d.W, 17), func(): d.raton.press(KEY_X))      # la ayuda de abajo: cerrar
 
 
+# ===========================================================================
+# La mano (M): una tira de cartitas abajo, sobre la mesa, y a la derecha una pestaña con la
+# carta marcada (su imagen, qué es, sus ataques o por qué no se puede jugar ahora). Las dos
+# entran deslizándose y salen igual; al cambiar de carta la pestaña nueva entra encima.
+# ===========================================================================
+
+const HS_PANEL_W := 108.0       # 45% de la pantalla
+const HS_SLIDE := 0.22
+const HS_TILES := 8
+var _hs_state := ""              # "" | "open" | "closing"
+var _hs_t0 := 0.0
+var _hs_prev := -1               # carta que estaba marcada (para la pestaña que entra encima)
+var _hs_prev_id := ""
+var _hs_change_t := -1000.0
+var _hs_last_id := ""
+
+
+## Llamar en cada cuadro: actualiza si la tira se está abriendo o cerrando.
+func hand_strip_active() -> bool:
+	var now := Clock.ms() / 1000.0
+	if d.pile_view == "hand":
+		if _hs_state != "open":
+			_hs_state = "open"
+			_hs_t0 = now
+			_hs_change_t = -1000.0
+	elif _hs_state == "open":
+		_hs_state = "closing"
+		_hs_t0 = now
+	elif _hs_state == "closing" and now - _hs_t0 >= HS_SLIDE:
+		_hs_state = ""
+	return _hs_state != ""
+
+
+func _hs_k() -> float:
+	if not d.animations_on:
+		return 1.0 if _hs_state == "open" else 0.0
+	var t := clampf((Clock.ms() / 1000.0 - _hs_t0) / HS_SLIDE, 0.0, 1.0)
+	var e := 1.0 - pow(1.0 - t, 3.0)
+	return e if _hs_state == "open" else 1.0 - e
+
+
+func _hand_strip_input(k: int, accept: bool, back: bool) -> void:
+	var hand: Array = d.game.players[d.human].hand
+	if k in [KEY_LEFT, KEY_UP]:
+		d.hand_cursor = maxi(0, d.hand_cursor - 1)
+	elif k in [KEY_RIGHT, KEY_DOWN]:
+		d.hand_cursor = mini(hand.size() - 1, d.hand_cursor + 1)
+	elif k == KEY_D:
+		d.pile_view = "discard"
+		d.pile_side = 0
+		d.hand_cursor = 0
+	elif accept and not hand.is_empty() and _hs_play(hand[d.hand_cursor]):
+		return
+	elif (accept or k == KEY_C) and not hand.is_empty():
+		var entries: Array = []
+		for hid in hand:
+			var rid: String = hid
+			entries.append(func(): return d.fichas._card_lines(rid, null))
+		d.fichas._open_info(entries, d.hand_cursor, func(j: int): d.hand_cursor = j)
+	elif back or k == KEY_M:
+		d.pile_view = ""
+
+
+## Z sobre una carta que se puede jugar: cierra la mano y abre la lista del menú con esa
+## carta marcada (ahí se elige a qué Pokémon va, como siempre).
+func _hs_play(id: String) -> bool:
+	if d.mode != "duel" or d.game.actor() != d.human or d.game.phase != "main" or not d.prize_anim.is_empty():
+		return false
+	var me: PlayerState = d.game.players[d.human]
+	var cat := ""
+	for a in d.game.legal_actions():
+		if a.has("h") and int(a["h"]) < me.hand.size() and me.hand[int(a["h"])] == id and d.CATEGORY.has(a["t"]):
+			cat = d.CATEGORY[a["t"]]
+			break
+	if cat == "":
+		return false
+	d.pile_view = ""
+	d.menu_level = "list"
+	d.category = cat
+	d._rebuild_menu()
+	for i in d.menu_items.size():
+		var acts: Array = [d.menu_items[i].get("action", {})]
+		if d.menu_items[i].has("deck_group"):
+			acts = d.menu_items[i]["deck_group"].values()       # Entrenadores que buscan en el mazo
+		if acts.any(func(act): return act.has("h") and int(act["h"]) < me.hand.size() and me.hand[int(act["h"])] == id):
+			d.cursor = i
+			d.scroll = maxi(0, i - d.MENU_LINES + 1)
+			break
+	return true
+
+
+func _draw_hand_strip() -> void:
+	var me: PlayerState = d.game.players[d.human]
+	var hand: Array = me.hand
+	var k := _hs_k()
+	d.hand_cursor = clampi(d.hand_cursor, 0, maxi(0, hand.size() - 1))
+	var sel: String = hand[d.hand_cursor] if not hand.is_empty() else ""
+	# La pestaña de la derecha: entra desde el borde; al cambiar de carta la nueva entra encima
+	var now := Clock.ms() / 1000.0
+	if sel != _hs_last_id:
+		if _hs_last_id != "" and _hs_state == "open" and k >= 1.0:
+			_hs_prev_id = _hs_last_id
+			_hs_change_t = now
+		_hs_last_id = sel
+	var px: float = d.W - (HS_PANEL_W + 4.0) * k      # 4 px antes del borde (ahí tapa el marco)
+	if sel != "":
+		var ck := clampf((now - _hs_change_t) / HS_SLIDE, 0.0, 1.0) if d.animations_on else 1.0
+		if ck < 1.0 and _hs_prev_id != "" and me.hand.has(_hs_prev_id):
+			_draw_hand_panel(_hs_prev_id, px)
+			_draw_hand_panel(sel, px + HS_PANEL_W * pow(1.0 - ck, 3.0))
+		else:
+			_draw_hand_panel(sel, px)
+	# La tira, desde abajo
+	var dy: float = roundf((d.H - d.BOX_Y + 14) * (1.0 - k))
+	d._base_off = Vector2(0, dy)
+	d._reset_xf()
+	_draw_hand_tiles(hand, sel)
+	d._base_off = Vector2.ZERO
+	d.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_hand_tiles(hand: Array, sel: String) -> void:
+	var me: PlayerState = d.game.players[d.human]
+	var head := "Your hand (%d)" % hand.size()
+	var kr: Rect2 = Rect2(4, d.BOX_Y - 11, d._text_w(head) + 12, 12)
+	d.raton.modal()
+	d.draw_rect(kr, d.C_INK)
+	d.draw_rect(kr.grow(-1), d.C_MINE_BG.darkened(0.1))
+	d._text(Vector2(kr.position.x + 6, kr.position.y + 1), head, d.C_TEXT)
+	var box: Rect2 = Rect2(0, d.BOX_Y, d.W, d.H - d.BOX_Y)
+	d._frame(box)
+	var on := int(Clock.ms() / 300.0) % 2 == 0
+	var mine_turn: bool = d.mode == "duel" and d.game.actor() == d.human and d.game.phase == "main"
+	var top := clampi(d.hand_cursor - HS_TILES + 1, 0, maxi(0, hand.size() - HS_TILES))
+	for i in range(top, mini(top + HS_TILES, hand.size())):
+		var id: String = hand[i]
+		var cell: Rect2 = Rect2(7 + (i - top) * 28, d.BOX_Y + 5, 26, 26)
+		d.raton.row(cell.grow(1), func(): d.hand_cursor = i)
+		d.draw_rect(cell, d.C_INK)
+		d.draw_rect(cell.grow(-1), Color("#f8f8e8"))
+		d.imagenes._draw_card_image(Rect2(cell.position + Vector2(2, 2), Vector2(22, 22)), id)
+		if mine_turn and d.game.why_unplayable(me, id) != "":
+			d.draw_rect(cell.grow(-1), Color(0.1, 0.1, 0.15, 0.45))      # no se puede jugar ahora
+		if i == d.hand_cursor:
+			d._outline(cell.grow(1), Color("#f85838") if on else Color("#f8d030"))
+			d._outline(cell.grow(2), Color(0, 0, 0, 0.4))
+	if top > 0:
+		d._text(Vector2(1, d.BOX_Y + 12), "◀", d.C_DIM)
+		d.raton.add(Rect2(0, d.BOX_Y + 5, 7, 26), func(): d.raton.press(KEY_LEFT))
+	if top + HS_TILES < hand.size():
+		d._text(Vector2(d.W - 7, d.BOX_Y + 12), "▶", d.C_DIM)
+		d.raton.add(Rect2(d.W - 8, d.BOX_Y + 5, 8, 26), func(): d.raton.press(KEY_RIGHT))
+	var y: float = d.BOX_Y + 34
+	if hand.is_empty():
+		d._text(Vector2(9, y), "You have no cards in your hand.", d.C_TEXT)
+		return
+	var why: String = d.game.why_unplayable(me, sel) if mine_turn else ""
+	var hint := "C: info"
+	if mine_turn:
+		hint = "Z: play" if why == "" else "C: info"
+	var hw: float = d._text_w(hint)
+	if why != "":
+		d._text_scroll(Vector2(9, y), why, Color("#c03028"), d.W - 30 - hw, "hand_sel")     # por qué no se puede jugar
+	else:
+		d._text_scroll(Vector2(9, y), CardDB.card_name(sel) + " · " + _card_kind(sel), d.C_TEXT, d.W - 30 - hw, "hand_sel")
+	d._text(Vector2(d.W - 9 - hw, y), hint, d.C_DIM)
+	d.raton.add(Rect2(d.W - 13 - hw, y - 2, hw + 8, 12), func(): d.raton.press(KEY_Z))
+
+
+const HS_CLASS_COL := {"Supporter": Color("#d03828"), "Stadium": Color("#3c9848"), "Pokémon Tool": Color("#7048a8"),
+		"TM": Color("#a87018"), "Item": Color("#3058b8"), "Fossil": Color("#3058b8")}
+
+# --- Piezas del "Viewer" de la ficha para las pestañas: el pasillo azul que respira, el
+# borde dorado (con la columna de peldaños del lado de afuera), cabeceras como "YOUR
+# ACTIVE", la franja amarilla de abajo con las teclas y el texto con contorno.
+const VW_Y0 := Color("#806000")
+const VW_Y1 := Color("#f8d838")
+const VW_Y2 := Color("#c09010")
+const VW_CY := Color("#40e8f8")
+const VW_TX := Color("#edf0ff")
+const VW_DM := Color("#8ca4d4")
+const VW_BLUE := Color("#2850b0")
+const VW_RED := Color("#a4262e")
+
+func _vw_bg(r: Rect2) -> void:
+	var vy := r.position.y + r.size.y * 0.52
+	var y := r.position.y
+	while y < r.end.y:
+		var f := clampf(absf(y - vy) / (r.size.y * 0.52), 0.0, 1.0)
+		d.draw_rect(Rect2(r.position.x, y, r.size.x, minf(2.0, r.end.y - y)), Color("#050c34").lerp(Color("#0c2470"), f))
+		y += 2.0
+	var back := Rect2(r.position + r.size * Vector2(0.36, 0.4), r.size * Vector2(0.28, 0.25))
+	d.draw_rect(back, Color("#040a28"))
+	var i := 0.5 + 0.5 * sin(Clock.ms() / 1000.0 * TAU / 3.2) if d.animations_on else 0.5
+	var line := Color("#1c48c8").lerp(Color("#68c8ff"), 0.25 + 0.45 * i)
+	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	var bc := [back.position, Vector2(back.end.x, back.position.y), back.end, Vector2(back.position.x, back.end.y)]
+	for k in 4:
+		d.draw_line(bc[k], corners[k], line, 1.0)
+	for f in [0.25, 0.55, 0.85]:
+		var tl: Vector2 = back.position.lerp(r.position, f)
+		var br: Vector2 = back.end.lerp(r.end, f)
+		d._outline(Rect2(tl, br - tl), Color(line, 0.55 + 0.3 * f))
+	d._outline(back, line)
+
+
+func _vw_bezel(r: Rect2, outer: String) -> void:
+	d._outline(r, VW_Y0)
+	d._outline(r.grow(-1), VW_Y1)
+	d._outline(r.grow(-2), VW_Y2)
+	if outer == "":
+		return
+	var x0 := r.position.x if outer == "left" else r.end.x - 7.0
+	d.draw_rect(Rect2(x0, r.position.y, 7, r.size.y), VW_Y1)
+	d.draw_rect(Rect2(x0 + (6.0 if outer == "left" else 0.0), r.position.y, 1, r.size.y), VW_Y0)
+	var y := r.position.y + 14.0
+	while y < r.end.y - 18.0:
+		d.draw_rect(Rect2(x0 + 1, y, 5, 1), VW_Y2)
+		y += 6.0
+
+
+func _vw_strip(r: Rect2, hint: String) -> void:
+	d.draw_rect(Rect2(r.position.x + 3, r.end.y - 14, r.size.x - 6, 11), VW_Y1)
+	d.draw_rect(Rect2(r.position.x + 3, r.end.y - 15, r.size.x - 6, 1), VW_Y0)
+	if hint != "":
+		d.pokedex._outline(Vector2(r.end.x - 9 - d._text_w(hint), r.end.y - 15), hint, Color.WHITE)
+
+
+func _vw_head(r: Rect2, col: Color, t: String, right: String = "", right_col: Color = Color.WHITE) -> void:
+	d.draw_rect(r, col)
+	d._outline(r, Color("#96aadc"))
+	var rw: float = d._text_w(right) + 4.0 if right != "" else 0.0
+	d._text_fit(r.position + Vector2(4, 2), t.to_upper(), VW_TX, r.size.x - 8 - rw)
+	if right != "":
+		d.pokedex._outline(Vector2(r.end.x - 3 - d._text_w(right), r.position.y + 2), right, right_col)
+
+
+func _vw_text(pos: Vector2, t: String, col: Color, width: float) -> void:
+	var s := t
+	while s.length() > 3 and d._text_w(s) > width:
+		s = s.left(-3) + ".."
+	d.pokedex._outline(pos, s, col)
+
+
+## Pestaña de una carta (mano y vista de la mesa) con el estilo del visor.
+func _draw_hand_panel(id: String, x0: float, mon: PokemonInPlay = null) -> void:
+	if x0 >= d.W or x0 <= -HS_PANEL_W:
+		return
+	var w := HS_PANEL_W
+	var h: float = float(d.BOX_Y)
+	var r: Rect2 = Rect2(Vector2(roundf(x0), 0), Vector2(w, h))
+	var o := r.position
+	var outer := "right" if x0 + w / 2.0 > d.W / 2.0 else "left"
+	var ix := o.x + (10.0 if outer == "left" else 5.0)       # adentro del borde
+	var iw: float = w - 16.0
+	var pk := CardDB.is_pokemon(id)
+	var en := CardDB.is_energy(id)
+	var col: Color = d.anim_cartas.CARD_TYPE.get(CardDB.types(id)[0] if pk and not CardDB.types(id).is_empty() else "Colorless", Color("#e0d8c8"))
+	if en:
+		col = d.anim_cartas.CARD_TYPE.get(CardDB.basic_energy_type(id), Color("#e070b8")) if CardDB.is_basic_energy(id) else Color("#e070b8")
+	elif not pk:
+		col = HS_CLASS_COL.get(_card_kind(id), Color("#787880"))
+	d.draw_rect(Rect2(o - Vector2(2, 0), Vector2(2, h)), Color(0, 0, 0, 0.3))
+	_vw_bg(r)
+	_vw_bezel(r, outer)
+	# Cabecera: nombre y PS
+	var hs := ("HP%d" % CardDB.hp(id)) if pk else ""
+	if mon != null:
+		hs = "%d/%d" % [maxi(0, mon.hp_left()), mon.max_hp()]
+	_vw_head(Rect2(ix, 5, iw, 13), col.darkened(0.25), CardDB.card_name(id), hs, Color("#ffe860"))
+	var y := 21.0
+	if mon != null:
+		var ratio := clampf(float(mon.hp_left()) / maxf(1.0, mon.max_hp()), 0.0, 1.0)
+		var hc: Array = d.HP_COLORS[0 if ratio > 0.5 else (1 if ratio > 0.2 else 2)]
+		var br := Rect2(ix, y, iw, 4)
+		d.draw_rect(br, d.C_INK)
+		d.draw_rect(br.grow(-1), Color("#506858"))
+		d.draw_rect(Rect2(br.position + Vector2(1, 1), Vector2(roundf((br.size.x - 2) * ratio), 2)), hc[0])
+		y += 6.0
+	# Imagen cuadrada a la izquierda; a su lado el número de carta y qué es
+	var side := 40.0 if mon != null else 44.0
+	var ar: Rect2 = Rect2(ix + 1, y + 1, side, side)
+	d._outline(ar.grow(1), VW_CY)
+	if en:
+		d.draw_rect(ar, col.darkened(0.4))
+		d.imagenes._draw_energy_icon(ar.get_center(), 26, CardDB.basic_energy_type(id) if CardDB.is_basic_energy(id) else "*")
+	else:
+		var tex: Texture2D = d.mesa._art_texture(id, int(side), int(side))
+		if tex != null:
+			d.draw_texture_rect(tex, ar, false)
+		else:
+			d.imagenes._draw_card_image(ar, id)
+	var cx := ar.end.x + 5.0
+	var cwid: float = ix + iw - cx
+	d.imagenes._draw_tiny(Vector2(cx, ar.position.y + 1), id.to_upper(), VW_DM)
+	var ky := ar.position.y + 8.0
+	if pk:
+		_vw_text(Vector2(cx, ky), _card_kind(id), VW_TX, cwid)
+		if CardDB.evolves_from(id) != "":
+			_vw_text(Vector2(cx, ky + 10), CardDB.evolves_from(id), VW_DM, cwid)
+	elif en:
+		_vw_text(Vector2(cx, ky), _card_kind(id), VW_DM, cwid)
+	y = ar.end.y + 4
+	if not pk and not en:
+		# Entrenador: la clase (Supporter, Item, Stadium, Tool...) debajo de la imagen
+		_vw_text(Vector2(ix + 1, y), _card_kind(id), col.lightened(0.35), iw)
+		y += 11
+	var bottom := h - (4.0 if mon != null else 16.0)      # en la mesa las teclas van abajo
+	if mon != null:
+		d.imagenes._draw_tiny(Vector2(ix, y + 3), "ENERGY", VW_DM)
+		var ex := ix + 31.0
+		for e in mon.energy:
+			if ex > ix + iw - 4:
+				break
+			d.imagenes._draw_energy_icon(Vector2(ex, y + 5), 7, _energy_icon_type(e))
+			ex += 9
+		y += 10
+	if pk:
+		for ab in CardDB.get_card(id).get("abilities", []):
+			if y + 10 > bottom:
+				break
+			var power := str(ab.get("kind", "")).contains("Power")
+			var tag := "POWER" if power else "BODY"
+			var tw := tag.length() * 4 + 3
+			d.draw_rect(Rect2(ix, y + 2, tw, 7), Color("#d03828") if power else Color("#3c9848"))
+			d.imagenes._draw_tiny(Vector2(ix + 2, y + 3), tag, Color.WHITE)
+			_vw_text(Vector2(ix + tw + 3, y), str(ab.get("name", "")), VW_TX, iw - tw - 3)
+			y += 10
+		for at in CardDB.get_card(id).get("attacks", []):
+			if y + 10 > bottom:
+				break
+			var x: float = ix + 2
+			for e in at.get("cost", []):
+				d.imagenes._draw_energy_icon(Vector2(x + 4, y + 6), 7, str(e))
+				x += 9
+			_vw_text(Vector2(x + 1, y), str(at.get("name", "")), VW_TX, ix + iw - x - 1)
+			y += 10
+	if mon == null:
+		_vw_strip(r, "C: info")
+
+
+# ===========================================================================
+# Descarte (D): tu pila entra desde la izquierda (azul) y la del rival desde la derecha
+# (roja); las repetidas van juntas con "×N". ◀▶ cambia de pila, ▲▼ recorre, C la ficha.
+# ===========================================================================
+
+const DS_W := 114.0
+const DS_ROWS := 6
+var _ds_state := ""
+var _ds_t0 := 0.0
+
+
+func discard_lists_active() -> bool:
+	var now := Clock.ms() / 1000.0
+	if d.pile_view == "discard":
+		if _ds_state != "open":
+			_ds_state = "open"
+			_ds_t0 = now
+	elif _ds_state == "open":
+		_ds_state = "closing"
+		_ds_t0 = now
+	elif _ds_state == "closing" and now - _ds_t0 >= HS_SLIDE:
+		_ds_state = ""
+	return _ds_state != ""
+
+
+func _ds_rows(side: int) -> Array:
+	var pile: Array[String] = d.game.players[d.human if side == 0 else 1 - d.human].discard
+	var rows: Array = []
+	var index := {}
+	for i in range(pile.size() - 1, -1, -1):        # lo último descartado arriba
+		var id: String = pile[i]
+		if index.has(id):
+			rows[index[id]][1] += 1
+		else:
+			index[id] = rows.size()
+			rows.append([id, 1])
+	return rows
+
+
+func _draw_discard_lists() -> void:
+	var t := clampf((Clock.ms() / 1000.0 - _ds_t0) / HS_SLIDE, 0.0, 1.0) if d.animations_on else 1.0
+	var e := 1.0 - pow(1.0 - t, 3.0)
+	var k := e if _ds_state == "open" else 1.0 - e
+	d.raton.modal()
+	d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0, 0, 0, 0.35 * k))
+	# Las dos mitades del visor entran desde los costados y se juntan en el medio
+	var half: float = d.W / 2.0
+	_draw_discard_list(0, roundf(-half + half * k), VW_BLUE, "Your discard")
+	_draw_discard_list(1, roundf(d.W - half * k), VW_RED, "Foe discard")
+
+
+func _draw_discard_list(side: int, x0: float, col: Color, title: String) -> void:
+	var rows := _ds_rows(side)
+	var active: bool = d.pile_side == side
+	var w: float = d.W / 2.0
+	var r := Rect2(x0, 0, w, d.H)
+	_vw_bg(r)
+	_vw_bezel(r, "left" if side == 0 else "right")
+	var ix: float = x0 + (10.0 if side == 0 else 4.0)
+	var iw: float = w - 14.0
+	var total := 0
+	for rr in rows:
+		total += rr[1]
+	_vw_head(Rect2(ix, 6, iw, 13), col, title, str(total))
+	var box: Rect2 = Rect2(ix, 22, iw, d.H - 22 - 19)
+	d.draw_rect(box, Color("#020924"))
+	d._outline(box, VW_CY)
+	if rows.is_empty():
+		d.pokedex._outline(box.position + Vector2(5, 4), "Empty.", VW_DM)
+	var cur: int = clampi(d.hand_cursor, 0, maxi(0, rows.size() - 1)) if active else -1
+	var top := clampi(cur - DS_ROWS + 1, 0, maxi(0, rows.size() - DS_ROWS)) if active else 0
+	for j in range(top, mini(top + DS_ROWS, rows.size())):
+		var y: float = box.position.y + 3 + (j - top) * 18
+		var rr := Rect2(box.position.x + 2, y - 1, box.size.x - 4, 17)
+		var jj := j
+		d.raton.row(rr, func():
+			d.pile_side = side
+			d.hand_cursor = jj)
+		if j == cur:
+			d.draw_rect(rr, Color("#183c8c"))
+			d._outline(rr, Color("#fff739"))
+		var id: String = rows[j][0]
+		d._outline(Rect2(rr.position.x + 1, y, 16, 16), VW_CY)
+		d.imagenes._draw_card_image(Rect2(rr.position.x + 2, y + 1, 14, 14), id)
+		var n: int = rows[j][1]
+		var ns := "×%d" % n
+		var nw: float = d._text_w(ns) + 4 if n > 1 else 0.0
+		_vw_text(Vector2(rr.position.x + 20, y + 3), CardDB.card_name(id), VW_TX, rr.size.x - 22 - nw)
+		if n > 1:
+			d.pokedex._outline(Vector2(rr.end.x - 2 - d._text_w(ns), y + 3), ns, VW_DM)
+	if top > 0:
+		d.pokedex._outline(Vector2(box.end.x - 9, box.position.y - 1), "▲", VW_DM)
+	if top + DS_ROWS < rows.size():
+		d.pokedex._outline(Vector2(box.end.x - 9, box.end.y - 10), "▼", VW_DM)
+	_vw_strip(r, "▲▼ ◀▶ · C: info" if side == 1 else "")
+
+
 func _card_chip_color(id: String) -> Color:
 	if CardDB.is_pokemon(id):
 		var t = CardDB.types(id)
@@ -1009,6 +1775,9 @@ func _menu_title() -> String:
 		"first":
 			return "You won the coin flip! Who goes first?"
 		"setup":
+			if d.game.players[d.human].mull_bonus > 0:
+				var om: int = d.game.players[1 - d.human].mulligans
+				return "The opponent took %d mulligan%s. Draw extra cards?" % [om, "" if om == 1 else "s"]
 			return "Choose your Active Pokémon" if d.game.players[d.human].active == null else "Setup"
 		"choice":
 			return d.game.pending_prompt()
@@ -1442,6 +2211,7 @@ func _pause_value(i: int) -> String:
 		3: return d.SoundScript.LEVEL_NAMES[d.sfx_level]
 		4: return d.SoundScript.LEVEL_NAMES[d.music_level]
 		5: return d.table_styles[d.table_style][0]
+		6: return d.text_frame_name()
 	return ""
 
 
@@ -1458,6 +2228,9 @@ func _pause_change(i: int, dd_: int) -> void:
 		5:
 			d.table_style = (d.table_style + dd_ + d.table_styles.size()) % d.table_styles.size()
 			d._table_tex = null
+		6:
+			var nf: int = d.text_frames().size() + 1
+			d.text_frame = (d.text_frame + dd_ + nf) % nf
 		_:
 			return
 	d._save_settings()
@@ -1507,14 +2280,14 @@ func _pause_input(k: int, accept: bool, back: bool) -> void:
 			0:
 				d.paused = false
 				d.snd.play("back")
-			6:
+			7:
 				d.pause_view = "controls"
 				d.snd.play("ok")
-			7:
+			8:
 				d.pause_view = "quit"
 				d.quit_yes = false
 				d.snd.play("ok")
-			8:
+			9:
 				d.titulo.send_report()      # copia el registro de esta partida y abre la página
 				d.snd.play("ok")
 			_:
@@ -1550,7 +2323,7 @@ func _draw_pause() -> void:
 		d._page_hint(Vector2(10, d.H - 14), "X in the menu also pauses")
 		d._page_hint(Vector2(d.W - 10 - d._text_w("Z: back"), d.H - 14), "Z: back")
 		return
-	var r := Rect2(44, 6, 152, 122)
+	var r := Rect2(44, 6, 152, 133)
 	d._frame(r)
 	d._text_center(r.position.y + 4, "PAUSE", d.C_TEXT)
 	d.raton.modal()
@@ -1567,10 +2340,10 @@ func _draw_pause() -> void:
 		d._stripe(Rect2(r.position.x + 4, y - 1, r.size.x - 8, 11), i)
 		if sel:
 			d._text(Vector2(r.position.x + 8, y), "▶", d.C_TEXT)
-		var plabel: String = d.PAUSE_ITEMS[i] if not (i == 7 and d._tutorial_on()) else "Quit lesson"
-		if i == 8 and d.titulo.report_msg != "" and sel:
+		var plabel: String = d.PAUSE_ITEMS[i] if not (i == 8 and d._tutorial_on()) else "Quit lesson"
+		if i == 9 and d.titulo.report_msg != "" and sel:
 			plabel = "Report page opened"
-		d._text(Vector2(r.position.x + 17, y), plabel, Color("#c03028") if i == 7 else d.C_TEXT)
+		d._text(Vector2(r.position.x + 17, y), plabel, Color("#c03028") if i == 8 else d.C_TEXT)
 		var v = _pause_value(i)
 		if v != "":
 			var vs = ("◀ " + v + " ▶") if sel else v
@@ -1871,3 +2644,68 @@ func _draw_prize_view_text(x: float, y: float) -> void:
 	else:
 		d._text(Vector2(x, y + d.LINE), "Face down.", d.C_DIM)
 		d._text(Vector2(x, y + d.LINE * 2), "R/X: close", d.C_DIM)
+
+
+## El ícono que lleva una Energía en el menú: su tipo; las que dan varios tipos (Double
+## Rainbow, React, Holon...), el arcoíris; las que solo dan incolora, la incolora.
+## Ícono de Poké Ball de una fila de la lista (ui/pokeballs.png, de Rubí/Zafiro: columnas
+## de 16x16, cerrada / entreabierta / abierta; abajo las chispitas de 8x8). -1: sin Ball.
+## Pokémon: Poké Ball (Básico), Super Ball (Fase 1), Ultra Ball (Fase 2). Entrenadores, con
+## el color de su rótulo: Partidario Timer Ball, Estadio Safari Ball, Herramienta Lujo
+## Ball, MT Repeat Ball y los demás Objetos Dive Ball.
+func _menu_ball(item: Dictionary) -> int:
+	var a: Dictionary = item.get("action", {})
+	if not (str(a.get("t", "")) in ["bench", "evolve", "trainer"]) or d.game == null:
+		return -1
+	var hand: Array = d.game.current_player().hand
+	var hi := int(a.get("h", -1))
+	if hi < 0 or hi >= hand.size():
+		return -1
+	var id: String = hand[hi]
+	if CardDB.is_pokemon(id):
+		return clampi(CardDB.stage(id), 0, 2)
+	if CardDB.is_supporter(id):
+		return 9
+	if CardDB.is_stadium(id):
+		return 4
+	if CardDB.is_pokemon_tool(id):
+		return 10
+	if CardDB.is_tm(id):
+		return 8
+	return 6
+
+
+const BALL_SPARKS := [0, 6, 2, 0, 6, 2]
+
+func _draw_menu_ball(tex: Texture2D, ball: int, i: int, ly: float) -> void:
+	var st := 0
+	var k := -1.0
+	if not d.ball_open.is_empty() and int(d.ball_open["i"]) == i:
+		k = (Clock.ms() - float(d.ball_open["t0"])) / 1000.0
+		st = 1 if k < 0.08 else 2
+	d.draw_texture_rect_region(tex, Rect2(14, ly - 4, 16, 16), Rect2(ball * 16, st * 16, 16, 16))
+	if k >= 0.08:
+		# Chispitas que salen de la Ball al abrirse
+		var t := clampf((k - 0.08) / (d.BALL_OPEN_S - 0.08), 0.0, 1.0)
+		var c := Vector2(20, ly + 2)
+		for j in 6:
+			if t > 0.7 and j % 2 == 1:
+				continue
+			var ang := -PI / 2.0 + (j - 2.5) * 0.55
+			var p := (c + Vector2(cos(ang), sin(ang)) * (3.0 + 14.0 * t) - Vector2(4, 4)).floor()
+			d.draw_texture_rect_region(tex, Rect2(p, Vector2(8, 8)), Rect2(BALL_SPARKS[j] * 8, 48, 8, 8))
+
+
+func _energy_icon_type(card_id: String) -> String:
+	if CardDB.is_basic_energy(card_id):
+		return CardDB.basic_energy_type(card_id)
+	var u: Array = Energy.units_of_card(card_id)[0] if not Energy.units_of_card(card_id).is_empty() else []
+	if Energy.ANY in u:
+		return "*"
+	var kinds := {}
+	for t in u:
+		kinds[t] = true
+	kinds.erase("Colorless")
+	if kinds.size() == 1:
+		return kinds.keys()[0]
+	return "*" if kinds.size() > 1 else "Colorless"
