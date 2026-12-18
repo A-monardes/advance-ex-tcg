@@ -488,6 +488,14 @@ func input(event: InputEventKey) -> void:
 		_icon_input(k, accept, back)
 		return
 	var rows := _rows()
+	if _buttons() and k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+		var n := rows.size()
+		if n == 2 or k in [KEY_LEFT, KEY_RIGHT]:
+			row = (row + (1 if k in [KEY_DOWN, KEY_RIGHT] else n - 1)) % n
+		else:
+			row = (row + 2) % n
+		d.snd.play("move")
+		return
 	match k:
 		KEY_UP, KEY_DOWN:
 			row = (row + (1 if k == KEY_DOWN else rows.size() - 1)) % rows.size()
@@ -733,15 +741,91 @@ func text_state() -> Array:
 	return [str(_rows()[editing]), fields[editing], _field_len(editing), false]
 
 
+## Con el papel Glitter Mail: en la portada y en tu cuenta, la información va en un recuadro
+## y lo que se puede apretar, en botones.
+func _buttons() -> bool:
+	return screen in ["guest", "account"] and d.titulo.mail_tex("glitter") != null
+
+
+func _button(r: Rect2, label: String, sel: bool, i: int) -> void:
+	d.draw_rect(Rect2(r.position + Vector2(0, 1), r.size), Color8(160, 128, 40))
+	d.draw_rect(r, Color("#202020"))
+	var inner := r.grow(-1)
+	d.draw_rect(inner, Color8(255, 236, 120) if sel else Color("#f8f8f8"))
+	d.draw_rect(Rect2(inner.position + Vector2(1, 1), Vector2(inner.size.x - 2, 1)), Color.WHITE)
+	d._text(Vector2(roundf(r.get_center().x - d._text_w(label) / 2.0), r.position.y + 3), label,
+			Color("#e03028") if sel else d.C_TEXT)
+	if sel:
+		d.titulo._pb_corners(r.grow(1))
+	if busy == "" or screen == "account":
+		d.raton.row(r, func():
+			row = i
+			editing = -1)
+
+
+func _info_box(r: Rect2) -> void:
+	d.draw_rect(r, Color(1, 1, 1, 0.66))
+	d.draw_rect(r, Color8(200, 168, 64), false, 1.0)
+
+
+func _draw_glitter(paper: Texture2D, title: String) -> void:
+	d.draw_texture(paper, Vector2.ZERO)
+	d.titulo.mail_title(Vector2(10, 8), title)
+	var rows := _rows()
+	if screen == "guest":
+		var ib := Rect2(10, 30, 220, 50)
+		_info_box(ib)
+		_pair(16, 62, 32, "Status", "Guest", d.C_TEXT)
+		var info: Array = d.titulo.wrap_lines("Your decks and campaign are saved only on this device. Sign in so they follow you anywhere.", 206)
+		for i in mini(3, info.size()):
+			d._text(Vector2(16, 44 + i * 10), str(info[i]), d.C_TEXT)
+		for i in rows.size():
+			_button(Rect2(18 + i * 108, 88, 96, 17), str(rows[i]).to_upper(), i == row, i)
+	else:
+		var ib := Rect2(10, 30, 220, 44)
+		_info_box(ib)
+		draw_icon(Rect2(16, 36, 32, 32))
+		var xn := 56.0
+		d._text(Vector2(xn, 32), username, d.C_TEXT)
+		var cloud := "Offline"
+		var cc: Color = d.C_HP_LOW
+		if busy != "":
+			cloud = busy + ".".repeat(1 + int(_t * 2.5) % 3)
+			cc = d.C_DIM
+		elif online and last_sync > 0:
+			cloud = "Synced " + _ago(last_sync)
+			cc = Color("#388850")
+		d._text_fit(Vector2(xn, 42), cloud, cc, 170)
+		d._text_fit(Vector2(xn, 52), "%d wins · %d losses" % [wins, losses], d.C_DIM, 170)
+		d._text_fit(Vector2(xn, 62), "Saved: " + _saved_text(), d.C_DIM, 170)
+		for i in rows.size():
+			_button(Rect2(14 + (i % 2) * 110, 79 + (i / 2) * 20, 102, 17), str(rows[i]).to_upper(), i == row, i)
+	if busy != "" and screen != "account":
+		_box(Rect2(12, 30, 216, 100), busy + ".".repeat(1 + int(_t * 2.5) % 3), d.C_TEXT, Color("#e8eef8"))
+	elif msg != "":
+		_box(Rect2(12, 30, 216, 100), msg, Color("#388850") if msg_ok else Color("#c02818"), Color("#e8f4e8") if msg_ok else Color("#f8e0dc"))
+
+
 func draw() -> void:
 	var t = d.titulo
-	t._pb_bg(t.PB_BLUE)
 	var titles := {"guest": "ACCOUNT", "account": "ACCOUNT", "signin": "SIGN IN", "create": "CREATE ACCOUNT",
 			"password": "PASSWORD", "icon": "ICON"}
-	t._pb_title(8, titles[screen])
+	var paper: Texture2D = t.mail_tex("glitter")
+	if _buttons():
+		_draw_glitter(paper, titles[screen])
+		return
 	var panel := Rect2(6, 22, d.W - 12, 120)
 	var head := "NEW PLAYER" if screen == "create" else ("CHOOSE" if screen == "icon" else "PLAYER")
-	var inn: Rect2 = t._pb_box(panel, head, true)
+	var inn: Rect2
+	if paper != null:          # las demás pantallas: el mismo papel y un recuadro claro
+		d.draw_texture(paper, Vector2.ZERO)
+		t.mail_title(Vector2(10, 8), titles[screen])
+		inn = Rect2(12, 32, d.W - 24, 110)
+		_info_box(inn.grow(2))
+	else:
+		t._pb_bg(t.PB_BLUE)
+		t._pb_title(8, titles[screen])
+		inn = t._pb_box(panel, head, true)
 	var x0 := inn.position.x + 6
 	var xv := inn.position.x + 64
 	var y := inn.position.y + 2

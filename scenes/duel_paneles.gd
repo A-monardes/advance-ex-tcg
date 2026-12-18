@@ -374,6 +374,7 @@ func _draw_list_menu() -> void:
 			return
 	if tr_text:
 		_draw_trainer_effect(img_id, rx, y, rw)
+		_draw_trainer_art(img_id)
 		return
 	if img_id != "":
 		# Imagen a la derecha (40x40, como en la ficha) y, al lado, la pregunta o el tipo de carta
@@ -387,10 +388,119 @@ func _draw_list_menu() -> void:
 			else:
 				d._text_fit(Vector2(rx, y + i * d.LINE), lines[i], d.C_TEXT, tw)
 		return
+	# Mover Energía o contadores de daño de un Pokémon a otro: los dos íconos y lo que pasa
+	var mv := _move_info(str(d.menu_items[d.cursor].get("label", "")) if d.cursor < d.menu_items.size() else "")
+	if not mv.is_empty():
+		d._text_fit(Vector2(rx, y), title, d.C_TEXT, rw)
+		_draw_move_icons(mv, Vector2(rx, y + d.LINE + 4))
+		return
 	# Solo la pregunta (elecciones): en varios renglones
 	var lines = d._wrap(title, rw)
 	for i in mini(3, lines.size()):
 		d._text(Vector2(rx, y + i * d.LINE), lines[i], d.C_TEXT if i < 2 or lines.size() <= 3 else d.C_DIM)
+
+
+## El arte del Entrenador elegido en la lista, en un cuadro sobre la Banca (a la derecha):
+## entra subiendo un poco cada vez que cambia.
+var _tr_art_id := ""
+var _tr_art_t0 := 0.0
+
+
+func _draw_trainer_art(id: String) -> void:
+	var now := Clock.ms() / 1000.0
+	if id != _tr_art_id:
+		_tr_art_id = id
+		_tr_art_t0 = now
+	var k := 1.0 - pow(1.0 - clampf((now - _tr_art_t0) / 0.14, 0.0, 1.0), 3.0)
+	var sz := Vector2(56, 44)
+	var tex: Texture2D = d.mesa._art_texture(id, int(sz.x), int(sz.y))
+	if tex == null:
+		return
+	var r := Rect2(Vector2(d.W - 64, d.BOX_Y - 52 + roundf((1.0 - k) * 8.0)), sz)
+	var a := minf(1.0, 0.3 + k)
+	d.draw_rect(Rect2(r.position + Vector2(3, 4), r.size + Vector2(4, 4)), Color(0, 0, 0, 0.3 * k))
+	d.draw_rect(r.grow(2), Color(d.C_INK, a))
+	d.draw_rect(r.grow(1), Color(Color("#f8f8f8"), a))
+	d.draw_texture_rect(tex, r, false, Color(1, 1, 1, a))
+
+
+## "X: A → B" / "A → B" de las elecciones que mueven algo entre Pokémon. Devuelve
+## {"from": Pokémon o null, "to": Pokémon, "energy": tipo o "", "dmg": bool}, o {} si no aplica.
+const ENERGY_TYPES := ["Grass", "Fire", "Water", "Lightning", "Psychic", "Fighting", "Darkness", "Metal", "Colorless"]
+
+
+func _mon_named(nm: String):
+	var foe := nm.begins_with("Foe ")
+	if foe:
+		nm = nm.substr(4)
+	var g = d.game
+	var me = g.players[d.human]
+	var sides := [g.players[1 - d.human]] if foe else [me, g.players[1 - d.human]]
+	for p in sides:
+		for m in p.all_in_play():
+			if m != null and m.display_name() == nm:
+				return [m, p != me]
+	return null
+
+
+func _move_info(label: String) -> Dictionary:
+	if not " → " in label or d.game == null:
+		return {}
+	var parts := label.split(" → ")
+	if parts.size() != 2:
+		return {}
+	var left := parts[0]
+	var pre := ""
+	if ": " in left:
+		pre = left.substr(0, left.find(": "))
+		left = left.substr(left.find(": ") + 2)
+	var to = _mon_named(parts[1].strip_edges())
+	if to == null:
+		return {}
+	var from = _mon_named(left.strip_edges())
+	var energy := ""
+	for t in ENERGY_TYPES:
+		if pre.begins_with(t) or (from == null and left.begins_with(t)):
+			energy = t
+	if from == null and energy == "":
+		return {}
+	var dmg := energy == "" and ("damage" in _menu_title().to_lower() or pre != "")
+	return {"from": from, "to": to, "energy": energy, "dmg": dmg}
+
+
+func _draw_move_icons(mv: Dictionary, at: Vector2) -> void:
+	var x := at.x
+	if mv["from"] != null:
+		_mini_mon(Rect2(x, at.y, 22, 22), mv["from"][0], mv["from"][1])
+	var ax := x + 27
+	for i in range(0, 17, 2):            # flecha punteada
+		d.draw_rect(Rect2(ax + i, at.y + 17, 1, 1), d.C_TEXT)
+	d.draw_colored_polygon(PackedVector2Array([Vector2(ax + 17, at.y + 14), Vector2(ax + 17, at.y + 20), Vector2(ax + 20, at.y + 17)]), d.C_TEXT)
+	var c := Vector2(ax + 9, at.y + 7)
+	if mv["energy"] != "":
+		d.imagenes._draw_energy_icon(c, 11, mv["energy"])
+	elif mv["dmg"]:                      # un contador de daño: ficha dorada con "10"
+		d.draw_circle(c, 6.5, d.C_INK)
+		d.draw_circle(c, 5.5, Color("#c89018"))
+		d.draw_circle(c - Vector2(0.5, 0.5), 5.0, Color("#f8d040"))
+		d.imagenes._draw_tiny(c - Vector2(4, 2), "10", d.C_INK)
+	_mini_mon(Rect2(ax + 24, at.y, 22, 22), mv["to"][0], mv["to"][1])
+
+
+## El ícono chico de la Pokédex sobre azul oscuro (tuyo) o rojo oscuro (del rival).
+func _mini_mon(r: Rect2, m, foe: bool) -> void:
+	d.draw_rect(r.grow(1), d.C_INK)
+	var bg := Color8(120, 32, 40) if foe else Color8(32, 48, 112)
+	d.draw_rect(r, bg)
+	d.draw_rect(Rect2(r.position + Vector2(1, 1), Vector2(r.size.x - 2, 1)), bg.lightened(0.2))
+	var n: String = d.pokedex.species_of(m.display_name())
+	var tex: Texture2D = d.pokedex._bmi(n) if n != "" else null
+	if tex != null:
+		d.draw_texture(tex, (r.get_center() - Vector2(8, 8)).floor())
+	else:
+		var art: Texture2D = d.mesa._art_texture(m.top(), 18, 18)
+		if art != null:
+			d.draw_texture_rect(art, Rect2(r.position + Vector2(2, 2), Vector2(18, 18)), false)
 
 
 ## El efecto de un Entrenador en el menú: arriba una etiqueta con su clase y debajo lo que
@@ -2213,6 +2323,7 @@ func _open_pause() -> void:
 	d.paused = true
 	d.pause_cursor = 0
 	d.pause_view = ""
+	d.titulo.win_open()
 	d.snd.play("ok")
 
 
@@ -2277,6 +2388,8 @@ func _pause_input(k: int, accept: bool, back: bool) -> void:
 			d.pause_view = ""
 			d.snd.play("back")
 		return
+	if d.titulo.win_busy():
+		return
 	match k:
 		KEY_UP:
 			d.pause_cursor = (d.pause_cursor - 1 + d.PAUSE_ITEMS.size()) % d.PAUSE_ITEMS.size()
@@ -2290,7 +2403,7 @@ func _pause_input(k: int, accept: bool, back: bool) -> void:
 	if accept:
 		match d.pause_cursor:
 			0:
-				d.paused = false
+				d.titulo.win_close(func(): d.paused = false)
 				d.snd.play("back")
 			7:
 				d.pause_view = "controls"
@@ -2306,7 +2419,7 @@ func _pause_input(k: int, accept: bool, back: bool) -> void:
 				_pause_change(d.pause_cursor, 1)
 				d.snd.play("ok")
 	elif back or k == KEY_P:
-		d.paused = false
+		d.titulo.win_close(func(): d.paused = false)
 		d.snd.play("back")
 
 
@@ -2317,9 +2430,12 @@ const CONTROLS := [
 ]
 
 
+const PAUSE_WIN := Rect2(28, 4, 184, 152)
+
+
 func _draw_pause() -> void:
-	d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0, 0, 0, 0.5))
 	if d.pause_view == "controls":
+		d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0, 0, 0, 0.5))
 		d._page(Rect2(0, 0, d.W, d.H), Rect2(4, 3, d.W - 8, d.H - 19))
 		d.raton.modal()
 		d.raton.add(Rect2(0, 0, d.W, d.H), func(): d.raton.press(KEY_Z))
@@ -2335,31 +2451,25 @@ func _draw_pause() -> void:
 		d._page_hint(Vector2(10, d.H - 14), "X in the menu also pauses")
 		d._page_hint(Vector2(d.W - 10 - d._text_w("Z: back"), d.H - 14), "Z: back")
 		return
-	var r := Rect2(44, 6, 152, 133)
-	d._frame(r)
-	d._text_center(r.position.y + 4, "PAUSE", d.C_TEXT)
 	d.raton.modal()
+	var r: Rect2 = d.titulo.mech_window(PAUSE_WIN, d.titulo.win_k())
+	if r.size == Vector2.ZERO:
+		return
+	d.titulo.win_title(r, "PAUSE")
 	for i in d.PAUSE_ITEMS.size():
-		var y = r.position.y + 16 + i * 11
+		var y = r.position.y + 29 + i * 11
 		var sel = i == d.pause_cursor
-		var rr := Rect2(r.position.x + 4, y - 1, r.size.x - 8, 11)
+		var rr := Rect2(r.position.x + 16, y - 1, r.size.x - 32, 11)
 		if _pause_value(i) != "":
 			d.raton.add(rr, func():
 				d.pause_cursor = i
 				d.raton.press(KEY_LEFT if d.raton._pos.x < r.get_center().x + 10 else KEY_RIGHT), func(): d.pause_cursor = i)
 		elif d.pause_view == "":
 			d.raton.row(rr, func(): d.pause_cursor = i)
-		d._stripe(Rect2(r.position.x + 4, y - 1, r.size.x - 8, 11), i)
-		if sel:
-			d._text(Vector2(r.position.x + 8, y), "▶", d.C_TEXT)
 		var plabel: String = d.PAUSE_ITEMS[i] if not (i == 8 and d._tutorial_on()) else "Quit lesson"
 		if i == 9 and d.titulo.report_msg != "" and sel:
 			plabel = "Report page opened"
-		d._text(Vector2(r.position.x + 17, y), plabel, Color("#c03028") if i == 8 else d.C_TEXT)
-		var v = _pause_value(i)
-		if v != "":
-			var vs = ("◀ " + v + " ▶") if sel else v
-			d._text(Vector2(r.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
+		d.titulo.win_row(r, y, plabel, _pause_value(i), sel, Color("#c03028") if i == 8 else d.C_TEXT)
 	if d.pause_view == "quit":
 		var q := Rect2(30, 124, 180, 36)
 		d._frame(q)

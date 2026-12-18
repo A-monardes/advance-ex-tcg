@@ -624,7 +624,10 @@ func _popup(r: Rect2) -> void:
 
 func draw() -> void:
 	# Fondo a rayas violetas, al estilo de los menús de Pokémon Pinball (ver duel_titulo.gd)
-	d.titulo._pb_bg(PB_PURPLE)
+	if _fab():
+		d.draw_texture(d.titulo.mail_tex("fab"), Vector2.ZERO)     # la lista va sobre el Fab Mail
+	else:
+		d.titulo._pb_bg(PB_PURPLE)
 	d.draw_rect(Rect2(0, 147, d.W, 13), d.titulo.PB_INK)     # la ayuda de abajo va sobre negro
 	match screen:
 		"camp_list": _draw_camp_list()
@@ -774,27 +777,47 @@ func _draw_deck_panel(r: Rect2, deck_name_shown: String, deck: Array, desc: Stri
 	for k in 3:
 		d.imagenes._draw_tiny(Vector2(r.position.x + 6, by + 7 + k * 7), labels[k], C_BAR[k].darkened(0.2))
 	var dl: Array = d._wrap(desc, r.size.x - 12)
-	for k in mini(dl.size(), 3):
+	for k in mini(dl.size(), int((r.end.y - (by + 29)) / 10)):
 		d._text(Vector2(r.position.x + 6, by + 29 + k * 10), str(dl[k]), d.C_DIM)
+
+
+## La lista de mazos con el papel Fab Mail (si está): el encaje rosa alrededor.
+func _fab() -> bool:
+	return screen in ["list", "rename"] and camp == null and d.titulo.mail_tex("fab") != null
+
+
+func _clear_box(r: Rect2) -> void:
+	d.draw_rect(r, Color(1, 1, 1, 0.7))
+	d.draw_rect(r, Color8(208, 160, 192), false, 1.0)
 
 
 func _draw_list() -> void:
 	var r: RuleSet = d.format_rules()
-	_head(Rect2(0, 0, d.W, 18))
-	d._text(Vector2(8, 4), "DECK EDITOR", d.C_TEXT)
+	var fab := _fab()
 	var fmt := "Format: " + (str(RuleSet.SEASONS[d.season_idx]["worlds"]) if d.format_upto < 0 else "Custom " + str(RuleSet.SEASONS[d.season_idx]["id"]))
-	d._text(Vector2(d.W - 8 - d._text_w(fmt), 4), fmt, d.C_DIM)
 	var left := Rect2(0, 16, 132, 132)
-	_box(left)
+	var vis := 10
+	if fab:
+		d.titulo.mail_title(Vector2(10, 8), "DECK EDITOR")
+		d._text(Vector2(d.W - 12 - d._text_w(fmt), 11), fmt, Color8(112, 72, 168))
+		left = Rect2(24, 28, 106, 116)
+		vis = 9
+		_clear_box(left)
+	else:
+		_head(Rect2(0, 0, d.W, 18))
+		d._text(Vector2(8, 4), "DECK EDITOR", d.C_TEXT)
+		d._text(Vector2(d.W - 8 - d._text_w(fmt), 4), fmt, d.C_DIM)
+		_box(left)
+	var lx := left.position.x
+	var ly := left.position.y + 5
 	var rows := _list_rows()
 	var presets := Decks.names()
-	var vis := 10
 	var top := clampi(cursor - vis + 1, 0, maxi(0, rows.size() - vis))
 	for i in range(top, mini(top + vis, rows.size())):
-		var y := 21 + (i - top) * 12
+		var y := ly + (i - top) * 12
 		var row: Dictionary = rows[i]
 		var sel := i == cursor
-		var rr := Rect2(4, y - 1, left.size.x - 8, 12)
+		var rr := Rect2(lx + 4, y - 1, left.size.x - 8, 12)
 		d._stripe(rr, i)
 		if screen == "list":
 			if rows[i]["kind"] == "copy":
@@ -803,7 +826,7 @@ func _draw_list() -> void:
 				d.raton.add(rr, func():
 					cursor = ii
 					var px: float = d.raton._pos.x
-					if px > 46 and px < 60:
+					if px > lx + 46 and px < lx + 60:
 						d.raton.press(KEY_LEFT)
 					elif px > rr.end.x - 14:
 						d.raton.press(KEY_RIGHT)
@@ -813,38 +836,42 @@ func _draw_list() -> void:
 				d.raton.row(rr, func(): cursor = i)
 		if sel:
 			d.draw_rect(rr, Color("#d8e4f8"))
-			d._text(Vector2(6, y), "▶", d.C_TEXT)
+			d._text(Vector2(lx + 6, y), "▶", d.C_TEXT)
 		match row["kind"]:
 			"deck":
 				var n: String = row["name"]
 				var deck := Decks.get_deck(n)
 				var ok: bool = _deck_info(deck)["errs"].is_empty() and r.illegal_cards(deck).is_empty()
 				if sel:
-					d._text_scroll(Vector2(15, y), "★ " + n, d.C_TEXT, left.size.x - 32, "edl")
+					d._text_scroll(Vector2(lx + 15, y), "★ " + n, d.C_TEXT, left.size.x - 32, "edl")
 				else:
-					d._text_fit(Vector2(15, y), "★ " + n, d.C_TEXT, left.size.x - 32)
+					d._text_fit(Vector2(lx + 15, y), "★ " + n, d.C_TEXT, left.size.x - 32)
 				# Puntito: verde si se puede jugar en el formato actual, rojo si no
 				d.draw_circle(Vector2(left.end.x - 11, y + 5), 3.0, d.C_INK)
 				d.draw_circle(Vector2(left.end.x - 11, y + 5), 2.0, C_OK if ok else d.C_HP_LOW)
 			"preset":
 				var pn: String = row["name"]
 				if sel:
-					d._text_scroll(Vector2(15, y), "⚑ " + pn, C_CAMP, left.size.x - 32, "edl")
+					d._text_scroll(Vector2(lx + 15, y), "⚑ " + pn, C_CAMP, left.size.x - 32, "edl")
 				else:
-					d._text_fit(Vector2(15, y), "⚑ " + pn, C_CAMP, left.size.x - 32)
+					d._text_fit(Vector2(lx + 15, y), "⚑ " + pn, C_CAMP, left.size.x - 32)
 			"new":
-				d._text(Vector2(15, y), "+ New deck", Color("#c03028") if sel else d.C_TEXT)
+				d._text(Vector2(lx + 15, y), "+ New deck", Color("#c03028") if sel else d.C_TEXT)
 			"copy":
 				var src: String = presets[copy_from] if not presets.is_empty() else ""
-				d._text(Vector2(15, y), "+ Copy", Color("#c03028") if sel else d.C_TEXT)
-				d._text_fit(Vector2(52, y), ("◀ " + src + " ▶") if sel else src, d.C_TEXT, left.size.x - 58)
+				d._text(Vector2(lx + 15, y), "+ Copy", Color("#c03028") if sel else d.C_TEXT)
+				d._text_fit(Vector2(lx + 52, y), ("◀ " + src + " ▶") if sel else src, d.C_TEXT, left.size.x - 58)
 	if top > 0:
-		d._text(Vector2(left.end.x - 13, 18), "▲", d.C_DIM)
+		d._text(Vector2(left.end.x - 13, ly - 3), "▲", d.C_DIM)
 	if top + vis < rows.size():
-		d._text(Vector2(left.end.x - 13, 21 + (vis - 1) * 12), "▼", d.C_DIM)
+		d._text(Vector2(left.end.x - 13, ly + (vis - 1) * 12), "▼", d.C_DIM)
 	# Derecha: el mazo elegido
 	var right := Rect2(130, 16, d.W - 130, 132)
-	_box(right)
+	if fab:
+		right = Rect2(134, 28, 82, 116)
+		_clear_box(right)
+	else:
+		_box(right)
 	var row: Dictionary = rows[cursor] if cursor < rows.size() else {}
 	match row.get("kind", ""):
 		"deck", "preset":

@@ -981,6 +981,114 @@ func _banner_showing() -> bool:
 
 ## Presentación del rival: franja roja con su nombre desde la derecha, azul con el tuyo desde
 ## la izquierda y un VS en el medio; al final se van para los costados.
+## La entrada al duelo (ver duel.gd _start_entry). Con el marco, el vuelo de las placas a la
+## barra lo dibuja el marco (ci), encima de las barras.
+const ENTRY_PLATE := Vector2(40, 52)
+
+
+func _entry_plate_pos(side: String, off: float) -> Vector2:
+	return Vector2(186 - off, 2) if side == "rival" else Vector2(16 + off, 58)
+
+
+func _draw_entry(ci: CanvasItem, off: Vector2) -> void:
+	var e: Dictionary = d.entry
+	if e.is_empty():
+		return
+	var border: bool = d._border != null and d._border.visible and d._border.info_on()
+	if e["stage"] != "fly":
+		if ci != d:
+			return
+		var k := 1.0 - pow(1.0 - clampf(e["t"] / d.ENTRY_SLIDE, 0.0, 1.0), 3.0)
+		var sh := roundf(240.0 * (1.0 - k))
+		d.draw_rect(Rect2(0, 0, d.W, d.H), Color("#101830"))
+		if d._table_tex == null:
+			d._table_tex = ImageTexture.create_from_image(d.mesa._table_image())
+		d.draw_texture_rect_region(d._table_tex, Rect2(-sh, 0, 240, 56), Rect2(0, 0, 240, 56))
+		d.draw_texture_rect_region(d._table_tex, Rect2(sh, 56, 240, 56), Rect2(0, 56, 240, 56))
+		for side in ["rival", "me"]:
+			var p := _entry_plate_pos(side, sh)
+			d.draw_rect(Rect2(p + Vector2(3, ENTRY_PLATE.y + 1), Vector2(ENTRY_PLATE.x - 6, 3)), Color(0, 0, 0, 0.3))
+			_entry_plate(d, Rect2(p, ENTRY_PLATE), side)
+		# El cuadro de texto: "X wants to duel!" letra por letra
+		var box := Rect2(0, d.BOX_Y, d.W, d.H - d.BOX_Y)
+		d._frame(box)
+		var msg: String = d.entry_msg()
+		var n := int(clampf((e["t"] - d.ENTRY_SLIDE - 0.2) * 30.0, 0.0, msg.length()))
+		var lines := msg.substr(0, n).split("\n")
+		for i in lines.size():
+			d._text(Vector2(9, d.BOX_Y + 6 + i * d.LINE), lines[i], d.C_TEXT)
+		if e["stage"] == "wait":
+			var bob := 1.0 if int(Clock.ms() / 300.0) % 2 == 0 else 0.0
+			d._text(Vector2(9 + d._text_w(lines[-1]) + 3, d.BOX_Y + 6 + (lines.size() - 1) * d.LINE + bob), "▼", Color("#e03828"))
+		return
+	# Vuelo: de su lugar en la mesa al cuadradito de la barra (con el marco) o se achican ahí
+	if (ci == d) == border:
+		return
+	var u: float = clampf(e["fly"] / d.ENTRY_FLY, 0.0, 1.0)
+	var q := u * u * (3.0 - 2.0 * u)
+	for side in ["rival", "me"]:
+		var from := _entry_plate_pos(side, 0.0) + off + Vector2(4, 4)
+		var to: Vector2
+		if border:
+			to = Vector2(6, 4) if side == "rival" else Vector2(6, d._border.FH - 26)
+		else:
+			to = from + Vector2(6, 6)
+		if u < 1.0:
+			var sz := lerpf(32.0, 22.0, q)
+			var pos := from.lerp(to, q) + Vector2(0, -sin(q * PI) * 14.0)
+			_entry_icon(ci, Rect2(pos.round(), Vector2(sz, sz).round()), side, 1.0 if border else 1.0 - q)
+		elif border:
+			var pk: float = (e["fly"] - d.ENTRY_FLY) / 0.3
+			if pk < 1.0:
+				ci.draw_arc(to + Vector2(11, 11), 8.0 + pk * 10.0, 0, TAU, 16, Color(1, 1, 0.85, 1.0 - pk), 1.0)
+
+
+func _entry_plate(ci: CanvasItem, r: Rect2, side: String) -> void:
+	ci.draw_rect(r, d.C_INK)
+	ci.draw_rect(r.grow(-1), Color("#f8f8f8"))
+	_entry_icon(ci, Rect2(r.position + Vector2(4, 4), Vector2(32, 32)), side, 1.0)
+	var bar := Rect2(r.position.x + 1, r.end.y - 13, r.size.x - 2, 12)
+	ci.draw_rect(Rect2(bar.position.x, bar.position.y - 1, bar.size.x, 1), d.C_INK)
+	ci.draw_rect(bar, Color("#c83830") if side == "rival" else Color("#3868c8"))
+	var label := "YOU"
+	if side == "rival":
+		label = str(d.entry.get("who", "RIVAL")).to_upper()
+	d._text_fit(Vector2(roundf(bar.get_center().x - minf(d._text_w(label), bar.size.x - 2) / 2.0), bar.position.y - 1), label, Color.WHITE, bar.size.x - 2)
+
+
+## El ícono de cada uno: el de su cuenta, la pantallita de la máquina o una Poké Ball.
+func _entry_icon(ci: CanvasItem, r: Rect2, side: String, a: float) -> void:
+	var id := str(d.border_icons.get(side, ""))
+	var mod := Color(1, 1, 1, a)
+	ci.draw_rect(r.grow(1), Color(d.C_INK, a))
+	if id == "cpu":
+		var s := r.size.x / 22.0
+		ci.draw_rect(r, Color(Color8(88, 96, 120), a))
+		var sr := Rect2(r.position + Vector2(3, 4) * s, Vector2(16, 11) * s)
+		ci.draw_rect(sr.grow(1), Color(d.C_INK, a))
+		ci.draw_rect(sr, Color(Color8(168, 192, 104), a))
+		ci.draw_rect(Rect2(sr.position + Vector2(3, 3) * s, Vector2(3, 3) * s), Color(d.C_INK, a))
+		ci.draw_rect(Rect2(sr.position + Vector2(10, 3) * s, Vector2(3, 3) * s), Color(d.C_INK, a))
+		ci.draw_rect(Rect2(r.position + Vector2(6, 17) * s, Vector2(10, 2) * s), Color(d.C_INK, a))
+		return
+	var tex: Texture2D = d.cuenta.icon_tex(id, int(r.size.x)) if d.cuenta != null and id != "" else null
+	if tex != null:
+		ci.draw_texture_rect(tex, r, false, mod)
+		return
+	ci.draw_rect(r, Color(Color8(200, 216, 240), a))
+	var c := r.get_center()
+	var rad := r.size.x * 0.34
+	ci.draw_circle(c, rad + 1, Color(d.C_INK, a))
+	ci.draw_circle(c, rad, Color(1, 1, 1, a))
+	var pts := PackedVector2Array()
+	for i in 13:
+		pts.append(c + Vector2(cos(PI + i * PI / 12.0), sin(PI + i * PI / 12.0)) * rad)
+	ci.draw_colored_polygon(pts, Color(Color8(232, 48, 48), a))
+	ci.draw_rect(Rect2(c.x - rad, c.y - 1, rad * 2, 2), Color(d.C_INK, a))
+	ci.draw_circle(c, maxf(2.0, rad * 0.35), Color(d.C_INK, a))
+	ci.draw_circle(c, maxf(1.0, rad * 0.35 - 1), Color(1, 1, 1, a))
+
+
 func _draw_rival_intro() -> void:
 	if d.rival_intro.is_empty():
 		return

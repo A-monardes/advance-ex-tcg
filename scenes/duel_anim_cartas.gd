@@ -28,6 +28,9 @@ func _energy_snapshot() -> Dictionary:
 
 
 func _discard_spot(player: int) -> Vector2:
+	if _border_on():        # con el marco: la palabra DISCARD de la barra de ese jugador
+		var y0: float = 1.0 if player != d.human else d._border.FH - 29.0
+		return Vector2(260, y0 + 18) - d._border.OFF
 	return d._counters_pos(player) + Vector2(31, 17)
 
 
@@ -320,14 +323,14 @@ func prize_ball_pos(p: int, i: int) -> Vector2:
 func hand_counter_pos(p: int) -> Vector2:
 	if _border_on():
 		var y0: float = 1.0 if p != d.human else d._border.FH - 29.0
-		return Vector2(172, y0 + 18) - d._border.OFF
+		return Vector2(180, y0 + 18) - d._border.OFF
 	return d._counters_pos(p) + Vector2(39, 10)
 
 
 func deck_counter_pos(p: int) -> Vector2:
 	if _border_on():
 		var y0: float = 1.0 if p != d.human else d._border.FH - 29.0
-		return Vector2(212, y0 + 18) - d._border.OFF
+		return Vector2(220, y0 + 18) - d._border.OFF
 	return d._counters_pos(p) + Vector2(39, 3)
 
 
@@ -1341,8 +1344,22 @@ func _check_searched(before: Dictionary) -> void:
 		d.deck_anim.append(sa)
 
 
+## Cartas que todavía van volando al descarte (el número de DISCARD las suma al llegar).
+func discard_pending(p: int) -> int:
+	var n := 0
+	for gi in d.toss_anim.size():
+		var g: Dictionary = d.toss_anim[gi]
+		if g["p"] != p:
+			continue
+		for i in g["items"].size():
+			if gi > 0 or g["t"] < g["mark"] + i * TOSS_GAP + TOSS_FLY:
+				n += 1
+	return n
+
+
 func _update_toss(delta: float) -> void:
 	var g: Dictionary = d.toss_anim[0]
+	var before := discard_pending(g["p"])
 	if not g["snd"]:
 		g["snd"] = true
 		if g["mark"] > 0.0:
@@ -1351,6 +1368,8 @@ func _update_toss(delta: float) -> void:
 		else:
 			d.snd.play("draw", 0.8)
 	g["t"] += delta
+	if discard_pending(g["p"]) < before:
+		d.discard_bump[g["p"]] = Clock.ms() / 1000.0
 	if g["t"] >= g["dur"]:
 		d.toss_anim.pop_front()
 		if d.toss_anim.is_empty():
@@ -1362,7 +1381,6 @@ func _draw_toss() -> void:
 	if d.toss_anim.is_empty() or not is_same(d._anim_sig(), d.toss_anim[0]):
 		return
 	var g: Dictionary = d.toss_anim[0]
-	var to := _discard_spot(g["p"])
 	var t: float = g["t"]
 	var mark: float = g["mark"]
 	for i in g["items"].size():
@@ -1383,25 +1401,64 @@ func _draw_toss() -> void:
 					d.draw_line(r.position, r.end, Color("#e83028"), 2.0)
 					d.draw_line(Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), Color("#e83028"), 2.0)
 			continue
+	if not _border_on():
+		_draw_toss_flight(d, Vector2.ZERO)
+
+
+## El vuelo hasta el descarte. Con el marco lo dibuja el marco (ci), encima de la barra:
+## así la carta cae justo en la palabra DISCARD.
+func _draw_toss_flight(ci: CanvasItem, off: Vector2) -> void:
+	if d.toss_anim.is_empty() or not is_same(d._anim_sig(), d.toss_anim[0]):
+		return
+	if (ci == d) == _border_on():
+		return
+	var g: Dictionary = d.toss_anim[0]
+	var to: Vector2 = _discard_spot(g["p"]) + off
+	var t: float = g["t"]
+	var mark: float = g["mark"]
+	for i in g["items"].size():
+		var it: Dictionary = g["items"][i]
+		var from: Vector2 = it["from"] + off
 		var lt: float = t - mark - i * TOSS_GAP
 		if lt < 0.0:
 			continue
 		if lt >= TOSS_FLY:
-			# llegó: un aro chico donde cae
 			var pk: float = (lt - TOSS_FLY) / 0.15
 			if pk < 1.0:
-				d.draw_arc(to, 3.0 + pk * 8.0, 0, TAU, 12, Color(1, 1, 0.85, 1.0 - pk), 1.0)
+				ci.draw_arc(to, 3.0 + pk * 8.0, 0, TAU, 12, Color(1, 1, 0.85, 1.0 - pk), 1.0)
 			continue
 		var u: float = lt / TOSS_FLY
 		var big: float = 1.3 if it["energy"] else 1.0
-		# estela
+		var arc := 40.0 if to.y > from.y - 20.0 else 20.0
 		for j in range(3, 0, -1):
 			var uu: float = maxf(0.0, u - j * 0.05)
-			var pj: Vector2 = from.lerp(to, uu) + Vector2(0, -sin(uu * PI) * 40.0)
+			var pj: Vector2 = from.lerp(to, uu) + Vector2(0, -sin(uu * PI) * arc)
 			var sj: Vector2 = DECK_CARD * lerpf(big, 0.6, uu) * 0.85
-			d.draw_rect(Rect2((pj - sj / 2.0).round(), sj.round()), Color(1, 1, 1, 0.18 - j * 0.04))
-		var p: Vector2 = from.lerp(to, u) + Vector2(0, -sin(u * PI) * 40.0)
-		var s: Vector2 = DECK_CARD * lerpf(big, 0.6, u)
-		d._set_xf(Transform2D(u * PI * 3.0, p.round()))
-		_draw_card_face(Rect2(-s / 2.0, s), id)
+			ci.draw_rect(Rect2((pj - sj / 2.0).round(), sj.round()), Color(1, 1, 1, 0.18 - j * 0.04))
+		var p: Vector2 = from.lerp(to, u) + Vector2(0, -sin(u * PI) * arc)
+		var sz: Vector2 = DECK_CARD * lerpf(big, 0.6, u)
+		ci.draw_set_transform(p.round(), u * PI * 3.0, Vector2.ONE)
+		_mini_card_on(ci, Rect2(-sz / 2.0, sz), it["id"])
+		ci.draw_set_transform(Vector2.ZERO)
+	if ci == d:
 		d._reset_xf()
+
+
+## Cartita para los vuelos (en cualquier lienzo): borde amarillo, el color de su tipo y su arte.
+func _mini_card_on(ci: CanvasItem, r: Rect2, id: String) -> void:
+	ci.draw_rect(r, C_CARD_INK)
+	ci.draw_rect(r.grow(-1), Color("#f8d030"))
+	var col := Color("#d0d8e0")
+	if CardDB.is_pokemon(id):
+		var ts := CardDB.types(id)
+		col = CARD_TYPE.get(ts[0] if not ts.is_empty() else "Colorless", CARD_TYPE["Colorless"])
+	elif CardDB.is_basic_energy(id):
+		col = CARD_TYPE.get(CardDB.basic_energy_type(id), col)
+	ci.draw_rect(r.grow(-2), col.lerp(Color.WHITE, 0.3))
+	var ar := Rect2(r.position + Vector2(2, 2), Vector2(r.size.x - 4, r.size.y * 0.55))
+	var tex: Texture2D = d.mesa._art_texture(id, maxi(2, int(ar.size.x)), maxi(2, int(ar.size.y)))
+	if tex != null:
+		ci.draw_texture_rect(tex, ar, false)
+	elif CardDB.is_energy(id):
+		ci.draw_circle(r.get_center(), r.size.x * 0.28, col.darkened(0.3))
+		ci.draw_circle(r.get_center(), r.size.x * 0.12, Color.WHITE)

@@ -16,6 +16,8 @@ func _title_input(k: int, accept: bool) -> void:
 	d.title_msg = ""
 	if d.title_view == "options":
 		# Opciones: Animación, Efectos, Música y Mesa (las mismas de la pausa)
+		if win_busy():
+			return
 		match k:
 			KEY_UP, KEY_DOWN:
 				d.opt_cursor = (d.opt_cursor + (1 if k == KEY_DOWN else OPT_ROWS - 1)) % OPT_ROWS
@@ -25,8 +27,9 @@ func _title_input(k: int, accept: bool) -> void:
 					d.paneles._pause_change(d.opt_cursor + 1, 1 if k == KEY_RIGHT else -1)
 					d.snd.play("ok")
 			KEY_X, KEY_ESCAPE, KEY_BACKSPACE:
-				d._go(func(): d.title_view = "", "blinds")
+				win_close(func(): d.title_view = "")
 				d.snd.play("back")
+				return
 		if accept:
 			if d.opt_cursor == 6:         # Card art: bajar el arte de todas las cartas
 				d.arte.download_all()
@@ -47,7 +50,10 @@ func _title_input(k: int, accept: bool) -> void:
 	if d.title_view in ["report", "credits"]:
 		if k in [KEY_X, KEY_ESCAPE, KEY_BACKSPACE]:
 			d.snd.play("back")
-			d._go(func(): d.title_view = "options", "blinds")
+			d._go(func():
+				d.title_view = "options"
+				_win_t0 = -9.0
+				_win_closing = false, "blinds")
 		elif d.title_view == "report" and accept:
 			d.snd.play("ok")
 			send_report()
@@ -68,12 +74,10 @@ func _title_input(k: int, accept: bool) -> void:
 	if d.title_view == "ladder":
 		d.ladder.input(k, accept)
 		return
-	match k:
-		KEY_UP:
-			d.title_row = (d.title_row + d.TITLE_ROWS - 1) % d.TITLE_ROWS
-			d.snd.play("move")
-		KEY_DOWN:
-			d.title_row = (d.title_row + 1) % d.TITLE_ROWS
+	if k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
+		var to := _mm_move(d.title_row, k)
+		if to != d.title_row:
+			d.title_row = to
 			d.snd.play("move")
 	if not accept:
 		return
@@ -95,7 +99,8 @@ func _title_input(k: int, accept: bool) -> void:
 		"Options":
 			d.snd.play("ok")
 			d.opt_cursor = 0
-			d._go(func(): d.title_view = "options", "blinds")
+			d.title_view = "options"
+			win_open()
 		"Edit decks":
 			d.snd.play("ok")
 			d._go(func():
@@ -353,7 +358,9 @@ func _free_start() -> void:
 			return
 	d.snd.play("ok")
 	d.campaign_rival = ""
-	d._go(d._start_duel)
+	d._go(func():
+		d._start_duel()
+		d._start_entry("CPU", str(names[d.opp_deck])), "battle" if d.animations_on else "bands")
 
 
 ## La carta que representa al mazo: su Pokémon más fuerte (ex y Fase 2 primero).
@@ -874,7 +881,8 @@ func _draw_title() -> void:
 		d._table_tex = ImageTexture.create_from_image(d.mesa._table_image())
 	d.draw_rect(Rect2(0, 0, d.W, d.H), d.C_BG)
 	d.draw_texture_rect(d._table_tex, Rect2(0, 0, d.W, d.H), false, Color(1, 1, 1, 0.35))
-	_draw_logo(1)
+	if d.title_view != "":
+		_draw_logo(1)
 	if d.title_view == "format":
 		d.fmt_menu.draw()
 		return
@@ -890,63 +898,27 @@ func _draw_title() -> void:
 		_draw_duel_menu()
 	elif d.title_view == "account":
 		d.cuenta.draw()
-	else:
-		d.cuenta.draw_chip()
-		# Menú principal: caja de Pinball con su pestaña y la flechita amarilla
-		var panel := Rect2(62, 48, 116, 4 + 11 + d.TITLE_ROWS * 12 + 4)
-		d.draw_rect(panel.grow(2), Color(0, 0, 0, 0.25))
-		var inner := _pb_box(panel, "MENU", true)
-		for i in d.TITLE_ROWS:
-			var y = inner.position.y + 2 + i * 12
-			var sel = i == d.title_row and d.title_view == ""
-			var label: String = d.TITLE_ITEMS[i]
-			var col: Color = Color("#c03028") if sel else d.C_TEXT
-			if i == 0 and not d.CAMPAIGN_ON:
-				label = "Campaign (soon)"
-				col = d.C_DIM
-			if sel:
-				_pb_corners(Rect2(inner.position.x + 2, y - 1, inner.size.x - 4, 11))
-			d._text(Vector2(inner.position.x + 8, y), label, col)
-			if d.title_view == "":
-				d.raton.row(Rect2(inner.position.x + 2, y - 1, inner.size.x - 4, 12), func(): d.title_row = i)
+	elif d.title_view == "":
+		_draw_main_menu()
 	if d.title_view == "options":
-		# Pantalla de opciones de Pinball: rayas naranjas, barra de título y una caja
-		_pb_bg(PB_ORANGE)
-		_pb_title(12, "OPTIONS")
-		var o := Rect2(14, 25, d.W - 28, 116)
-		var oi := _pb_box(o, "SETTINGS", true)
-		for i in OPT_ROWS:
-			var y := oi.position.y + 2 + i * 11
-			var sel = i == d.opt_cursor
-			if sel:
-				_pb_corners(Rect2(o.position.x + 5, y - 1, o.size.x - 10, 11))
-			var label: String = d.PAUSE_ITEMS[i + 1] if i < 6 else ["Card art", "Report a bug", "Credits"][i - 6]
-			d._text(Vector2(o.position.x + 10, y), label, d.C_TEXT)
-			var v = d.paneles._pause_value(i + 1) if i < 6 \
-					else ((d.arte.batch_text() if d.arte.batch_text() != "" else "Get all") if i == 6 else "")
-			var vs = ("◀ " + v + " ▶") if sel and i < 6 else (("Z " + v) if sel else v)
-			d._text(Vector2(o.end.x - 8 - d._text_w(vs), y), vs, d.C_TEXT if sel else d.C_DIM)
-			var rr := Rect2(o.position.x + 5, y - 1, o.size.x - 10, 12)
-			var vx: float = o.end.x - 8 - d._text_w(vs)
-			if i < 6:
-				# a la izquierda del valor: ◀; sobre el valor: ▶
-				d.raton.add(rr, func():
-					d.opt_cursor = i
-					d.raton.press(KEY_LEFT if d.raton._pos.x < vx + 8 else KEY_RIGHT), func(): d.opt_cursor = i)
-			else:
-				d.raton.row(rr, func(): d.opt_cursor = i)
+		_draw_main_menu()
+		d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)
+		d._text(Vector2(6, 149), MM_DESC[d.title_row], d.C_LIGHT)
+		_draw_options_window()
 	if d.title_view == "report":
 		_draw_report()
 	elif d.title_view == "credits":
 		_draw_credits()
-	if d.title_view in ["options", "duel", "online", "format", "tutorial", "ladder", "duel_menu", "account", "report", "credits"]:
+	if d.title_view in ["duel", "online", "format", "ladder", "duel_menu", "report", "credits"] \
+			or (d.title_view == "tutorial" and mail_tex("retro") == null) or (d.title_view == "account" and not d.cuenta._buttons()):
 		d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)          # la ayuda va sobre una franja negra
 		d.raton.add(Rect2(0, 146, d.W, 14), func(): d.raton.press(KEY_ESCAPE))     # tocarla: volver
 	if d.title_msg != "":
 		d._text_scroll(Vector2(6, 149), d.title_msg, Color("#f8a090"), 228, "title_msg")
 	elif d.title_view == "tutorial":
-		_bar("▲▼ choose · Z start · X back")
-		d._text(Vector2(d.W - 6 - d._text_w("Sprites by kyledove"), 149), "Sprites by kyledove", Color("#8890a0"))
+		if mail_tex("retro") == null:
+			_bar("▲▼ choose · Z start · X back")
+			d._text(Vector2(d.W - 6 - d._text_w("Sprites by kyledove"), 149), "Sprites by kyledove", Color("#8890a0"))
 	elif d.title_view == "duel":
 		var hint := "▲▼◀▶ move · Z open · X back"
 		if d.free_popup != "":
@@ -973,13 +945,341 @@ func _draw_title() -> void:
 	elif d.title_view == "duel_menu":
 		_bar("Ladder: coming soon! · ◀▶ select · X back" if d.duel_row in DM_SOON else "◀▶ select · Z accept · X back")
 	elif d.title_view == "account":
-		_bar(d.cuenta.keys_text())
+		if not d.cuenta._buttons():
+			_bar(d.cuenta.keys_text())
 	elif d.title_view == "report":
 		_bar("Z: open the report page · X back")
 	elif d.title_view == "credits":
 		_bar("▲▼ scroll · X back")
+	elif d.title_view == "":
+		d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)
+		d._text(Vector2(6, 149), MM_DESC[d.title_row], d.C_LIGHT)
+
+
+# ===========================================================================
+# Menú principal: un mosaico como el del duelo libre
+# ===========================================================================
+# Arriba el logo y tu cuenta; dos recuadros grandes con ilustración (Campaign y Duel) y cinco
+# chicos con su ícono. Solo el elegido tiene color: los demás se ven apagados.
+
+const MM_BIG := [Rect2(4, 34, 114, 58), Rect2(122, 34, 114, 58)]
+const MM_SMALL_Y := 96.0
+const MM_SMALL := Vector2(44, 46)
+const MM_LABELS := ["CAMPAIGN", "DUEL", "Tutorial", "Decks", "Pokédex", "Options", "Account"]
+const MM_ICONS := ["", "", "icono_tutorial", "icono_decks", "icono_pokedex", "icono_options", ""]
+const MM_ART := ["campana", "duelo"]
+const MM_DESC := ["Coming soon!", "Free duel, online and ladder", "Learn to play step by step",
+		"Build and edit your decks", "Every card and every rule", "Sound, speed and controls",
+		"Sign in and sync your data"]
+var _mm_tex := {}        # nombre -> [a color, apagada] (o [] si no está la imagen)
+var _mm_logo: Texture2D
+
+
+func _mm_rect(i: int) -> Rect2:
+	if i < 2:
+		return MM_BIG[i]
+	return Rect2(4 + (i - 2) * 47, MM_SMALL_Y, MM_SMALL.x, MM_SMALL.y)
+
+
+## Flechas en el mosaico: ◀▶ dentro de la fila; ▲▼ a la casilla de la otra fila más cercana.
+func _mm_move(i: int, k: int) -> int:
+	match k:
+		KEY_LEFT, KEY_RIGHT:
+			var step := 1 if k == KEY_RIGHT else -1
+			if i < 2:
+				return (i + step + 2) % 2
+			return 2 + (i - 2 + step + 5) % 5
+		_:
+			var cx := _mm_rect(i).get_center().x
+			var best := i
+			var bd := INF
+			for j in d.TITLE_ROWS:
+				if (j < 2) == (i < 2):
+					continue
+				var dd := absf(_mm_rect(j).get_center().x - cx)
+				if dd < bd:
+					bd = dd
+					best = j
+			return best
+
+
+## La imagen (de mundo/propios/menu) a color y apagada: casi gris y aclarada.
+func _mm_img(name: String) -> Array:
+	if not _mm_tex.has(name):
+		_mm_tex[name] = []
+		var img := ImgLoad.load("res://mundo/propios/menu/%s.png" % name)
+		if img != null:
+			img.convert(Image.FORMAT_RGBA8)
+			var dim: Image = img.duplicate()
+			for y in dim.get_height():
+				for x in dim.get_width():
+					var c := dim.get_pixel(x, y)
+					var g := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
+					var m := Color(lerpf(c.r, g, 0.8), lerpf(c.g, g, 0.8), lerpf(c.b, g, 0.8)).lerp(Color("#ececec"), 0.35)
+					dim.set_pixel(x, y, Color(m.r, m.g, m.b, c.a))
+			_mm_tex[name] = [ImageTexture.create_from_image(img), ImageTexture.create_from_image(dim)]
+	return _mm_tex[name]
+
+
+## Caja a rayitas (sin esquinas redondeadas), con un tinte opcional.
+func _mm_box(r: Rect2, tint: Array = []) -> void:
+	d.draw_rect(r, Color("#d0d0c8"))
+	var cols: Array = tint if not tint.is_empty() else [Color("#f8f8f8"), Color("#e8e8ec")]
+	for y in int(r.size.y) - 2:
+		d.draw_rect(Rect2(r.position.x + 1, r.position.y + 1 + y, r.size.x - 2, 1), cols[y % 2])
+
+
+## La pestaña amarilla de arriba a la izquierda, con la punta en diagonal.
+func _mm_tag(at: Vector2, label: String) -> void:
+	var hw: float = d._text_w(label) + 10
+	for y in 10:
+		d.draw_rect(Rect2(at.x, at.y + y, hw + 8 - y, 1), PB_YELLOW[0])
+	d.draw_rect(Rect2(at.x, at.y + 10, hw, 1), Color("#806000"))
+	d._text(Vector2(at.x + 3, at.y - 1), label, Color("#806000"))
+
+
+const OPT_WIN := Rect2(28, 1, 184, 158)
+const OPT_HELP_H := 20.0
+const OPT_LABELS := ["Card art", "Report a bug", "Credits"]
+const OPT_HELP := ["Speed of the duel animations.", "How attacks are shown.", "Volume of the sound effects.",
+		"Volume of the music.", "Look of the playmat.", "How the text box moves on.",
+		"Download the art of every card.", "Tell us what went wrong.", "Who made this game."]
+
+
+func _draw_options_window() -> void:
+	var r := mech_window(OPT_WIN, win_k(), OPT_HELP_H)
+	d.raton.modal()
+	if r.size == Vector2.ZERO:
+		return
+	win_title(r, "OPTIONS")
+	for i in OPT_ROWS:
+		var y := r.position.y + 29 + i * 11
+		var sel = i == d.opt_cursor
+		var label: String = d.PAUSE_ITEMS[i + 1] if i < 6 else OPT_LABELS[i - 6]
+		var v: String = d.paneles._pause_value(i + 1) if i < 6 \
+				else ((d.arte.batch_text() if d.arte.batch_text() != "" else "Get all") if i == 6 else "")
+		win_row(r, y, label, v, sel)
+		var rr := Rect2(r.position.x + 16, y - 1, r.size.x - 32, 11)
+		var vx: float = r.end.x - 28 - d._text_w(v)
+		if i < 6:
+			d.raton.add(rr, func():
+				d.opt_cursor = i
+				d.raton.press(KEY_LEFT if d.raton._pos.x < vx + 8 else KEY_RIGHT), func(): d.opt_cursor = i)
+		else:
+			d.raton.row(rr, func(): d.opt_cursor = i)
+	win_help(r, OPT_HELP_H, OPT_HELP[d.opt_cursor])
+
+
+func _draw_main_menu() -> void:
+	_pb_bg(PB_GREEN)
+	# El logo, achicado (lo achica una vez, con suavizado) y la etiqueta de prueba
+	if _mm_logo == null:
+		var img := ImgLoad.load("res://ui/logo.png")
+		if img != null:
+			img.resize(100, 28, Image.INTERPOLATE_LANCZOS)
+			_mm_logo = ImageTexture.create_from_image(img)
+	if _mm_logo != null:
+		d.draw_texture(_mm_logo, Vector2(4, 2))
+		if PLAYTEST:
+			_draw_playtest_tag(Vector2(121, 17))
 	else:
-		_bar("▲▼ select · Z accept")
+		d._text(Vector2(8, 8), "ADVANCE EX TCG", d.C_TEXT)
+	# Tu cuenta: ícono, nombre y récord online
+	var ar := Rect2(140, 4, 96, 24)
+	_mm_box(ar)
+	d.cuenta.draw_icon(Rect2(143, 7, 18, 18))
+	var who: String = d.cuenta.username if d.cuenta.signed_in() else "Guest"
+	d._text_fit(Vector2(165, 4), who, d.C_TEXT, 68)
+	var rec: String = "%dW · %dL" % [d.cuenta.wins, d.cuenta.losses] if d.cuenta.signed_in() else "Not signed in"
+	d._text_fit(Vector2(165, 14), rec, Color("#3868c8"), 68)
+	for i in d.TITLE_ROWS:
+		var r := _mm_rect(i)
+		var sel: bool = i == d.title_row
+		d.raton.row(r, func(): d.title_row = i)
+		if i < 2:
+			_mm_box(r, [Color("#ecf4fc"), Color("#e2e9f6")] if i == 0 else [Color("#fcece8"), Color("#f4e2de")])
+			var ir := Rect2(r.position.x + 5, r.position.y + 13, 104, 40)
+			var tex := _mm_img(MM_ART[i])
+			d.draw_rect(ir.grow(1), PB_INK)
+			if tex.is_empty():
+				d.draw_rect(ir, Color("#c8d0e0") if i == 0 else Color("#e8c8c0"))
+			else:
+				d.draw_texture(tex[0 if sel else 1], ir.position)
+			if i == 0 and not d.CAMPAIGN_ON:       # todavía no está: una franja roja
+				var br := Rect2(ir.position.x, ir.end.y - 18, ir.size.x, 14)
+				d.draw_rect(br, PB_INK)
+				d.draw_rect(Rect2(br.position.x, br.position.y + 1, br.size.x, 12), Color("#d82828"))
+				d.draw_rect(Rect2(br.position.x, br.position.y + 2, br.size.x, 1), Color("#f86050"))
+				var cs := "COMING SOON"
+				d._text(Vector2(roundf(br.get_center().x - d._text_w(cs) / 2.0), br.position.y), cs, Color.WHITE)
+			_mm_tag(r.position, MM_LABELS[i])
+		else:
+			_mm_box(r)
+			var tex := _mm_img(MM_ICONS[i]) if MM_ICONS[i] != "" else []
+			var c := Vector2(r.get_center().x, r.position.y + 16)
+			if i == 6:          # Account: tu ícono
+				d.cuenta.draw_icon(Rect2(c - Vector2(9, 9), Vector2(18, 18)))
+				if not sel:
+					d.draw_rect(Rect2(c - Vector2(10, 10), Vector2(20, 20)), Color(0.93, 0.93, 0.93, 0.55))
+			elif not tex.is_empty():
+				var t: Texture2D = tex[0 if sel else 1]
+				d.draw_texture(t, (c - t.get_size() / 2.0).round())
+			var lb: String = MM_LABELS[i]
+			d._text(Vector2(roundf(r.get_center().x - d._text_w(lb) / 2.0), r.position.y + 30), lb,
+					d.C_TEXT if sel else Color("#787880"))
+		if sel:
+			_pb_corners(r)
+
+
+# ===========================================================================
+# Ventana chica estilo Mech Mail (Options y la pausa del duelo)
+# ===========================================================================
+# Fondo caqui de puntitos, borde metálico, tornillos arriba y, si tiene ayuda, una placa gris
+# abajo con Magnemite asomando. Se abre desde el centro (y oscurece lo de atrás) y se cierra
+# al revés.
+
+const WIN_OPEN_S := 0.27
+const WIN_CLOSE_S := 0.2
+const WIN_KH := Color8(168, 160, 112)
+const WIN_DOT := Color8(186, 178, 130)
+const WIN_INK := Color8(88, 72, 40)
+var _win_t0 := -9.0
+var _win_closing := false
+var _win_after := Callable()
+var _mech_bolt: Texture2D
+var _mech_tab: Texture2D
+var _mech_loaded := false
+
+
+func win_open() -> void:
+	_win_t0 = Clock.ms() / 1000.0
+	_win_closing = false
+
+
+func win_close(after: Callable) -> void:
+	if _win_closing:
+		return
+	_win_t0 = Clock.ms() / 1000.0
+	_win_closing = true
+	_win_after = after
+
+
+func win_busy() -> bool:
+	return _win_closing or win_k() < 1.0
+
+
+## Cuánto está abierta la ventana (0..1). Al terminar de cerrarse hace lo que quedó pendiente.
+func win_k() -> float:
+	var t: float = Clock.ms() / 1000.0 - _win_t0
+	if not _win_closing:
+		return clampf(t / WIN_OPEN_S, 0.0, 1.0)
+	var k := 1.0 - clampf(t / WIN_CLOSE_S, 0.0, 1.0)
+	if k <= 0.0 and _win_after.is_valid():
+		var f := _win_after
+		_win_after = Callable()
+		f.call_deferred()
+	return k
+
+
+func _mech_parts() -> void:
+	if _mech_loaded:
+		return
+	_mech_loaded = true
+	var img := ImgLoad.load("res://mundo/propios/menu/carta_mech.png")
+	if img != null:
+		_mech_bolt = ImageTexture.create_from_image(img.get_region(Rect2i(8, 10, 9, 16)))
+		_mech_tab = ImageTexture.create_from_image(img.get_region(Rect2i(155, 96, 34, 24)))
+
+
+## Dibuja la ventana (abriéndose según k) y oscurece lo de atrás. Devuelve el rectángulo si
+## ya está entera (para dibujar el contenido) o Rect2() mientras se abre o se cierra.
+func mech_window(full: Rect2, k: float, help_h: float = 0.0) -> Rect2:
+	_mech_parts()
+	d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0, 0, 0.06, 0.55 * k))
+	if k <= 0.0:
+		return Rect2()
+	var e := 1.0 - pow(1.0 - k, 3.0)
+	var w := roundf(full.size.x * (0.55 + 0.45 * e))
+	var h := maxf(4.0, roundf(full.size.y * e))
+	var r := Rect2(roundf(full.get_center().x - w / 2.0), roundf(full.get_center().y - h / 2.0), w, h)
+	d.draw_rect(r, Color8(76, 77, 78))
+	d.draw_rect(r.grow(-1), Color8(224, 224, 184))
+	if h < 24:
+		return Rect2()
+	d.draw_rect(r.grow(-2), Color8(194, 186, 138))
+	d.draw_rect(r.grow(-4), Color8(150, 142, 96))
+	d.draw_rect(r.grow(-5), WIN_KH)
+	for y in range(int(r.position.y) + 7, int(r.end.y) - 7, 4):
+		for x in range(int(r.position.x) + 7, int(r.end.x) - 7, 4):
+			d.draw_rect(Rect2(x, y, 2, 2), WIN_DOT)
+	for yy in [r.position.y + 2, r.end.y - 5]:          # tiras metálicas
+		d.draw_rect(Rect2(r.position.x + 6, yy, r.size.x - 12, 3), Color8(220, 221, 207))
+		d.draw_rect(Rect2(r.position.x + 6, yy + 2, r.size.x - 12, 1), Color8(168, 168, 171))
+	if _mech_bolt != null:
+		for bx in [10.0, 22.0, r.size.x - 31.0, r.size.x - 19.0]:
+			d.draw_texture(_mech_bolt, r.position + Vector2(bx, 9))
+	if k < 1.0:
+		return Rect2()
+	if help_h > 0.0:          # la placa de ayuda abajo, con la pestaña de Magnemite
+		var py := r.end.y - 10 - help_h
+		var pr := Rect2(r.position.x + 10, py, r.size.x - 21, help_h)
+		d.draw_rect(pr, Color8(120, 120, 128))
+		d.draw_rect(Rect2(pr.position, pr.size - Vector2(0, 1)), Color8(200, 200, 200))
+		if _mech_tab != null:
+			d.draw_texture(_mech_tab, Vector2(r.end.x - 50, py - 21))
+	return r
+
+
+## La plaquita negra del título, con aire adentro.
+func win_title(r: Rect2, title: String) -> void:
+	var w: float = d._text_w(title) + 14
+	var b := Rect2(roundf(r.get_center().x - w / 2.0), r.position.y + 8, w, 17)
+	d.draw_rect(b, PB_INK)
+	d.draw_rect(Rect2(b.position + Vector2(1, 1), b.size - Vector2(2, 2)), Color("#f8f8f8"))
+	d.draw_rect(Rect2(b.position + Vector2(2, 2), b.size - Vector2(4, 4)), PB_INK)
+	d._text(b.position + Vector2(7, 3), title, Color("#f8f8f8"))
+
+
+## Un renglón de la ventana: nombre a la izquierda y valor a la derecha (◀ ▶ si está elegido).
+func win_row(r: Rect2, y: float, label: String, value: String, sel: bool, label_col: Color = d.C_TEXT) -> void:
+	var L := r.position.x + 22
+	var R := r.end.x - 22
+	if sel:
+		d.draw_rect(Rect2(L - 4, y, R - L + 8, 11), Color(1, 1, 1, 0.55))
+		_pb_corners(Rect2(L - 5, y - 1, R - L + 10, 12))
+	var red := Color("#e03028")
+	d._text(Vector2(L, y), label, red if sel else label_col)
+	if value == "":
+		return
+	if sel:
+		var vx: float = R - 6 - d._text_w(value)
+		d._text(Vector2(vx, y), value, red)
+		d.draw_colored_polygon(PackedVector2Array([Vector2(vx - 6, y + 5), Vector2(vx - 3, y + 2), Vector2(vx - 3, y + 8)]), red)
+		d.draw_colored_polygon(PackedVector2Array([Vector2(R - 2, y + 2), Vector2(R - 2, y + 8), Vector2(R + 1, y + 5)]), red)
+	else:
+		d._text(Vector2(R - d._text_w(value), y), value, WIN_INK)
+
+
+## El texto de la placa de ayuda, centrado (en dos renglones si no entra).
+func win_help(r: Rect2, help_h: float, text: String) -> void:
+	var py := r.end.y - 10 - help_h
+	var maxw := r.size.x - 40
+	var lines := [text]
+	if d._text_w(text) > maxw:
+		var words := text.split(" ")
+		var best := 1
+		var bd := INF
+		for i in range(1, words.size()):       # el corte que deja los dos renglones más parejos
+			var a := " ".join(words.slice(0, i))
+			var b := " ".join(words.slice(i))
+			var dd := absf(d._text_w(a) - d._text_w(b))
+			if dd < bd:
+				bd = dd
+				best = i
+		lines = [" ".join(words.slice(0, best)), " ".join(words.slice(best))]
+	var y0 := py + (help_h - lines.size() * 10) / 2.0 - 1
+	for i in lines.size():
+		d._text(Vector2(roundf(r.get_center().x - d._text_w(lines[i]) / 2.0), roundf(y0 + i * 10)), lines[i], d.C_TEXT)
 
 
 # ===========================================================================
@@ -1199,7 +1499,87 @@ func _tutorial_input(k: int, accept: bool) -> void:
 		d._go(func(): d.tutorial.start(idx), "battle")
 
 
+var _mails := {}
+
+
+## Papel de carta de R/S (mundo/propios/menu/carta_*.png) o null si no está.
+func mail_tex(name: String) -> Texture2D:
+	if not _mails.has(name):
+		var img := ImgLoad.load("res://mundo/propios/menu/carta_%s.png" % name)
+		_mails[name] = ImageTexture.create_from_image(img) if img != null else null
+	return _mails[name]
+
+
+## La plaquita negra del título de las pantallas con papel de carta.
+func mail_title(at: Vector2, title: String) -> void:
+	var w: float = d._text_w(title) + 14
+	var b := Rect2(at, Vector2(w, 17))
+	d.draw_rect(b, PB_INK)
+	d.draw_rect(Rect2(b.position + Vector2(1, 1), b.size - Vector2(2, 2)), Color("#f8f8f8"))
+	d.draw_rect(Rect2(b.position + Vector2(2, 2), b.size - Vector2(4, 4)), PB_INK)
+	d._text(b.position + Vector2(7, 3), title, Color("#f8f8f8"))
+
+
+## Corta un texto en renglones de hasta `width` px.
+func wrap_lines(text: String, width: float) -> Array:
+	var lines := [""]
+	for w in text.split(" "):
+		var t: String = (lines[-1] + " " + w).strip_edges()
+		if d._text_w(t) > width and lines[-1] != "":
+			lines.append(w)
+		else:
+			lines[-1] = t
+	return lines
+
+
+## Lecciones sobre el Retro Mail: la lista en la hoja cuadriculada y qué enseña la elegida en
+## el recuadro punteado de abajo, al lado de los tres iniciales.
 func _draw_tutorial_list() -> void:
+	var paper := mail_tex("retro")
+	if paper == null:
+		_draw_tutorial_list_old()
+		return
+	d.draw_texture(paper, Vector2.ZERO)
+	mail_title(Vector2(12, 8), "TUTORIAL")
+	var ls: Array = d.tutorial.lessons
+	const ROWS := 8
+	var first := clampi(d.tutorial_row - ROWS + 1, 0, maxi(0, ls.size() - ROWS)) if d.tutorial_row >= ROWS else 0
+	for r in mini(ROWS, ls.size()):
+		var i := first + r
+		var y := 28.0 + r * 10
+		var sel: bool = i == d.tutorial_row
+		var rr := Rect2(9, y - 1, 221, 11)
+		d.raton.row(rr, func(): d.tutorial_row = i)
+		if sel:
+			d.draw_rect(rr, Color(1, 1, 1, 0.65))
+			_pb_corners(rr)
+		d._text(Vector2(13, y), "%d  %s" % [i + 1, str(ls[i].get("name", ""))], Color("#e03028") if sel else d.C_TEXT)
+		if d.tutorial.done.has(str(ls[i].get("id", ""))):
+			_draw_done_check(Vector2(216, y + 1))
+	if first > 0:
+		d._text(Vector2(206, 17), "▲", d.C_DIM)
+	if first + ROWS < ls.size():
+		d._text(Vector2(206, 104), "▼", d.C_DIM)
+	# El recuadro punteado (más grande que el del papel, para que el texto entre con margen)
+	var orange := Color8(240, 104, 40)
+	d.draw_rect(Rect2(94, 111, 142, 47), orange)
+	var dash := Color8(249, 233, 92)
+	for x in range(97, 233, 3):
+		d.draw_rect(Rect2(x, 113, 1, 1), dash)
+		d.draw_rect(Rect2(x, 155, 1, 1), dash)
+	for y in range(113, 156, 3):
+		d.draw_rect(Rect2(97, y, 1, 1), dash)
+		d.draw_rect(Rect2(232, y, 1, 1), dash)
+	if d.tutorial_row < ls.size():
+		var lines := wrap_lines(str(ls[d.tutorial_row].get("about", "")), 124)
+		for k in mini(4, lines.size()):
+			d._text(Vector2(103, 115 + k * 9), lines[k], Color("#f8f8f8"))
+	d.imagenes._draw_tiny(Vector2(8, 152), "SPRITES BY KYLEDOVE", Color("#f8c8a0"))
+	if d.title_msg != "":
+		d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)
+
+
+func _draw_tutorial_list_old() -> void:
 	_pb_bg([Color("#58b0e8"), Color("#3890d0")])
 	_pb_title(12, "TUTORIAL")
 	var o := Rect2(14, 28, d.W - 28, 108)

@@ -118,6 +118,7 @@ const C_BG_RIVAL := Color8(44, 14, 28)
 const C_STRIPE_RIVAL := Color8(34, 10, 22)
 var _act_lv := {}                   # "jugador:acción" -> brillo que se ve (0 apagada, 1 prendida)
 var _balls := {}                    # ángulo -> textura de la Poké Ball de premio
+var _band_dy := 0.0                  # corrimiento de la banda que se está dibujando (al entrar)
 var _wobble := {}                   # la Poké Ball que gira ahora: {"p", "i", "t"}
 var _next_wobble := 6.0
 
@@ -130,6 +131,8 @@ func _tick(delta: float) -> void:
 		return
 	var g = d.game
 	_info_t += delta
+	if not d.entry.is_empty() and d.entry["stage"] != "fly":
+		_info_t = 0.0                    # la entrada al duelo: las barras esperan a la Z
 	var want_tint := 1.0 if g.current != d.human else 0.0
 	if want_tint == 0.0 and _tint > 0.5 and _sweep_t < 0.0:
 		_sweep_t = 0.0                  # empieza tu turno: un brillo recorre tu panel
@@ -181,12 +184,17 @@ func _draw_duel_border() -> void:
 	var g = d.game
 	var me = g.players[d.human]
 	var opp = g.players[1 - d.human]
-	draw_set_transform(Vector2(0, roundf(-30.0 * (1.0 - e))))
+	_band_dy = roundf(-30.0 * (1.0 - e))
+	draw_set_transform(Vector2(0, _band_dy))
 	_draw_band(1, opp, "rival")
-	draw_set_transform(Vector2(0, roundf(30.0 * (1.0 - e))))
+	_band_dy = roundf(30.0 * (1.0 - e))
+	draw_set_transform(Vector2(0, _band_dy))
 	_draw_band(FH - 29, me, "me")
+	_band_dy = 0.0
 	draw_set_transform(Vector2.ZERO)
 	d.anim_cartas._draw_prize_deal(self, OFF)      # el reparto de los Premios va sobre la barra
+	d.anim_cartas._draw_toss_flight(self, OFF)     # y las cartas que caen en el descarte
+	d.anim_pokemon._draw_entry(self, OFF)          # y los íconos que vuelan a su barra
 	if _sweep_t >= 0.0:
 		var sx := -40.0 + (FW + 80.0) * (_sweep_t / SWEEP_S)
 		var top := FH - 26.0
@@ -268,13 +276,40 @@ func _panel_tex(side: String, size: Vector2i) -> Texture2D:
 	return _panels[side]
 
 
+## Íconos chiquitos al lado de HAND, DECK y DISCARD: la mano (tres cartas en abanico), el
+## mazo (dorsos apilados) y el descarte (una carta gris tirada, de costado).
+func _counter_icon(k: int, o: Vector2, col: Color) -> void:
+	var ink := Color8(40, 40, 56)
+	match k:
+		0:
+			for i in 3:
+				var r := Rect2(o + Vector2(i * 2, 1 - (1 if i == 1 else 0)), Vector2(4, 7))
+				draw_rect(r, ink)
+				draw_rect(r.grow(-1), Color.WHITE if i == 2 else Color8(232, 232, 240))
+		1:
+			for i in 2:
+				var r := Rect2(o + Vector2(1 - i, i), Vector2(6, 8))
+				draw_rect(r, ink)
+				draw_rect(r.grow(-1), Color8(56, 96, 200))
+			draw_rect(Rect2(o + Vector2(2, 3), Vector2(2, 2)), Color8(248, 208, 48))
+		2:
+			draw_set_transform(Vector2(0, _band_dy) + o + Vector2(3, 5), -0.35, Vector2.ONE)
+			draw_rect(Rect2(-3, -4, 6, 8), ink)
+			draw_rect(Rect2(-2, -3, 4, 6), Color8(176, 176, 188))
+			draw_set_transform(Vector2(0, _band_dy))
+			draw_rect(Rect2(o + Vector2(-1, 8), Vector2(8, 1)), col.darkened(0.2))
+
+
 func _draw_band(y0: float, p, side: String) -> void:
 	var st: Dictionary = SIDE[side]
 	draw_texture(_panel_tex(side, Vector2i(FW - 2, 28)), Vector2(1, y0))
 	var y := y0 + 3
 	# Ícono del jugador (el de su cuenta; la máquina, su ícono de CPU)
 	var ir := Rect2(6, y0 + 3, 22, 22)
-	_draw_player_icon(ir, str(d.border_icons.get(side, "")))
+	if not d.entry.is_empty() and float(d.entry.get("fly", 0.0)) < d.ENTRY_FLY:
+		draw_rect(ir.grow(1), C_INK)          # el ícono todavía viene volando
+	else:
+		_draw_player_icon(ir, str(d.border_icons.get(side, "")))
 	var tx := ir.end.x + 4
 	var who := "RIVAL" if side == "rival" else "YOU"
 	_t(Vector2(tx, y), who, st["label"])
@@ -312,15 +347,22 @@ func _draw_band(y0: float, p, side: String) -> void:
 		else:
 			draw_arc(pos + Vector2(4, 4), 3.5, 0, TAU, 16, Color8(184, 184, 200), 1.0)
 	# Mano, mazo y descarte
-	var vals := [["HAND", p.hand.size() - int(d.hand_pending[p.index])], ["DECK", p.deck.size()], ["DISCARD", p.discard.size()]]
+	var vals := [["HAND", p.hand.size() - int(d.hand_pending[p.index])], ["DECK", p.deck.size()],
+			["DISCARD", p.discard.size() - d.anim_cartas.discard_pending(p.index)]]
 	for k in 3:
 		var x := 166.0 + k * 40
+		_counter_icon(k, Vector2(x, y + 2), st["label"])
+		x += 9.0
 		_t(Vector2(x, y), vals[k][0], st["label"])
 		var by := 0.0
+		var bump: float = -9.0
 		if k == 0:
-			var bt: float = Clock.ms() / 1000.0 - float(d.hand_bump[p.index])
-			if bt >= 0.0 and bt < 0.25:
-				by = -roundf(sin(bt / 0.25 * PI) * 3.0)      # llegó una carta: el número salta
+			bump = d.hand_bump[p.index]
+		elif k == 2:
+			bump = d.discard_bump[p.index]
+		var bt: float = Clock.ms() / 1000.0 - bump
+		if bt >= 0.0 and bt < 0.25:
+			by = -roundf(sin(bt / 0.25 * PI) * 3.0)      # llegó una carta: el número salta
 		_t(Vector2(x, y + 11 + by), str(vals[k][1]), C_INK)
 	# Las tres acciones de una vez por turno, una abajo de la otra
 	for k in 3:

@@ -221,6 +221,7 @@ var prize_view := {}
 var prize_adj := [0, 0]
 var hand_pending := [0, 0]
 var hand_bump := [-9.0, -9.0]      # cuándo llegó una carta a la mano (el número salta)
+var discard_bump := [-9.0, -9.0]
 var prize_deal_t := -99.0          # reparto de los Premios al terminar la preparación (<0: esperando)
 const DEAL_S := 1.15
 var board_sel := [0, -1]     # [jugador, casilla]: -1 = Activo, 0..4 = Banca
@@ -277,6 +278,9 @@ var cond_hold := {}
 var ko_seen := 0
 var banner := {}              # cartel de cambio de turno: {"p", "turn", "t"}
 var rival_intro := {}         # presentación del rival al empezar un duelo de la campaña: {"t", "rival", "me"}
+var entry := {}               # entrada al duelo (libre u online): {"t", "stage" in/wait/fly, "fly", "who", "deck"}
+const ENTRY_SLIDE := 0.75     # lo que tardan las dos mitades de la mesa en entrar
+const ENTRY_FLY := 0.55       # lo que tardan los íconos en volar a su barra
 const RIVAL_INTRO_TIME := 1.9
 var rival_sprite := ""        # el personaje del mapa del rival (para la pantalla del final)
 var ex_shine := {}            # Pokémon ex recién llegados a la mesa: PokemonInPlay -> {"t", "snd"}
@@ -495,6 +499,20 @@ func _start_duel() -> void:
 			"Your deck: %s. Opponent: %s." % [names[my_deck], names[opp_deck]])
 
 
+## La entrada al duelo, estilo Rubí/Zafiro: entran las dos mitades de la mesa con la placa de
+## cada jugador, "X wants to duel!", y con Z las placas vuelan a su lugar en las barras.
+func _start_entry(who: String, deck: String) -> void:
+	entry = {}
+	if animations_on:
+		entry = {"t": 0.0, "stage": "in", "fly": 0.0, "who": who, "deck": deck}
+
+
+func entry_msg() -> String:
+	if entry.is_empty():
+		return ""
+	return "%s wants to duel!" % entry["who"] + ("\nDeck: %s" % entry["deck"] if str(entry["deck"]) != "" else "")
+
+
 ## Duelo de la campaña contra un rival de la Liga.
 func start_campaign_duel(mine: Array[String], theirs: Array[String], level: int, rival_id: String) -> void:
 	campaign_rival = rival_id
@@ -545,6 +563,7 @@ func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, d
 		_pending_icons = {"me": str(ics[me]), "rival": str(ics[1 - me])}
 	_begin_duel(a, b, ai_level, "Online duel · room %s." % link.room, seed_value)
 	human = link.you
+	_start_entry(str(border_names.get("rival", "")) if str(border_names.get("rival", "")) != "" else "Your opponent", "")
 	match_clock = MATCH_TIME          # online: 30 minutos de partida y 3 por turno
 	turn_clock = TURN_TIME
 	_online_flag(true)
@@ -645,6 +664,7 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	energy_anim = []
 	toss_anim = []
 	intro = "call"          # primero, la moneda inicial: cara o cruz
+	entry = {}
 	_rebuild_menu()
 
 
@@ -778,6 +798,15 @@ func _process(delta_real: float) -> void:
 			_info_ghost = []
 			if info_lines.is_empty():
 				_info_zoom_src = Rect2()
+	if mode == "duel" and not entry.is_empty():
+		var dt := minf(delta_real, 1.0 / 30.0)
+		entry["t"] += dt
+		if entry["stage"] == "in" and entry["t"] >= ENTRY_SLIDE + 0.5 + entry_msg().length() / 30.0:
+			entry["stage"] = "wait"
+		elif entry["stage"] == "fly":
+			entry["fly"] += dt
+			if entry["fly"] >= ENTRY_FLY + 0.3:
+				entry = {}
 	if mode == "duel" and not rival_intro.is_empty():
 		rival_intro["t"] += minf(delta_real, 1.0 / 30.0)
 		if rival_intro["t"] >= RIVAL_INTRO_TIME:
@@ -1774,6 +1803,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if pokedex.is_open:
 		pokedex.input(k, accept, back, event.echo)
 		return
+	if mode == "duel" and not entry.is_empty():
+		if accept and not event.echo and entry["stage"] != "fly" and entry["t"] > ENTRY_SLIDE:
+			if entry["stage"] == "in":
+				entry["t"] = 99.0          # Z: el texto entero
+				entry["stage"] = "wait"
+			else:
+				entry["stage"] = "fly"
+				entry["fly"] = 0.0
+				snd.play("ok")
+		return
 	if mode == "duel" and not rival_intro.is_empty():
 		if (accept or back) and not event.echo and rival_intro["t"] > 0.3:
 			rival_intro["t"] = maxf(rival_intro["t"], RIVAL_INTRO_TIME - 0.25)    # Z la apura
@@ -2336,6 +2375,7 @@ func _draw_screen() -> void:
 	if not vs_anim.is_empty():
 		SpecialFX.draw_vs(self, vs_anim)
 	anim_pokemon._draw_rival_intro()
+	anim_pokemon._draw_entry(self, Vector2.ZERO)
 	_draw_ready()
 	if paneles.log_panel_active():
 		paneles._draw_log_panel()        # el registro: entra desde la derecha

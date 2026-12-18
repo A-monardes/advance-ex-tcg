@@ -38,7 +38,7 @@ func _run() -> void:
 	check(not scene.title_attract, "clic: sale de la pantalla de inicio")
 	# Menú principal: el renglón "Duel" (panel en y=48; renglones cada 12 desde y≈63)
 	var duel_row: int = scene.TITLE_ITEMS.find("Duel")
-	await click(Vector2(120, 48 + 2 + 11 + 2 + duel_row * 12 + 4))
+	await click(scene.titulo._mm_rect(duel_row).get_center())
 	check(scene.title_view == "duel_menu", "clic en Duel abre el submenú")
 	await click(Vector2(scene.titulo.DM_X[0] + 30, 60))
 	check(scene.title_view == "duel_menu", "el Ladder (coming soon) no se abre")
@@ -56,7 +56,7 @@ func _run() -> void:
 	check(scene.title_view == "duel_menu", "clic derecho vuelve")
 	await click(Vector2(scene.titulo.DM_X[2] + 30, 60))
 	await click(center_of(scene.titulo.FD_CELLS[5]))
-	for i in 120:
+	for i in 240:
 		await process_frame
 		if scene.mode == "duel":
 			break
@@ -70,7 +70,7 @@ func _run() -> void:
 		g.apply(ai.choose(g))
 	for v in ["deck_anim", "prize_anim", "energy_anim"]:
 		scene.set(v, [])
-	scene.banner = {}; scene.coin_anim = {}; scene.rival_intro = {}; scene.setup_screen = ""
+	scene.banner = {}; scene.coin_anim = {}; scene.rival_intro = {}; scene.entry = {}; scene.setup_screen = ""
 	scene.turn_seen = 999; scene.deck_seen = g.deck_log.size(); scene.prize_seen = g.prize_log.size()
 	scene.coins_seen = g.coin_log.size(); g.peek_hand = {}; g.peek_extra = []
 	scene.intro = ""
