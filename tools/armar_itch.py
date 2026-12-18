@@ -62,11 +62,9 @@ def main():
         p = os.path.join(a.pages, f)
         if os.path.exists(p):
             shutil.copy2(p, os.path.join(a.salida, f))
-    # La pantalla de carga (carga/: logo, Torchic, letra) y otras carpetas chicas de la página
-    for extra in ["carga"]:
-        p = os.path.join(a.pages, extra)
-        if os.path.isdir(p):
-            shutil.copytree(p, os.path.join(a.salida, extra))
+    # La pantalla de carga (logo, letra, Torchic)
+    if os.path.isdir(os.path.join(a.pages, "carga")):
+        shutil.copytree(os.path.join(a.pages, "carga"), os.path.join(a.salida, "carga"))
     # Sin el código de acceso de la página: en itch.io la puerta la pone la página del juego
     # (borrador, o "Restricted" con contraseña)
     gate = "unlocked().then((ok) => (ok ? bootGame() : askCode()));"
