@@ -184,6 +184,11 @@ func jingle(names: Array) -> bool:
 	return true
 
 
+## ¿La pista suena desde un archivo tuyo (musica/<nombre>)? (después de music(nombre))
+func has_track(name: String) -> bool:
+	return _custom_music.get(name, false)
+
+
 func _music_held() -> float:
 	return maxf(0.0, _hold_until - Time.get_ticks_msec() / 1000.0)
 

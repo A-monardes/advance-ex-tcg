@@ -1583,7 +1583,7 @@ func _draw_hand_panel(id: String, x0: float, mon: PokemonInPlay = null) -> void:
 	var side := 40.0 if mon != null else 44.0
 	var ar: Rect2 = Rect2(ix + 1, y + 1, side, side)
 	d._outline(ar.grow(1), VW_CY)
-	if en:
+	if en and d.mesa._art_texture(id, int(side), int(side)) == null:     # Energía sin ilustración: el ícono
 		d.draw_rect(ar, col.darkened(0.4))
 		d.imagenes._draw_energy_icon(ar.get_center(), 26, CardDB.basic_energy_type(id) if CardDB.is_basic_energy(id) else "*")
 	else:
@@ -2655,6 +2655,8 @@ func _draw_prize_view_text(x: float, y: float) -> void:
 ## Ball, MT Repeat Ball y los demás Objetos Dive Ball.
 func _menu_ball(item: Dictionary) -> int:
 	var a: Dictionary = item.get("action", {})
+	if a.is_empty() and item.has("deck_group") and not item["deck_group"].is_empty():
+		a = item["deck_group"].values()[0]       # Entrenador que busca en el mazo (Energy Search...)
 	if not (str(a.get("t", "")) in ["bench", "evolve", "trainer"]) or d.game == null:
 		return -1
 	var hand: Array = d.game.current_player().hand

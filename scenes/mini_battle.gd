@@ -917,10 +917,14 @@ static func draw(d, a: Dictionary) -> void:
 			_draw_hit(d, a, after, dpos["c"])
 			_draw_delta_hit(d, a, after, dpos["c"])
 			_draw_number(d, a, after, dpos["c"])
+			if a.has("m_note"):
+				_draw_dmg_note(d, a, after, dpos["c"], 0)
 		elif not a.get("m_conds", []).is_empty():
 			_draw_status(d, a, after, dpos["c"])
 		elif not a.get("m_heal_only", false):
-			_draw_miss(d, after, dpos["c"])
+			_draw_miss(d, after, dpos["c"], str(a.get("m_zero", "Miss!")))
+			if a.has("m_note") and a.has("m_zero"):
+				_draw_dmg_note(d, a, after, dpos["c"], 10)
 		if str(proj_info(a.get("m_cat", "")).get("tipo", "")) == "vuelta":
 			_draw_proj(d, a, after / PROJ_LEN, dpos["c"], apos.get("c", ga))
 		# Poké-Bodies que actuaron con el golpe (Rough Skin, Safeguard...): su nombre al lado
@@ -1278,10 +1282,22 @@ static func _draw_status(d, a: Dictionary, after: float, c: Vector2, conds: Arra
 	d._text(p.round(), txt, tc)
 
 
-static func _draw_miss(d, after: float, c: Vector2) -> void:
-	var txt := "Miss!"
+static func _draw_miss(d, after: float, c: Vector2, txt: String = "Miss!") -> void:
 	var p := c + Vector2(-d._text_w(txt) / 2.0, -26 - minf(after, 1.0) * 6.0)
-	d._text(p.round(), txt, Color(1, 1, 1, clampf((1.0 - after) * 3.0, 0.0, 1.0)))
+	p.x = clampf(p.x, 2.0, d.W - 2.0 - d._text_w(txt))
+	var al := clampf((1.0 - after) * 3.0, 0.0, 1.0) if txt == "Miss!" else clampf((1.4 - after) * 3.0, 0.0, 1.0)
+	d._text(p.round() + Vector2(1, 1), txt, Color(0.08, 0.08, 0.16, al))
+	d._text(p.round(), txt, Color(1, 1, 1, al))
+
+
+## Debajo del número (o del motivo): por qué hizo menos daño ("Resistance -30").
+static func _draw_dmg_note(d, a: Dictionary, after: float, c: Vector2, dy: float) -> void:
+	var txt: String = a["m_note"]
+	var p := c + Vector2(-d._text_w(txt) / 2.0, -10 + dy - minf(after, 1.0) * 6.0)
+	p.x = clampf(p.x, 2.0, d.W - 2.0 - d._text_w(txt))
+	var al := clampf((1.4 - after) * 3.0, 0.0, 1.0)
+	d._text(p.round() + Vector2(1, 1), txt, Color(0.08, 0.08, 0.16, al))
+	d._text(p.round(), txt, Color(0.75, 0.85, 1.0, al))
 
 
 # ---------------------------------------------------------------------------

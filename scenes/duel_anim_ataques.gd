@@ -375,6 +375,17 @@ func _ball_textures() -> Array:
 	return [th, bu] if th != null and bu != null else []
 
 
+## Segundos hasta que la Poké Ball se abre y sale el Pokémon (-1: ese movimiento no va en Ball).
+func ball_open_sec(b: Dictionary) -> float:
+	if _ball_textures().is_empty():
+		return -1.0
+	for it in b["items"]:
+		if it["kind"] in ["swap", "hand", "deck"] and not d.mesa._face_down(it["mon"]):
+			var t_in := BALL_RECALL.size() * BALL_F + 0.1 if it["kind"] == "swap" else 0.0
+			return t_in + (16 + 5 + 8 + 4) * BALL_F
+	return -1.0
+
+
 func _draw_ball_move(tx: Array, it: Dictionary, m: PokemonInPlay, from: Rect2, to: Rect2, t: float, dur: float) -> void:
 	var th: Texture2D = tx[0]
 	var bu: Texture2D = tx[1]
@@ -543,7 +554,27 @@ func _update_anim(delta: float) -> void:
 		d.game.body_events.clear()
 		d.game.checkup_mark = -1
 		var turn0 = d.game.turn_number
+		d.game.dmg_notes.clear()
 		d.game.apply(d.anim["action"])
+		# Los estados que dejó el ataque, como quedaron justo antes del chequeo entre turnos
+		# (si se despertó en el chequeo, igual se ve "Asleep!" y después se despierta)
+		if mon != null and not d.anim.has("m_conds"):
+			var ck = mon.flags.get("pre_checkup", [])
+			if ck is Array and ck.size() == 3 and int(ck[0]) == turn0:
+				var c0: Array = str(d.anim.get("m_cond0", "")).split(", ", false)
+				d.anim["m_conds"] = Array(str(ck[2]).split(", ", false)).filter(func(c): return not c in c0)
+		# Por qué hizo menos daño (o ninguno): en vez de "Miss!", el motivo
+		if mon != null and d.game.dmg_notes.has(mon):
+			var nt: Dictionary = d.game.dmg_notes[mon]
+			if nt.has("zero"):
+				d.anim["m_zero"] = nt["zero"]
+			var parts := []
+			if int(nt.get("res", 0)) > 0:
+				parts.append("Resistance -%d" % int(nt["res"]))
+			if int(nt.get("red", 0)) > 0:
+				parts.append("Reduced -%d" % int(nt["red"]))
+			if not parts.is_empty():
+				d.anim["m_note"] = " · ".join(parts)
 		_hold_conditions(turn0)
 		d.mesa._collect_body_events(true)
 		if d.anim.get("coins_shown", 0) > 0:
@@ -551,6 +582,8 @@ func _update_anim(delta: float) -> void:
 		d.anim_cartas._check_energy(before["energy"])
 		d.anim_pokemon._check_evolutions()
 		d._check_recovered(before["piles"])
+		d.anim_cartas._check_tossed(before)
+		d.anim_cartas._check_searched(before)
 		_check_moves(before)
 		d.anim_pokemon._check_bench_hits(before)
 		# Monedas del ataque que no se adelantaron (sin animaciones previas): antes del golpe.

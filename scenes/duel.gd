@@ -247,6 +247,9 @@ var _setup_closed := false
 var anim := {}               # animación de ataque en curso
 var animations_on := true
 var energy_anim: Array = []  # Energías que se están uniendo: [{"p", "mon", "id", "from", "t"}]
+## Cartas que van a la pila de descarte (Energías descartadas, cartas de la mano o del mazo...):
+## saltan desde donde estaban y caen en arco en el descarte. [{"p", "items": [{"id", "from", "energy"}], "t", "dur", "mark"}]
+var toss_anim: Array = []
 var marquee_t0 := {}         # texto que se desplaza: clave -> momento en que empezó
 var prize_anim: Array = []   # Premios por mostrar: entradas de game.prize_log + "t"
 var prize_seen := 0
@@ -290,6 +293,7 @@ var anim_speed := 0           # índice en ANIM_SPEEDS
 var turbo := false            # Z / A durante el turno rival o una animación: esa jugada, más rápida
 var _turbo_busy := false       # el turbo ya vio la jugada en curso (se apaga cuando termina)
 var _turbo_wait := 0.0         # cuánto lleva el turbo esperando que empiece una jugada
+var _turbo_sig = null          # la animación que se está adelantando (al terminar, se apaga el turbo)
 var battle_mode := 1          # al atacar: 0 en la mesa, 1 mini pelea (Mystery Dungeon)
 const BATTLE_MODES := ["Off", "Mini"]
 var ai_level := 3             # dificultad del rival: 1 Principiante … 5 Experto
@@ -625,6 +629,7 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	deck_seen = game.deck_log.size()
 	deck_anim = []
 	energy_anim = []
+	toss_anim = []
 	intro = "call"          # primero, la moneda inicial: cara o cruz
 	_rebuild_menu()
 
@@ -684,18 +689,27 @@ func _process(delta_real: float) -> void:
 				reveal_t = -99.0
 	if not ball_open.is_empty() and Clock.ms() - float(ball_open["t0"]) >= BALL_OPEN_S * 1000.0:
 		var act: Dictionary = ball_open["act"]
+		var vars: Array = ball_open.get("variants", [])
+		var bitem: Dictionary = ball_open.get("item", {})
 		ball_open = {}
 		if mode == "duel" and game != null and game.actor() == human:
-			_run_list_action(act)
+			if bitem.has("deck_group"):
+				_open_deck_group(bitem)
+			else:
+				_run_list_action(act, vars)
 	if turbo:
-		# Se apaga cuando termina la jugada que se estaba viendo (o si no empieza ninguna)
+		# Adelanta solo la animación que se estaba viendo (una moneda, un ataque, una carta...):
+		# cuando empieza la siguiente, vuelve a la velocidad normal. Si no empieza ninguna, se apaga.
 		var idle := _board_idle()
+		var sig = _anim_sig()
 		if not idle:
 			_turbo_busy = true
 		else:
 			_turbo_wait += delta_real
+		if _turbo_sig == null and sig != null:
+			_turbo_sig = sig
 		if game == null or mode != "duel" or game.phase == "over" or (idle and (_turbo_busy or _turbo_wait > 1.0)) \
-				or (idle and game.actor() == human):
+				or (idle and game.actor() == human) or (_turbo_sig != null and not is_same(sig, _turbo_sig)):
 			turbo = false
 		else:
 			delta *= TURBO_SPEED
@@ -833,7 +847,13 @@ func _process(delta_real: float) -> void:
 	elif not ko_anim.is_empty():
 		anim_pokemon._update_ko(delta)
 	elif not move_anim.is_empty():
-		move_anim[0]["t"] += delta / float(move_anim[0]["dur"])
+		var mv: Dictionary = move_anim[0]
+		var sec0: float = mv["t"] * float(mv["dur"])
+		mv["t"] += delta / float(mv["dur"])
+		# al abrirse la Poké Ball (sonidos/pokeball_sale, si está)
+		var op_s := anim_ataques.ball_open_sec(mv)
+		if op_s >= 0.0 and sec0 < op_s and mv["t"] * float(mv["dur"]) >= op_s:
+			snd.fx(["pokeball_sale"])
 		if move_anim[0]["t"] >= 1.0:
 			move_anim.pop_front()
 			if move_anim.is_empty():
@@ -841,6 +861,8 @@ func _process(delta_real: float) -> void:
 				_rebuild_menu()
 	elif not energy_anim.is_empty():
 		anim_cartas._update_energy(delta)
+	elif not toss_anim.is_empty():
+		anim_cartas._update_toss(delta)
 	elif not prize_anim.is_empty():
 		anim_cartas._update_prize(delta)
 	elif not banner.is_empty():
@@ -907,8 +929,8 @@ func _draw_speed_hint() -> void:
 	if turbo or game == null or game.phase == "over" or board_view or not prize_view.is_empty() \
 			or (_tutorial_on() and tutorial.talking()):
 		return
-	if game.actor() == human and _board_idle():
-		return          # tu turno, con la mesa quieta: te toca a vos
+	if game.actor() == human and (_board_idle() or game.phase == "choice"):
+		return          # tu turno, con la mesa quieta (o eligiendo): te toca a vos
 	if anim.get("scene", false) or not vs_anim.is_empty():
 		return          # escena del ataque o cartel de VS: ocupan la parte de abajo
 	var s := "Z: speed up"
@@ -932,7 +954,7 @@ func _draw_turbo_mark() -> void:
 
 ## La mesa está quieta: no hay animaciones, monedas, carteles ni pantallas encima.
 func _board_idle() -> bool:
-	return anim.is_empty() and energy_anim.is_empty() and ko_anim.is_empty() and check_anim.is_empty() \
+	return anim.is_empty() and energy_anim.is_empty() and toss_anim.is_empty() and ko_anim.is_empty() and check_anim.is_empty() \
 			and coin_anim.is_empty() and evo_anim.is_empty() and deck_anim.is_empty() and banner.is_empty() \
 			and vs_anim.is_empty() and trainer_anim.is_empty() and power_anim.is_empty() and move_anim.is_empty() \
 			and rival_intro.is_empty() and intro != "coin" and (prize_anim.is_empty() or anim_cartas._prize_showing() and prize_anim[0].get("choose", false)) \
@@ -1155,9 +1177,18 @@ func _do(action: Dictionary) -> void:
 			if not anim_cartas._start_power_anim(action, then):
 				then.call()
 		"trainer":
-			anim_cartas._start_trainer_anim(action)
 			var label := "%s %s." % ["You play" if game.actor() == human else "The opponent plays",
 					CardDB.card_name(game.players[game.actor()].hand[action["h"]])]
+			if _trainer_shown:
+				# Ya se vio la carta (se jugó antes de elegir la opción): directo al efecto
+				_trainer_shown = false
+				tr_skip_id = CardDB.card_name(game.players[game.actor()].hand[action["h"]])
+				if not coins.is_empty():
+					_show_coins(coins, func(): _apply_now(action, coins[0].size()), label)
+				else:
+					_apply_now(action)
+				return
+			anim_cartas._start_trainer_anim(action)
 			# La carta se muestra en la mesa, después las monedas y al final el efecto.
 			trainer_anim["then"] = func():
 				if not coins.is_empty():
@@ -1231,11 +1262,34 @@ func _attack_label(action: Dictionary) -> String:
 	return box[0]
 
 
+## La animación que se ve ahora (en el mismo orden en que se reproducen), para que el turbo
+## adelante solo esa. null: no hay ninguna.
+func _anim_sig():
+	for a in [power_anim, trainer_anim, coin_anim, evo_anim, anim]:
+		if not a.is_empty():
+			return a
+	for q in [bench_fx, check_anim, ko_anim, move_anim, energy_anim, toss_anim, prize_anim]:
+		if not q.is_empty():
+			return q[0]
+	if not banner.is_empty():
+		return banner
+	if not deck_anim.is_empty():
+		return deck_anim[0]
+	if not vs_anim.is_empty():
+		return vs_anim
+	return null
+
+
 ## Estado antes de una acción, para saber qué animar después.
 func _snapshot() -> Dictionary:
+	var mons := {}
+	for pl in game.players:
+		for m in pl.all_in_play():
+			mons[m] = {"p": pl.index, "cards": m.cards.duplicate(), "energy": m.energy.duplicate(), "tool": m.tool, "tm": m.tm}
 	return {"energy": anim_cartas._energy_snapshot(), "places": anim_ataques._places(), "phase": game.phase, "bench": anim_pokemon._bench_damage(),
 			"piles": [[game.players[0].discard.duplicate(), game.players[0].hand.duplicate()],
-					[game.players[1].discard.duplicate(), game.players[1].hand.duplicate()]]}
+					[game.players[1].discard.duplicate(), game.players[1].hand.duplicate()]],
+			"decks": [game.players[0].deck.duplicate(), game.players[1].deck.duplicate()], "dlog": game.deck_log.size(), "mons": mons}
 
 
 func _after_apply(before: Dictionary) -> void:
@@ -1243,6 +1297,8 @@ func _after_apply(before: Dictionary) -> void:
 	anim_pokemon._check_evolutions()
 	anim_cartas._check_energy(before["energy"])
 	_check_recovered(before["piles"])
+	anim_cartas._check_tossed(before)
+	anim_cartas._check_searched(before)
 	anim_ataques._check_moves(before)
 	anim_pokemon._check_bench_hits(before)
 
@@ -1264,7 +1320,11 @@ func _check_recovered(piles: Array) -> void:
 				lost.erase(c)
 				ids.append(c)
 		if not ids.is_empty():
-			deck_anim.append({"k": "recover", "p": pi, "ids": ids, "t": 0.0, "dur": anim_cartas._draw_duration(ids.size()) + 0.3})
+			var ra := {"k": "recover", "p": pi, "ids": ids, "t": 0.0, "dur": anim_cartas._draw_duration(ids.size()) + 0.3}
+			if pi == human and ids.size() <= CU_MAX:
+				ra["closeup"] = true        # la carta se muestra grande en el centro y entra a la mano
+				ra["dur"] = ids.size() * (CU_IN + CU_HOLD + CU_OUT)
+			deck_anim.append(ra)
 
 
 func _rebuild_menu() -> void:
@@ -1299,6 +1359,15 @@ func _rebuild_menu() -> void:
 		menu_turn = game.turn_number
 		menu_level = "root"
 		category = ""
+	if menu_level == "tr_pick":
+		var legal := game.legal_actions()
+		for a in tr_pick:
+			if legal.has(a):
+				menu_items.append({"label": _tr_variant_label(a), "action": a, "tr_after": true})
+		if not menu_items.is_empty():
+			return
+		menu_level = "root"
+		tr_pick = []
 	if menu_level == "confirm_end":
 		# (antes la pregunta misma era la opción "sí", y no se entendía cómo terminar el turno)
 		menu_items.append({"label": "Yes, end turn without attacking", "confirm": true})
@@ -1314,12 +1383,26 @@ func _rebuild_menu() -> void:
 			if gk != "":
 				if not groups.has(gk):
 					var a2: Dictionary = a.duplicate(true)
+					if a["t"] == "trainer":
+						a2["p"].erase("pick")
 					a2["p"].erase("pick")
 					var gpile := gk.get_slice("|", 0)
 					groups[gk] = {"label": game.describe(a2) + (" · search deck" if gpile == "deck" else " · discard pile"),
 							"deck_group": {}, "pile": gpile}
 					menu_items.append(groups[gk])
 				groups[gk]["deck_group"][a["p"]["pick"]] = a
+				continue
+			var hid: String = game.players[human].hand[int(a["h"])] if a["t"] == "trainer" else ""
+			if a["t"] == "trainer" and not CardDB.is_pokemon_tool(hid) and not CardDB.is_tm(hid):
+				# Un renglón por carta: las opciones se eligen después de jugarla (las
+				# Herramientas y MT no: primero se elige a qué Pokémon se unen)
+				var tk := "tr|%d" % int(a["h"])
+				if groups.has(tk):
+					groups[tk]["tr_variants"].append(a)
+					groups[tk]["label"] = CardDB.card_name(game.players[human].hand[int(a["h"])])
+					continue
+				groups[tk] = {"label": _label(a), "action": a, "tr_variants": [a]}
+				menu_items.append(groups[tk])
 				continue
 			menu_items.append({"label": _label(a), "action": a})
 		if not menu_items.is_empty():
@@ -1730,6 +1813,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		turbo = true
 		_turbo_busy = not _board_idle()
 		_turbo_wait = 0.0
+		_turbo_sig = _anim_sig()
 		if not _turbo_busy:
 			ai_timer = minf(ai_timer, 0.05)
 	if not power_anim.is_empty():
@@ -1913,6 +1997,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif k == KEY_DOWN:
 		cursor = (cursor + 1) % menu_items.size()
 		marquee_t0.clear()
+	elif back and menu_level == "tr_pick":
+		snd.play("error")            # la carta ya se jugó: hay que elegir
 	elif back and menu_level in ["list", "confirm_end"] and game.phase == "main":
 		menu_level = "root"
 		_rebuild_menu()
@@ -1934,16 +2020,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				category = item["category"]
 				menu_level = "list"
 		elif item.has("deck_group"):
-			# Buscar en el mazo: se elige mirando el mazo entero
-			var dmap: Dictionary = item["deck_group"].duplicate()
-			search = {"kind": "menu", "map": dmap, "skip": -1, "pile": item.get("pile", "deck"),
-					"prompt": str(item["label"]).trim_suffix(" · search deck").trim_suffix(" · discard pile")}
-			if dmap.has(""):       # se puede jugar sin tomar nada: es la última fila
-				search["skip_act"] = dmap[""]
-				dmap.erase("")
-			setup_screen = "search"
-			setup_cursor = 0
+			# Buscar en el mazo (si es un Entrenador, primero se abre su Poké Ball)
+			if animations_on and ball_open.is_empty() and paneles._menu_ball(item) >= 0 and _ui_tex("pokeballs") != null:
+				ball_open = {"i": cursor, "t0": Clock.ms(), "act": {}, "item": item}
+				return
+			_open_deck_group(item)
+			return
+		elif item.has("tr_after"):
 			snd.play("ok")
+			tr_pick = []
+			menu_level = "root"
+			category = ""
+			_trainer_shown = true
+			_do(item["action"])
 			return
 		elif item.has("confirm"):
 			menu_level = "root"
@@ -1953,9 +2042,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			# Pokémon y Entrenadores de la mano: primero se abre su Poké Ball
 			if animations_on and ball_open.is_empty() and paneles._menu_ball(item) >= 0 and _ui_tex("pokeballs") != null:
-				ball_open = {"i": cursor, "t0": Clock.ms(), "act": item["action"]}
+				ball_open = {"i": cursor, "t0": Clock.ms(), "act": item["action"], "variants": item.get("tr_variants", [])}
 				return
-			_run_list_action(item["action"])
+			_run_list_action(item["action"], item.get("tr_variants", []))
 			return
 		_rebuild_menu()
 	if cursor < scroll:
@@ -1965,17 +2054,74 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## La acción elegida en la lista (después de que se abra la Poké Ball, si tiene).
-func _run_list_action(action: Dictionary) -> void:
+func _run_list_action(action: Dictionary, variants: Array = []) -> void:
 	ai_timer = AI_DELAY
 	if action.get("t", "") in ["attack", "end", "trainer"]:
 		# Atacar o terminar: el próximo turno arranca en el menú principal.
 		# Un Trainer también vuelve al menú principal (no se queda en la lista).
 		menu_level = "root"
 		category = ""
+	if variants.size() > 1:
+		# Entrenador con opciones: se juega y después se elige
+		_play_trainer_first(action, func():
+			tr_pick = variants.duplicate()
+			menu_level = "tr_pick"
+			_rebuild_menu())
+		return
 	_do(action)
 
 
-var ball_open := {}          # Poké Ball del menú que se está abriendo: {"i", "t0", "act"}
+## Buscar en el mazo (o en el descarte): se elige mirando la pila entera. Si es un
+## Entrenador, primero se juega (se ve la carta) y después se mira el mazo.
+func _open_deck_group(item: Dictionary) -> void:
+	var dmap: Dictionary = item["deck_group"].duplicate()
+	var open_search := func(locked: bool):
+		search = {"kind": "menu", "map": dmap, "skip": -1, "pile": item.get("pile", "deck"),
+				"prompt": str(item["label"]).trim_suffix(" · search deck").trim_suffix(" · discard pile"),
+				"locked": locked}
+		if dmap.has(""):       # se puede jugar sin tomar nada: es la última fila
+			search["skip_act"] = dmap[""]
+			dmap.erase("")
+		setup_screen = "search"
+		setup_cursor = 0
+	snd.play("ok")
+	var first: Dictionary = dmap.values()[0] if not dmap.is_empty() else {}
+	if first.get("t", "") == "trainer":
+		_play_trainer_first(first, func(): open_search.call(true))
+	else:
+		open_search.call(false)
+
+
+## Se ve la carta de Entrenador jugándose (como siempre) y después `then` (elegir la opción).
+## La acción se aplica recién con la opción elegida (_trainer_shown: sin volver a animarla).
+func _play_trainer_first(action: Dictionary, then: Callable) -> void:
+	menu_level = "root"
+	category = ""
+	if not animations_on:
+		then.call()
+		return
+	anim_cartas._start_trainer_anim(action)
+	trainer_anim["then"] = then
+
+
+## Texto de una opción del Entrenador ya jugado (sin repetir el nombre de la carta).
+func _tr_variant_label(a: Dictionary) -> String:
+	var t: String = game.describe(a)
+	var nm := CardDB.card_name(game.players[human].hand[int(a["h"])])
+	for sep in [": ", " → ", " - ", " · ", " "]:
+		if t.begins_with(nm + sep):
+			var rest := t.substr(nm.length() + sep.length()).strip_edges()
+			if rest != "":
+				return rest
+	return t
+
+
+var ball_open := {}          # Poké Ball del menú que se está abriendo: {"i", "t0", "act", "item"}
+## Entrenadores con opciones (Professor Rowan, Energy Search...): un solo renglón en la lista;
+## al elegirlo la carta se juega (se ve) y recién después se elige la opción.
+var tr_pick: Array = []        # las variantes que se están eligiendo (menu_level "tr_pick")
+var _trainer_shown := false    # la carta ya se mostró: la acción se aplica sin volver a animarla
+var tr_skip_id := ""           # esa carta ya voló al descarte al jugarla (no se repite)
 const BALL_OPEN_S := 0.4
 
 
@@ -2150,6 +2296,7 @@ func _draw_screen() -> void:
 		_reset_xf()
 	_draw_speed_hint()
 	anim_cartas._draw_energy_anim()
+	anim_cartas._draw_toss()
 	anim_cartas._draw_trainer_anim()
 	anim_cartas._draw_power_anim()
 	anim_cartas._draw_prize()
@@ -3244,6 +3391,9 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 	var rows: Array = []
 	if setup_screen == "search":
 		rows = _search_rows()
+		if back and not echo and search.get("locked", false):
+			snd.play("error")            # el Entrenador ya se jugó: hay que elegir
+			return
 		if back and not echo:
 			snd.play("back")
 			if search.get("kind", "") == "ask":
@@ -3258,6 +3408,7 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 				snd.play("ok")
 				var kind: String = search.get("kind", "")
 				var pick = (search.get("skip_act", search["skip"])) if rs.get("done", false) else search["map"][rs["id"]]
+				var locked: bool = search.get("locked", false)
 				setup_screen = ""
 				search = {}
 				setup_cursor = 0
@@ -3266,6 +3417,7 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 				else:
 					menu_level = "root"
 					category = ""
+					_trainer_shown = locked
 					_do(pick)
 				_rebuild_menu()
 				return
@@ -3479,6 +3631,8 @@ func _draw_setup_screen() -> void:
 		hint = "Z: info · X: OK" if setup_screen == "peek" else "X: OK"
 		if setup_screen == "search":
 			hint = "Z: OK" if sel.get("done", false) else ("C: info · X: back" if sel.get("dim", false) else "Z: choose · X: back")
+			if search.get("locked", false):
+				hint = hint.replace(" · X: back", "").replace("C: info", "C: info")     # la carta ya se jugó
 		if setup_screen == "peek" and not _peek_choice().is_empty():
 			hint = "Z: OK" if sel.get("done", false) else ("C: info" if sel.get("dim", false) else "Z: choose · C: info")
 			if peek_what == "blind":
@@ -3850,7 +4004,8 @@ func _update_music() -> void:
 		cuenta.record(won)          # victorias y derrotas de los duelos online, en la cuenta
 		_online_flag(false)
 	snd.music("win" if won else "lose")
-	snd.play("win" if won else "lose")
+	if not snd.has_track("win" if won else "lose"):
+		snd.play("win" if won else "lose")    # sin pista propia (musica/victoria, musica/derrota): el efecto
 
 
 func _hit_sound() -> void:

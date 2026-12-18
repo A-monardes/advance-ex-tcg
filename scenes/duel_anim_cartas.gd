@@ -390,7 +390,9 @@ func _draw_card_face(r: Rect2, id: String, a: float = 1.0) -> void:
 	var show_text := kx > 0.95 and ky > 0.95 and a > 0.5
 	var dark := pk and base == CARD_TYPE["Darkness"]
 	var ink := Color("#f8f8f8") if dark else Color("#202028")
-	if en:
+	# Energía sin ilustración: el ícono grande; con ilustración, como las demás cartas
+	var en_art := en and d.mesa._art_texture(id, int(CARD_W - 10), 42) != null
+	if en and not en_art:
 		var et := CardDB.basic_energy_type(id) if CardDB.is_basic_energy(id) else "*"
 		if kx > 0.3:
 			d.imagenes._draw_energy_icon(P.call(CARD_W / 2.0, CARD_H / 2.0 - 6), int(36 * minf(kx, ky)), et)
@@ -409,8 +411,8 @@ func _draw_card_face(r: Rect2, id: String, a: float = 1.0) -> void:
 		if pk:
 			d.imagenes._draw_tiny(P.call(6, 5), tag, ink)
 		else:
-			# Entrenador: arriba el rótulo de su clase, con su color
-			var cl0: Array = CARD_CLASS.get(d.paneles._card_kind(id), CARD_CLASS["Item"])
+			# Entrenador: arriba el rótulo de su clase, con su color (Energía: "ENERGY" del color del tipo)
+			var cl0: Array = ["ENERGY", base.darkened(0.35)] if en else CARD_CLASS.get(d.paneles._card_kind(id), CARD_CLASS["Item"])
 			d.draw_rect(R.call(4, 3, (cl0[0] as String).length() * 4 + 3, 8), cl0[1])
 			d.imagenes._draw_tiny(P.call(6, 5), cl0[0], Color.WHITE)
 	# Ilustración
@@ -541,6 +543,16 @@ func _draw_deck_text(x: float, y: float, w: float) -> void:
 	var names: Array = []
 	for id in dd_["ids"]:
 		names.append(CardDB.card_name(id))
+	if dd_["k"] == "search":
+		if mine:
+			d._text(Vector2(x, y), "You put " + ", ".join(names), d.C_TEXT) if n == 1 else d._text(Vector2(x, y), "You put %d cards" % n, d.C_TEXT)
+			d._text(Vector2(x, y + d.LINE), "into your hand.", d.C_TEXT)
+			if n > 1:
+				d._text_scroll(Vector2(x, y + d.LINE * 2), ", ".join(names), d.C_DIM, w, "deck")
+		else:
+			d._text(Vector2(x, y), "The opponent puts " + what, d.C_TEXT)
+			d._text(Vector2(x, y + d.LINE), "from their deck into their hand.", d.C_TEXT)
+		return
 	if dd_["k"] == "recover":
 		d._text(Vector2(x, y), ("You get back " if mine else "The opponent gets back ") + what, d.C_TEXT)
 		d._text(Vector2(x, y + d.LINE), "from the discard pile:", d.C_TEXT)
@@ -635,7 +647,9 @@ func _draw_closeup(dd_: Dictionary, spot: Vector2) -> void:
 	var r = Rect2((pos - Vector2(size.x * sx, size.y) / 2.0).floor(), Vector2(size.x * sx, size.y).floor())
 	if r.size.x < 1.0:
 		return
-	var face = u >= d.CU_IN * 0.5
+	var face = u >= d.CU_IN * 0.5 or dd_["k"] == "recover"
+	if dd_["k"] == "recover":
+		sx = 1.0
 	if not face:
 		_draw_card_back(r)
 		return
@@ -980,7 +994,7 @@ func _draw_mull_card(r: Rect2, id: String, sel: bool) -> void:
 	var inner := r.grow(-2)
 	var kind := ""
 	var kc := Color("#505060")
-	if CardDB.is_energy(id):
+	if CardDB.is_energy(id) and d.mesa._art_texture(id, int(r.size.x) - 8, 24) == null:
 		var et: String = d.paneles._energy_icon_type(id)
 		var col: Color = d.TYPE_COLORS.get(et, Color("#e0d8c8"))
 		d.draw_rect(inner, col.lerp(Color.WHITE, 0.25))
@@ -996,7 +1010,9 @@ func _draw_mull_card(r: Rect2, id: String, sel: bool) -> void:
 		if tex != null:
 			d.draw_texture_rect(tex, art.grow(-1), false)
 		var k: String = d.paneles._card_kind(id)
-		if pk:
+		if CardDB.is_energy(id):
+			kind = "ENERGY"
+		elif pk:
 			kind = k.replace("Stage ", "STAGE").replace(" ex", "").to_upper()
 			kc = Color("#c03028")
 		else:
@@ -1065,3 +1081,192 @@ func _draw_mull_seq() -> void:
 		if int(pg["n"]) > 1:
 			var c := "Mulligan %d of %d" % [int(pg["i"]) + 1, int(pg["n"])]
 			_mull_pill(Vector2(d.W - d._text_w(c) - 14, ly), c, Color("#606070"))
+
+
+
+# ===========================================================================
+# Cartas que van a la pila de descarte: saltan desde donde estaban y caen en arco (girando,
+# con estela) en el descarte. Las Energías primero se marcan en rojo con una X (y suena
+# sonidos/descartar_energia). Las de un Pokémon Debilitado no: esas ya tienen la del KO.
+# ===========================================================================
+
+const TOSS_MARK := 0.3
+const TOSS_FLY := 0.55
+const TOSS_GAP := 0.08
+
+
+func _multiset_minus(a: Array, b: Array) -> Array:
+	var out := a.duplicate()
+	for x in b:
+		out.erase(x)
+	return out
+
+
+func _check_tossed(before: Dictionary) -> void:
+	if not d.animations_on or not before.has("mons"):
+		return
+	for pi in 2:
+		var pl: PlayerState = d.game.players[pi]
+		var added: Array = _multiset_minus(pl.discard, before["piles"][pi][0])
+		if added.is_empty():
+			continue
+		# La carta de Entrenador que se está jugando ya tiene su animación
+		if not d.trainer_anim.is_empty() and d.trainer_anim["p"] == pi:
+			added.erase(d.trainer_anim["id"])
+		if d.tr_skip_id != "" and pi == d.human:
+			for x in added:
+				if CardDB.card_name(x) == d.tr_skip_id:
+					added.erase(x)
+					break
+			d.tr_skip_id = ""
+		var items := []
+		var hand_lost: Array = _multiset_minus(before["piles"][pi][1], pl.hand)
+		var deck_lost: Array = _multiset_minus(before["decks"][pi], pl.deck)
+		var in_play := pl.all_in_play()
+		# Lo que dejó cada Pokémon: los que siguen en juego tiran desde su lugar;
+		# los que se fueron (Debilitados) no se animan acá
+		var gone := []
+		var from_mon := []     # [[mon, id, energía?]]
+		for m in before["mons"]:
+			var info: Dictionary = before["mons"][m]
+			if info["p"] != pi:
+				continue
+			var had: Array = info["cards"] + info["energy"]
+			if info["tool"] != "":
+				had.append(info["tool"])
+			if info["tm"] != "":
+				had.append(info["tm"])
+			if not m in in_play:
+				gone.append_array(had)
+				continue
+			var now: Array = m.cards + m.energy
+			if m.tool != "":
+				now.append(m.tool)
+			if m.tm != "":
+				now.append(m.tm)
+			for x in _multiset_minus(had, now):
+				from_mon.append([m, x, x in _multiset_minus(info["energy"], m.energy)])
+		for id in added:
+			var src := Vector2.ZERO
+			var en := false
+			var found := false
+			for fm in from_mon:
+				if fm[1] == id:
+					src = d.anim_pokemon._slot_rect(pi, -1 if fm[0] == pl.active else pl.slot_of(fm[0])).get_center()
+					en = fm[2]
+					from_mon.erase(fm)
+					found = true
+					break
+			if not found and id in gone:
+				gone.erase(id)
+				continue           # de un Pokémon Debilitado
+			if not found:
+				if id in hand_lost:
+					hand_lost.erase(id)
+					src = Vector2(d.W / 2.0, d.H + 10) if pi == d.human else Vector2(d.W / 2.0, -20)
+				elif id in deck_lost:
+					deck_lost.erase(id)
+					src = _deck_spot(pi)
+				else:
+					continue       # sin un lugar de dónde sale (p. ej. el Entrenador que ya se animó al jugarlo)
+			items.append({"id": id, "from": src, "energy": en})
+		if items.is_empty():
+			continue
+		var mark := TOSS_MARK if items.any(func(it): return it["energy"]) else 0.0
+		d.toss_anim.append({"p": pi, "items": items, "t": 0.0, "mark": mark,
+				"dur": mark + TOSS_FLY + TOSS_GAP * (items.size() - 1) + 0.15, "snd": false})
+
+
+## Cartas que pasaron del mazo a la mano sin robarlas (buscar en el mazo): se muestran como
+## al robar (las tuyas en primer plano) y con su propio texto.
+func _check_searched(before: Dictionary) -> void:
+	if not d.animations_on or not before.has("decks"):
+		return
+	for pi in 2:
+		var pl: PlayerState = d.game.players[pi]
+		var gained: Array = _multiset_minus(pl.hand, before["piles"][pi][1])
+		var deck_lost: Array = _multiset_minus(before["decks"][pi], pl.deck)
+		# lo robado (tiene su animación de robar)
+		for j in range(int(before["dlog"]), d.game.deck_log.size()):
+			var e: Dictionary = d.game.deck_log[j]
+			if e["k"] == "draw" and e["p"] == pi:
+				for x in e["ids"]:
+					deck_lost.erase(x)
+		var ids: Array = []
+		for c in gained:
+			if c in deck_lost:
+				deck_lost.erase(c)
+				ids.append(c)
+		if ids.is_empty():
+			continue
+		var sa := {"k": "search", "p": pi, "ids": ids, "t": 0.0, "dur": _draw_duration(ids.size()) + 0.3}
+		if pi == d.human and ids.size() <= d.CU_MAX:
+			sa["closeup"] = true
+			sa["dur"] = ids.size() * (d.CU_IN + d.CU_HOLD + d.CU_OUT)
+		d.deck_anim.append(sa)
+
+
+func _update_toss(delta: float) -> void:
+	var g: Dictionary = d.toss_anim[0]
+	if not g["snd"]:
+		g["snd"] = true
+		if g["mark"] > 0.0:
+			if not d.snd.fx(["descartar_energia"]):
+				d.snd.play("back")
+		else:
+			d.snd.play("draw", 0.8)
+	g["t"] += delta
+	if g["t"] >= g["dur"]:
+		d.toss_anim.pop_front()
+		if d.toss_anim.is_empty():
+			d.ai_timer = d.AI_DELAY
+			d._rebuild_menu()
+
+
+func _draw_toss() -> void:
+	if d.toss_anim.is_empty() or not is_same(d._anim_sig(), d.toss_anim[0]):
+		return
+	var g: Dictionary = d.toss_anim[0]
+	var to := _discard_spot(g["p"])
+	var t: float = g["t"]
+	var mark: float = g["mark"]
+	for i in g["items"].size():
+		var it: Dictionary = g["items"][i]
+		var from: Vector2 = it["from"]
+		var id: String = it["id"]
+		if t < mark:
+			if it["energy"]:
+				# sale de la carta del Pokémon, se agranda y titila en rojo con una X
+				var k: float = t / mark
+				var sz: Vector2 = DECK_CARD * lerpf(0.6, 1.3, minf(k * 2.0, 1.0))
+				var sh: Vector2 = Vector2(sin(t * 70.0) * 1.2, 0).round()
+				var r: Rect2 = Rect2((from - sz / 2.0 + sh).round(), sz.round())
+				_draw_card_face(r, id)
+				if int(t * 14.0) % 2 == 0:
+					d._outline(r.grow(1), Color("#e83028"))
+				if k > 0.4:
+					d.draw_line(r.position, r.end, Color("#e83028"), 2.0)
+					d.draw_line(Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), Color("#e83028"), 2.0)
+			continue
+		var lt: float = t - mark - i * TOSS_GAP
+		if lt < 0.0:
+			continue
+		if lt >= TOSS_FLY:
+			# llegó: un aro chico donde cae
+			var pk: float = (lt - TOSS_FLY) / 0.15
+			if pk < 1.0:
+				d.draw_arc(to, 3.0 + pk * 8.0, 0, TAU, 12, Color(1, 1, 0.85, 1.0 - pk), 1.0)
+			continue
+		var u: float = lt / TOSS_FLY
+		var big: float = 1.3 if it["energy"] else 1.0
+		# estela
+		for j in range(3, 0, -1):
+			var uu: float = maxf(0.0, u - j * 0.05)
+			var pj: Vector2 = from.lerp(to, uu) + Vector2(0, -sin(uu * PI) * 40.0)
+			var sj: Vector2 = DECK_CARD * lerpf(big, 0.6, uu) * 0.85
+			d.draw_rect(Rect2((pj - sj / 2.0).round(), sj.round()), Color(1, 1, 1, 0.18 - j * 0.04))
+		var p: Vector2 = from.lerp(to, u) + Vector2(0, -sin(u * PI) * 40.0)
+		var s: Vector2 = DECK_CARD * lerpf(big, 0.6, u)
+		d._set_xf(Transform2D(u * PI * 3.0, p.round()))
+		_draw_card_face(Rect2(-s / 2.0, s), id)
+		d._reset_xf()

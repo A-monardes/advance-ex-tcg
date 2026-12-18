@@ -49,6 +49,9 @@ var peek_hand := {}            # mano del rival que alguien acaba de mirar: {"p"
 var stadium_muted := false     # el Estadio se apaga para la misma prueba
 var muted_bodies: Array = []   # Poké-Bodies que se apagan para probar si cambian algo (ver bodies_in_effect)
 var notes: Array = []           # [{"p", "mon", "l1", "l2"}] avisos para la pantalla (un ataque que no hizo nada y por qué)
+## Por qué un ataque hizo menos daño (para la pantalla): {Pokémon: {"zero": motivo si no hizo daño,
+## "res": cuánto restó la Resistencia, "red": cuánto restaron otros efectos}}. La vacía la pantalla.
+var dmg_notes := {}
 var checkup_log: Array = []     # [{"p", "mon", "kind", "dmg"}] daño de veneno/quemadura entre turnos (para la mesa)
 var checkup_mark := -1           # cuántos body_events había al empezar el chequeo (los de antes son del ataque)
 var _pre_attack_damage := {}     # Pokémon rival -> daño antes del ataque en curso (KO de un golpe)
@@ -1783,7 +1786,10 @@ func deal_attack_damage(attacker: PokemonInPlay, target: PokemonInPlay, base: in
 		return 0
 	if Abilities.prevents_damage(self, attacker, target, is_active):
 		log_msg("  %s takes no damage!" % target.display_name())
+		var prot: bool = target.flags.get("prevent_all", -1) >= turn_number or target.flags.get("prevent_damage", -1) >= turn_number
+		dmg_notes[target] = {"zero": "Protected!" if prot else "Blocked!"}
 		return 0
+	var note := {}
 	var dmg := base + Abilities.pre_wr_bonus(self, attacker, target, is_active)
 	if is_active:
 		if not ignore.get("w", false) and not Abilities.ignores_weakness(self, target) \
@@ -1794,15 +1800,27 @@ func deal_attack_damage(attacker: PokemonInPlay, target: PokemonInPlay, base: in
 		if not ignore.get("r", false) and not Abilities.ignores_resistance(self, attacker, target) \
 				and attacker.types().any(func(t): return t in target.data().get("resistances", [])):
 			# Las cartas de Diamond & Pearl traen Resistencia -20 (las de la era EX, -30)
-			dmg -= Abilities.resistance_value(self, 20 if target.top().begins_with("dp") else rules.resistance_value)
+			var rv: int = Abilities.resistance_value(self, 20 if target.top().begins_with("dp") else rules.resistance_value)
+			note["res"] = mini(rv, maxi(dmg, 0))
+			dmg -= rv
+	var pre := dmg
 	dmg = Abilities.post_wr(self, attacker, target, is_active, dmg, ignore.get("fx", false))
+	if dmg < pre and pre > 0:
+		note["red"] = pre - maxi(dmg, 0)
 	# Silver Wind (Masquerain): +30 al Pokémon marcado, durante el turno siguiente de quien atacó
 	var sw = target.flags.get("silver_wind", null)
 	if is_active and sw != null and sw[0] >= turn_number and sw[1] == current and dmg > 0:
 		dmg += int(sw[2])
 	dmg = max(0, dmg)
 	if not ignore.get("fx", false):
+		var before_final := dmg
 		dmg = Abilities.final_damage(self, attacker, target, dmg)
+		if dmg == 0 and before_final > 0:
+			note["zero"] = "Blocked!"
+	if dmg <= 0 and not note.has("zero"):
+		note["zero"] = "Resisted!" if note.has("res") and not note.has("red") else "Reduced to 0!"
+	if not note.is_empty():
+		dmg_notes[target] = note
 	var was_alive := target.hp_left() > 0
 	target.damage += dmg
 	if dmg > 0 and owner_of(target) != owner_of(attacker):

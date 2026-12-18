@@ -212,6 +212,81 @@ func _run() -> void:
 			me.active.rotation = "confused"
 			scene._rebuild_menu()
 			await rec(150)
+		"buscar":
+			# Energy Search desde el menú: Poké Ball, se juega la carta y después se mira el mazo
+			await board(P(args[2], ["Fire"]), P(args[3]), [], [])
+			me.hand.push_front("ex1-90")
+			scene.menu_level = "list"
+			scene.category = "Trainer"
+			scene._rebuild_menu()
+			for i in scene.menu_items.size():
+				if scene.menu_items[i].has("deck_group"):
+					scene.cursor = i
+			await rec(15)
+			key(KEY_Z)
+			var gb := 0
+			while gb < 80 and scene.setup_screen != "search":
+				gb += 1
+				await rec(5)
+			print("BUSCAR ", scene.setup_screen, " ", scene.search.get("locked", false))
+			await rec(20)
+			key(KEY_X)
+			await rec(10)
+			key(KEY_Z)
+			await rec_until_idle(20, 400)
+			print("MANO ", me.hand.size(), " FASE ", g.phase)
+		"jugar_primero":
+			# Switch con dos Pokémon en la Banca: un solo renglón, se juega y después se elige
+			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73"), P("ex1-59")], [])
+			me.hand.push_front("ex1-92")
+			scene._rebuild_menu()
+			await rec(10)
+			await menu_pick("Trainer", func(a): return a.get("t", "") == "trainer" and me.hand[a.get("h", 0)] == "ex1-92")
+			var gg := 0
+			while gg < 60 and scene.menu_level != "tr_pick":
+				gg += 1
+				await rec(5)
+			print("TRPICK ", scene.menu_level, " ", scene.menu_items.map(func(i): return i.get("label", "")))
+			await rec(25)
+			key(KEY_DOWN)
+			await rec(15)
+			key(KEY_X)
+			await rec(10)
+			key(KEY_Z)
+			await rec_until_idle(20, 400)
+		"descartes":
+			# Energy Removal 2 jugado desde el menú (la Energía del rival va al descarte) y
+			# después Energy Search (del mazo a la mano)
+			await board(P(args[2], ["Fire"]), P(args[3], ["Water", "Grass", "Water"]), [P("ex1-73")], [])
+			me.hand.push_front("ex1-80")
+			me.hand.push_front("ex1-90")
+			scene._rebuild_menu()
+			await rec(10)
+			g.forced_coins = [true]
+			await menu_pick("Trainer", func(a): return a.get("t", "") == "trainer" and me.hand[a.get("h", 0)] == "ex1-80")
+			var guard := 0
+			while guard < 200 and (g.phase == "choice" or not scene._board_idle() or scene.menu_level == "tr_pick" or guard < 3):
+				guard += 1
+				await rec(10)
+				if scene.menu_level == "tr_pick" and scene._board_idle():
+					await rec(20)
+					key(KEY_DOWN)
+					await rec(15)
+					key(KEY_Z)
+				if g.phase == "choice" and g.actor() == scene.human and scene._board_idle():
+					key(KEY_Z)
+			await rec(30)
+			for a in g.legal_actions():
+				if a.get("t", "") == "trainer" and me.hand[a.get("h", 0)] == "ex1-90" and str(a.get("p", {}).get("pick", "")) != "":
+					scene._do(a)
+					break
+			guard = 0
+			while guard < 200 and (g.phase == "choice" or not scene._board_idle()):
+				guard += 1
+				await rec(10)
+				if g.phase == "choice" and g.actor() == scene.human and scene._board_idle():
+					key(KEY_Z)
+			await rec(40)
 		"er2":
 			# menú de Energy Removal 2 contra un rival con dos tipos de Energía
 			await board(P(args[2], ["Fire"]), P(args[3], ["Water", "Grass", "Water"]), [P("ex1-73")], [P("ex1-59", ["Water", "Fire"])])
@@ -413,6 +488,20 @@ func _run() -> void:
 				if scene.game.phase == "setup" and scene.anim.is_empty() and scene.move_anim.is_empty():
 					key(KEY_Z)
 			await rec(110)
+		"final":
+			# la pantalla del final (ganaste / perdiste según args[2])
+			await board(P("ex1-20", ["Psychic"]), P("ex1-73"))
+			await settle()
+			g.stats[scene.human]["kos"] = 6
+			g.stats[scene.human]["dmg"] = 420
+			g.stats[1 - scene.human]["kos"] = 2
+			g.stats[1 - scene.human]["dmg"] = 180
+			g.winner = scene.human if (args.size() < 3 or args[2] != "lose") else 1 - scene.human
+			g.win_reason = "Player %d took all their Prize cards." % (g.winner + 1)
+			g.phase = "over"
+			await rec(120)
+			key(KEY_Z)
+			await rec(10)
 		"pausa":
 			# Opción "Text box" de la pausa: se pasa por varios marcos
 			await board(P(args[2], ["Fire"]), P(args[3]), [P("ex1-73")], [])
