@@ -262,7 +262,8 @@ var marquee_t0 := {}         # texto que se desplaza: clave -> momento en que em
 var prize_anim: Array = []   # Premios por mostrar: entradas de game.prize_log + "t"
 var prize_seen := 0
 var prize_cursor := 0
-var trainer_anim := {}        # Entrenador que se acaba de jugar: {"id", "p", "dest", "t"}
+var trainer_anim := {}        # Entrenador que se acaba de jugar: {"id", "p", "dest", "t", "toss"}
+var tr_flown := []            # [jugador, carta, turno] del Entrenador que ya voló al descarte
 var power_anim := {}          # Poké-Power: el Pokémon sale con su sprite de PMD y actúa (ver _start_power_anim)
 var _last_power := {}         # el último Poder mostrado (si se repite en el turno, va la versión corta)
 var supporter_table := [{}, {}]   # Supporter jugado este turno por cada jugador: {"id", "turn"}
@@ -748,7 +749,7 @@ func _process(delta_real: float) -> void:
 			_turbo_wait += delta_real
 		if _turbo_sig == null and sig != null:
 			_turbo_sig = sig
-		if game == null or mode != "duel" or game.phase == "over" or (idle and (_turbo_busy or _turbo_wait > 1.0)) \
+		if game == null or mode != "duel" or game.phase == "over" or intro == "coin" or (idle and (_turbo_busy or _turbo_wait > 1.0)) \
 				or (idle and game.actor() == human) or (_turbo_sig != null and not is_same(sig, _turbo_sig)):
 			turbo = false
 		else:
@@ -975,7 +976,7 @@ func _tutorial_on() -> bool:
 func _draw_speed_hint() -> void:
 	if _tb_arrow or (not mull_seq.is_empty() and mull_seq["st"] == "hold"):
 		return
-	if turbo or game == null or game.phase == "over" or board_view or not prize_view.is_empty() \
+	if turbo or game == null or game.phase == "over" or intro in ["call", "coin"] or board_view or not prize_view.is_empty() \
 			or (_tutorial_on() and tutorial.talking()):
 		return
 	if game.actor() == human and (_board_idle() or game.phase == "choice"):
@@ -1867,8 +1868,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _tutorial_on() and tutorial.talking():
 		tutorial.input(accept and not event.echo)     # Lanette habla: Z sigue
 		return
-	if accept and not event.echo and game != null and game.phase != "over" and (game.actor() != human or not _board_idle()):
-		# Z: adelantar la jugada que se está viendo; si el rival está pensando, que juegue ya
+	if accept and not event.echo and game != null and game.phase != "over" and intro not in ["call", "coin"] \
+			and (game.actor() != human or not _board_idle()):
+		# Z: adelantar la jugada (la moneda que decide quién empieza no se adelanta) que se está viendo; si el rival está pensando, que juegue ya
 		turbo = true
 		_turbo_busy = not _board_idle()
 		_turbo_wait = 0.0

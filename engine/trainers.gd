@@ -203,7 +203,9 @@ static func options(g: Game, me: PlayerState, hand_idx: int) -> Array:
 			if me.turns_taken > 1:
 				for s in me.slots():
 					var p := me.slot(s)
-					if p.is_evolved() or p.is_fossil() or p.turn_played == g.turn_number:
+					# Los Fósiles cuentan como Pokémon Básicos: Rare Candy los lleva directo a Omastar o
+					# Kabutops (regla oficial de la época, Team Compendium)
+					if p.is_evolved() or p.turn_played == g.turn_number:
 						continue
 					if s == -1 and Abilities.evolve_active_blocked(g, me):
 						continue

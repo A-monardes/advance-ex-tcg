@@ -194,6 +194,7 @@ func _draw_duel_border() -> void:
 	draw_set_transform(Vector2.ZERO)
 	d.anim_cartas._draw_prize_deal(self, OFF)      # el reparto de los Premios va sobre la barra
 	d.anim_cartas._draw_toss_flight(self, OFF)     # y las cartas que caen en el descarte
+	d.anim_cartas._draw_trainer_exit(self, OFF)    # y el Entrenador jugado, al final de su vuelo
 	d.anim_pokemon._draw_entry(self, OFF)          # y los íconos que vuelan a su barra
 	if _sweep_t >= 0.0:
 		var sx := -40.0 + (FW + 80.0) * (_sweep_t / SWEEP_S)

@@ -1040,7 +1040,9 @@ func _start_trainer_anim(action: Dictionary) -> void:
 			dest = d.anim_pokemon._slot_rect(p, prm["tg"]).get_center()
 	elif CardDB.is_stadium(id):
 		dest = Vector2(96, 43)
-	d.trainer_anim = {"id": id, "p": p, "dest": dest, "t": 0.0}
+	d.trainer_anim = {"id": id, "p": p, "dest": dest, "t": 0.0,
+			"toss": not (CardDB.is_pokemon_tool(id) or CardDB.is_tm(id) or CardDB.is_stadium(id))}
+	d.tr_flown = []
 
 
 func _update_trainer(delta: float) -> void:
@@ -1049,6 +1051,9 @@ func _update_trainer(delta: float) -> void:
 		if CardDB.is_supporter(d.trainer_anim["id"]):
 			d.supporter_table[d.trainer_anim["p"]] = {"id": d.trainer_anim["id"], "turn": d.game.turn_number}
 		var then = d.trainer_anim.get("then")
+		if d.trainer_anim.get("toss", false):
+			# Esta carta ya voló al descarte: cuando el efecto la descarte de verdad no se repite
+			d.tr_flown = [d.trainer_anim["p"], d.trainer_anim["id"], d.game.turn_number]
 		d.trainer_anim = {}
 		d.ai_timer = d.AI_DELAY
 		if then is Callable:
@@ -1080,6 +1085,9 @@ func _draw_trainer_anim() -> void:
 		pos = start.lerp(center, k)
 		sc = lerpf(0.4, 1.0, k)
 	elif t > 0.72:
+		if d.trainer_anim.get("toss", false):
+			_draw_trainer_exit(d, Vector2.ZERO)
+			return
 		var k := (t - 0.72) / 0.28
 		k = k * k
 		pos = center.lerp(d.trainer_anim["dest"], k)
@@ -1093,6 +1101,46 @@ func _draw_trainer_anim() -> void:
 	if t < 0.72:
 		d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.3 * minf(1.0, t / 0.2)))
 	_draw_trainer_card(pos, sc, d.trainer_anim["id"], 1.0)
+
+
+## La salida de un Entrenador jugado: desde donde se mostró, girando en arco y achicándose,
+## hasta la palabra DISCARD de su barra (un solo movimiento). El tramo final, ya chiquito y
+## sobre la barra, lo dibuja el marco (ci) para que quede encima.
+const TR_EXIT_SWAP := 0.8
+
+
+func _trainer_exit_k() -> float:
+	var k: float = clampf((d.trainer_anim["t"] - 0.72) / 0.28, 0.0, 1.0)
+	return k * k * (3.0 - 2.0 * k)
+
+
+func _draw_trainer_exit(ci: CanvasItem, off: Vector2) -> void:
+	if d.trainer_anim.is_empty() or not d.trainer_anim.get("toss", false) or d.trainer_anim["t"] <= 0.72:
+		return
+	var k := _trainer_exit_k()
+	var marco: bool = ci != d
+	if marco != (_border_on() and k > TR_EXIT_SWAP):
+		return
+	var center := Vector2(d.W / 2.0, 54) + off
+	var to: Vector2 = _discard_spot(d.trainer_anim["p"]) + off
+	var arc := 30.0 if to.y > center.y else 16.0
+	var sc := lerpf(1.0, 0.14, k)
+	var id: String = d.trainer_anim["id"]
+	for j in range(3, 0, -1):          # estela
+		var kj := maxf(0.0, k - j * 0.06)
+		var pj := center.lerp(to, kj) + Vector2(0, -sin(kj * PI) * arc)
+		var sj := Vector2(CARD_W, CARD_H) * lerpf(1.0, 0.14, kj)
+		ci.draw_rect(Rect2((pj - sj / 2.0).round(), sj.round()), Color(1, 1, 1, 0.16 - j * 0.04))
+	var pos := center.lerp(to, k) + Vector2(0, -sin(k * PI) * arc)
+	var size := Vector2(CARD_W, CARD_H) * sc
+	ci.draw_set_transform(pos.round(), k * PI * 1.1, Vector2.ONE)
+	if marco:
+		_mini_card_on(ci, Rect2(-size / 2.0, size), id)
+	else:
+		_draw_card_face(Rect2((-size / 2.0).floor(), size.floor()), id, 1.0)
+	ci.draw_set_transform(Vector2.ZERO)
+	if not marco:
+		d._reset_xf()
 
 
 func _draw_supporters_on_table() -> void:
@@ -1251,6 +1299,10 @@ func _check_tossed(before: Dictionary) -> void:
 		# La carta de Entrenador que se está jugando ya tiene su animación
 		if not d.trainer_anim.is_empty() and d.trainer_anim["p"] == pi:
 			added.erase(d.trainer_anim["id"])
+		if not d.tr_flown.is_empty() and d.tr_flown[0] == pi and d.tr_flown[1] in added:
+			added.erase(d.tr_flown[1])
+			d.tr_flown = []
+			d.discard_bump[pi] = Clock.ms() / 1000.0
 		if d.tr_skip_id != "" and pi == d.human:
 			for x in added:
 				if CardDB.card_name(x) == d.tr_skip_id:
@@ -1347,6 +1399,9 @@ func _check_searched(before: Dictionary) -> void:
 ## Cartas que todavía van volando al descarte (el número de DISCARD las suma al llegar).
 func discard_pending(p: int) -> int:
 	var n := 0
+	if not d.trainer_anim.is_empty() and d.trainer_anim.get("toss", false) and d.trainer_anim["p"] == p \
+			and d.game.players[p].discard.has(d.trainer_anim["id"]):
+		n += 1
 	for gi in d.toss_anim.size():
 		var g: Dictionary = d.toss_anim[gi]
 		if g["p"] != p:

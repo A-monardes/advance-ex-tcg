@@ -226,6 +226,8 @@ static func deck_name(n: String) -> String:
 ## ¿La carta evo evoluciona de un Pokémon que se llama base_name?
 static func evolves_onto(evo: String, base_name: String) -> bool:
 	var f := evolves_from(evo)
+	if base_name == "Buried Fossil":          # "evoluciona" con lo que evoluciona de Mysterious Fossil
+		base_name = "Mysterious Fossil"
 	return f != "" and evo_name(f) == evo_name(base_name)
 
 
