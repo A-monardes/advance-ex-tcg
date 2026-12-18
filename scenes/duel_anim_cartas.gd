@@ -201,6 +201,7 @@ func _prize_showing() -> bool:
 
 func _update_prize(delta: float) -> void:
 	if d.prize_anim[0].get("choose", false):
+		d.prize_anim[0]["ct"] = float(d.prize_anim[0].get("ct", 0.0)) + delta
 		if d.paneles._prize_pile_size(d.prize_anim[0]["p"]) <= 1 and not (d._tutorial_on() and d.tutorial.prize_locked()):
 			d.paneles._pick_prize(0)        # queda uno solo: no hay nada que elegir
 		return
@@ -228,54 +229,188 @@ func _draw_prize() -> void:
 	if pz.get("choose", false):
 		d.paneles._draw_prize_choice(pz)
 		return
-	var t: float = pz["t"]
+	var sec: float = pz["t"] * d.PRIZE_TIME
 	var mine: bool = pz["p"] == d.human
-	var fade_in := clampf(t / 0.12, 0.0, 1.0)
-	var fade_out := clampf((1.0 - t) / 0.12, 0.0, 1.0)
-	var a := minf(fade_in, fade_out)
-	var center = Vector2(d.W / 2.0, 56)
-	d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.45 * a))
-	# Estrella: aparece con rebote y gira despacio
-	var k := clampf(t / 0.22, 0.0, 1.0)
-	var pop = 1.0 + 2.7 * pow(k - 1.0, 3) + 1.7 * pow(k - 1.0, 2)   # ease-out-back
-	var rot := t * 1.6
-	var sr = 48.0 * pop * fade_out
-	# Rayos detrás
-	for i in 12:
-		var ang = rot * 0.5 + TAU * i / 12.0
-		var len = sr * (1.15 + 0.15 * sin(t * 30.0 + i))
-		d.draw_line(center + Vector2(cos(ang), sin(ang)) * sr * 0.5, center + Vector2(cos(ang), sin(ang)) * len,
-				Color(1, 0.95, 0.6, 0.55 * a), 2.0)
-	_draw_star(center + Vector2(1, 2), sr, rot, Color(0, 0, 0, 0.35 * a))
-	_draw_star(center, sr, rot, Color(d.C_TEXT, a))
-	_draw_star(center, sr - 3, rot, Color(d.C_ACCENT, a))
-	_draw_star(center + Vector2(-2, -3), (sr - 3) * 0.55, rot, Color(1, 0.97, 0.7, a))
-	# Chispas que giran alrededor
-	for i in 6:
-		var ang = -rot * 1.3 + TAU * i / 6.0
-		var p = center + Vector2(cos(ang), sin(ang)) * (sr + 8.0)
-		var s = 2.0 + sin(t * 25.0 + i * 2.0)
-		d.draw_line(p - Vector2(s, 0), p + Vector2(s, 0), Color(1, 1, 1, a))
-		d.draw_line(p - Vector2(0, s), p + Vector2(0, s), Color(1, 1, 1, a))
-	# Carta delante: entra desde abajo y se da vuelta
-	var ck := clampf((t - 0.08) / 0.2, 0.0, 1.0)
-	ck = ck * ck * (3.0 - 2.0 * ck)
-	var bob := sin(t * 9.0) * 1.5
-	var cc = center + Vector2(0, (1.0 - ck) * 70.0 + bob)
+	var center := Vector2(d.W / 2.0, 54)
+	var dim := minf(sec / 0.2, 1.0) * (1.0 - clampf((sec - 2.0) / 0.3, 0.0, 1.0))
+	d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.45 * dim))
+	var ball := prize_ball_pos(pz["p"], int(pz.get("left", 0)))
+	var src: Vector2 = pz.get("from", ball)
+	# Las otras cartas de la pantalla de elegir vuelven a sus Poké Balls
+	for b in pz.get("back", []):
+		var bu := clampf((sec - 0.3) / 0.35, 0.0, 1.0)
+		if bu < 1.0:
+			var bp: Vector2 = (b[0] as Vector2).lerp(b[3], bu * bu)
+			var bs := PRIZE_PICK.lerp(Vector2(8, 11), bu * bu)
+			var br := Rect2(bp - bs / 2.0, bs)
+			if b[2]:
+				_draw_card_face(br, b[1])
+			else:
+				_draw_card_back(br)
+	if sec < 0.3:
+		return                    # la Poké Ball tiembla en la barra
+	if sec < 0.4 and not pz.has("from"):
+		d.draw_circle(ball, 3.0 + (sec - 0.3) * 60.0, Color(1, 1, 1, 1.0 - (sec - 0.3) * 10.0))
+	var u := 1.0 - pow(1.0 - clampf((sec - 0.3) / 0.4, 0.0, 1.0), 3.0)
+	var pos := src.lerp(center, u)
+	var size := Vector2(10, 14).lerp(Vector2(CARD_W, CARD_H), u)
 	if pz.has("from"):
-		cc = (pz["from"] as Vector2).lerp(center, ck) + Vector2(0, bob)
-	var flip := clampf((t - 0.22) / 0.16, 0.0, 1.0) if mine else 0.0
-	var sx := absf(cos(flip * PI))
-	var face := mine and flip >= 0.5
-	var cw = CARD_W * sx
-	var card = Rect2(cc - Vector2(cw / 2.0, CARD_H / 2.0), Vector2(cw, CARD_H))
-	if cw < 1.0:
-		return
-	d.draw_rect(Rect2(card.position + Vector2(2, 2), card.size), Color(0, 0, 0, 0.4 * a))
-	if face:
-		_draw_card_face(card, pz["id"], a)
+		size = PRIZE_PICK.lerp(Vector2(CARD_W, CARD_H), u)
+	var face := false
+	var sx := 1.0
+	if sec >= 1.9:
+		# a la mano: se achica y vuela hasta el contador
+		var u2 := clampf((sec - 1.9) / 0.3, 0.0, 1.0)
+		u2 *= u2
+		pos = center.lerp(hand_counter_pos(pz["p"]), u2)
+		size = Vector2(CARD_W, CARD_H).lerp(Vector2(10, 14), u2)
+		face = mine
+		if u2 >= 1.0:
+			return
 	else:
-		_draw_card_back(card, a)
+		if u > 0.6:
+			var gl := 0.22 + 0.06 * sin(sec * 6.0)
+			d.draw_circle(center, 50.0, Color(1, 0.9, 0.45, gl * 0.5))
+			d.draw_circle(center, 40.0, Color(1, 0.9, 0.45, gl))
+			for s4 in 4:
+				var a := sec * 2.0 + s4 * PI / 2.0
+				var sp := center + Vector2(cos(a) * 44.0, sin(a) * 48.0)
+				var L := 2.0 + 1.5 * sin(sec * 20.0 + s4)
+				d.draw_line(sp - Vector2(L, 0), sp + Vector2(L, 0), Color.WHITE)
+				d.draw_line(sp - Vector2(0, L), sp + Vector2(0, L), Color.WHITE)
+		if mine:
+			var fl := clampf((sec - 0.75) / 0.2, 0.0, 1.0)
+			sx = absf(cos(fl * PI))
+			face = fl >= 0.5 or pz.get("up", false)
+			if pz.get("up", false):
+				sx = 1.0
+		pos.y += sin(sec * 5.0) * 1.0
+	var w := size.x * sx
+	if w < 1.0:
+		return
+	var card := Rect2((pos - Vector2(w, size.y) / 2.0).round(), Vector2(w, size.y).round())
+	d.draw_rect(Rect2(card.position + Vector2(2, 2), card.size), Color(0, 0, 0, 0.35))
+	if face:
+		_draw_card_face(card, pz["id"])
+	else:
+		_draw_card_back(card)
+
+
+# ===========================================================================
+# Las Poké Balls de los Premios (en la barra, o en la mesa sin el marco)
+# ===========================================================================
+
+const PRIZE_PICK := Vector2(32, 44)      # cartas de la pantalla de elegir
+
+
+func _border_on() -> bool:
+	return d._border != null and d._border.visible
+
+
+## Centro de la Poké Ball del Premio i del jugador, en coordenadas de la mesa (con el marco
+## queda en la barra, afuera de la mesa: las cartas aparecen saliendo de debajo de la barra).
+func prize_ball_pos(p: int, i: int) -> Vector2:
+	i = clampi(i, 0, 5)
+	if _border_on():
+		var y0: float = 1.0 if p != d.human else d._border.FH - 29.0
+		return Vector2(126 + (i % 3) * 10 + 4, y0 + 9 + (i / 3) * 9 + 4) - d._border.OFF
+	return d._counters_pos(p) + Vector2((i % 3) * 9 + 4, (i / 3) * 10 + 4)
+
+
+func hand_counter_pos(p: int) -> Vector2:
+	if _border_on():
+		var y0: float = 1.0 if p != d.human else d._border.FH - 29.0
+		return Vector2(172, y0 + 18) - d._border.OFF
+	return d._counters_pos(p) + Vector2(39, 10)
+
+
+func deck_counter_pos(p: int) -> Vector2:
+	if _border_on():
+		var y0: float = 1.0 if p != d.human else d._border.FH - 29.0
+		return Vector2(212, y0 + 18) - d._border.OFF
+	return d._counters_pos(p) + Vector2(39, 3)
+
+
+## Cuántas Poké Balls se ven y cuánto falta sumar a la mano, según lo que se está animando.
+func _update_prize_balls() -> void:
+	d.prize_adj = [0, 0]
+	d.hand_pending = [0, 0]
+	if d.game == null or not d.animations_on:
+		return
+	for pi in 2:
+		var n: int = d.game.players[pi].prizes.size()
+		if d.game.phase in ["setup", "first"] or (d.prize_deal_t > -90.0 and d.prize_deal_t < 0.0):
+			d.prize_adj[pi] = -n                       # todavía no se repartieron
+		elif d.prize_deal_t >= 0.0:
+			d.prize_adj[pi] = _deal_landed(d.prize_deal_t) - n
+	# Premio que se está tomando: su Poké Ball sigue llena mientras tiembla
+	for e in d.prize_anim:
+		d.hand_pending[e["p"]] += 1
+	if not d.prize_anim.is_empty() and _prize_showing():
+		var pz: Dictionary = d.prize_anim[0]
+		var sec: float = pz["t"] * d.PRIZE_TIME
+		if not pz.get("choose", false):
+			var pl: PlayerState = d.game.players[pz["p"]]
+			var want: int = int(pz.get("left", pl.prizes.size())) + (1 if sec < 0.3 and not pz.has("from") else 0)
+			d.prize_adj[pz["p"]] = want - pl.prizes.size()
+			if not pz.get("wob", false) and not pz.has("from") and d._border != null:
+				pz["wob"] = true
+				d._border._wobble = {"p": pz["p"], "i": int(pz.get("left", 0)), "t": 0.0}
+			if sec >= 2.2 and not pz.get("landed", false):
+				pz["landed"] = true
+				d.hand_bump[pz["p"]] = Clock.ms() / 1000.0
+			if pz.get("landed", false):
+				d.hand_pending[pz["p"]] -= 1
+
+
+func _deal_landed(t: float) -> int:
+	var n := 0
+	for i in 6:
+		if t >= i * 0.12 + 0.35:
+			n += 1
+	return n
+
+
+## Rebote de la Poké Ball i cuando le llega su carta (0..1; 0 = nada).
+func prize_pop(p: int, i: int) -> float:
+	if d.prize_deal_t < 0.0:
+		return 0.0
+	var k: float = (d.prize_deal_t - (i * 0.12 + 0.35)) / 0.18
+	return k if k > 0.0 and k < 1.0 else 0.0
+
+
+## Reparto de los Premios: seis cartas salen del mazo (contador DECK), una tras otra, girando
+## en un arco corto hasta su Poké Ball. Con el marco se dibuja sobre la barra (ci = el marco).
+func _draw_prize_deal(ci: CanvasItem, off: Vector2) -> void:
+	if d.prize_deal_t < 0.0 or d.game == null:
+		return
+	if (ci == d) == _border_on():
+		return
+	for pi in 2:
+		var src: Vector2 = deck_counter_pos(pi) + off
+		for i in 6:
+			var lt: float = d.prize_deal_t - i * 0.12
+			if lt <= 0.0 or lt >= 0.35:
+				continue
+			var u: float = 1.0 - pow(1.0 - lt / 0.35, 3.0)
+			var dst: Vector2 = prize_ball_pos(pi, i) + off
+			var p: Vector2 = src.lerp(dst, u) + Vector2(0, -sin(u * PI) * (10.0 if pi == d.human else -10.0))
+			ci.draw_set_transform(p.round(), u * TAU, Vector2.ONE)
+			_draw_card_back_on(ci, Rect2(-5, -7, 10, 14))
+			ci.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_card_back_on(ci: CanvasItem, r: Rect2) -> void:
+	if not _back_loaded:
+		_load_back()
+	if not _back_levels.is_empty():
+		var tex: Texture2D = _back_levels[0]
+		for lv in _back_levels:
+			if (lv as Texture2D).get_width() >= absf(r.size.x):
+				tex = lv
+		ci.draw_texture_rect(tex, r, false)
+		return
+	ci.draw_rect(r, Color("#2850a0"))
 
 
 ## Punto del borde de r en dirección a "toward" (para que las flechas no tapen las cartas).

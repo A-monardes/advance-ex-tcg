@@ -127,17 +127,17 @@ func _draw_textbox_body() -> void:
 	if d.anim_cartas._prize_showing() and d.prize_anim[0].get("choose", false):
 		_tb_no_arrow = true
 		var pc: Dictionary = d.prize_anim[0]
-		var head = "Choose one of your Prize cards" + (" (%d/%d)" % [pc["n"], pc["of"]] if pc["of"] > 1 else "") + "."
+		var head = "Choose a Prize card" + (" (%d/%d)" % [pc["n"], pc["of"]] if pc["of"] > 1 else "") + "."
 		d._text(Vector2(x, y), head, d.C_TEXT)
 		var pile = _prize_pile(pc["p"])
 		var ci = clampi(d.prize_cursor, 0, pile.size() - 1)
-		if pile.is_empty() or not pile.any(func(q): return q[1]):
-			d._text(Vector2(x, y + d.LINE), "They're face down: it could be any of them.", d.C_DIM)
-		elif pile[ci][1]:
+		var ups: int = pile.filter(func(q): return q[1]).size()
+		if not pile.is_empty() and pile[ci][1]:
 			d._text(Vector2(x, y + d.LINE), "Face up: " + CardDB.card_name(pile[ci][0]), d.C_TEXT)
 		else:
-			d._text(Vector2(x, y + d.LINE), "Face down: it could be any of the hidden ones.", d.C_DIM)
-		d._text(Vector2(x, y + d.LINE * 2), "◀▶▲▼ move · Z take", d.C_DIM)
+			d._text(Vector2(x, y + d.LINE), "%d face down%s" % [pile.size() - ups, (" · %d face up" % ups) if ups > 0 else ""], d.C_DIM)
+		var hint := "◀▶▲▼ · Z: take" + (" · C: info" if not pile.is_empty() and pile[ci][1] else "")
+		d._text(Vector2(box.end.x - 9 - d._text_w(hint), y + d.LINE * 2), hint, d.C_DIM)
 		return
 	if d.anim_cartas._prize_showing():
 		var pz: Dictionary = d.prize_anim[0]
@@ -2098,7 +2098,7 @@ func _board_info(pl: int, slot: int) -> Array:
 # intercambian (la que estaba en esa posición va a tu mano y la otra vuelve a los
 # Premios), así que te llevás exactamente la carta del lugar que elegiste.
 
-const PRIZE_CARD := Vector2(20, 27)
+const PRIZE_CARD := Vector2(32, 44)
 
 
 ## Cartas boca abajo entre las que se elige: los Premios que quedan más los que se
@@ -2112,10 +2112,8 @@ func _prize_pile_size(player: int) -> int:
 
 
 func _prize_slot_pos(i: int) -> Vector2:
-	var center = Vector2(d.W / 2.0, 56)
-	var col = i % 2
-	var row = i / 2
-	return center + Vector2((col - 0.5) * 26.0, (row - 1) * 31.0)
+	# 3 x 2, como las Poké Balls de la barra
+	return Vector2(78 + (i % 3) * 42, 32 + (i / 3) * 52)
 
 
 func _pick_prize(k: int) -> void:
@@ -2143,9 +2141,16 @@ func _pick_prize(k: int) -> void:
 		d.prize_cursor = 0
 		d._rebuild_menu()
 		return
+	# Las demás vuelven a sus Poké Balls; la elegida sigue como al tomar un Premio
+	var pile0 := _prize_pile(pz["p"])
+	var back := []
+	for j in pile0.size():
+		if j != k:
+			back.append([_prize_slot_pos(j), pile0[j][0], pile0[j][1], d.anim_cartas.prize_ball_pos(pz["p"], j)])
+	pz["back"] = back
 	pz["from"] = _prize_slot_pos(k)
 	pz["choose"] = false
-	pz["t"] = 0.08
+	pz["t"] = 0.3 / d.PRIZE_TIME
 	d.prize_cursor = 0
 
 
@@ -2165,33 +2170,40 @@ func _prize_pile(player: int) -> Array:
 	return out
 
 
+## Elegir un Premio: las cartas salen de las Poké Balls de la barra y quedan en la mesa en
+## 3 x 2 (como las bolitas); la elegida sube, con borde amarillo y una flechita que se mueve.
 func _draw_prize_choice(pz: Dictionary) -> void:
-	d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.5))
+	var ct: float = pz.get("ct", 0.0)
+	d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.55 * minf(ct / 0.2, 1.0)))
 	var n = _prize_pile_size(pz["p"])
 	var pile = _prize_pile(pz["p"])
 	d.prize_cursor = clampi(d.prize_cursor, 0, n - 1)
 	var now := Clock.ms() / 1000.0
-	var downs := 0
 	for i in n:
 		var c = _prize_slot_pos(i)
-		var sel = i == d.prize_cursor
+		var u := 1.0 - pow(1.0 - clampf((ct - i * 0.07) / 0.5, 0.0, 1.0), 3.0)
+		if u <= 0.0:
+			continue
+		var ball: Vector2 = d.anim_cartas.prize_ball_pos(pz["p"], i)
+		var pos: Vector2 = ball.lerp(c, u)
+		var size := Vector2(8, 11).lerp(PRIZE_CARD, u)
+		var sel = i == d.prize_cursor and u >= 1.0
 		var lift = -3.0 - sin(now * 6.0) if sel else 0.0
-		var r = Rect2(c - PRIZE_CARD / 2 + Vector2(0, lift), PRIZE_CARD)
-		d.raton.row(Rect2(c - PRIZE_CARD / 2 - Vector2(1, 4), PRIZE_CARD + Vector2(2, 5)), func(): d.prize_cursor = i)
+		var r = Rect2((pos - size / 2 + Vector2(0, lift)).round(), size.round())
+		if u >= 1.0:
+			d.raton.row(Rect2(c - PRIZE_CARD / 2 - Vector2(1, 4), PRIZE_CARD + Vector2(2, 5)), func(): d.prize_cursor = i)
 		d.draw_rect(Rect2(r.position + Vector2(1, 2), r.size), Color(0, 0, 0, 0.4))
 		if i < pile.size() and pile[i][1]:
-			d.imagenes._draw_card_image(r, pile[i][0])      # boca arriba: se ve qué es
+			d.anim_cartas._draw_card_face(r, pile[i][0])      # boca arriba: se ve qué es
 		else:
 			d.anim_cartas._draw_card_back(r)
-			downs += 1
 		if sel:
-			d.draw_rect(r.grow(1), d.C_ACCENT, false, 2.0)
-			var tip = Vector2(r.position.x - 3, r.get_center().y)
-			d.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-5, -4), tip + Vector2(-5, 4)]), d.C_ACCENT)
-	d._text(Vector2(d.W / 2.0 + 34, 12), "PRIZES", d.C_LIGHT)
-	d._text(Vector2(d.W / 2.0 + 34, 23), "%d face down" % downs, d.C_LIGHT)
-	if downs < n:
-		d._text(Vector2(d.W / 2.0 + 34, 34), "%d face up" % (n - downs), d.C_LIGHT)
+			d._outline(r.grow(1), d.C_ACCENT)
+			d._outline(r.grow(2), d.C_INK)
+			var ay: float = r.position.y - 9 + roundf(sin(now * 8.0) * 1.5)
+			var ax: float = r.get_center().x
+			d.draw_colored_polygon(PackedVector2Array([Vector2(ax - 4, ay), Vector2(ax + 4, ay), Vector2(ax, ay + 5)]), d.C_ACCENT)
+			d.draw_polyline(PackedVector2Array([Vector2(ax - 4, ay), Vector2(ax + 4, ay), Vector2(ax, ay + 5), Vector2(ax - 4, ay)]), d.C_INK)
 # ===========================================================================
 # Menú de pausa
 # ===========================================================================
@@ -2372,63 +2384,141 @@ func _results_showing() -> bool:
 			and d.trainer_anim.is_empty() and d.move_anim.is_empty() and d.power_anim.is_empty()
 
 
+## El final: la mesa queda detrás, oscurecida. El cartel cae al centro con un rebote, después
+## se achica y sube, y desde abajo entra la tabla: YOU contra OPPONENT, la carta que más daño
+## hizo de cada lado, barras enfrentadas (Premios, KO, daño) con las cifras contando, y abajo
+## el motivo, los turnos y el tiempo.
+const RS_IN := 1.2           # cuándo empieza a subir el cartel y a entrar la tabla
+const RS_PANEL := Rect2(2, 26, 236, 128)
+const RS_BLUE := Color("#3868c8")
+const RS_RED := Color("#c83830")
+const RS_GOLD := Color("#f8d030")
+const RS_PAPER := Color("#f8f8f0")
+
+
 func _draw_results() -> void:
-	d._page(Rect2(0, 0, d.W, d.H), Rect2(3, 3, d.W - 6, d.H - 6))
+	var t: float = d.results_t
 	d.raton.add(Rect2(0, 0, d.W, d.H), func(): d.raton.press(KEY_Z))
 	var won = d.game.winner == d.human
-	var title = "YOU WON!" if won else ("DRAW" if d.game.winner == 2 else "YOU LOST")
+	var draw_game: bool = d.game.winner == 2
+	if d.duel_end_s < 0.0:
+		d.duel_end_s = Clock.ms() / 1000.0
+	d.draw_rect(Rect2(0, 0, d.W, d.H), Color(0.04, 0.07, 0.2, 0.68 * minf(t / 0.4, 1.0)))
 	if won:
 		_draw_confetti()
-	var art = "ganaste" if won else ("empate" if d.game.winner == 2 else "perdiste")
-	if d.anim_pokemon._banner_art(art) != null:
-		# Cae desde arriba con un rebote; si ganaste, además late de a ratos
-		var drop = clampf(d.results_t / 0.45, 0.0, 1.0)
-		var bounce = absf(sin(drop * PI * 1.5)) * (1.0 - drop) * 14.0
-		var y = 14.0 - (1.0 - drop) * 30.0 - bounce
-		var beat := 1.0
-		if won and d.results_t > 0.6:
-			var ph = fmod(d.results_t - 0.6, 1.4)
-			beat = 1.0 + 0.12 * maxf(0.0, sin(ph / 0.25 * PI)) if ph < 0.25 else 1.0
-		var tex = d.anim_pokemon._banner_art(art)
-		var sz = Vector2(tex.get_width(), tex.get_height())
-		d.draw_set_transform(d._base_off + Vector2(d.W / 2.0, roundf(y)), 0, Vector2(beat, beat))
-		d.draw_texture(tex, (-sz / 2.0).round())
-		d._reset_xf()
+	# El cartel: cae, rebota y después sube achicándose
+	var art = "ganaste" if won else ("empate" if draw_game else "perdiste")
+	var tex: Texture2D = d.anim_pokemon._banner_art(art)
+	var yb := 60.0
+	var sc := 2.0
+	if t < 0.5:
+		var k := t / 0.5
+		var c := 1.7
+		var e := 1.0 + (c + 1.0) * pow(k - 1.0, 3.0) + c * pow(k - 1.0, 2.0)
+		yb = -20.0 + 80.0 * e
+	elif t >= RS_IN:
+		var k := 1.0 - pow(1.0 - clampf((t - RS_IN) / 0.35, 0.0, 1.0), 3.0)
+		yb = lerpf(60.0, 12.0, k)
+		sc = lerpf(2.0, 1.2, k)
+	if won and t > 1.6:
+		var ph = fmod(t - 1.6, 1.4)
+		if ph < 0.25:
+			sc *= 1.0 + 0.1 * sin(ph / 0.25 * PI)
+	if tex != null:
+		var sz := Vector2(tex.get_width(), tex.get_height()) * sc
+		d.draw_texture_rect(tex, Rect2((Vector2(d.W / 2.0, yb) - sz / 2.0).round(), sz.round()), false)
 	else:
-		d._text_center(5, title, Color("#c03028") if won else d.C_FRAME_MID.darkened(0.3), true)
-	var reason = d.game.win_reason
-	if d._text_w(reason) > d.W - 16:
-		d._text_scroll(Vector2(8, 27), reason, d.C_DIM, d.W - 16, "res_reason")
-	else:
-		d._text_center(27, reason, d.C_DIM)
+		var title = "YOU WON!" if won else ("DRAW" if draw_game else "YOU LOST")
+		d._text_center(yb - 6, title, Color("#c03028") if won else d.C_FRAME_MID.darkened(0.3), true)
+	if t >= RS_IN:
+		_draw_result_trainers(won)
+		_draw_results_panel(t - RS_IN, won)
+
+
+## El motivo del final, contado desde tu lado (el motor lo escribe desde el del ganador).
+func _result_reason(won: bool) -> String:
+	var r: String = d.game.win_reason
+	match r:
+		"Took all of their Prize cards.":
+			return "You took all your Prize cards!" if won else "The opponent took all their Prize cards."
+		"The opponent has no Pokémon left in play.":
+			return r if won else "You have no Pokémon left in play."
+		"Time is over: took more Prize cards.":
+			return "Time is over: you took more Prize cards." if won else "Time is over: the opponent took more Prize cards."
+		"The opponent left the game.":
+			return r if won else "You left the game."
+	return _lg_people(r, "The opponent")
+
+
+func _draw_results_panel(t: float, won: bool) -> void:
+	var u := 1.0 - pow(1.0 - clampf(t / 0.45, 0.0, 1.0), 3.0)
+	var o := Vector2(RS_PANEL.position.x, lerpf(d.H, RS_PANEL.position.y, u)).round()
+	var W := RS_PANEL.size.x
+	var Hh := RS_PANEL.size.y
+	var R := func(x: float, y: float, w: float, h: float) -> Rect2: return Rect2(o + Vector2(x, y), Vector2(w, h))
+	d.draw_rect(R.call(0, 0, W, Hh), d.C_INK)
+	d.draw_rect(R.call(1, 1, W - 2, Hh - 2), RS_GOLD)
+	d.draw_rect(R.call(3, 3, W - 6, Hh - 6), RS_PAPER)
+	# Cabecera: YOU (azul) · VS · OPPONENT (rojo)
+	d.draw_rect(R.call(3, 3, W / 2.0 - 3, 12), RS_BLUE)
+	d.draw_rect(R.call(W / 2.0, 3, W / 2.0 - 3, 12), RS_RED)
+	d._text(o + Vector2(8, 3), "YOU", Color.WHITE)
+	d._text(o + Vector2(W - 8 - d._text_w("OPPONENT"), 3), "OPPONENT", Color.WHITE)
+	d._text(o + Vector2(W / 2.0 - d._text_w("VS") / 2.0, 3), "VS", RS_GOLD)
+	var k := clampf((t - 0.4) / 0.8, 0.0, 1.0)     # las cifras cuentan desde cero
+	# La carta que más daño hizo de cada lado
 	for side in 2:
 		var pl = d.human if side == 0 else 1 - d.human
-		var x := 6 + side * 116
-		var bg = d.C_MINE_BG if side == 0 else d.C_OPP_BG
-		d.draw_rect(Rect2(x, 40, 112, 12), bg.darkened(0.1))
-		d._text(Vector2(x + 4, 41), "YOU" if side == 0 else "OPPONENT", d.C_TEXT)
-		# El Pokémon que más daño hizo
+		var cx := 6.0 if side == 0 else W - 50.0
+		var cr: Rect2 = R.call(cx, 20, 44, 60)
 		var mvp = d.game.mvp(pl)
-		var img = Rect2(x + 2, 56, d.MENU_IMG, d.MENU_IMG)
+		if side == 0 and won:
+			var gl := 0.25 + 0.1 * sin(d.results_t * 4.0)
+			d.draw_circle(cr.get_center(), 34.0, Color(1, 0.88, 0.38, gl * 0.6))
+			d.draw_circle(cr.get_center(), 28.0, Color(1, 0.88, 0.38, gl))
 		if mvp.is_empty():
-			d.anim_cartas._draw_card_back(img)
-			d._text(Vector2(x + 46, 60), "No damage", d.C_DIM)
-		else:
-			d.imagenes._draw_card_image(img, mvp["id"])
-			d._text(Vector2(x + 46, 55), "Top damage:", d.C_DIM)
-			d._text_scroll(Vector2(x + 46, 66), CardDB.card_name(mvp["id"]), d.C_TEXT, 64, "mvp%d" % side)
-			d._text(Vector2(x + 46, 77), "%d damage" % mvp["dmg"], Color("#c03028"))
-		var prizes = d.game.prize_log.filter(func(e): return e["p"] == pl).size()
-		var rows = [["Prizes", prizes], ["KO", d.game.stats[pl]["kos"]], ["Total damage", d.game.stats[pl]["dmg"]]]
-		for j in rows.size():
-			var y = 100 + j * 12
-			d._text(Vector2(x + 4, y), rows[j][0], d.C_TEXT)
-			var v = str(rows[j][1])
-			d._text(Vector2(x + 108 - d._text_w(v), y), v, d.C_TEXT)
-	_draw_result_trainers(won)
-	d._text(Vector2(8, 145), "Turns: %d" % d.game.turn_number, d.C_DIM)
+			d.anim_cartas._draw_card_back(cr)
+			d._text(Vector2(cr.get_center().x - d._text_w("-") / 2.0, cr.end.y + 4), "-", d.C_DIM)
+			continue
+		d.anim_cartas._draw_card_face(cr, mvp["id"])
+		var rb := Rect2(cr.position.x - 2, cr.end.y - 6, 48, 10)
+		d.draw_rect(rb, d.C_INK)
+		d.draw_rect(rb.grow(-1), RS_GOLD)
+		d.imagenes._draw_tiny(Vector2(rb.get_center().x - 5, rb.position.y + 3), "TOP", d.C_INK)
+		var dt := "%d dmg" % roundi(float(mvp["dmg"]) * k)
+		d._text(Vector2(cr.get_center().x - d._text_w(dt) / 2.0, cr.end.y + 4), dt, Color("#c03028"))
+	# Barras enfrentadas: lo tuyo hacia la izquierda, lo del rival hacia la derecha
+	var me_i = d.human
+	var op_i = 1 - d.human
+	var rows := [["Prizes", d.game.prize_log.filter(func(e): return e["p"] == me_i).size(), d.game.prize_log.filter(func(e): return e["p"] == op_i).size()],
+			["Knock Outs", d.game.stats[me_i]["kos"], d.game.stats[op_i]["kos"]],
+			["Damage", d.game.stats[me_i]["dmg"], d.game.stats[op_i]["dmg"]]]
+	var cxm := W / 2.0
+	var L := 36.0
+	for j in rows.size():
+		var y := 20.0 + j * 24.0
+		var lab: String = rows[j][0]
+		var a := int(rows[j][1])
+		var b := int(rows[j][2])
+		d._text(o + Vector2(cxm - d._text_w(lab) / 2.0, y), lab, d.C_DIM)
+		var mx := float(maxi(maxi(a, b), 1))
+		var va := roundi(a * k)
+		var vb := roundi(b * k)
+		d.draw_rect(R.call(cxm - 2 - L, y + 12, L, 4), Color("#dcdce4"))
+		d.draw_rect(R.call(cxm - 2 - L * va / mx, y + 12, L * va / mx, 4), RS_BLUE)
+		d.draw_rect(R.call(cxm + 2, y + 12, L, 4), Color("#dcdce4"))
+		d.draw_rect(R.call(cxm + 2, y + 12, L * vb / mx, 4), RS_RED)
+		var sa := str(va)
+		d._text(o + Vector2(cxm - 6 - L - d._text_w(sa), y + 8), sa, RS_BLUE if a >= b else d.C_INK)
+		d._text(o + Vector2(cxm + 6 + L, y + 8), str(vb), RS_RED if b > a else d.C_INK)
+	# Franja de abajo: el motivo, los turnos y el tiempo, y cómo seguir
+	d.draw_rect(R.call(3, Hh - 24, W - 6, 21), Color("#f8e078"))
+	d._text_fit(o + Vector2(8, Hh - 25), _result_reason(won), d.C_INK, W - 16)
+	var secs := int(maxf(0.0, d.duel_end_s - d.duel_t0_s))
+	var info := "%d turns · %d:%02d" % [d.game.turn_number, secs / 60, secs % 60]
+	d._text(o + Vector2(8, Hh - 15), info, Color("#786830"))
 	var cont = "Z: continue" if d.campaign_rival != "" else "Z: back to title"
-	d._text(Vector2(d.W - 8 - d._text_w(cont), 145), cont, d.C_TEXT)
+	d._text(o + Vector2(W - 8 - d._text_w(cont), Hh - 15), cont, d.C_INK)
 
 
 ## Confeti que cae detrás de todo cuando ganás.
@@ -2458,7 +2548,7 @@ func _draw_result_trainers(won: bool) -> void:
 		if tex == null or tex.get_height() < 128:
 			continue
 		var winner = not draw_game and (won == (side == 0))
-		var feet = Vector2(10 if side == 0 else d.W - 26, 37)
+		var feet = Vector2(10 if side == 0 else d.W - 26, 25)      # a los costados del cartel
 		var col := 0
 		var tint := Color.WHITE
 		if winner:
@@ -2471,7 +2561,7 @@ func _draw_result_trainers(won: bool) -> void:
 		elif not draw_game:
 			tint = Color(0.62, 0.62, 0.78)
 			feet.y += 1
-		d.draw_rect(Rect2(feet.x + 4, 37, 8, 2), Color(0, 0, 0, 0.25))     # sombra
+		d.draw_rect(Rect2(feet.x + 4, 25, 8, 2), Color(0, 0, 0, 0.25))     # sombra
 		var dst = Rect2(feet + Vector2(0, -29), Vector2(16, 32))
 		if not winner and not draw_game:
 			# Cabeza gacha: la mitad de arriba se dibuja un píxel más abajo (encima del cuerpo)
@@ -2511,24 +2601,26 @@ func _prizes_revealed() -> bool:
 func _open_prize_view() -> void:
 	d.snd.play("ok")
 	# El cursor arranca en tu primer Premio boca arriba (o en el del rival)
-	var start := [2, 0]
-	for side in [1, 0]:
-		var pl: PlayerState = d.game.players[d.human if side == 1 else 1 - d.human]
+	var start := [1, 0]
+	var found := false
+	for row in [1, 0]:
+		var pl: PlayerState = d.game.players[d.human if row == 1 else 1 - d.human]
 		for i in pl.prizes.size():
 			if _prize_is_up(pl, pl.prizes[i]):
-				start = [side * 2 + i % 2, i / 2]
+				start = [row, i]
+				found = true
 				break
-		if start != [2, 0] or side == 0:
+		if found:
 			break
-	d.prize_view = {"open": true, "t": 0.0, "col": start[0], "row": start[1]}
+	d.prize_view = {"open": true, "t": 0.0, "row": start[0], "col": start[1]}
 	d.show_log = false
 
 
-## Jugador y número de Premio que marca el cursor.
+## Jugador y número de Premio que marca el cursor (fila 0: el rival; fila 1: vos).
 func _prize_view_sel() -> Array:
-	var side: int = int(d.prize_view["col"]) / 2
-	var pl: PlayerState = d.game.players[d.human if side == 1 else 1 - d.human]
-	return [pl, int(d.prize_view["row"]) * 2 + int(d.prize_view["col"]) % 2]
+	var row: int = int(d.prize_view["row"])
+	var pl: PlayerState = d.game.players[d.human if row == 1 else 1 - d.human]
+	return [pl, clampi(int(d.prize_view["col"]), 0, maxi(0, pl.prizes.size() - 1))]
 
 
 func _prize_view_input(k: int, accept: bool, close: bool) -> void:
@@ -2539,11 +2631,12 @@ func _prize_view_input(k: int, accept: bool, close: bool) -> void:
 	if k in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN]:
 		d.snd.play("move")
 	match k:
-		KEY_LEFT: d.prize_view["col"] = maxi(0, d.prize_view["col"] - 1)
-		KEY_RIGHT: d.prize_view["col"] = mini(3, d.prize_view["col"] + 1)
-		KEY_UP: d.prize_view["row"] = maxi(0, d.prize_view["row"] - 1)
-		KEY_DOWN: d.prize_view["row"] = mini(2, d.prize_view["row"] + 1)
-	if accept:
+		KEY_LEFT: d.prize_view["col"] = maxi(0, int(_prize_view_sel()[1]) - 1)
+		KEY_RIGHT: d.prize_view["col"] = int(_prize_view_sel()[1]) + 1
+		KEY_UP: d.prize_view["row"] = 0
+		KEY_DOWN: d.prize_view["row"] = 1
+	d.prize_view["col"] = _prize_view_sel()[1]
+	if accept or k == KEY_C:
 		var sel := _prize_view_sel()
 		var pl: PlayerState = sel[0]
 		var i: int = sel[1]
@@ -2578,72 +2671,81 @@ func _draw_tiny_letter_r(p: Vector2) -> void:
 				d.draw_rect(Rect2(p.x + col, p.y + row, 1, 1), Color("#483810"))
 
 
+## R: los Premios de los dos salen de sus Poké Balls y quedan en dos filas (arriba los del
+## rival, abajo los tuyos); los boca arriba se ven con su carta. R otra vez: vuelven.
+const PV_CARD := Vector2(30, 41)
+
+
+func _pv_pos(row: int, n: int, i: int) -> Vector2:
+	return Vector2(d.W / 2.0 - (n - 1) * 17.0 + i * 34.0, 33.0 if row == 0 else 89.0)
+
+
 func _draw_prize_view() -> void:
 	if d.prize_view.is_empty():
 		return
 	d.raton.modal()
 	d.raton.add(Rect2(0, 0, d.W, d.H), func(): d.raton.press(KEY_X))      # tocar: cerrar
 	var t: float = d.prize_view["t"]
-	var e = 1.0 - pow(1.0 - t, 3.0)
-	var slide = (PV_W + 5.0) * e
-	var blink := int(Clock.ms() / 220) % 2 == 0
-	for side in 2:
-		var pl: PlayerState = d.game.players[d.human if side == 1 else 1 - d.human]
-		var x0 = (-PV_W - 3.0 + slide) if side == 0 else (d.W + 3.0 - slide)
-		var box = Rect2(x0, 2, PV_W, PV_H)
-		d.draw_rect(Rect2(box.position + Vector2(2, 2), box.size), d.C_INK)
-		d.draw_rect(box, Color("#f8f8e8"))
-		d._outline(box, Color("#484850"))
-		var head := Color("#d84840") if side == 0 else Color("#3868c8")
-		d.draw_rect(Rect2(box.position + Vector2(1, 1), Vector2(PV_W - 2, 11)), head)
-		var title := "RIVAL" if side == 0 else "YOU"
-		d._text(Vector2(x0 + (PV_W - d._text_w(title)) / 2.0, 2), title, d.C_LIGHT)
-		var ups = pl.prizes.filter(func(id): return _prize_is_up(pl, id)).size()
-		var sub = "%d left · %d up" % [pl.prizes.size(), ups]
-		d._text(Vector2(x0 + (PV_W - d._text_w(sub)) / 2.0, 13), sub, d.C_TEXT)
-		for i in 6:
-			var r = Rect2(x0 + 7 + (i % 2) * (PV_SLOT.x + 2), 26 + (i / 2) * (PV_SLOT.y + 2), PV_SLOT.x, PV_SLOT.y)
-			if i < pl.prizes.size():
-				if _prize_is_up(pl, pl.prizes[i]):
-					d.imagenes._draw_card_image(r, pl.prizes[i])
-				else:
-					d.anim_cartas._draw_card_back(r)
+	d.draw_rect(Rect2(0, 0, d.W, d.BOX_Y), Color(0, 0, 0, 0.55 * minf(t * 2.0, 1.0)))
+	var now := Clock.ms() / 1000.0
+	var sel := _prize_view_sel()
+	for row in 2:
+		var pl: PlayerState = d.game.players[d.human if row == 1 else 1 - d.human]
+		var n := pl.prizes.size()
+		for i in n:
+			var u := 1.0 - pow(1.0 - clampf((t * 1.4 - i * 0.07) / 0.5, 0.0, 1.0), 3.0)
+			if u <= 0.0:
+				continue
+			var c := _pv_pos(row, n, i)
+			var pos: Vector2 = d.anim_cartas.prize_ball_pos(pl.index, i).lerp(c, u)
+			var size := Vector2(8, 11).lerp(PV_CARD, u)
+			var is_sel: bool = d.prize_view["open"] and u >= 1.0 and sel[0] == pl and sel[1] == i
+			var lift := (-3.0 - sin(now * 6.0)) if is_sel else 0.0
+			var r := Rect2((pos - size / 2.0 + Vector2(0, lift)).round(), size.round())
+			if u >= 1.0:
+				var rr := row
+				var ii := i
+				d.raton.row(Rect2(c - PV_CARD / 2.0, PV_CARD), func(): d.prize_view["row"] = rr; d.prize_view["col"] = ii)
+			if _prize_is_up(pl, pl.prizes[i]):
+				d.anim_cartas._draw_card_face(r, pl.prizes[i])
 			else:
-				# Ya tomado: hueco punteado
-				for dd_ in range(0, int(r.size.x), 3):
-					d.draw_rect(Rect2(r.position.x + dd_, r.position.y, 1, 1), d.C_DIM)
-					d.draw_rect(Rect2(r.position.x + dd_, r.end.y - 1, 1, 1), d.C_DIM)
-				for dd_ in range(0, int(r.size.y), 3):
-					d.draw_rect(Rect2(r.position.x, r.position.y + dd_, 1, 1), d.C_DIM)
-					d.draw_rect(Rect2(r.end.x - 1, r.position.y + dd_, 1, 1), d.C_DIM)
-			var sel: bool = d.prize_view["open"] and int(d.prize_view["col"]) / 2 == side \
-					and int(d.prize_view["row"]) * 2 + int(d.prize_view["col"]) % 2 == i
-			if sel and blink:
-				d._outline(r.grow(2), d.C_ACCENT)
-				d._outline(r.grow(1), d.C_LIGHT)
+				d.anim_cartas._draw_card_back(r)
+			if is_sel:
+				d._outline(r.grow(1), d.C_ACCENT)
+				d._outline(r.grow(2), d.C_INK)
+		if t >= 0.6:
+			var lbl := "Opponent's Prizes" if row == 0 else "Your Prizes"
+			_pv_pill(Vector2(4, 0 if row == 0 else 56), lbl, Color("#606070") if row == 0 else Color("#3868c8"))
+
+
+func _pv_pill(pos: Vector2, s: String, bg: Color) -> void:
+	var w: float = d._text_w(s) + 10.0
+	d.draw_rect(Rect2(pos, Vector2(w, 12)), d.C_INK)
+	d.draw_rect(Rect2(pos + Vector2(1, 1), Vector2(w - 2, 10)), bg)
+	d._text(pos + Vector2(5, 0), s, Color.WHITE)
 
 
 func _draw_prize_view_text(x: float, y: float) -> void:
 	var sel := _prize_view_sel()
 	var pl: PlayerState = sel[0]
 	var i: int = sel[1]
-	var who = "Your" if pl.index == d.human else "Rival's"
-	d._text(Vector2(x, y), "%s Prize %d:" % [who, i + 1], d.C_TEXT)
-	if i >= pl.prizes.size():
-		d._text(Vector2(x, y + d.LINE), "Already taken.", d.C_DIM)
-		d._text(Vector2(x, y + d.LINE * 2), "R/X: close", d.C_DIM)
-	elif _prize_is_up(pl, pl.prizes[i]):
+	var opp: PlayerState = d.game.players[1 - d.human]
+	var me: PlayerState = d.game.players[d.human]
+	var up: bool = i < pl.prizes.size() and _prize_is_up(pl, pl.prizes[i])
+	if pl.prizes.is_empty():
+		d._text(Vector2(x, y), "No Prize cards left.", d.C_DIM)
+	elif up:
 		var id: String = pl.prizes[i]
-		var line = CardDB.card_name(id)
+		var line := CardDB.card_name(id)
 		if CardDB.is_pokemon(id):
-			var c = CardDB.get_card(id)
-			var st: Array = c.get("subtypes", [])
-			line += "  " + ("Stage 2" if "Stage 2" in st else "Stage 1" if "Stage 1" in st else "Basic") + "  HP " + str(c.get("hp", ""))
-		d._text(Vector2(x, y + d.LINE), line, d.C_TEXT)
-		d._text(Vector2(x, y + d.LINE * 2), "Z: card info   R/X: close", d.C_DIM)
+			line += " · " + _card_kind(id)
+		d._text(Vector2(x, y), line, d.C_TEXT)
+		d._text(Vector2(x, y + d.LINE), "Face up (revealed by an effect).", d.C_DIM)
 	else:
-		d._text(Vector2(x, y + d.LINE), "Face down.", d.C_DIM)
-		d._text(Vector2(x, y + d.LINE * 2), "R/X: close", d.C_DIM)
+		d._text(Vector2(x, y), "Face down.", d.C_TEXT)
+		d._text(Vector2(x, y + d.LINE), "Opponent: %d left · You: %d left" % [opp.prizes.size(), me.prizes.size()], d.C_DIM)
+	var hint := "◀▶▲▼" + (" · C: info" if up else "") + " · R: close"
+	d._text(Vector2(d.W - 9 - d._text_w(hint), y + d.LINE * 2), hint, d.C_DIM)
 
 
 ## El ícono que lleva una Energía en el menú: su tipo; las que dan varios tipos (Double

@@ -185,6 +185,8 @@ func _draw_duel_border() -> void:
 	_draw_band(1, opp, "rival")
 	draw_set_transform(Vector2(0, roundf(30.0 * (1.0 - e))))
 	_draw_band(FH - 29, me, "me")
+	draw_set_transform(Vector2.ZERO)
+	d.anim_cartas._draw_prize_deal(self, OFF)      # el reparto de los Premios va sobre la barra
 	if _sweep_t >= 0.0:
 		var sx := -40.0 + (FW + 80.0) * (_sweep_t / SWEEP_S)
 		var top := FH - 26.0
@@ -287,9 +289,20 @@ func _draw_band(y0: float, p, side: String) -> void:
 	# Premios: 3 x 2, con el título en letra chica arriba
 	var px := 126.0
 	_tiny_t(Vector2(px + 1, y0 + 2), "PRIZES", st["label"])
+	var shown: int = clampi(p.prizes.size() + int(d.prize_adj[p.index]), 0, 6)
 	for i in 6:
 		var pos := Vector2(px + (i % 3) * 10, y0 + 9 + (i / 3) * 9)
-		if i < p.prizes.size():
+		var pop: float = d.anim_cartas.prize_pop(p.index, i)
+		if pop > 0.0 and i < shown:
+			# la carta que llega llena su Poké Ball: rebota un poco más grande y destella
+			var sc := 1.0 + 0.6 * sin(pop * PI)
+			var btx := _ball_tex(0)
+			var sz := Vector2(btx.get_width(), btx.get_height()) * sc
+			draw_texture_rect(btx, Rect2((pos + Vector2(4, 4) - sz / 2.0).round(), sz.round()), false)
+			if pop < 0.5:
+				draw_arc(pos + Vector2(4, 4), 6.0, 0, TAU, 16, Color.WHITE, 1.0)
+			continue
+		if i < shown:
 			var ang := 0
 			var dx := 0
 			if not _wobble.is_empty() and _wobble["p"] == p.index and _wobble["i"] == i:
@@ -299,11 +312,16 @@ func _draw_band(y0: float, p, side: String) -> void:
 		else:
 			draw_arc(pos + Vector2(4, 4), 3.5, 0, TAU, 16, Color8(184, 184, 200), 1.0)
 	# Mano, mazo y descarte
-	var vals := [["HAND", p.hand.size()], ["DECK", p.deck.size()], ["DISCARD", p.discard.size()]]
+	var vals := [["HAND", p.hand.size() - int(d.hand_pending[p.index])], ["DECK", p.deck.size()], ["DISCARD", p.discard.size()]]
 	for k in 3:
 		var x := 166.0 + k * 40
 		_t(Vector2(x, y), vals[k][0], st["label"])
-		_t(Vector2(x, y + 11), str(vals[k][1]), C_INK)
+		var by := 0.0
+		if k == 0:
+			var bt: float = Clock.ms() / 1000.0 - float(d.hand_bump[p.index])
+			if bt >= 0.0 and bt < 0.25:
+				by = -roundf(sin(bt / 0.25 * PI) * 3.0)      # llegó una carta: el número salta
+		_t(Vector2(x, y + 11 + by), str(vals[k][1]), C_INK)
 	# Las tres acciones de una vez por turno, una abajo de la otra
 	for k in 3:
 		var lv: float = _act_lv.get("%d:%d" % [p.index, k], 1.0)

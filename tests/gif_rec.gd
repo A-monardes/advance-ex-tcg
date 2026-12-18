@@ -497,9 +497,16 @@ func _run() -> void:
 			g.stats[1 - scene.human]["kos"] = 2
 			g.stats[1 - scene.human]["dmg"] = 180
 			g.winner = scene.human if (args.size() < 3 or args[2] != "lose") else 1 - scene.human
-			g.win_reason = "Player %d took all their Prize cards." % (g.winner + 1)
+			g.win_reason = "Took all of their Prize cards."
+			g.stats[scene.human]["by"] = {1: {"id": "ex1-20", "dmg": 240}}
+			g.stats[1 - scene.human]["by"] = {2: {"id": "ex1-73", "dmg": 120}}
 			g.phase = "over"
-			await rec(120)
+			for i in 6:
+				g.prize_log.append({"p": g.winner, "id": "ex1-20"})
+			g.prize_log.append({"p": 1 - g.winner, "id": "ex1-20"})
+			scene.prize_seen = g.prize_log.size()
+			scene.duel_t0_s -= 754.0
+			await rec(150)
 			key(KEY_Z)
 			await rec(10)
 		"pausa":
@@ -535,12 +542,28 @@ func _run() -> void:
 			await rec(10)
 			await attack(int(args[5]) if args.size() > 5 else -1)
 			await rec_until_idle(25)
+		"ver_premios":
+			# R: los Premios de los dos (con alguno boca arriba)
+			await board(P(args[2], ["Grass"]), P(args[3]), [], [])
+			me.flags["faceup_prizes"] = [me.prizes[4]]
+			op.flags["faceup_prizes"] = [op.prizes[2]]
+			op.prizes.pop_back()
+			await rec(20)
+			key(KEY_R)
+			await rec(30)
+			for kk in [KEY_RIGHT, KEY_RIGHT, KEY_RIGHT, KEY_UP, KEY_LEFT, KEY_LEFT]:
+				key(kk)
+				await rec(10)
+			await rec(15)
+			key(KEY_R)
+			await rec(30)
 		"premio":
 			# arranca ya en la elección del premio (el KO se ve en otro GIF)
 			await board(P(args[2], args[3].split(",")), P(args[4], [], int(args[5])), [P("ex1-73")], [P("ex1-59")])
 			# premios con arte (para que la carta que sale se vea)
 			for i in me.prizes.size():
 				me.prizes[i] = ["ex2-96", "ex1-3", "ex4-89", "ex3-97", "ex4-97", "ex6-105"][i % 6]
+			me.flags["faceup_prizes"] = ["ex4-89"]
 			var acts := g.legal_actions().filter(func(a): return a["t"] == "attack")
 			scene._do(acts[acts.size() - 1])
 			var k := 0

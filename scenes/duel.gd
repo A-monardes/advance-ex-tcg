@@ -51,7 +51,7 @@ const CU_IN := 0.32
 const CU_HOLD := 0.85
 const CU_OUT := 0.32
 const CU_MAX := 2          # con más cartas (la mano inicial, Professor Birch...) se ve el robo de siempre
-const PRIZE_TIME := 2.0
+const PRIZE_TIME := 2.4
 const KO_TIME := 1.6
 const TRAINER_TIME := 1.4  # carta de Entrenador mostrada en la mesa       # animación de fuera de combate
 const BANNER_TIME := 1.2   # cartel de "¡Tu turno!"
@@ -216,6 +216,13 @@ var board_view := false      # recorrer la mesa (tecla B)
 ## Panel de Premios (tecla R): {"open", "t" 0..1 deslizamiento, "col" 0..3, "row" 0..2}.
 ## Columnas 0-1: Premios del rival (panel izquierdo); 2-3: los tuyos (derecho).
 var prize_view := {}
+## Premios en las Poké Balls de la barra: cuántas se ven de más (+) o de menos (-) mientras
+## se reparten o se toman, y la mano que todavía no sumó la carta que vuela hacia ella.
+var prize_adj := [0, 0]
+var hand_pending := [0, 0]
+var hand_bump := [-9.0, -9.0]      # cuándo llegó una carta a la mano (el número salta)
+var prize_deal_t := -99.0          # reparto de los Premios al terminar la preparación (<0: esperando)
+const DEAL_S := 1.15
 var board_sel := [0, -1]     # [jugador, casilla]: -1 = Activo, 0..4 = Banca
 var pile_view := ""          # "" | "hand" (tecla M) | "discard" (tecla D)
 var pile_side := 0           # descarte: 0 = el tuyo, 1 = el del rival
@@ -276,6 +283,8 @@ var ex_shine := {}            # Pokémon ex recién llegados a la mesa: PokemonI
 var ex_seen := {}             # PokemonInPlay -> carta de arriba ya anunciada (para no repetir el brillo)
 const EX_SHINE_TIME := 0.9
 var results_t := 0.0          # tiempo en la pantalla del final (para los saltos de los personajes)
+var duel_t0_s := 0.0          # cuándo empezó la partida (para el tiempo en la pantalla del final)
+var duel_end_s := -1.0
 var turn_seen := 0
 var sudden_seen := 0          # Muertes Súbitas ya anunciadas
 var intro := ""               # moneda inicial: "call" (elegir cara o cruz), "coin" (girando) o ""
@@ -606,6 +615,8 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	ex_seen = {}
 	rival_sprite = ""
 	results_t = 0.0
+	duel_t0_s = Clock.ms() / 1000.0
+	duel_end_s = -1.0
 	trainer_anim = {}
 	power_anim = {}
 	_last_power = {}
@@ -614,6 +625,9 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	supporter_table = [{}, {}]
 	banner = {}
 	mesa._box_mon = [null, null]
+	prize_deal_t = -99.0
+	prize_adj = [0, 0]
+	hand_pending = [0, 0]
 	ready_t = -1.0
 	reveal_t = -99.0
 	_prev_phase = ""
@@ -675,6 +689,7 @@ func _process(delta_real: float) -> void:
 				# Los dos terminaron la preparación: READY! y después se dan vuelta las cartas
 				ready_t = 0.0
 				reveal_t = -READY_S
+				prize_deal_t = -READY_S - REVEAL_S
 			_prev_phase = game.phase
 		mesa._update_box(delta)
 		_update_mull(delta)
@@ -683,6 +698,11 @@ func _process(delta_real: float) -> void:
 			ready_t += delta_real
 			if ready_t >= READY_S or not animations_on:
 				ready_t = -1.0
+		if prize_deal_t > -90.0:
+			prize_deal_t += delta_real
+			if prize_deal_t >= DEAL_S or not animations_on:
+				prize_deal_t = -99.0
+		anim_cartas._update_prize_balls()
 		if reveal_t > -90.0:
 			reveal_t += delta_real
 			if reveal_t >= REVEAL_S or not animations_on:
@@ -1847,8 +1867,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		match k:
 			KEY_LEFT: prize_cursor = maxi(0, prize_cursor - 1)
 			KEY_RIGHT: prize_cursor = mini(n - 1, prize_cursor + 1)
-			KEY_UP: prize_cursor = maxi(0, prize_cursor - 2) if prize_cursor >= 2 else prize_cursor
-			KEY_DOWN: prize_cursor = prize_cursor + 2 if prize_cursor + 2 < n else prize_cursor
+			KEY_UP: prize_cursor = prize_cursor - 3 if prize_cursor >= 3 else prize_cursor
+			KEY_DOWN: prize_cursor = prize_cursor + 3 if prize_cursor + 3 < n else prize_cursor
+		if k == KEY_C and not event.echo:
+			var pile: Array = paneles._prize_pile(prize_anim[0]["p"])
+			var ci := clampi(prize_cursor, 0, pile.size() - 1)
+			if not pile.is_empty() and pile[ci][1]:
+				snd.play("ok")
+				var cid: String = pile[ci][0]
+				fichas._open_info([func(): return fichas._card_lines(cid, null)], 0)
+			return
 		if accept and not event.echo and not (_tutorial_on() and tutorial.prize_locked()):
 			paneles._pick_prize(prize_cursor)
 		return
@@ -2300,6 +2328,7 @@ func _draw_screen() -> void:
 	anim_cartas._draw_trainer_anim()
 	anim_cartas._draw_power_anim()
 	anim_cartas._draw_prize()
+	anim_cartas._draw_prize_deal(self, Vector2.ZERO)     # sin el marco: sobre la mesa
 	if not _intro_busy():
 		anim_pokemon._draw_banner()
 	anim_cartas._draw_deck_anim()
@@ -3511,7 +3540,7 @@ const REVEAL_S := 0.5
 var _prev_phase := ""
 
 func _intro_busy() -> bool:
-	return ready_t >= 0.0 or reveal_t > -90.0
+	return ready_t >= 0.0 or reveal_t > -90.0 or prize_deal_t > -90.0
 
 
 func _setup_ready() -> void:
