@@ -27,7 +27,7 @@ const BANNER_W := 76       # arte completo (apaisado) arriba a la derecha de la 
 const BANNER_H := 50
 const SET_TOTAL := {"ex1": 109, "ex2": 100, "ex3": 97, "ex4": 95, "ex5": 101, "ex6": 112, "ex7": 109,
 	"ex8": 107, "ex9": 106, "ex10": 115, "ex11": 113, "ex12": 92, "ex13": 110, "ex14": 100, "ex15": 101,
-	"ex16": 108, "dp1": 130, "pop1": 17, "pop2": 17, "pop3": 17, "pop4": 17, "pop5": 17,
+	"ex16": 108, "dp1": 130, "pop1": 17, "pop2": 17, "pop3": 17, "pop4": 17, "pop5": 17, "tk1": 10,
 	"ecard1": 165, "ecard2": 147, "ecard3": 144}      # cartas numeradas de cada expansión (las promos no tienen)
 const INFO_GAP := 5        # espacio entre ataques (y habilidades) en la ficha
 const MENU_IMG := 40       # imagen junto al menú (igual que en la ficha)
