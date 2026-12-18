@@ -2158,7 +2158,10 @@ func _open_deck_group(item: Dictionary) -> void:
 	if first.get("t", "") == "trainer":
 		_play_trainer_first(first, func(): open_search.call(true))
 	else:
-		open_search.call(false)
+		# Un Poké-Power o un ataque que busca en el mazo (Form Change de Deoxys...): una vez que
+		# se mira el mazo ya se usó, no se puede volver atrás
+		open_search.call(true)
+		search["shown"] = false
 
 
 ## Se ve la carta de Entrenador jugándose (como siempre) y después `then` (elegir la opción).
@@ -3479,7 +3482,7 @@ func _setup_input(k: int, accept: bool, back: bool, echo: bool) -> void:
 				snd.play("ok")
 				var kind: String = search.get("kind", "")
 				var pick = (search.get("skip_act", search["skip"])) if rs.get("done", false) else search["map"][rs["id"]]
-				var locked: bool = search.get("locked", false)
+				var locked: bool = search.get("locked", false) and search.get("shown", true)
 				setup_screen = ""
 				search = {}
 				setup_cursor = 0
