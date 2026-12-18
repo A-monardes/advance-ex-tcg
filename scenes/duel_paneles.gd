@@ -2650,8 +2650,8 @@ func _draw_result_trainers(won: bool) -> void:
 	if d.campaign == null:
 		return
 	var draw_game = d.game.winner == 2
-	for side in 2:
-		var id = "jugador" if side == 0 else d.rival_sprite
+	for side in [1]:          # solo el rival: tu personaje no se muestra
+		var id = d.rival_sprite
 		if id == "":
 			continue
 		var tex: Texture2D = d.campaign.world._sprite(id)
