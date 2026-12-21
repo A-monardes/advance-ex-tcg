@@ -463,9 +463,9 @@ func _fd_format_cell(r: RuleSet, sel: bool, note: String = "") -> void:
 	var logo: Texture2D = d.fmt_menu._logo(year)
 	var lb = Rect2(fin.position.x + 1, fin.position.y + 10, fin.size.x - 2, fin.size.y - 22 - (8 if note != "" else 0))
 	# Abajo, chiquito: con cuántos sets se juega (los POP aparte; las promos no cuentan)
-	var ls: Array = r.legal_sets.filter(func(c): return not str(c).begins_with("np"))
+	var ls: Array = r.legal_sets.filter(func(c): return not str(c).begins_with("np") and c != "jpx")
 	var n_pop := ls.filter(func(c): return str(c).begins_with("pop")).size()
-	var cnt = "%d SETS" % (ls.size() - n_pop) + (" + %d POP" % n_pop if n_pop > 0 else "")
+	var cnt = "%d SETS" % (ls.size() - n_pop) + (" + %d POP" % n_pop if n_pop > 0 else "") + (" + JP" if r.jp_exclusive else "")
 	d.imagenes._draw_tiny(Vector2(roundf(fcx - cnt.length() * 2.0), fin.end.y - 8), cnt, d.C_DIM)
 	if note != "":     # p. ej. cuándo cierra la temporada del ladder
 		d.imagenes._draw_tiny(Vector2(roundf(fcx - note.length() * 2.0), fin.end.y - 16), note, C_FD_SEL)

@@ -5,7 +5,8 @@ extends RefCounted
 ##   Official: el formato del Mundial de cada temporada (cerrado: el que va a servir para
 ##             un ladder en línea).
 ##   Custom:   un momento de la temporada: el principio (1 de septiembre) más los sets que
-##             fueron saliendo durante el año, en el orden en que salieron.
+##             fueron saliendo durante el año, en el orden en que salieron. Abajo, la tilde
+##             para jugar con las cartas exclusivas de Japón (d.jp_exclusive; solo en Custom).
 ##
 ## Lo elegido queda en d.season_idx y d.format_upto (-1 = Mundial).
 
@@ -61,19 +62,47 @@ func input(k: int, accept: bool, back: bool) -> void:
 		if accept:
 			_choose(row, -1)
 		return
-	var n_rows := _steps(c_season).size() + 2     # temporada, principio y cada set
+	var n_rows := _steps(c_season).size() + 3     # temporada, principio, cada set y la tilde JP
 	match k:
 		KEY_UP: row = (row + n_rows - 1) % n_rows
 		KEY_DOWN: row = (row + 1) % n_rows
 		KEY_LEFT, KEY_RIGHT:
 			# ◀▶ cambian la temporada desde cualquier renglón (de pestaña se cambia solo con Tab)
 			c_season = (c_season + (1 if k == KEY_RIGHT else -1) + n_seasons) % n_seasons
-			row = mini(row, _steps(c_season).size() + 1)
+			row = mini(row, _steps(c_season).size() + 1) if row <= _steps(c_season).size() + 1 else _steps(c_season).size() + 2
 	if k in [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]:
 		d.snd.play("move")
-	if accept and row > 0:
+	if accept and row == _jp_row():
+		_toggle_jp()
+	elif accept and row > 0:
 		var n := row - 1
-		_choose(c_season, -1 if n >= _steps(c_season).size() else n)
+		# El último renglón es toda la temporada: sin cartas japonesas es el formato del
+		# Mundial; con ellas, un Custom con los mismos sets (el oficial no las admite)
+		_choose(c_season, (n if d.jp_exclusive else -1) if n >= _steps(c_season).size() else n)
+
+
+func _jp_row() -> int:
+	return _steps(c_season).size() + 2
+
+
+## Marca o desmarca las cartas japonesas. Si el formato elegido era "toda la temporada"
+## como Custom, sin ellas vuelve a ser el del Mundial.
+func _toggle_jp() -> void:
+	d.jp_exclusive = not d.jp_exclusive
+	var steps := _steps(d.season_idx)
+	if not d.jp_exclusive and d.format_upto >= steps.size():
+		d.format_upto = -1
+	d._save_settings()
+	d.snd.play("ok")
+
+
+## Cuántas cartas exclusivas de Japón hay cargadas.
+static var _jp_count := -1
+
+func _jp_cards() -> int:
+	if _jp_count < 0:
+		_jp_count = CardDB.all_ids().filter(func(id): return CardDB.set_of(id) == "jpx").size()
+	return _jp_count
 
 
 ## Elige el formato y queda marcado; la pantalla sigue abierta (X vuelve).
@@ -244,8 +273,21 @@ func _draw_custom() -> void:
 	var yw := y0 + (steps.size() + 1) * lh + 1
 	d._text(Vector2(20, yw), "= %s card pool" % s["worlds"], C_WORLDS)
 	d.titulo._pb_box(Rect2(3, 119, d.W - 6, 39))
-	var r := RuleSet.from_point(c_season, maxi(0, row - 1) if row > 0 else (chosen if chosen >= 0 else 0))
-	var top := r.name if not (row > 0 and row - 1 >= steps.size()) else "%s (same cards)" % s["worlds"]
+	var pt: int = mini(row - 1, steps.size()) if row > 0 and row != _jp_row() else (chosen if chosen >= 0 else 0)
+	var last := pt >= steps.size()
+	var r := RuleSet.from_point(c_season, pt if (d.jp_exclusive or not last) else -1, d.jp_exclusive)
+	var top: String = r.name if not last or d.jp_exclusive else "%s (same cards)" % s["worlds"]
 	d._text_fit(Vector2(9, 121), top, d.C_TEXT, 222)
-	d._text_fit(Vector2(9, 132), "Sets join in the order they came out.", d.C_DIM, 222)
+	# La tilde de las cartas japonesas (renglón propio: se llega con ▼ o se hace clic)
+	var yj := 132.0
+	var jr := Rect2(4, yj - 1, d.W - 8, 11)
+	d.raton.row(jr, func(): row = _jp_row())
+	if row == _jp_row():
+		d.draw_rect(jr, Color("#d8e4f8"))
+	d.draw_rect(Rect2(9, yj + 1, 9, 9), d.C_FRAME_OUT)
+	d.draw_rect(Rect2(10, yj + 2, 7, 7), Color("#f8f8f8"))
+	if d.jp_exclusive:
+		_check(Vector2(9, yj + 1))
+	var n_jp := _jp_cards()
+	d._text_fit(Vector2(22, yj), "Play with Japan-exclusive cards (%d)" % n_jp, d.C_TEXT if n_jp > 0 else d.C_DIM, 200)
 	d._text_fit(Vector2(9, 143), "▲▼◀▶ move · Z select · Tab official · X back", d.C_DIM, 222)

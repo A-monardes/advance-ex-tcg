@@ -177,6 +177,7 @@ var my_deck := 0
 var opp_deck := 1
 var season_idx := 0            # temporada elegida (RuleSet.SEASONS): sets legales y reglas de ese año
 var format_upto := -1          # momento de la temporada (RuleSet.from_point): -1 = Mundial
+var jp_exclusive := false      # formatos personalizados: con las cartas exclusivas de Japón
 var fmt_menu                   # pantalla para elegir el formato (scenes/format_menu.gd)
 var doubles_mode := false      # duelo libre en batalla doble (2 contra 2)
 
@@ -537,11 +538,11 @@ func start_campaign_duel(mine: Array[String], theirs: Array[String], level: int,
 ## Partida en línea: los dos juegos la arman igual (mazo del que creó la sala primero).
 ## Las reglas del formato elegido (temporada y momento).
 func format_rules() -> RuleSet:
-	return RuleSet.from_point(season_idx, format_upto)
+	return RuleSet.from_point(season_idx, format_upto, jp_exclusive)
 
 
 func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, doubles: bool, upto: int = -1,
-		who: Dictionary = {}) -> void:
+		who: Dictionary = {}, jp: bool = false) -> void:
 	net = link
 	net_in = 0
 	net_out = 0
@@ -550,6 +551,7 @@ func start_net_duel(link: NetLink, decks: Array, seed_value: int, season: int, d
 	reverse_ids = {}
 	season_idx = season
 	format_upto = upto
+	jp_exclusive = jp
 	doubles_mode = doubles
 	var a: Array[String] = []
 	var b: Array[String] = []
@@ -2633,6 +2635,8 @@ func _text_wrap(pos: Vector2, s: String, width: float, color: Color = C_TEXT) ->
 ## joystick, las teclas de las ayudas se cambian por los botones: "Z accept · X back" ->
 ## "A accept · B back", "B table · M hand" -> "Y table · L hand", "Press C" -> "Press X".
 func _px(s: String) -> String:
+	if s.contains(CardDB.BLANK_OWNER):
+		s = s.replace(CardDB.BLANK_OWNER, owner_name())
 	if not pad_labels or s == "":
 		return s
 	if _pad_cache.has(s):
@@ -3819,6 +3823,13 @@ func _text_w(s: String) -> float:
 	return font.get_string_size(_px(s), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 
 
+## El nombre que va en las cartas "____'s Jirachi" (PLAY de Japón: el dueño escribía su
+## nombre): el de la cuenta, o "Player" si se juega sin cuenta.
+func owner_name() -> String:
+	var n: String = str(cuenta.username) if cuenta != null else ""
+	return n if n != "" else "Player"
+
+
 ## Recorta el texto para que entre en el ancho (con ".." al final si no entra).
 func _text_fit(pos: Vector2, s: String, color: Color, width: float) -> void:
 	if _text_w(s) <= width:
@@ -3917,7 +3928,8 @@ func _load_settings() -> void:
 		for i in RuleSet.SEASONS.size():
 			if RuleSet.SEASONS[i]["id"] == sid:
 				season_idx = i
-		format_upto = clampi(int(cfg.get_value("juego", "temporada_hasta", -1)), -1, RuleSet.SEASONS[season_idx].get("steps", []).size() - 1)
+		jp_exclusive = bool(cfg.get_value("juego", "japonesas", false))
+		format_upto = clampi(int(cfg.get_value("juego", "temporada_hasta", -1)), -1, RuleSet.SEASONS[season_idx].get("steps", []).size() - (0 if jp_exclusive else 1))
 		sfx_level = clampi(int(cfg.get_value("sonido", "efectos", 2)), 0, 3)
 		music_level = clampi(int(cfg.get_value("sonido", "musica", 2)), 0, 3)
 	_apply_graphics()
@@ -3931,7 +3943,7 @@ var _deck_names_cache := {}
 
 func deck_names() -> Array:
 	var r := format_rules()
-	var key := "%s/%d/%d" % [r.season, format_upto, Decks.user_names().size()]
+	var key := "%s/%d/%d/%s" % [r.season, format_upto, Decks.user_names().size(), r.jp_exclusive]
 	if not _deck_names_cache.has(key):
 		var out: Array = []
 		for nm in Decks.preset_names():
@@ -3960,6 +3972,7 @@ func _save_settings() -> void:
 	cfg.set_value("juego", "dificultad", ai_level)
 	cfg.set_value("juego", "temporada", RuleSet.SEASONS[season_idx]["id"])
 	cfg.set_value("juego", "temporada_hasta", format_upto)
+	cfg.set_value("juego", "japonesas", jp_exclusive)
 	cfg.set_value("sonido", "efectos", sfx_level)
 	cfg.set_value("sonido", "musica", music_level)
 	cfg.set_value("tutorial", "hechas", tutorial.done.keys() if tutorial != null else [])

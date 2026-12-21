@@ -578,7 +578,7 @@ static func _build() -> void:
 	_k("Draw a number of cards up to the number of your opponent's Basic Pokémon in play\\.",
 		func(_m): return {"k": "draw_opp_basics"})
 	_k("Shuffle your deck afterward\\.", func(_m): return null)
-	_k("Search your deck for (?:up to (\\d+)|a) (Grass |Colorless )?Basic Pokémon(?: or (?:a )?Basic Pokémon with (Team Aqua|Team Magma) in its name)? and put (?:it|them) onto your Bench\\.",
+	_k("Search your deck for (?:up to (\\d+)|a) (Grass |Colorless |Water |Lightning )?Basic Pokémon(?: or (?:a )?Basic Pokémon with (Team Aqua|Team Magma|LaRousse's) in its name)? and put (?:it|them) onto your Bench\\.",
 		func(m): return {"k": "bench_search", "n": _n(m.get_string(1)), "type": m.get_string(2).strip_edges(), "team": m.get_string(3)})
 	_k("Search your deck for (\\w+) Basic Pokémon and put as many of them as you like onto your Bench\\.",
 		func(m): return {"k": "bench_search", "n": 5, "type": m.get_string(1), "team": ""})
@@ -664,6 +664,7 @@ static func _build() -> void:
 	_build_holon()
 	_build_dx()
 	_build_dp()
+	_build_jpx()
 
 
 ## Redacciones de la era e-card (Expedition, Aquapolis, Skyridge): casi todas son variantes de
@@ -1613,6 +1614,49 @@ static func _build_holon() -> void:
 # Diamond & Pearl (dp1) y promos DP: textos nuevos
 # ===========================================================================
 
+## Cartas exclusivas de Japón (data/cards_jpx.json).
+static func _build_jpx() -> void:
+	# PLAY: las de "____'s" (el dueño escribía su nombre) eligen entre tus "____'s Pokémon"
+	_mf("Choose 1 of your ____'s Pokémon\\. Remove (\\d+) damage counters from that Pokémon\\.",
+		func(m): return {"k": "heal_one", "n": int(m.get_string(1)), "blank_owner": true})     # ____'s Celebi
+	_mf("Choose 1 of your ____'s Pokémon\\. Search your deck for a basic Energy card and attach it to that Pokémon\\.",
+		func(_m): return {"k": "attach_choose", "from": "deck", "n": 1, "etype": "basic", "blank_owner": true})     # ____'s Jirachi
+	_mf("Choose 1 of your ____'s Pokémon\\. Discard all cards attached to that Pokémon and return that Pokémon to your hand\\.",
+		func(_m): return {"k": "blank_return"})     # ____'s Mew
+	_k("Does (\\d+) damage times the amount of Energy attached to all of your opponent's Pokémon\\.",
+		func(m): return {"k": "formula", "f": "opp_energy", "n": int(m.get_string(1)), "mode": "times"})
+	_k("Prevent all effects of attacks, except damage, done to NAME during your opponent's next turn\\.",
+		func(_m): return {"k": "flag_self", "flag": "prevent_effects", "turns": 1})
+	_mf("If the Defending Pokémon is a Basic Pokémon, that Pokémon can't evolve during your opponent's next turn\\. If the Defending Pokémon is an Evolved Pokémon, remove the highest Stage Evolution card from the Defending Pokémon and have your opponent put it into his or her hand\\.",
+		func(_m): return {"k": "mutation"})     # Mew ex (PLAY)
+	_k("You may discard all cards attached to NAME and put NAME on the bottom of your deck\\.",
+		func(_m): return {"k": "teleport_bottom"})     # Mew ex (PLAY)
+	_k("Does (\\d+) damage plus (\\d+) more damage for each Energy card attached to the Defending Pokémon\\.",
+		func(m): return {"k": "formula", "f": "def_energy", "n": int(m.get_string(2)), "mode": "plus"})     # Annie's Espeon
+	_k("Put a number of damage counters on the Defending Pokémon equal to the number of damage counters on NAME\\.",
+		func(_m): return {"k": "counters", "to": "def", "per": "self_counters", "n": 1})     # Alto Mare Cube
+	_mf("If the Defending Pokémon is a Basic Pokémon, choose 1 of the Defending Pokémon's attacks\\. That Pokémon can't use that attack during your opponent's next turn\\.",
+		func(_m): return {"k": "disable_attack", "c": "def_basic"})     # Aura's Lucario
+	_mf("Discard the top card from each player's deck\\. This attack does (\\d+) damage plus (\\d+) more damage for each Energy card discarded in this way\\.",
+		func(m): return {"k": "mill_both_bonus", "etype": "", "per": int(m.get_string(2))})     # Groudon (PCG)
+	_mf("If your opponent has 2 Active Pokémon, choose 1 of them\\. That Pokémon is now Paralyzed\\.",
+		func(_m): return {"k": "doubles_paralyze"})     # Luvdisc (PCG): solo en batalla doble
+	_k("If your opponent has 2 Active Pokémon, move an Energy attached to the Defending Pokémon to your opponent's other Active Pokémon\\.",
+		func(_m): return {"k": "doubles_move_energy"})     # Luvdisc (PCG): solo en batalla doble
+	_mf("Choose 1 of your Benched ____'s Pokémon\\. Discard all Energy attached to that Pokémon and remove all damage counters from it\\.",
+		func(_m): return {"k": "blank_reset"})     # ____'s Kyogre
+	_mf("Choose 1 of your Benched ____'s Pokémon\\. Attach a basic Energy card from your (hand|discard pile) to that Pokémon\\.",
+		func(m): return {"k": "attach", "from": "hand" if m.get_string(1) == "hand" else "discard", "etype": "basic", "to": "bench", "n": 1, "blank_owner": true})     # ____'s Groudon / Rayquaza
+	_k("Search your discard pile for up to (\\d+) Energy cards and attach them to NAME\\.",
+		func(m): return {"k": "attach", "from": "discard", "etype": "", "to": "self", "n": int(m.get_string(1))})     # Lugia ex (PLAY)
+	_k("Attach a (\\w+) Energy card or a (\\w+) Energy card from your hand to NAME\\.",
+		func(m): return {"k": "attach", "from": "hand", "etype": m.get_string(1) + "|" + m.get_string(2), "to": "self", "n": 1})     # Legendary Lucario ex
+	_k("At the end of your opponent's next turn, the Defending Pokémon is Knocked Out\\.",
+		func(_m): return {"k": "delayed_ko"})     # Jirachi ex (PLAY)
+	_k("Look at the top (\\d+) cards of your deck and put them back on top of your deck in any order\\.",
+		func(m): return {"k": "rearrange", "n": int(m.get_string(1)), "who": "me"})     # Faunus's Jirachi
+
+
 static func _build_dp() -> void:
 	_c("If NAME is evolved from ([A-Z][\\w .'-]+?), ", func(m): return {"c": "evolved_from", "name": m.get_string(1)})
 	_c("If ([A-Z][\\w .'-]+?) is anywhere under NAME, ", func(m): return {"c": "evolved_from", "name": m.get_string(1)})
@@ -2459,6 +2503,24 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 		"delayed_status":
 			if d != null and not blocked:
 				d.flags["delayed_status"] = [op["cond"], g.turn_number + 1]
+		"delayed_ko":     # Doom Desire: queda Fuera de Combate al final del próximo turno rival
+			if d != null and not blocked:
+				d.flags["delayed_ko"] = g.turn_number + 1
+		"blank_reset":     # ____'s Kyogre: un ____'s de la Banca descarta sus Energías y se cura todo
+			var opts_r: Array = []
+			for i in me.bench.size():
+				if is_blank_owner(me.bench[i]):
+					opts_r.append({"label": "%s (%d damage)" % [me.bench[i].display_name(), me.bench[i].damage], "i": i,
+							"ai": float(me.bench[i].damage) - 5.0 * me.bench[i].energy.size()})
+			if not opts_r.is_empty():
+				g.ask(me.index, "Ancient Rain: which Benched Pokémon?", opts_r, func(o):
+					if o["i"] >= me.bench.size():
+						return
+					var t: PokemonInPlay = me.bench[o["i"]]
+					me.discard.append_array(t.energy)
+					t.energy.clear()
+					t.damage = 0
+					g.log_msg("  %s discards its Energy and is fully healed." % t.display_name()))
 		"ko_def":
 			if d != null and not blocked:
 				d.damage = d.max_hp()
@@ -2740,7 +2802,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 			# "1 de tus Pokémon": lo elige el jugador. Miltank ("por cada cara, de 1 de tus
 			# Pokémon"): una elección por cada cara.
 			var times: int = int(ctx["heads"]) if op.get("per_heads", false) else 1
-			_ask_heal_one(g, me, int(op["n"]), op.get("with_energy", false), times)
+			_ask_heal_one(g, me, int(op["n"]), op.get("with_energy", false), times, op.get("blank_owner", false))
 		"drain":
 			a.damage = max(0, a.damage - ctx["dealt"])
 		"snipe":
@@ -2783,6 +2845,7 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				"opp_hand": n = opp.hand.size()
 				"my_discard_pokemon": n = me.discard.filter(func(c): return CardDB.is_pokemon(c)).size()
 				"self_counters_plus1": n = 1 + a.damage / 10
+				"self_counters": n = a.damage / 10
 				"target_energy":
 					var tt: PokemonInPlay = opp.slot(ctx["target"]) if ctx["target"] >= 0 or ctx["target"] == -1 else opp.active
 					n = Energy.total(tt) if tt != null else 0
@@ -3049,6 +3112,65 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				a.energy = a.energy.filter(func(e): return CardDB.is_basic_energy(e))
 				me.discard.append_array(keep)
 				g.return_to_hand(me, a)
+		"blank_return":     # ____'s Mew: descarta lo unido y vuelve a la mano (si es el Activo, hace falta Banca)
+			var opts_b: Array = []
+			for sl in me.slots():
+				var pb := me.slot(sl)
+				if pb != null and is_blank_owner(pb) and not (PlayerState.is_active_slot(sl) and me.bench.is_empty()):
+					opts_b.append({"label": pb.display_name(), "s": sl, "ai": 0.2 + pb.damage / 100.0 if pb != a else 0.1})
+			if not opts_b.is_empty():
+				g.ask(me.index, "Return which Pokémon to your hand?", opts_b, func(o):
+					var t := me.slot(o["s"])
+					if t == null:
+						return
+					var att: Array[String] = t.all_cards().filter(func(c): return not t.cards.has(c))
+					me.discard.append_array(att)
+					t.energy.clear()
+					t.tool = ""
+					t.tm = ""
+					g.return_to_hand(me, t))
+		"teleport_bottom":     # Mew ex (PLAY): lo unido al descarte y Mew ex abajo del mazo (si hay Banca)
+			if me.active == a and not me.bench.is_empty():
+				g.ask(me.index, "Put Mew ex on the bottom of your deck?", [
+						{"label": "Yes", "go": true, "ai": 0.3 if a.damage * 2 >= a.max_hp() else 0.0},
+						{"label": "No", "go": false, "ai": 0.5}], func(o):
+					if not o["go"] or me.active != a:
+						return
+					me.discard.append_array(a.all_cards().filter(func(c): return not a.cards.has(c)))
+					var mons: Array[String] = a.cards.duplicate()
+					a.energy.clear()
+					a.tool = ""
+					a.tm = ""
+					a.cards.clear()
+					g.remove_from_play(me, a, false)
+					me.deck = mons + me.deck     # el mazo se roba del final: el principio es "abajo"
+					g.log_msg("  Mew ex goes to the bottom of the deck."))
+		"doubles_paralyze":     # Luvdisc (PCG): con 2 Activos rivales, uno queda Paralizado
+			var acts: Array = [opp.active, opp.active2].filter(func(x): return x != null)
+			if acts.size() == 2:
+				var opts_p: Array = []
+				for i in 2:
+					opts_p.append({"label": acts[i].display_name(), "i": i, "ai": float(acts[i].damage + 1)})
+				g.ask(me.index, "Numbing Kiss: which Active Pokémon is Paralyzed?", opts_p, func(o):
+					var t: PokemonInPlay = acts[o["i"]]
+					if t != null and not Abilities.blocks_effects(g, a, t):
+						g.try_condition(t, "paralyzed"))
+		"doubles_move_energy":     # Luvdisc (PCG): una Energía del Defensor al otro Activo rival
+			var other: PokemonInPlay = opp.active2 if d == opp.active else opp.active
+			if d != null and other != null and other != d and not blocked and not d.energy.is_empty():
+				var e: String = d.energy[0]
+				d.energy.remove_at(0)
+				other.energy.append(e)
+				g.log_msg("  Moves %s to %s." % [CardDB.card_name(e), other.display_name()])
+		"mutation":     # Mew ex (PLAY)
+			if d != null and not blocked:
+				if d.is_evolved():
+					var cs: Array[String] = d.pop_stage()
+					opp.hand.append_array(cs)
+					d.clear_conditions()
+					g.log_msg("  %s devolves." % CardDB.card_name(cs[-1]))
+				else:
+					d.flags["no_evolve"] = g.turn_number + 1
 		"evolve_from_deck":
 			var nm_e := a.display_name()
 			ask_evolve_from(g, me, a, me.deck, func(c): return CardDB.evolves_onto(c, nm_e), func(): g.shuffle(me.deck))
@@ -3065,6 +3187,8 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 					_rearrange_deck(g, me, opp, rn)
 				"coin":
 					_rearrange_deck(g, me, opp if g.flip() else me, rn)
+				"me":
+					_rearrange_deck(g, me, me, rn)
 				_:
 					var opts_w: Array = [
 						{"label": "Your deck", "mine": true, "ai": 0.5},
@@ -3292,10 +3416,12 @@ static func _post(g: Game, op: Dictionary, ctx: Dictionary, me: PlayerState, opp
 				return CardDB.card_name(c) == et2 + " Energy"
 			var no_ex: bool = op.get("no_ex", false)
 			var delta_only: bool = op.get("delta_only", false)
+			var blank_only: bool = op.get("blank_owner", false)
 			if et2 == "":
 				pred3 = func(c): return CardDB.is_energy(c)
 			Abilities.attach_from_pile(g, me, pile2, int(op["n"]), pred3,
-					func(x): return not (no_ex and x.is_ex()) and (not delta_only or CardDB.is_delta(x.top())), "Attach Energy", op["from"] == "deck")
+					func(x): return not (no_ex and x.is_ex()) and (not delta_only or CardDB.is_delta(x.top())) and (not blank_only or AttackEffects.is_blank_owner(x)),
+					"Attach Energy", op["from"] == "deck")
 		"retriever":
 			Trainers.retriever(g, me, _search_pred(op["filter"], a, []))
 		"quick_change":
@@ -3932,13 +4058,13 @@ static func ask_evolve_from(g: Game, me: PlayerState, p: PokemonInPlay, pile: Ar
 		then.call())
 
 
-static func _ask_heal_one(g: Game, me: PlayerState, n: int, with_energy: bool, times: int) -> void:
+static func _ask_heal_one(g: Game, me: PlayerState, n: int, with_energy: bool, times: int, blank := false) -> void:
 	if times <= 0:
 		return
 	var opts: Array = []
 	for sl in me.slots():
 		var p := me.slot(sl)
-		if p == null or p.damage <= 0 or (with_energy and p.energy.is_empty()):
+		if p == null or p.damage <= 0 or (with_energy and p.energy.is_empty()) or (blank and not is_blank_owner(p)):
 			continue
 		opts.append({"label": "%s (%d damage)" % [p.display_name(), p.damage], "s": sl, "ai": float(p.damage)})
 	if opts.is_empty():
@@ -3948,7 +4074,12 @@ static func _ask_heal_one(g: Game, me: PlayerState, n: int, with_energy: bool, t
 		if t != null:
 			t.damage = maxi(0, t.damage - 10 * n)
 			g.log_msg("  Removes damage counters from %s." % t.display_name())
-		_ask_heal_one(g, me, n, with_energy, times - 1))
+		_ask_heal_one(g, me, n, with_energy, times - 1, blank))
+
+
+## ¿Es uno de los "____'s Pokémon" (cartas PLAY de Japón con el nombre del dueño)?
+static func is_blank_owner(p: PokemonInPlay) -> bool:
+	return p != null and p.display_name().begins_with(CardDB.BLANK_OWNER + "'s ")
 
 
 ## "Discard N Energy attached to the Defending Pokémon": las elige el atacante, de a una.
@@ -3998,6 +4129,8 @@ static func _attach(g: Game, me: PlayerState, a: PokemonInPlay, op: Dictionary) 
 			return CardDB.is_basic_energy(c)
 		if et == "Holon":
 			return CardDB.card_name(c).begins_with("Holon Energy")
+		if et.contains("|"):     # "a Fighting Energy card or a Metal Energy card"
+			return et.split("|").has(CardDB.card_name(c).trim_suffix(" Energy"))
 		return CardDB.card_name(c) == et + " Energy"
 	var n_att = op["n"]
 	if n_att is String and n_att == "opp_taken":
@@ -4039,6 +4172,8 @@ static func _attach_next(g: Game, me: PlayerState, a: PokemonInPlay, op: Diction
 			continue
 		for s in me.slots():
 			if op["to"] == "bench" and s == -1:
+				continue
+			if op.get("blank_owner", false) and not is_blank_owner(me.slot(s)):
 				continue
 			var lbl := me.slot(s).display_name()
 			if energies.size() > 1:

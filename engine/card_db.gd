@@ -3,6 +3,13 @@ extends RefCounted
 ## Base de datos de cartas (solo lectura). Se carga una vez desde data/cards_adv.json.
 
 const DEFAULT_PATH := "res://data/cards_adv.json"
+## Cartas exclusivas de Japón (set "jpx"): solo legales en formatos personalizados con la
+## opción marcada. "date" es cuándo salió en Japón (solo informativo); "play_mark", si tiene
+## la marca PLAY (la busca Pokémon Card Fan).
+const JPX_PATH := "res://data/cards_jpx.json"
+## Lugar del nombre del dueño en las cartas PLAY ("____'s Jirachi"): al dibujarse se cambia
+## por el nombre del jugador (duel.gd, owner_name()).
+const BLANK_OWNER := "____"
 
 ## Nombre japonés de cada set de la era ADV.
 const SET_NAMES_JP := {
@@ -21,6 +28,12 @@ static func load_db(path: String = DEFAULT_PATH) -> void:
 	var arr: Array = JSON.parse_string(f.get_as_text())
 	for c in arr:
 		_cards[c["id"]] = c
+	if path == DEFAULT_PATH and FileAccess.file_exists(JPX_PATH):
+		var fj := FileAccess.open(JPX_PATH, FileAccess.READ)
+		var jx = JSON.parse_string(fj.get_as_text())
+		if jx is Array:
+			for c in jx:
+				_cards[c["id"]] = c
 
 
 static func count() -> int:

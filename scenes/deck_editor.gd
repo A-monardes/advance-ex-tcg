@@ -794,7 +794,7 @@ func _clear_box(r: Rect2) -> void:
 func _draw_list() -> void:
 	var r: RuleSet = d.format_rules()
 	var fab := _fab()
-	var fmt := "Format: " + (str(RuleSet.SEASONS[d.season_idx]["worlds"]) if d.format_upto < 0 else "Custom " + str(RuleSet.SEASONS[d.season_idx]["id"]))
+	var fmt := "Format: " + (str(RuleSet.SEASONS[d.season_idx]["worlds"]) if d.format_upto < 0 else "Custom " + str(RuleSet.SEASONS[d.season_idx]["id"])) + (" + JP" if r.jp_exclusive else "")
 	var left := Rect2(0, 16, 132, 132)
 	var vis := 10
 	if fab:

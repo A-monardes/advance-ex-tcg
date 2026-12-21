@@ -83,6 +83,9 @@ const BODIES := [
 	"Ancient Protection", "Reactive Colors", "Paranoid", "Reactive Aroma", "Reactive Healing", "Reactive Shield",
 	"Ancient Tentacles", "Fire Remedy", "Versatile", "Icy Aura", "Delta Reactor", "Dual Aura", "Delta Reserve",
 	"Hydro Barrier", "Fellowship", "Clear Body", "Delta Block", "Synchronized Lift",
+	# Exclusivas de Japón (data/cards_jpx.json); las de Imakuni? son chistes sin efecto en el juego
+	"Self Healing", "Synchro Barrier", "Synchro Aura", "Aqua Float", "Hush", "Loud Voice", "Jaw Drop",
+	"Water Absorb", "Oblivious", "Electromagnetic Shield", "Wave Veil", "Magic Condition", "Magic Float", "Big Wings",
 	# Crystal Guardians ... Power Keepers
 	"Shield Veil", "Delta Protection", "Sand Veil", "Fluffy Fur", "Water Pressure", "Hover Lift", "Chlorophyll",
 	"Solid Shell", "Intimidating Armor", "Extra Noise", "Hard Rock", "Star Light", "Flotation", "Extra Liquid",
@@ -1344,6 +1347,8 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			p.cards[0] = prm["pick"]
 			g.shuffle(me.deck)
 			me.deck.append(old)
+			if _ability_text(p, "Form Change").contains("back into your deck"):     # Sky-Splitting Deoxys: se baraja
+				g.shuffle(me.deck)
 			g.log_msg("  %s changes form (%s); the old card goes on top of the deck." % [CardDB.card_name(prm["pick"]),
 					str(CardDB.get_card(prm["pick"]).get("attacks", [{}])[0].get("name", ""))])
 		"Happy Dance":
@@ -1408,6 +1413,8 @@ static func use_power(g: Game, me: PlayerState, s: int, n: String, prm: Dictiona
 			p.cards[0] = prm["pick"]
 			g.shuffle(me.deck)
 			me.deck.append(old)
+			if _ability_text(p, "Form Change").contains("back into your deck"):     # Sky-Splitting Deoxys: se baraja
+				g.shuffle(me.deck)
 			g.log_msg("  Switches with another %s; the old card goes on top of the deck." % p.display_name())
 		"Final Sting":
 			p.damage = p.max_hp()
@@ -1811,6 +1818,8 @@ static func prevents_damage(g: Game, attacker: PokemonInPlay, target: PokemonInP
 			return true
 		if body(g, target, "Feathery") and g.owner_of(attacker) != owner and fired(g, target, "Feathery"):
 			return true
+		if body(g, target, "Wave Veil") and g.owner_of(attacker) != owner and fired(g, target, "Wave Veil"):     # Lugia ex (Japón)
+			return true
 		if active_body(g, owner, "Power Diffusion"):
 			return true
 	return false
@@ -1819,9 +1828,14 @@ static func prevents_damage(g: Game, attacker: PokemonInPlay, target: PokemonInP
 static func blocks_effects(g: Game, attacker: PokemonInPlay, target: PokemonInPlay) -> bool:
 	if target.flags.get("prevent_all", -1) >= g.turn_number:
 		return true
+	# Protective Aura (____'s Jirachi): efectos de los ataques del rival, no el daño
+	if target.flags.get("prevent_effects", -1) >= g.turn_number and g.owner_of(attacker) != g.owner_of(target):
+		return true
 	var t_owner := g.owner_of(target)
 	if t_owner != null and g.owner_of(attacker) != t_owner:
 		if _benched_delta_guard(g, t_owner, target):
+			return true
+		if body(g, target, "Wave Veil") and not t_owner.is_active(target) and fired(g, target, "Wave Veil"):     # Lugia ex (Japón)
 			return true
 		if attacker.is_ex() and CardDB.card_name(target.tool) == "Mysterious Shard" and not target.is_ex():
 			return true
@@ -1886,6 +1900,35 @@ static func _shielded(g: Game, attacker: PokemonInPlay, target: PokemonInPlay) -
 	return false
 
 
+## Blissful Support (Blissey ex): elegís de a uno los Pokémon dañados; cada uno descarta sus
+## Energías y se cura del todo. (Antes usaba Trainers.chain, que solo sirve para cartas.)
+static func _blissful_support(g: Game, me: PlayerState) -> void:
+	var opts: Array = []
+	for sl in me.slots():
+		var x := me.slot(sl)
+		if x != null and x.damage > 0:
+			opts.append({"label": "%s (%d damage, %d Energy)" % [x.display_name(), x.damage, x.energy.size()], "s": sl,
+					"ai": float(x.damage) / 10.0 - 1.5 * x.energy.size()})
+	if opts.is_empty():
+		return
+	opts.append({"label": "Done", "s": -99, "ai": 0.0})
+	g.ask(me.index, "Blissful Support: Pokémon to heal (discards its Energy)", opts, func(o):
+		if o["s"] == -99:
+			return
+		var x := me.slot(o["s"])
+		if x != null:
+			me.discard.append_array(x.energy)
+			x.energy.clear()
+			x.damage = 0
+			g.log_msg("  %s is healed." % x.display_name())
+		Abilities._blissful_support(g, me))
+
+
+## Cuántos Kidd's Weavile tiene en juego el jugador (Magic Condition / Magic Float).
+static func _kidds(pl: PlayerState) -> int:
+	return pl.all_in_play().filter(func(x): return x.display_name() == "Kidd's Weavile").size() if pl != null else 0
+
+
 ## Efectos de las Holon Energy (FF, GL, WP): solo si el Pokémon no es ex y tiene la básica que corresponde.
 static func holon(p: PokemonInPlay, holon_name: String, basic: String) -> bool:
 	if p == null or p.is_ex():
@@ -1931,6 +1974,13 @@ static func pre_wr_bonus(g: Game, attacker: PokemonInPlay, target: PokemonInPlay
 		if attacker.is_type("Darkness") or attacker.name_has("Dark"):
 			bonus += 10 * Energy.count_special_named(attacker, "Darkness Energy")
 		if body(g, attacker, "Power Pinchers") and fired(g, attacker, "Power Pinchers"):
+			bonus += 10
+		# Japón: Wish Maker (herramienta de los Faunus's) y Synchro Aura (Alto Mare's Latios con Latias)
+		if att_owner != tgt_owner and CardDB.card_name(attacker.tool) == "Wish Maker":
+			bonus += 20
+			attacker.flags["discard_tool"] = g.turn_number
+		if att_owner != tgt_owner and body(g, attacker, "Synchro Aura") \
+				and att_owner.all_in_play().any(func(x): return x.display_name() == "Alto Mare's Latias") and fired(g, attacker, "Synchro Aura"):
 			bonus += 10
 		if body(g, attacker, "Overzealous") and tgt_owner.all_in_play().any(func(x): return x.is_ex()) \
 				and fired(g, attacker, "Overzealous"):
@@ -1998,7 +2048,8 @@ static func weakness_types(g: Game, target: PokemonInPlay) -> Array:
 	if g.stadium_name() == "Glacia's Stadium" and target.is_type("Water") and not target.is_ex():
 		return []
 	if target.flags.get("no_weakness", -1) >= g.turn_number or stages(g, target, "Jynx", "no Weakness") or holon(target, "Holon Energy FF", "Fire") \
-			or CardDB.card_name(target.tool) == "Protective Orb":
+			or CardDB.card_name(target.tool) == "Protective Orb" \
+			or (body(g, target, "Magic Condition") and _kidds(g.owner_of(target)) >= 2):     # Kidd's Weavile (Japón)
 		return []
 	var tow := g.owner_of(target)
 	if tow != null:
@@ -2131,6 +2182,15 @@ static func post_wr(g: Game, attacker: PokemonInPlay, target: PokemonInPlay, is_
 		dmg -= 10 * mini(2, target.basic_energy_count())
 	if CardDB.card_name(target.tool) == "Buffer Piece":
 		dmg -= 20
+	# Electromagnetic Shield (LaRousse's Minun): -10 a tus LaRousse's Pokémon (uno solo cuenta)
+	if tgt_owner != null and g.owner_of(attacker) != tgt_owner and target.display_name().begins_with("LaRousse's ") and body_in_play(g, tgt_owner, "Electromagnetic Shield") \
+			and fired_pl(g, tgt_owner, "Electromagnetic Shield"):
+		dmg -= 10
+	if body(g, target, "Oblivious") and attacker.is_evolved() and fired(g, target, "Oblivious"):     # Samiya's Chatot
+		dmg -= 20
+	if body(g, target, "Synchro Barrier") and tgt_owner != null \
+			and tgt_owner.all_in_play().any(func(x): return x.display_name() == "Alto Mare's Latios") and fired(g, target, "Synchro Barrier"):
+		dmg -= 10
 	var att_owner := g.owner_of(attacker)
 	var opp_attack := att_owner != tgt_owner
 	if body(g, target, "Energy Protection") and fired(g, target, "Energy Protection"):
@@ -2324,6 +2384,12 @@ static func retreat_cost(g: Game, me: PlayerState, p: PokemonInPlay) -> int:
 		return 0
 	if body(g, p, "Dark Lift") and Energy.count_type(p, "Darkness") > 0:
 		return 0
+	if body(g, p, "Aqua Float") and Energy.count_type(p, "Water") > 0:     # Samiya's Buizel (Japón)
+		return 0
+	if body(g, p, "Magic Float") and _kidds(me) >= 2:     # Kidd's Weavile (Japón)
+		return 0
+	if body(g, p, "Big Wings") and p.energy.is_empty():     # Samiya's Fearow (Japón)
+		return 0
 	if body(g, p, "Freefloating") and p.energy.is_empty():
 		return 0
 	if p.flags.get("free_retreat", -1) >= g.turn_number:                      # Tailwind (Dragonite)
@@ -2505,10 +2571,15 @@ static func on_energy_from_hand(g: Game, me: PlayerState, p: PokemonInPlay, card
 	if body(g, p, "Natural Cure") and n == _body_energy(p, "Natural Cure") and fired(g, p, "Natural Cure"):
 		p.clear_conditions()
 		g.log_msg("  Natural Cure: %s recovers from its Special Conditions." % p.display_name())
-	if body(g, p, "Natural Remedy") and n == "Water Energy" and p.flags.get("natural_remedy", -1) != g.turn_number \
-			and fired(g, p, "Natural Remedy"):
+	# Natural Remedy; Self Healing de Misty's Corsola (Japón) hace lo mismo
+	var remedy := "Natural Remedy" if body(g, p, "Natural Remedy") else "Self Healing"
+	if body(g, p, remedy) and n == "Water Energy" and p.flags.get("natural_remedy", -1) != g.turn_number \
+			and fired(g, p, remedy):
 		p.flags["natural_remedy"] = g.turn_number      # "Once during your turn"
 		p.damage = max(0, p.damage - 10)
+	if body(g, p, "Water Absorb") and n == "Water Energy" and fired(g, p, "Water Absorb"):     # Azure Sea's Manaphy
+		p.damage = max(0, p.damage - 10)
+		p.clear_conditions()
 	if body(g, p, "Self-healing") and n == _body_energy(p, "Self-healing") and fired(g, p, "Self-healing"):
 		p.clear_conditions()
 		g.log_msg("  Self-healing: %s recovers from its Special Conditions." % p.display_name())
@@ -2725,19 +2796,7 @@ static func _evolve_power(g: Game, me: PlayerState, p: PokemonInPlay, n: String)
 				g.shuffle(pl.deck)
 			g.log_msg("  Both players discard the top 3 cards and shuffle 3 basic Energy into their decks.")
 		"Blissful Support":
-			Trainers.chain(g, me.index, "Blissful Support: Pokémon to heal (discards its Energy)", 99,
-					func(picked):
-						var out: Array = []
-						for x in me.all_in_play():
-							if x.damage > 0 and x not in picked:
-								out.append(x)
-						return out, true,
-					func(x):
-						me.discard.append_array(x.energy)
-						x.energy.clear()
-						x.damage = 0
-						g.log_msg("  %s is healed." % x.display_name()),
-					func(): pass)
+			_blissful_support(g, me)
 		"Devo Flash":
 			var opts: Array = []
 			for b in opp.bench.size():

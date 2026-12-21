@@ -9,7 +9,7 @@ extends RefCounted
 ## Entrenadores cuyo "b" es un Pokémon de la Banca del rival (no de la propia).
 const OPP_BENCH := ["Pokémon Reversal", "Pow! Hand Extension"]
 
-const TOOLS := ["Lum Berry", "Oran Berry", "Balloon Berry", "Buffer Piece", "Strength Charm",
+const TOOLS := ["Wish Maker", "Lum Berry", "Oran Berry", "Balloon Berry", "Buffer Piece", "Strength Charm",
 		"Team Aqua Belt", "Team Magma Belt", "Weakness Guard",
 		"Healing Berry", "Memory Berry", "Time Shard", "Crystal Shard", "Star Piece", "EXP.ALL",
 		"Curse Powder", "Energy Root", "Fluffy Berry", "Protective Orb", "Sitrus Berry", "Solid Rage",
@@ -25,7 +25,7 @@ const TMS := ["Team Aqua Technical Machine 01", "Team Magma Technical Machine 01
 		"Multi Technical Machine 01", "Darkness Cube 01", "Fighting Cube 01", "Fire Cube 01", "Grass Cube 01",
 		"Lightning Cube 01", "Metal Cube 01", "Psychic Cube 01", "Water Cube 01",
 		"Miracle Sphere α", "Miracle Sphere β", "Miracle Sphere γ",
-		"Mystery Plate α", "Mystery Plate β", "Mystery Plate γ", "Mystery Plate δ"]
+		"Mystery Plate α", "Mystery Plate β", "Mystery Plate γ", "Mystery Plate δ", "Alto Mare Cube"]
 ## Miracle Spheres: a qué tipos de Pokémon evolucionado se pueden unir.
 const SPHERE_TYPES := {"Miracle Sphere α": ["Fire", "Lightning", "Fighting"],
 		"Miracle Sphere β": ["Fire", "Water", "Psychic"], "Miracle Sphere γ": ["Grass", "Water", "Lightning"]}
@@ -39,10 +39,12 @@ const STADIUMS := ["High Pressure System", "Low Pressure System", "Team Aqua Hid
 		"Crystal Beach", "Holon Circle", "Holon Legacy", "Drake's Stadium", "Glacia's Stadium", "Phoebe's Stadium",
 		"Sidney's Stadium",
 		# Diamond & Pearl
-		"Speed Stadium"]
+		"Speed Stadium",
+		# Exclusivas de Japón
+		"Pokémon Card Laboratory", "Champions League"]
 ## Estadios con una acción "una vez por turno" (aparecen como acción del jugador).
 const STADIUM_ACTIONS := ["Apricorn Forest", "Undersea Ruins", "Power Plant", "Ancient Ruins", "Mystery Zone",
-		"Underground Lake", "Holon Ruins", "Power Tree", "Strange Cave", "Speed Stadium"]
+		"Underground Lake", "Holon Ruins", "Power Tree", "Strange Cave", "Speed Stadium", "Pokémon Card Laboratory"]
 const STADIUM_SLOT := -9     # "lugar" de las acciones de Estadio (no es un Pokémon)
 const OTHERS := [
 	"Energy Removal 2", "Energy Restore", "Energy Switch", "Lady Outing", "Poké Ball", "Pokémon Reversal",
@@ -56,6 +58,10 @@ const OTHERS := [
 	"Pokémon Fan Club", "Town Volunteers", "Desert Shaman", "Friend Ball", "Oracle", "Underground Expedition",
 	# Nintendo Black Star Promos
 	"Tropical Wind",
+	# Exclusivas de Japón (data/cards_jpx.json)
+	"Pokémon Card Fan", "Soul Dew", "Butler's Magic Trick", "Victory Orb", "Victory Ring", "Victory Medal",
+	"Oshie TV Big Brother", "Tory's Feelings",
+	"Time Flower", "Aaron's Aura", "Manaphy's Egg", "Jackie's Capture",
 	# e-card: Objetos
 	"Master Ball", "Power Charge", "Super Scoop Up", "Full Heal", "Moo-Moo Milk", "Super Energy Removal 2",
 	"Fast Ball", "Hyper Potion", "Lure Ball",
@@ -108,6 +114,8 @@ static func options(g: Game, me: PlayerState, hand_idx: int) -> Array:
 			if n in TOOLS_PLAIN and (p.is_ex() or p.name_has("Dark") or p.has_owner()):
 				continue
 			if n in TOOLS_NO_EX and p.is_ex():
+				continue
+			if n == "Wish Maker" and not p.display_name().begins_with("Faunus's "):
 				continue
 			if p.tool == "" and (not n.begins_with("Team Aqua") or p.name_has("Team Aqua")) \
 					and (not n.begins_with("Team Magma") or p.name_has("Team Magma")):
@@ -329,6 +337,21 @@ static func options(g: Game, me: PlayerState, hand_idx: int) -> Array:
 				out.append({})
 		"Pokémon Fan Club":
 			if me.bench.size() < g.rules.bench_size:
+				out.append({})
+		"Pokémon Card Fan", "Butler's Magic Trick", "Tory's Feelings", "Aaron's Aura", "Jackie's Capture":
+			if not me.deck.is_empty():
+				out.append({})
+		"Time Flower":
+			if me.discard.any(func(c): return CardDB.is_pokemon(c) and CardDB.get_card(c).get("vs_mark", false)):
+				out.append({})
+		"Soul Dew", "Manaphy's Egg":
+			if not me.deck.is_empty() and me.bench.size() < g.rules.bench_size:
+				out.append({})
+		"Victory Orb", "Victory Medal", "Oshie TV Big Brother":
+			if not me.deck.is_empty():
+				out.append({})
+		"Victory Ring":
+			if not me.prizes.is_empty():
 				out.append({})
 		"Tropical Wind", "Mary's Impulse", "Super Energy Removal 2":
 			out.append({})
@@ -1001,6 +1024,66 @@ static func _play(g: Game, me: PlayerState, card_id: String, prm: Dictionary) ->
 					func(c): return CardDB.is_pokemon(c) and CardDB.types(c).any(func(t): return types.has(t)))
 		"Pokémon Fan Club":
 			_fan_club(g, me, 2)
+		"Pokémon Card Fan":
+			_pick_sequence(g, me, "Pokémon Card Fan: Pokémon with the PLAY mark", 3,
+					func(_p): return _distinct(me.deck, func(c): return CardDB.is_pokemon(c) and CardDB.get_card(c).get("play_mark", false)), [])
+		"Butler's Magic Trick":
+			_pick_sequence(g, me, "Butler's Magic Trick: a Butler's Pokémon and a basic Energy", 2,
+					func(picked):
+						var has_mon: bool = picked.any(func(c): return CardDB.is_pokemon(c))
+						var has_en: bool = picked.any(func(c): return CardDB.is_basic_energy(c))
+						return _distinct(me.deck, func(c): return (not has_mon and CardDB.is_pokemon(c) and CardDB.card_name(c).begins_with("Butler's ")) \
+								or (not has_en and CardDB.is_basic_energy(c))), [])
+		"Soul Dew":
+			_soul_dew(g, me)
+		"Aaron's Aura", "Jackie's Capture":
+			var mon_ok := func(c): return CardDB.card_name(c).begins_with("Aura's Lucario") if n == "Aaron's Aura" \
+					else CardDB.card_name(c).begins_with("Samiya's ")
+			var en_ok := func(c): return CardDB.card_name(c) == "Metal Energy" if n == "Aaron's Aura" else CardDB.is_basic_energy(c)
+			_pick_sequence(g, me, "%s: a Pokémon and an Energy" % n, 2,
+					func(picked):
+						var has_mon: bool = picked.any(func(c): return CardDB.is_pokemon(c))
+						var has_en: bool = picked.any(func(c): return CardDB.is_energy(c))
+						return _distinct(me.deck, func(c): return (not has_mon and CardDB.is_pokemon(c) and mon_ok.call(c)) \
+								or (not has_en and en_ok.call(c))), [])
+		"Time Flower":
+			chain(g, me.index, "Time Flower: Pokémon with the VS mark to your hand", 2,
+					func(_p): return _distinct(me.discard, func(c): return CardDB.is_pokemon(c) and CardDB.get_card(c).get("vs_mark", false)), true,
+					func(id):
+						me.discard.erase(id)
+						me.hand.append(id)
+						g.log_msg("  Puts %s into the hand." % CardDB.card_name(id)),
+					func(): pass)
+		"Manaphy's Egg":
+			_soul_dew(g, me, "Sea's Manaphy")
+		"Tory's Feelings":
+			_pick_sequence(g, me, "Tory's Feelings: LaRousse's Pokémon or basic Energy", 2,
+					func(_p): return _distinct(me.deck, func(c): return CardDB.is_basic_energy(c) \
+							or (CardDB.is_pokemon(c) and CardDB.card_name(c).begins_with("LaRousse's "))), [])
+		"Victory Orb":
+			AttackEffects._rearrange_deck(g, me, me, 7)
+		"Victory Medal":
+			var heads := g.flip_many(2)
+			if heads == 1:
+				me.draw(1)
+				g.log_msg("  1 heads: draws a card.")
+			elif heads == 2:
+				must_take = true
+				g.ask(me.index, "Victory Medal: any card from your deck", _card_options(me.deck, true), func(o):
+					Trainers._deck_to_hand(g, me, o["id"]))
+		"Oshie TV Big Brother":
+			# Le hacés una pregunta al rival (pose "¡Oshiete!"): si no contesta, robás 2
+			g.ask(opp.index, "Oshie TV Big Brother: your opponent strikes the \"Oshiete!\" pose and asks you a question. Do you answer?", [
+					{"label": "Answer", "ans": true, "ai": 1.0},
+					{"label": "Don't answer", "ans": false, "ai": 0.0}], func(o):
+				if o["ans"]:
+					g.log_msg("  The opponent answers.")
+				else:
+					g.log_msg("  The opponent doesn't answer: draws 2 cards.")
+					me.draw(2))
+		"Victory Ring":
+			g.log_msg("  Turns the Prize cards face up.")
+			_victory_ring(g, me, [])
 		"Town Volunteers":
 			chain(g, me.index, "Town Volunteers: card to the deck", 5,
 					func(_p): return _distinct(me.discard, func(c): return Trainers._volunteer_ok(c)), false,
@@ -1114,6 +1197,114 @@ static func _fan_club(g: Game, me: PlayerState, left: int) -> void:
 		Trainers._fan_club(g, me, left - 1))
 
 
+## Pokémon Card Laboratory (Japón): elegís un Pokémon de la mano y decís su nombre; el rival
+## nombra uno de sus ataques (entre los de todas las cartas con ese nombre). Si acierta, roba
+## él; si no, robás vos. La carta vuelve a tu mano.
+static func _card_lab(g: Game, me: PlayerState) -> void:
+	var opp := g.other(me)
+	var mons := _distinct(me.hand, func(c): return CardDB.is_pokemon(c))
+	var opts: Array = []
+	for c in mons:
+		# la IA elige la carta cuyo nombre tiene más ataques posibles (más difícil de adivinar)
+		opts.append({"label": CardDB.card_name(c), "id": c, "ai": float(_lab_guesses(c).size())})
+	g.ask(me.index, "Pokémon Card Laboratory: Pokémon card to put face down", opts, func(o):
+		var picked: String = o["id"]
+		g.log_msg("  Puts a card face down: %s." % CardDB.card_name(picked))
+		var counts := _lab_guesses(picked)
+		var guess_opts: Array = []
+		for atk in counts:
+			guess_opts.append({"label": atk, "atk": atk, "ai": float(counts[atk])})
+		if guess_opts.is_empty():
+			me.draw(1)
+			return
+		g.ask(opp.index, "Pokémon Card Laboratory: name an attack of %s" % CardDB.card_name(picked), guess_opts, func(o2):
+			var right: bool = CardDB.get_card(picked).get("attacks", []).any(func(a): return a["name"] == o2["atk"])
+			g.log_msg("  The opponent says \"%s\": %s." % [o2["atk"], "right" if right else "wrong"])
+			if right:
+				opp.draw(1)
+			else:
+				me.draw(1)))
+
+
+## Nombres de ataque de todas las cartas que se llaman igual, con cuántas veces aparece cada uno.
+static func _lab_guesses(id: String) -> Dictionary:
+	var nm := CardDB.card_name(id)
+	var out := {}
+	for other in CardDB.all_ids():
+		if CardDB.card_name(other) == nm:
+			for a in CardDB.get_card(other).get("attacks", []):
+				out[a["name"]] = int(out.get(a["name"], 0)) + 1
+	return out
+
+
+## Victory Ring (Japón): las Premios boca arriba; elegís cuáles vuelven al mazo y se reponen
+## con las de arriba del mazo (sin mirarlas).
+static func _victory_ring(g: Game, me: PlayerState, picked: Array) -> void:
+	var left: Array = me.prizes.duplicate()
+	for c in picked:
+		left.erase(c)
+	var finish := func() -> void:
+		if picked.is_empty():
+			return
+		for c in picked:
+			me.prizes.erase(c)
+			me.deck.append(c)
+		g.shuffle(me.deck)
+		for i in picked.size():
+			if not me.deck.is_empty():
+				me.prizes.append(me.deck.pop_back())
+		g.log_msg("  Shuffles %d Prize card(s) into the deck and takes new ones." % picked.size())
+	if left.is_empty():
+		finish.call()
+		return
+	var opts := _card_options(_distinct(left, func(_c): return true), false)
+	for o in opts:
+		o["ai"] = 0.0
+	opts.append({"label": "Done" if not picked.is_empty() else "Keep them all", "id": "", "ai": 1.0})
+	g.ask(me.index, "Victory Ring: Prize card to shuffle into your deck", opts, func(o):
+		if o["id"] == "":
+			finish.call()
+			return
+		Trainers._victory_ring(g, me, picked + [o["id"]]))
+
+
+## Soul Dew (Japón): un Alto Mare's Pokémon del mazo a la Banca y, si querés, le pasás una
+## carta de Energía de otro de tus Pokémon.
+## Manaphy's Egg: lo mismo con Sea's Manaphy, y solo una Energía de Agua.
+static func _soul_dew(g: Game, me: PlayerState, only := "") -> void:
+	var prompt := "Soul Dew: Alto Mare's Pokémon to the Bench" if only == "" else "Manaphy's Egg: %s to the Bench" % only
+	var cands := _distinct(me.deck, func(c): return CardDB.is_basic_pokemon(c) and (CardDB.card_name(c) == only if only != "" \
+			else CardDB.card_name(c).begins_with("Alto Mare's ")))
+	if cands.is_empty() or me.bench.size() >= g.rules.bench_size:
+		look_fail(g, me, prompt, func(): g.shuffle(me.deck))
+		return
+	g.ask(me.index, prompt, _card_options(cands, false), func(o):
+		me.deck.erase(o["id"])
+		var np := PokemonInPlay.new(o["id"], g.turn_number)
+		me.bench.append(np)
+		g.log_msg("  %s goes to the Bench." % CardDB.card_name(o["id"]))
+		g.shuffle(me.deck)
+		var opts: Array = []
+		for s in me.slots():
+			var x := me.slot(s)
+			if x == np:
+				continue
+			for e in _distinct(x.energy, func(c): return only == "" or CardDB.card_name(c) == "Water Energy"):
+				opts.append({"label": "%s from %s" % [CardDB.card_name(e), x.display_name()], "s": s, "e": e,
+						"ai": 0.6 if not me.is_active(x) else 0.1})
+		if opts.is_empty():
+			return
+		opts.append({"label": "Don't move Energy", "s": -99, "ai": 0.3})
+		g.ask(me.index, "Move an Energy card to %s?" % np.display_name(), opts, func(o2):
+			if o2["s"] == -99:
+				return
+			var src := me.slot(o2["s"])
+			if src != null and src.energy.has(o2["e"]) and me.all_in_play().has(np):
+				src.energy.erase(o2["e"])
+				np.energy.append(o2["e"])
+				g.log_msg("  Moves %s to %s." % [CardDB.card_name(o2["e"]), np.display_name()])))
+
+
 ## Oracle: elegís 2 cartas del mazo; se baraja el resto y quedan arriba (la primera elegida, arriba de todo).
 ## Las elegidas siguen en el mazo hasta el final (así nunca quedan "en el aire").
 static func _oracle(g: Game, me: PlayerState, chosen: Array) -> void:
@@ -1151,6 +1342,8 @@ static func _underground(g: Game, me: PlayerState, bottom: Array, taken: int) ->
 static func tm_fits(g: Game, tm_name: String, p: PokemonInPlay) -> bool:
 	if Abilities.body(g, p, "Synchronicity"):
 		return true
+	if tm_name == "Alto Mare Cube":
+		return p.display_name().begins_with("Alto Mare's ")
 	if tm_name.ends_with(" Cube 01"):
 		return p.is_type(tm_name.trim_suffix(" Cube 01"))
 	if SPHERE_TYPES.has(tm_name):
@@ -1196,6 +1389,9 @@ static func stadium_actions(g: Game, me: PlayerState) -> Array:
 		"Speed Stadium":
 			if not me.deck.is_empty():
 				prms.append({})
+		"Pokémon Card Laboratory":
+			if me.hand.any(func(c): return CardDB.is_pokemon(c)):
+				prms.append({})
 		"Underground Lake":
 			if not full:
 				for c in _distinct(me.discard, func(c): return CardDB.card_name(c) in ["Omanyte", "Kabuto"]):
@@ -1211,6 +1407,8 @@ static func use_stadium(g: Game, me: PlayerState, n: String, prm: Dictionary) ->
 	me.turn_flags["stadium_used"] = true
 	g.log_msg("Player %d uses %s." % [me.index + 1, n])
 	match n:
+		"Pokémon Card Laboratory":
+			_card_lab(g, me)
 		"Speed Stadium":
 			var heads := 0
 			while g.flip():

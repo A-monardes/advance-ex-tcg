@@ -557,7 +557,7 @@ func _load_card_image_raw(id: String) -> Image:
 ## gemela sin holo (data/arte_igual.json), el nombre y la especie.
 func _sprite_names(id: String) -> Array:
 	var name = CardDB.card_name(id)
-	var species = name.replace("Team Aqua's ", "").replace("Team Magma's ", "").replace("Rocket's ", "").trim_suffix(" ex").trim_suffix(" ★")
+	var species = (name.substr(name.rfind("'s ") + 3) if name.contains("'s ") else name.trim_prefix("Sky-Splitting ")).trim_suffix(" ex").trim_suffix(" ★")
 	return [id, CardDB.file_id(id)] + _twin_names(id) + [name, species, species.to_lower()]
 
 

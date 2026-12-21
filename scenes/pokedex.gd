@@ -84,9 +84,9 @@ func _load() -> void:
 func species_of(card_name: String) -> String:
 	_load()
 	var n := card_name
-	for pre in ["Team Aqua's ", "Team Magma's ", "Rocket's ", "Holon's "]:
-		if n.begins_with(pre):
-			n = n.substr(pre.length())
+	if n.contains("'s "):     # el dueño: Team Aqua's, Rocket's, Holon's, Brock's, Alto Mare's, ____'s...
+		n = n.substr(n.rfind("'s ") + 3)
+	n = n.trim_prefix("Sky-Splitting ")     # Japón: Sky-Splitting Deoxys
 	n = n.replace("δ", "").replace("  ", " ").strip_edges().trim_suffix(" ★")
 	if n.begins_with("Dark "):
 		n = n.substr(5)

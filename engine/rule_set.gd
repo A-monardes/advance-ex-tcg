@@ -29,6 +29,9 @@ var legal_sets: Array = []
 var np_max := 0
 ## O la lista exacta de promos legales (2005-06: 027-033 y 035-036).
 var np_ok: Array = []
+## Formatos personalizados: se pueden usar las cartas exclusivas de Japón (set "jpx"), en
+## cualquier momento de cualquier temporada (no se miran fechas ni rotación).
+var jp_exclusive := false
 
 ## Temporadas de la era ADV, cada una con los sets legales y las reglas de ese año.
 ## "sets" en el orden en que salieron; los que todavía no están en el juego se marcan
@@ -103,22 +106,30 @@ var season_index := 0
 var upto := -1
 
 
-static func from_point(i: int, n: int) -> RuleSet:
+## n == steps.size(): toda la temporada como formato personalizado (mismos sets que el
+## Mundial; se usa con las cartas japonesas, que el formato oficial no admite).
+## jp: con las cartas exclusivas de Japón (solo en formatos personalizados).
+static func from_point(i: int, n: int, jp: bool = false) -> RuleSet:
 	var r := from_season(i)
 	var d: Dictionary = SEASONS[r.season_index]
 	var steps: Array = d.get("steps", [])
 	r.name = "%s · %s" % [d.get("worlds", d["id"]), str(d["name"]).split(" · ")[1]]
-	if n < 0 or n >= steps.size():
+	if n < 0 or n > steps.size():
 		return r
 	r.custom = true
 	r.upto = n
 	var sets: Array = d["start"].duplicate()
-	for j in n:
+	for j in mini(n, steps.size()):
 		sets.append(steps[j][0])
 		if steps[j].size() > 2:     # sets que salieron junto con ese (promos DP con Diamond & Pearl)
 			sets.append_array(steps[j][2])
 	r.legal_sets = sets
-	r.name = "Custom %s · %s" % [d["id"], "start of season" if n == 0 else "up to " + set_title(steps[n - 1][0])]
+	var upto_txt := "start of season" if n == 0 else ("full season" if n == steps.size() else "up to " + set_title(steps[n - 1][0]))
+	r.name = "Custom %s · %s" % [d["id"], upto_txt]
+	if jp:
+		r.jp_exclusive = true
+		r.legal_sets = sets + ["jpx"]
+		r.name += " + JP"
 	return r
 
 
@@ -168,6 +179,8 @@ func _printed_legal(id: String) -> bool:
 	var p := id.split("-")
 	if not p[0] in legal_sets:
 		return false
+	if p[0] == "jpx":
+		return jp_exclusive
 	if p[0] != "np":
 		return true
 	if not np_ok.is_empty():

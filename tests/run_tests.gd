@@ -50,6 +50,7 @@ func _init() -> void:
 	test_efectos_por_nombre()
 	test_auditoria_cartas()
 	test_auditoria_2()
+	test_japan_exclusive()
 	simulate_all(games)
 	print("\n%d comprobaciones, %d fallos" % [checks, failures])
 	quit(1 if failures > 0 else 0)
@@ -680,7 +681,9 @@ func _check_invariants(g: Game, seed_value: int) -> void:
 			n += p.flags["set_aside"][0].size()
 		# Mientras un efecto espera una elección, las cartas que está mostrando (las de arriba del
 		# mazo, por ejemplo) no están en ninguna zona: se cuentan cuando la elección termina.
-		if n != int(g.get_meta("total", [60, 60])[p.index]) and g.phase != "choice":
+		# (Al terminar la partida puede quedar una elección sin hacer, p. ej. ordenar las cartas
+		# de arriba del mazo con Shuffle Attack: esas cartas ya no importan.)
+		if n != int(g.get_meta("total", [60, 60])[p.index]) and g.phase != "choice" and g.phase != "over":
 			check(false, "el jugador %d tiene %d cartas en total (semilla %d)" % [p.index + 1, n, seed_value])
 		if g.phase != "over" and g.phase != "setup" and p.active == null and g.pending_choice_kind() != "promote":
 			check(false, "jugador %d sin Activo fuera de una elección (semilla %d)" % [p.index + 1, seed_value])
@@ -2038,3 +2041,72 @@ func test_auditoria_2() -> void:
 			g.apply({"t": "choose", "i": i})
 			break
 	check(dfd.energy == [id_of("Double Rainbow Energy")] or not g.opponent_player().all_in_play().has(dfd), "Kindle descarta la elegida")
+
+
+func test_japan_exclusive() -> void:
+	print("Cartas exclusivas de Japón")
+	check(RuleSet.from_point(0, 0, true).is_legal("jpx-play014"), "con la tilde: legal en un Custom (cualquier momento)")
+	check(RuleSet.from_point(3, 4, true).is_legal("jpx-vs011"), "con la tilde: legal en toda la temporada como Custom")
+	check(not RuleSet.from_point(0, 0, false).is_legal("jpx-play014"), "sin la tilde: no es legal")
+	check(not RuleSet.from_point(0, -1, true).is_legal("jpx-play014"), "nunca en el formato oficial")
+	# Synchro Barrier: Latias recibe 10 menos si está Latios
+	var g := board("ex1-15", "jpx-vs011")
+	var d := g.opponent_player().active
+	g.deal_attack_damage(g.current_player().active, d, 50, true, {})
+	var sin := d.damage
+	g = board("ex1-15", "jpx-vs011")
+	d = g.opponent_player().active
+	g.opponent_player().bench.append(mon("jpx-vs012"))
+	g.deal_attack_damage(g.current_player().active, d, 50, true, {})
+	check(d.damage == sin - 10, "Synchro Barrier: -10 con Latios (%d vs %d)" % [d.damage, sin])
+	# Synchro Aura: Latios pega 10 más al Activo si está Latias
+	g = board("jpx-vs012", "ex1-15")
+	d = g.opponent_player().active
+	g.deal_attack_damage(g.current_player().active, d, 20, true, {})
+	sin = d.damage
+	g = board("jpx-vs012", "ex1-15")
+	d = g.opponent_player().active
+	g.current_player().bench.append(mon("jpx-vs011"))
+	g.deal_attack_damage(g.current_player().active, d, 20, true, {})
+	check(d.damage == sin + 10, "Synchro Aura: +10 con Latias (%d vs %d)" % [d.damage, sin])
+	# Wish Maker: +20 a un Faunus's Pokémon
+	g = board("jpx-mv001", "ex1-15")
+	d = g.opponent_player().active
+	g.current_player().active.tool = "jpx-mv019"
+	g.deal_attack_damage(g.current_player().active, d, 20, true, {})
+	check(d.damage >= 40, "Wish Maker suma 20 (hizo %d)" % d.damage)
+	check(Trainers.options(g, g.current_player(), 0).size() >= 0, "opciones sin error")
+	# Self Healing (Misty's Corsola): 1 contador menos al unir Agua de la mano
+	g = board("jpx-vs004", "ex1-15")
+	var c := g.current_player().active
+	c.damage = 30
+	Abilities.on_energy_from_hand(g, g.current_player(), c, id_of("Water Energy"))
+	check(c.damage == 20, "Self Healing quita 1 contador")
+	# Mutation (Mew ex PLAY): Básico no puede evolucionar; evolucionado vuelve a la mano
+	g = board("jpx-play007", id_of("Mudkip"))
+	d = g.opponent_player().active
+	hit(g, "Mutation")
+	check(d.flags.get("no_evolve", -1) == g.turn_number + 1, "Mutation: el Básico no puede evolucionar el próximo turno")
+	g = board("jpx-play007", id_of("Marshtomp"))
+	d = g.opponent_player().active
+	d.cards.push_front(id_of("Mudkip"))
+	var hand_before := g.opponent_player().hand.size()
+	hit(g, "Mutation")
+	check(d.cards.size() == 1 and g.opponent_player().hand.size() == hand_before + 1, "Mutation: el evolucionado involuciona a la mano")
+	# Protective Aura: sin efectos (pero con daño) el próximo turno
+	g = board("jpx-play014", "ex1-15")
+	hit(g, "Protective Aura")
+	check(Abilities.blocks_effects(g, g.opponent_player().active, g.current_player().active), "Protective Aura bloquea efectos del rival")
+	# Energy Crush: 10 por cada Energía de todos los Pokémon rivales
+	var op := AttackEffects.parse("jpx-play013", CardDB.get_card("jpx-play013")["attacks"][1])
+	check(op["unknown"] == "" and op["ops"][0]["f"] == "opp_energy", "Energy Crush cuenta las Energías rivales")
+	# Todos los ataques de las cartas japonesas se entienden
+	var unk: Array = []
+	for id in CardDB.all_ids():
+		if CardDB.set_of(id) == "jpx":
+			for a in CardDB.get_card(id).get("attacks", []):
+				if AttackEffects.parse(id, a)["unknown"] != "":
+					unk.append("%s %s" % [id, a["name"]])
+			if CardDB.is_trainer(id) and CardDB.card_name(id) != "Touch Exchange!":     # solo para Tag Battle
+				check(Trainers.is_implemented(id), "%s está implementada" % CardDB.card_name(id))
+	check(unk.is_empty(), "ataques japoneses sin texto sin entender: %s" % str(unk))

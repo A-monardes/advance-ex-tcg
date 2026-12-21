@@ -235,7 +235,7 @@ func update(delta: float) -> void:
 					var l := link
 					link = null
 					var who: Dictionary = {"names": m.get("names", ["", ""]), "icons": m.get("icons", ["", ""])}
-					d._go(func(): d.start_net_duel(l, m["decks"], int(m["seed"]), int(m["season"]), bool(m["doubles"]), int(m.get("upto", -1)), who))
+					d._go(func(): d.start_net_duel(l, m["decks"], int(m["seed"]), int(m["season"]), bool(m["doubles"]), int(m.get("upto", -1)), who, bool(m.get("jp", false))))
 					return
 			"bad":
 				link.inbox.remove_at(j)
@@ -266,10 +266,10 @@ func _host_answer(m: Dictionary) -> void:
 	# Nombre e ícono de cada uno (de sus cuentas; vacíos si no iniciaron sesión), para el marco
 	var who := {"names": [d.cuenta.username, str(m.get("name", ""))], "icons": [d.cuenta.avatar, str(m.get("icon", ""))]}
 	link.send({"k": "go", "decks": decks, "seed": seed_value, "season": d.season_idx, "upto": d.format_upto,
-			"doubles": d.doubles_mode, "ver": version(), "names": who["names"], "icons": who["icons"]})
+			"jp": d.jp_exclusive, "doubles": d.doubles_mode, "ver": version(), "names": who["names"], "icons": who["icons"]})
 	var l := link
 	link = null
-	d._go(func(): d.start_net_duel(l, decks, seed_value, d.season_idx, d.doubles_mode, d.format_upto, who))
+	d._go(func(): d.start_net_duel(l, decks, seed_value, d.season_idx, d.doubles_mode, d.format_upto, who, d.jp_exclusive))
 
 
 # ===========================================================================

@@ -1,0 +1,6122 @@
+[
+ {
+  "id": "jpx-play007",
+  "name": "Mew ex",
+  "set": "Japan Exclusive",
+  "number": "007/PLAY",
+  "date": "2003-03",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic",
+   "ex"
+  ],
+  "artist": "Ryo Ueda",
+  "hp": 70,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Mutation",
+    "cost": [
+     "Psychic"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "If the Defending Pokémon is a Basic Pokémon, that Pokémon can't evolve during your opponent's next turn. If the Defending Pokémon is an Evolved Pokémon, remove the highest Stage Evolution card from the Defending Pokémon and have your opponent put it into his or her hand."
+   },
+   {
+    "name": "Psychic Teleport",
+    "cost": [
+     "Psychic",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "You may discard all cards attached to Mew ex and put Mew ex on the bottom of your deck."
+   }
+  ]
+ },
+ {
+  "id": "jpx-play008",
+  "name": "Pokémon Card Fan",
+  "set": "Japan Exclusive",
+  "number": "008/PLAY",
+  "date": "2003-03",
+  "play_mark": true,
+  "supertype": "Trainer",
+  "subtypes": [
+   "Supporter"
+  ],
+  "artist": "Tomokazu Komiya",
+  "text": "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. Search your deck for up to 3 Pokémon cards with the PLAY mark, show them to your opponent, and put them into your hand. Shuffle your deck afterward."
+ },
+ {
+  "id": "jpx-play012",
+  "name": "____'s Celebi",
+  "set": "Japan Exclusive",
+  "number": "012/PLAY",
+  "date": "2003-03",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 50,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Miracle Heal",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your ____'s Pokémon. Remove 5 damage counters from that Pokémon."
+   },
+   {
+    "name": "Hypno Wave",
+    "cost": [
+     "Grass",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "The Defending Pokémon is now Asleep."
+   }
+  ]
+ },
+ {
+  "id": "jpx-play013",
+  "name": "____'s Mew",
+  "set": "Japan Exclusive",
+  "number": "013/PLAY",
+  "date": "2003-03",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 50,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Miracle Return",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your ____'s Pokémon. Discard all cards attached to that Pokémon and return that Pokémon to your hand."
+   },
+   {
+    "name": "Energy Crush",
+    "cost": [
+     "Psychic",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10×",
+    "text": "Does 10 damage times the amount of Energy attached to all of your opponent's Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-play014",
+  "name": "____'s Jirachi",
+  "set": "Japan Exclusive",
+  "number": "014/PLAY",
+  "date": "2003-03",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kagemaru Himeno",
+  "hp": 50,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Miracle Charge",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your ____'s Pokémon. Search your deck for a basic Energy card and attach it to that Pokémon. Shuffle your deck afterward."
+   },
+   {
+    "name": "Protective Aura",
+    "cost": [
+     "Metal",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Prevent all effects of attacks, except damage, done to ____'s Jirachi during your opponent's next turn."
+   }
+  ]
+ },
+ {
+  "id": "jpx-vs001",
+  "name": "Oakley's Ariados",
+  "set": "Japan Exclusive",
+  "number": "001/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kagemaru Himeno",
+  "hp": 50,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "String Shot",
+    "cost": [
+     "Grass"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   },
+   {
+    "name": "Night Head",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "Does 10 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs002",
+  "name": "Brock's Crobat",
+  "set": "Japan Exclusive",
+  "number": "002/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Shin-ichi Yoshikawa",
+  "hp": 60,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Supersonic",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Confused."
+   },
+   {
+    "name": "Wing Attack",
+    "cost": [
+     "Grass",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs003",
+  "name": "Misty's Politoed",
+  "set": "Japan Exclusive",
+  "number": "003/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Hisao Nakamura",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Water Gun",
+    "cost": [
+     "Water"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Does 10 damage plus 10 more damage for each Water Energy attached to Misty's Politoed but not used to pay for this attack's Energy cost. You can't add more than 20 damage in this way."
+   },
+   {
+    "name": "Body Slam",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs004",
+  "name": "Misty's Corsola",
+  "set": "Japan Exclusive",
+  "number": "004/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Hisao Nakamura",
+  "hp": 50,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Grass"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Self Healing",
+    "kind": "Poké-Body",
+    "text": "Once during your turn, when you attach a Water Energy card from your hand to Misty's Corsola, remove 1 damage counter from Misty's Corsola."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Spike Cannon",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20×",
+    "text": "Flip 2 coins. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs005",
+  "name": "Ross's Wailmer",
+  "set": "Japan Exclusive",
+  "number": "005/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Tackle",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   },
+   {
+    "name": "Water Splash",
+    "cost": [
+     "Water",
+     "Water"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. This attack's damage isn't affected by Weakness or Resistance."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs006",
+  "name": "Alto Mare's Xatu",
+  "set": "Japan Exclusive",
+  "number": "006/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 60,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Foresight",
+    "cost": [
+     "Psychic"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, draw a card."
+   },
+   {
+    "name": "Double Jab",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20×",
+    "text": "Flip 2 coins. This attack does 20 damage times the number of heads."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs007",
+  "name": "Annie's Espeon",
+  "set": "Japan Exclusive",
+  "number": "007/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kagemaru Himeno",
+  "hp": 60,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Tackle",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   },
+   {
+    "name": "Psychokinesis",
+    "cost": [
+     "Psychic",
+     "Psychic"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Does 10 damage plus 10 more damage for each Energy card attached to the Defending Pokémon."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs008",
+  "name": "Alto Mare's Kabutops",
+  "set": "Japan Exclusive",
+  "number": "008/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 60,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Grass"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Scratch",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Razor Wind",
+    "cost": [
+     "Fighting",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs009",
+  "name": "Alto Mare's Aerodactyl",
+  "set": "Japan Exclusive",
+  "number": "009/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 60,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Hook Claws",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If tails, this attack does nothing."
+   },
+   {
+    "name": "Hyper Beam",
+    "cost": [
+     "Fighting",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, discard an Energy card attached to the Defending Pokémon."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs010",
+  "name": "Alto Mare's Pidgeot",
+  "set": "Japan Exclusive",
+  "number": "010/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 50,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Sharp Claws",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 30 more damage."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs011",
+  "name": "Alto Mare's Latias",
+  "set": "Japan Exclusive",
+  "number": "011/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Synchro Barrier",
+    "kind": "Poké-Body",
+    "text": "If you have Alto Mare's Latios in play, any damage done to Alto Mare's Latias by attacks is reduced by 10 (no matter how many Alto Mare's Latios you have in play)."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Hypnotic Wave",
+    "cost": [
+     "Psychic",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Asleep."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs012",
+  "name": "Alto Mare's Latios",
+  "set": "Japan Exclusive",
+  "number": "012/018",
+  "date": "2002-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 70,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Synchro Aura",
+    "kind": "Poké-Body",
+    "text": "If you have Alto Mare's Latias in play, damage done by Alto Mare's Latios's attacks to your opponent's Active Pokémon is increased by 10 (no matter how many Alto Mare's Latias you have in play)."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Ice Beam",
+    "cost": [
+     "Water",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-vs016",
+  "name": "Soul Dew",
+  "set": "Japan Exclusive",
+  "number": "016/018",
+  "date": "2002-07",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Hiromichi Sugiyama",
+  "text": "Search your deck for an Alto Mare's Pokémon and put it onto your Bench. Then, you may move an Energy card attached to 1 of your other Pokémon to the new Pokémon. Shuffle your deck afterward."
+ },
+ {
+  "id": "jpx-vs018",
+  "name": "Alto Mare Cube",
+  "set": "Japan Exclusive",
+  "number": "018/018",
+  "date": "2002-07",
+  "supertype": "Trainer",
+  "subtypes": [
+   "Technical Machine"
+  ],
+  "artist": "\"Big Mama\" Tagawa",
+  "text": "Attach this card to 1 of your Alto Mare's Pokémon in play. That Pokémon may use this card's attack instead of its own. At the end of your turn, discard Alto Mare Cube.",
+  "attacks": [
+   {
+    "name": "Dream Transfer",
+    "cost": [
+     "Water",
+     "Psychic"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Put a number of damage counters on the Defending Pokémon equal to the number of damage counters on the Pokémon using this attack."
+   }
+  ]
+ },
+ {
+  "id": "jpx-mv001",
+  "name": "Faunus's Nuzleaf",
+  "set": "Japan Exclusive",
+  "number": "001/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 60,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Feint Attack",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. This attack's damage isn't affected by Weakness, Resistance, Poké-Powers, Poké-Bodies, or any other effects on that Pokémon."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv002",
+  "name": "Faunus's Breloom",
+  "set": "Japan Exclusive",
+  "number": "002/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 60,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Sleep Powder",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "The Defending Pokémon is now Asleep."
+   },
+   {
+    "name": "Poisonpowder",
+    "cost": [
+     "Grass",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "The Defending Pokémon is now Poisoned."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv003",
+  "name": "Faunus's Tropius",
+  "set": "Japan Exclusive",
+  "number": "003/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 70,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Stomp",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 10 more damage."
+   },
+   {
+    "name": "Solarbeam",
+    "cost": [
+     "Grass",
+     "Grass",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": ""
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv004",
+  "name": "Faunus's Jirachi",
+  "set": "Japan Exclusive",
+  "number": "004/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 50,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Telepathy",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Look at the top 4 cards of your deck and put them back on top of your deck in any order."
+   },
+   {
+    "name": "Psycho Dream",
+    "cost": [
+     "Psychic",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "The Defending Pokémon is now Confused. Faunus's Jirachi is now Asleep."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv005",
+  "name": "Faunus's Linoone",
+  "set": "Japan Exclusive",
+  "number": "005/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Fetch",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Draw a card."
+   },
+   {
+    "name": "Body Slam",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv006",
+  "name": "Faunus's Flygon",
+  "set": "Japan Exclusive",
+  "number": "006/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 70,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Wing Attack",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   },
+   {
+    "name": "Fly",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If tails, this attack does nothing. If heads, prevent all effects of attacks, including damage, done to Faunus's Flygon during your opponent's next turn."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv007",
+  "name": "Faunus's Altaria",
+  "set": "Japan Exclusive",
+  "number": "007/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Whirlwind",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Your opponent switches the Defending Pokémon with 1 of his or her Benched Pokémon."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv008",
+  "name": "Faunus's Absol",
+  "set": "Japan Exclusive",
+  "number": "008/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 70,
+  "types": [
+   "Darkness"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [
+   "Psychic"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Razor Wind",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If tails, this attack does nothing."
+   },
+   {
+    "name": "Dark Charge",
+    "cost": [
+     "Darkness",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Put 1 damage counter on Faunus's Absol."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv009",
+  "name": "Butler's Kirlia",
+  "set": "Japan Exclusive",
+  "number": "009/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 60,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Hypnosis",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "The Defending Pokémon is now Asleep."
+   },
+   {
+    "name": "Nightmare Dance",
+    "cost": [
+     "Psychic",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20+",
+    "text": "If the Defending Pokémon is Asleep, this attack does 20 damage plus 10 more damage."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv010",
+  "name": "Butler's Dusclops",
+  "set": "Japan Exclusive",
+  "number": "010/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Hajime Kusajima",
+  "hp": 60,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Darkness"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Psypunch",
+    "cost": [
+     "Psychic"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Night Head",
+    "cost": [
+     "Psychic",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Does 10 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv011",
+  "name": "Butler's Salamence",
+  "set": "Japan Exclusive",
+  "number": "011/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Hajime Kusajima",
+  "hp": 80,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Dragon Spark",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, this attack does 10 damage to each of your opponent's Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   },
+   {
+    "name": "Power Blast",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "Discard an Energy attached to Butler's Salamence."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv012",
+  "name": "Butler's Mightyena",
+  "set": "Japan Exclusive",
+  "number": "012/019",
+  "date": "2003-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 60,
+  "types": [
+   "Darkness"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Tackle",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Pounce",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 50,
+    "damage_text": "50",
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-mv018",
+  "name": "Butler's Magic Trick",
+  "set": "Japan Exclusive",
+  "number": "018/019",
+  "date": "2003-07",
+  "supertype": "Trainer",
+  "subtypes": [
+   "Supporter"
+  ],
+  "artist": "",
+  "text": "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. Search your deck for a Butler's Pokémon and a basic Energy card, show them to your opponent, and put them into your hand. Shuffle your deck afterward."
+ },
+ {
+  "id": "jpx-mv019",
+  "name": "Wish Maker",
+  "set": "Japan Exclusive",
+  "number": "019/019",
+  "date": "2003-07",
+  "supertype": "Trainer",
+  "subtypes": [
+   "Pokémon Tool"
+  ],
+  "artist": "Ryo Ueda",
+  "text": "Attach Wish Maker to 1 of your Faunus's Pokémon that doesn't have a Pokémon Tool attached to it. Damage done by attacks of the Faunus's Pokémon that Wish Maker is attached to, to your opponent's Active Pokémon, is increased by 20. At the end of the turn in which that Pokémon attacks, discard Wish Maker."
+ },
+ {
+  "id": "jpx-adv036",
+  "name": "Ash's Treecko",
+  "set": "Japan Exclusive",
+  "number": "036/ADV-P",
+  "date": "2003-01",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 50,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Water"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Quick Attack",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 10 more damage."
+   },
+   {
+    "name": "Tail Slap",
+    "cost": [
+     "Grass",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-adv037",
+  "name": "May's Torchic",
+  "set": "Japan Exclusive",
+  "number": "037/ADV-P",
+  "date": "2003-01",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 60,
+  "types": [
+   "Fire"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Peck",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Ember",
+    "cost": [
+     "Fire",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Discard a Fire Energy attached to May's Torchic."
+   }
+  ]
+ },
+ {
+  "id": "jpx-adv038",
+  "name": "Brock's Mudkip",
+  "set": "Japan Exclusive",
+  "number": "038/ADV-P",
+  "date": "2003-01",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Water Arrow",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-adv039",
+  "name": "Butler's Kirlia",
+  "set": "Japan Exclusive",
+  "number": "039/ADV-P",
+  "date": "2003-01",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 60,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Hypnosis",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "The Defending Pokémon is now Asleep."
+   },
+   {
+    "name": "Nightmare Dance",
+    "cost": [
+     "Psychic",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20+",
+    "text": "If the Defending Pokémon is Asleep, this attack does 20 damage plus 10 more damage."
+   }
+  ]
+ },
+ {
+  "id": "jpx-adv040",
+  "name": "Faunus's Absol",
+  "set": "Japan Exclusive",
+  "number": "040/ADV-P",
+  "date": "2003-01",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 70,
+  "types": [
+   "Darkness"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [
+   "Psychic"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Razor Wind",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If tails, this attack does nothing."
+   },
+   {
+    "name": "Dark Charge",
+    "cost": [
+     "Darkness",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Put 1 damage counter on Faunus's Absol."
+   }
+  ]
+ },
+ {
+  "id": "jpx-adv047",
+  "name": "Chimecho",
+  "set": "Japan Exclusive",
+  "number": "047/ADV-P",
+  "date": "2003-01",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 70,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Echo",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Your opponent switches the Defending Pokémon with 1 of his or her Benched Pokémon. (In a double battle, he or she switches each Defending Pokémon.)"
+   },
+   {
+    "name": "Healing Melody",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Remove 3 damage counters from each of your Active Pokémon. Each Defending Pokémon is now Asleep."
+   }
+  ]
+ },
+ {
+  "id": "jpx-t022",
+  "name": "Imakuni?'s Whismur",
+  "set": "Japan Exclusive",
+  "number": "022/T",
+  "date": "2003-01",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Imakuni?",
+  "hp": 40,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Hush",
+    "kind": "Poké-Body",
+    "text": "As long as this Pokémon is in play, neither player may open their mouth more than 1 cm while talking. Never!"
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Whisper",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "(Flip a coin and whisper the result into your opponent's ear.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-t023",
+  "name": "Imakuni?'s Loudred",
+  "set": "Japan Exclusive",
+  "number": "023/T",
+  "date": "2003-01",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Stage 1"
+  ],
+  "artist": "Imakuni?",
+  "hp": 80,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "Imakuni?'s Whismur",
+  "retreat": 2,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Loud Voice",
+    "kind": "Poké-Body",
+    "text": "As long as this Pokémon is in play, both players must talk loudly. No exceptions!"
+   }
+  ],
+  "attacks": [
+   {
+    "name": "____",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "(If you don't say your own name out loud, this attack does nothing.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-t024",
+  "name": "Imakuni?'s Exploud ex",
+  "set": "Japan Exclusive",
+  "number": "024/T",
+  "date": "2003-01",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Stage 2",
+   "ex"
+  ],
+  "artist": "Imakuni?",
+  "hp": 150,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "Imakuni?'s Loudred",
+  "retreat": 3,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Jaw Drop",
+    "kind": "Poké-Body",
+    "text": "As long as this Pokémon is in play, both players must battle with their mouths wide open, or they'll get scolded!"
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Confession",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 50,
+    "damage_text": "50",
+    "text": "Each Defending Pokémon is now Confused. (Write the name of someone you like here. You can't use this attack if there is no one you like. If it's your opponent, consider it a confession.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-adv-orb",
+  "name": "Victory Orb",
+  "set": "Japan Exclusive",
+  "number": "ADV-P",
+  "date": "2003-01",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Takumi Akabane",
+  "text": "Only official tournament prize winners may use Victory Orb. Look at the top 7 cards of your deck and put them back on top of your deck in any order."
+ },
+ {
+  "id": "jpx-adv-ring",
+  "name": "Victory Ring",
+  "set": "Japan Exclusive",
+  "number": "ADV-P",
+  "date": "2003-01",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Takumi Akabane",
+  "text": "Only official tournament prize winners may use Victory Ring. Turn all of your Prize cards face up. You may choose any number of them and shuffle them into your deck. If you do, put that many cards from the top of your deck face down as Prize cards without looking at them."
+ },
+ {
+  "id": "jpx-pcg018",
+  "name": "Sky-Splitting Deoxys",
+  "set": "Japan Exclusive",
+  "number": "018/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Hajime Kusajima",
+  "hp": 80,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Form Change",
+    "kind": "Poké-Power",
+    "text": "Once during your turn (before your attack), you may search your deck for another Sky-Splitting Deoxys and switch it with Sky-Splitting Deoxys. (Any cards attached to Sky-Splitting Deoxys, damage counters, Special Conditions, and effects on it are now on the new Pokémon.) Shuffle Sky-Splitting Deoxys back into your deck. You can't use more than 1 Form Change Poké-Power each turn."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Ozone Drain",
+    "cost": [
+     "Psychic",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "If Magnetic Storm is in play, remove 3 damage counters from Sky-Splitting Deoxys."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg020",
+  "name": "LaRousse's Munchlax",
+  "set": "Japan Exclusive",
+  "number": "020/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Yawn",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "The Defending Pokémon is now Asleep."
+   },
+   {
+    "name": "Deep Bass",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg025",
+  "name": "LaRousse's Munchlax",
+  "set": "Japan Exclusive",
+  "number": "025/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Yawn",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "The Defending Pokémon is now Asleep."
+   },
+   {
+    "name": "Deep Bass",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg023",
+  "name": "Luvdisc",
+  "set": "Japan Exclusive",
+  "number": "023/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Numbing Kiss",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "If your opponent has 2 Active Pokémon, choose 1 of them. That Pokémon is now Paralyzed. (If your opponent has only 1 Active Pokémon, this attack does nothing.)"
+   },
+   {
+    "name": "Speed Water",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "If your opponent has 2 Active Pokémon, move an Energy attached to the Defending Pokémon to your opponent's other Active Pokémon. (If your opponent has only 1 Active Pokémon, this effect does nothing.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg024",
+  "name": "Pokémon Card Laboratory",
+  "set": "Japan Exclusive",
+  "number": "024/PCG-P",
+  "date": "2004-04",
+  "supertype": "Trainer",
+  "subtypes": [
+   "Stadium"
+  ],
+  "artist": "Katsura Tabata",
+  "text": "Once during each player's turn, that player may choose a Pokémon card from his or her hand, tell the opponent its name, and put it face down. The opponent then names 1 attack of that card. Turn the card face up: if the opponent was right, the opponent draws a card; if not, the player draws a card. Then the player returns the card to his or her hand."
+ },
+ {
+  "id": "jpx-pcg037",
+  "name": "Treecko",
+  "set": "Japan Exclusive",
+  "number": "037/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Yuka Morii",
+  "hp": 40,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Water"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Tail Shake",
+    "cost": [
+     "Grass"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "The Defending Pokémon is now Asleep."
+   },
+   {
+    "name": "Slash",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg038",
+  "name": "Lugia",
+  "set": "Japan Exclusive",
+  "number": "038/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 80,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Aeroblast",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20+",
+    "text": "Flip 2 coins. This attack does 20 damage plus 20 more damage for each heads."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg039",
+  "name": "Suicune",
+  "set": "Japan Exclusive",
+  "number": "039/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 70,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Mirror Coat",
+    "kind": "Poké-Body",
+    "text": "If Suicune is Poisoned or Burned by your opponent's attack (even if Suicune is Knocked Out), the Attacking Pokémon is now affected by the same Special Condition."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Bubblebeam",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg040",
+  "name": "PokéPark's Munchlax",
+  "set": "Japan Exclusive",
+  "number": "040/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Defense Curl",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, prevent all damage done to PokéPark's Munchlax during your opponent's next turn."
+   },
+   {
+    "name": "Body Slam",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg041",
+  "name": "Rayquaza",
+  "set": "Japan Exclusive",
+  "number": "041/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 80,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Colorless"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Dragon Dance",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "During your next turn, if any of your current Active Pokémon does damage to any Defending Pokémon, this attack does 30 more damage."
+   },
+   {
+    "name": "Dragon Claw",
+    "cost": [
+     "Fire",
+     "Lightning",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg042",
+  "name": "Groudon",
+  "set": "Japan Exclusive",
+  "number": "042/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 80,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Slash",
+    "cost": [
+     "Fighting",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   },
+   {
+    "name": "Eruption",
+    "cost": [
+     "Fighting",
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40+",
+    "text": "Discard the top card from each player's deck. This attack does 40 damage plus 10 more damage for each Energy card discarded in this way."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg043",
+  "name": "PokéPark's Pikachu",
+  "set": "Japan Exclusive",
+  "number": "043/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 50,
+  "types": [
+   "Lightning"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Quick Attack",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 10 more damage."
+   },
+   {
+    "name": "Thunderbolt",
+    "cost": [
+     "Lightning",
+     "Lightning",
+     "Colorless"
+    ],
+    "damage": 60,
+    "damage_text": "60",
+    "text": "Discard all Energy attached to PokéPark's Pikachu."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg044",
+  "name": "PokéPark's Celebi",
+  "set": "Japan Exclusive",
+  "number": "044/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 60,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Natural Cure",
+    "kind": "Poké-Body",
+    "text": "When you attach a Grass Energy card from your hand to PokéPark's Celebi, remove all Special Conditions from PokéPark's Celebi."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Telekinesis",
+    "cost": [
+     "Grass",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg045",
+  "name": "PokéPark's Latios",
+  "set": "Japan Exclusive",
+  "number": "045/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 80,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Dragonbreath",
+    "cost": [
+     "Grass",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If tails, this attack does nothing. If heads, the Defending Pokémon is now Paralyzed."
+   },
+   {
+    "name": "Luster Purge",
+    "cost": [
+     "Lightning",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 60,
+    "damage_text": "60",
+    "text": "Discard 3 Energy attached to PokéPark's Latios."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg046",
+  "name": "PokéPark's Whismur",
+  "set": "Japan Exclusive",
+  "number": "046/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Astonish",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 card from your opponent's hand without looking. Look at the card you chose, then have your opponent shuffle that card into his or her deck."
+   },
+   {
+    "name": "Hyper Voice",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg047",
+  "name": "PokéPark's Torchic",
+  "set": "Japan Exclusive",
+  "number": "047/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 60,
+  "types": [
+   "Fire"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Scratch",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Flamethrower",
+    "cost": [
+     "Fire",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "Discard a Fire Energy attached to PokéPark's Torchic."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg048",
+  "name": "PokéPark's Mudkip",
+  "set": "Japan Exclusive",
+  "number": "048/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Grass"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Mud Slap",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Whirlpool",
+    "cost": [
+     "Water",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If heads, discard an Energy attached to the Defending Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg049",
+  "name": "Tauros",
+  "set": "Japan Exclusive",
+  "number": "049/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 70,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Rage",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Does 10 damage plus 10 more damage for each damage counter on Tauros."
+   },
+   {
+    "name": "Take Down",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "Tauros does 10 damage to itself."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg050",
+  "name": "PokéPark's Jirachi",
+  "set": "Japan Exclusive",
+  "number": "050/PCG-P",
+  "date": "2004-04",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 50,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Future Sight",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Look at the top 5 cards of either player's deck and put them back on top of that player's deck in any order."
+   },
+   {
+    "name": "Speed Star",
+    "cost": [
+     "Metal",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "This attack's damage isn't affected by Weakness, Resistance, Poké-Powers, Poké-Bodies, or any other effects on the Defending Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg075",
+  "name": "Aura's Lucario",
+  "set": "Japan Exclusive",
+  "number": "075/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 70,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Iron Defense",
+    "cost": [
+     "Metal"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, prevent all effects of attacks, including damage, done to Aura's Lucario during your opponent's next turn."
+   },
+   {
+    "name": "Low Kick",
+    "cost": [
+     "Fighting",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg079",
+  "name": "Aura's Lucario",
+  "set": "Japan Exclusive",
+  "number": "079/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 70,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Focus Energy",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "During your next turn, base damage of Aura's Lucario's High Jump Kick attack is 70 instead of 40."
+   },
+   {
+    "name": "High Jump Kick",
+    "cost": [
+     "Fighting",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg083",
+  "name": "Mew",
+  "set": "Japan Exclusive",
+  "number": "083/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Masakazu Fukuda",
+  "hp": 50,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Psywave",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10×",
+    "text": "Does 10 damage times the amount of Energy attached to the Defending Pokémon."
+   },
+   {
+    "name": "Devolution Beam",
+    "cost": [
+     "Psychic"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, choose 1 of either player's Evolved Pokémon, remove the highest Stage Evolution card from that Pokémon, and put it into that player's hand."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg086",
+  "name": "Rota's Mime Jr.",
+  "set": "Japan Exclusive",
+  "number": "086/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 50,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Teeter Dance",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Confused. If tails, both the Defending Pokémon and Rota's Mime Jr. are now Confused."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg087",
+  "name": "Rota's Bonsly",
+  "set": "Japan Exclusive",
+  "number": "087/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kagemaru Himeno",
+  "hp": 50,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Feint Attack",
+    "cost": [
+     "Fighting",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. This attack's damage isn't affected by Weakness, Resistance, Poké-Powers, Poké-Bodies, or any other effects on that Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg088",
+  "name": "Rota's Munchlax",
+  "set": "Japan Exclusive",
+  "number": "088/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kagemaru Himeno",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Thick Fat",
+    "kind": "Poké-Body",
+    "text": "Any damage done to Rota's Munchlax by attacks from your opponent's Fire or Water Pokémon is reduced by 30."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Rollout",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg089",
+  "name": "Rota's Weavile",
+  "set": "Japan Exclusive",
+  "number": "089/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 70,
+  "types": [
+   "Darkness"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [
+   "Psychic"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Shadow Attack",
+    "cost": [
+     "Darkness"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Put 1 damage counter on 1 of your opponent's Pokémon."
+   },
+   {
+    "name": "Slash",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg090",
+  "name": "Aura's Lucario",
+  "set": "Japan Exclusive",
+  "number": "090/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 70,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Intimidating Aura",
+    "cost": [
+     "Metal"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "If the Defending Pokémon is a Basic Pokémon, choose 1 of the Defending Pokémon's attacks. That Pokémon can't use that attack during your opponent's next turn."
+   },
+   {
+    "name": "Bite",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg092",
+  "name": "Aura's Lucario",
+  "set": "Japan Exclusive",
+  "number": "092/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 70,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Metal Claw",
+    "cost": [
+     "Metal",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   },
+   {
+    "name": "Bone Rush",
+    "cost": [
+     "Fighting",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30×",
+    "text": "Flip a coin until you get tails. This attack does 30 damage times the number of heads."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg093",
+  "name": "Aura's Lucario",
+  "set": "Japan Exclusive",
+  "number": "093/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 70,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Detect",
+    "cost": [
+     "Fighting"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, prevent all effects of attacks, including damage, done to Aura's Lucario during your opponent's next turn."
+   },
+   {
+    "name": "Quick Attack",
+    "cost": [
+     "Metal",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30+",
+    "text": "Flip a coin. If heads, this attack does 30 damage plus 20 more damage."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg094",
+  "name": "Rayquaza",
+  "set": "Japan Exclusive",
+  "number": "094/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Hiromichi Sugiyama",
+  "hp": 80,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Colorless"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Dragon Aura",
+    "kind": "Poké-Body",
+    "text": "As long as Rayquaza has a basic Fire Energy card and a basic Lightning Energy card attached to it, prevent all effects of attacks, except damage, done to Rayquaza by your opponent's Pokémon."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Rolling Attack",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20+",
+    "text": "Flip a coin. If heads, this attack does 20 damage plus 20 more damage."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg095",
+  "name": "Rota's Mime Jr.",
+  "set": "Japan Exclusive",
+  "number": "095/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 50,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Barrier Attack",
+    "cost": [
+     "Psychic",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "During your opponent's next turn, any damage done to Rota's Mime Jr. by attacks is reduced by 30."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg098",
+  "name": "Regice",
+  "set": "Japan Exclusive",
+  "number": "098/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 80,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Metal"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Clear Body",
+    "kind": "Poké-Body",
+    "text": "Regice can't be affected by any Special Conditions. Remove any Special Conditions affecting Regice."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Icy Wind",
+    "cost": [
+     "Water",
+     "Water",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Asleep."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg099",
+  "name": "Regirock",
+  "set": "Japan Exclusive",
+  "number": "099/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 80,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Clear Body",
+    "kind": "Poké-Body",
+    "text": "Regirock can't be affected by any Special Conditions. Remove any Special Conditions affecting Regirock."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Rock Slide",
+    "cost": [
+     "Fighting",
+     "Fighting",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "Does 10 damage to 2 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg100",
+  "name": "Registeel",
+  "set": "Japan Exclusive",
+  "number": "100/PCG-P",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "",
+  "hp": 80,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [
+   {
+    "name": "Clear Body",
+    "kind": "Poké-Body",
+    "text": "Registeel can't be affected by any Special Conditions. Remove any Special Conditions affecting Registeel."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Hyper Beam",
+    "cost": [
+     "Metal",
+     "Metal",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If heads, discard an Energy attached to the Defending Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg130",
+  "name": "Touch Exchange!",
+  "set": "Japan Exclusive",
+  "number": "130/PCG-P",
+  "date": "2006-01",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Sumiyoshi Kizuki",
+  "text": "Each Battle Player exchanges his or her hand with his or her partner. (The Battle Players don't change.) Tag Battle only: this card can't be played in this game."
+ },
+ {
+  "id": "jpx-pcg137",
+  "name": "Samiya's Mantyke",
+  "set": "Japan Exclusive",
+  "number": "137/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 50,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Splash About",
+    "cost": [
+     "Water"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "If Samiya's Mantyke has less Energy attached to it than the Defending Pokémon, this attack does 10 damage plus 10 more damage."
+   },
+   {
+    "name": "Bounce",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg138",
+  "name": "Samiya's Buizel",
+  "set": "Japan Exclusive",
+  "number": "138/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Aqua Float",
+    "kind": "Poké-Body",
+    "text": "If Samiya's Buizel has any Water Energy attached to it, Samiya's Buizel's Retreat Cost is 0."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Whirlpool",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, discard an Energy attached to the Defending Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg139",
+  "name": "Sea's Manaphy",
+  "set": "Japan Exclusive",
+  "number": "139/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Hypno Splash",
+    "cost": [
+     "Water"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "The Defending Pokémon is now Asleep."
+   },
+   {
+    "name": "Miracle Light",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Remove 1 damage counter and all Special Conditions from Sea's Manaphy."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg143",
+  "name": "Samiya's Chatot",
+  "set": "Japan Exclusive",
+  "number": "143/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 50,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Mimic",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of the Defending Pokémon's attacks. Samiya's Chatot copies that attack. This attack does nothing if Samiya's Chatot doesn't have the Energy necessary to use that attack."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg146",
+  "name": "Sea's Manaphy",
+  "set": "Japan Exclusive",
+  "number": "146/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Pick Up",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Search your discard pile for an Energy card, show it to your opponent, and put it into your hand."
+   },
+   {
+    "name": "Aqua Blast",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Discard a Water Energy attached to Sea's Manaphy."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg147",
+  "name": "Sea's Manaphy",
+  "set": "Japan Exclusive",
+  "number": "147/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Call for Family",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Search your deck for up to 2 Water Basic Pokémon and put them onto your Bench. Shuffle your deck afterward."
+   },
+   {
+    "name": "Surf",
+    "cost": [
+     "Water",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg150",
+  "name": "Sea's Manaphy",
+  "set": "Japan Exclusive",
+  "number": "150/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kagemaru Himeno",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Water Absorb",
+    "kind": "Poké-Body",
+    "text": "Each time you attach a Water Energy card from your hand to Sea's Manaphy, remove 1 damage counter and all Special Conditions from it."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Water Punch",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20+",
+    "text": "Flip a coin for each Water Energy attached to Sea's Manaphy. This attack does 20 damage plus 10 more damage for each heads."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg151",
+  "name": "Samiya's Buizel",
+  "set": "Japan Exclusive",
+  "number": "151/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Razor Wind",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If tails, this attack does nothing."
+   },
+   {
+    "name": "Smash Turn",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "You may switch Samiya's Buizel with 1 of your Benched Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg152",
+  "name": "Samiya's Chatot",
+  "set": "Japan Exclusive",
+  "number": "152/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 50,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [
+   {
+    "name": "Oblivious",
+    "kind": "Poké-Body",
+    "text": "Any damage done to Samiya's Chatot by attacks from Evolved Pokémon is reduced by 20."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Hook Claws",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If tails, this attack does nothing."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg154",
+  "name": "Sea's Manaphy",
+  "set": "Japan Exclusive",
+  "number": "154/PCG-P",
+  "date": "2006-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Naoyo Kimura",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Natural Cure",
+    "kind": "Poké-Body",
+    "text": "When you attach a Water Energy card from your hand to Sea's Manaphy, remove all Special Conditions from it."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Water Pulse",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "The Defending Pokémon is now Asleep."
+   }
+  ]
+ },
+ {
+  "id": "jpx-pcg-tropical",
+  "name": "Tropical Wind",
+  "set": "Japan Exclusive",
+  "number": "Worlds 04",
+  "date": "2004-08",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Sumiyoshi Kizuki",
+  "text": "Flip a coin. If heads, remove 2 damage counters from each Active Pokémon (both yours and your opponent's). If tails, each Active Pokémon (both yours and your opponent's) is now Asleep."
+ },
+ {
+  "id": "jpx-pcg-oshie",
+  "name": "Oshie TV Big Brother",
+  "set": "Japan Exclusive",
+  "number": "PCG-P",
+  "date": "2004-06",
+  "supertype": "Trainer",
+  "subtypes": [
+   "Supporter"
+  ],
+  "artist": "",
+  "text": "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. Strike the \"Oshiete!\" pose and ask your opponent a question (it doesn't have to be about the game). If your opponent doesn't answer, draw 2 cards."
+ },
+ {
+  "id": "jpx-pcg-medal-gold",
+  "name": "Victory Medal",
+  "set": "Japan Exclusive",
+  "number": "PCG-P (gold)",
+  "date": "2005-01",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Takumi Akabane",
+  "text": "Flip 2 coins. If 1 of them is heads, draw a card. If both of them are heads, search your deck for any card and put it into your hand. Shuffle your deck afterward."
+ },
+ {
+  "id": "jpx-pcg-medal-silver",
+  "name": "Victory Medal",
+  "set": "Japan Exclusive",
+  "number": "PCG-P (silver)",
+  "date": "2005-01",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Takumi Akabane",
+  "text": "Flip 2 coins. If 1 of them is heads, draw a card. If both of them are heads, search your deck for any card and put it into your hand. Shuffle your deck afterward."
+ },
+ {
+  "id": "jpx-pcg-medal-gym",
+  "name": "Victory Medal",
+  "set": "Japan Exclusive",
+  "number": "Gym Challenge 2006",
+  "date": "2006-01",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Takumi Akabane",
+  "text": "Flip 2 coins. If 1 of them is heads, draw a card. If both of them are heads, search your deck for any card and put it into your hand. Shuffle your deck afterward."
+ },
+ {
+  "id": "jpx-pcg-ring",
+  "name": "Victory Ring",
+  "set": "Japan Exclusive",
+  "number": "PCG-P",
+  "date": "2005-01",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Takumi Akabane",
+  "text": "Only official tournament prize winners may use Victory Ring. Turn all of your Prize cards face up. You may choose any number of them and shuffle them into your deck. If you do, put that many cards from the top of your deck face down as Prize cards without looking at them."
+ },
+ {
+  "id": "jpx-pcg-orb",
+  "name": "Victory Orb",
+  "set": "Japan Exclusive",
+  "number": "PCG-P",
+  "date": "2005-01",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Takumi Akabane",
+  "text": "Only official tournament prize winners may use Victory Orb. Look at the top 7 cards of your deck and put them back on top of your deck in any order."
+ },
+ {
+  "id": "jpx-pcg-champions",
+  "name": "Champions League",
+  "set": "Japan Exclusive",
+  "number": "PCG-P",
+  "date": "2005-01",
+  "supertype": "Trainer",
+  "subtypes": [
+   "Stadium"
+  ],
+  "artist": "Takumi Akabane",
+  "text": "Only Champions Leaguers may use Champions League. While Champions League is in play, the player who played it battles with his or her hand revealed to the opponent."
+ },
+ {
+  "id": "jpx-dx001",
+  "name": "Sky-Splitting Deoxys",
+  "set": "Japan Exclusive",
+  "number": "001/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Nakaoka",
+  "hp": 80,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Form Change",
+    "kind": "Poké-Power",
+    "text": "Once during your turn (before your attack), you may search your deck for another Sky-Splitting Deoxys and switch it with Sky-Splitting Deoxys. (Any cards attached to Sky-Splitting Deoxys, damage counters, Special Conditions, and effects on it are now on the new Pokémon.) Shuffle Sky-Splitting Deoxys back into your deck. You can't use more than 1 Form Change Poké-Power each turn."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Ozone Hole",
+    "cost": [
+     "Psychic",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "If Magnetic Storm is in play, the Defending Pokémon is now Confused."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx002",
+  "name": "Sky-Splitting Deoxys",
+  "set": "Japan Exclusive",
+  "number": "002/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Nakaoka",
+  "hp": 80,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Form Change",
+    "kind": "Poké-Power",
+    "text": "Once during your turn (before your attack), you may search your deck for another Sky-Splitting Deoxys and switch it with Sky-Splitting Deoxys. (Any cards attached to Sky-Splitting Deoxys, damage counters, Special Conditions, and effects on it are now on the new Pokémon.) Shuffle Sky-Splitting Deoxys back into your deck. You can't use more than 1 Form Change Poké-Power each turn."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Ozone Tornado",
+    "cost": [
+     "Psychic",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40+",
+    "text": "If Magnetic Storm is in play, this attack does 40 damage plus 20 more damage."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx003",
+  "name": "Sky's Rayquaza",
+  "set": "Japan Exclusive",
+  "number": "003/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Hajime Kusajima",
+  "hp": 80,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Colorless"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Air Tackle",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If tails, Sky's Rayquaza does 10 damage to itself."
+   },
+   {
+    "name": "Hyper Beam",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If heads, discard an Energy attached to the Defending Pokémon."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx004",
+  "name": "LaRousse's Plusle",
+  "set": "Japan Exclusive",
+  "number": "004/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 50,
+  "types": [
+   "Lightning"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [
+   "Metal"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Call for Family",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Search your deck for up to 2 Lightning Basic Pokémon or Basic Pokémon with LaRousse's in its name and put them onto your Bench. Shuffle your deck afterward."
+   },
+   {
+    "name": "Shock",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If tails, LaRousse's Plusle does 10 damage to itself."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx005",
+  "name": "LaRousse's Minun",
+  "set": "Japan Exclusive",
+  "number": "005/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 50,
+  "types": [
+   "Lightning"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [
+   "Metal"
+  ],
+  "abilities": [
+   {
+    "name": "Electromagnetic Shield",
+    "kind": "Poké-Body",
+    "text": "As long as LaRousse's Minun is in play, any damage done to your LaRousse's Pokémon by your opponent's attacks is reduced by 10. You can't apply more than 1 Electromagnetic Shield Poké-Body at a time."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Pound",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx006",
+  "name": "LaRousse's Munchlax",
+  "set": "Japan Exclusive",
+  "number": "006/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Yawn",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "The Defending Pokémon is now Asleep."
+   },
+   {
+    "name": "Deep Bass",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx007",
+  "name": "Audrey's Masquerain",
+  "set": "Japan Exclusive",
+  "number": "007/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 60,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Whirlwind",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Your opponent switches the Defending Pokémon with 1 of his or her Benched Pokémon."
+   },
+   {
+    "name": "Speed Star",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "This attack's damage isn't affected by Weakness, Resistance, Poké-Powers, Poké-Bodies, or any other effects on the Defending Pokémon."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx008",
+  "name": "Kathryn's Surskit",
+  "set": "Japan Exclusive",
+  "number": "008/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 50,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Bubble",
+    "cost": [
+     "Water"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   },
+   {
+    "name": "Quick Attack",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20+",
+    "text": "Flip a coin. If heads, this attack does 20 damage plus 20 more damage."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx009",
+  "name": "Ash's Torkoal",
+  "set": "Japan Exclusive",
+  "number": "009/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 70,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Singe",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Burned."
+   },
+   {
+    "name": "Flare",
+    "cost": [
+     "Fire",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20+",
+    "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx010",
+  "name": "Sid's Blastoise",
+  "set": "Japan Exclusive",
+  "number": "010/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 70,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Hydro Pump",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Does 10 damage plus 10 more damage for each Water Energy attached to Sid's Blastoise but not used to pay for this attack's Energy cost. You can't add more than 20 damage in this way."
+   },
+   {
+    "name": "Skull Bash",
+    "cost": [
+     "Water",
+     "Water",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 50,
+    "damage_text": "50",
+    "text": ""
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx011",
+  "name": "Rebecca's Metagross",
+  "set": "Japan Exclusive",
+  "number": "011/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Hajime Kusajima",
+  "hp": 80,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 3,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Psyboom",
+    "cost": [
+     "Psychic"
+    ],
+    "damage": 10,
+    "damage_text": "10×",
+    "text": "Does 10 damage times the amount of Energy attached to the Defending Pokémon."
+   },
+   {
+    "name": "Comet Punch",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30+",
+    "text": "During your next turn, Comet Punch does 30 damage plus 30 more damage."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx012",
+  "name": "Rafe's Blaziken",
+  "set": "Japan Exclusive",
+  "number": "012/019",
+  "date": "2004-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 70,
+  "types": [
+   "Fire"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Fire Punch",
+    "cost": [
+     "Fire"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Blaze Kick",
+    "cost": [
+     "Fire",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30+",
+    "text": "Flip a coin. If heads, this attack does 30 damage plus 10 more damage. If tails, the Defending Pokémon is now Burned."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-dx017",
+  "name": "Tory's Feelings",
+  "set": "Japan Exclusive",
+  "number": "017/019",
+  "date": "2004-07",
+  "supertype": "Trainer",
+  "subtypes": [
+   "Supporter"
+  ],
+  "artist": "",
+  "text": "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. Search your deck for up to 2 in any combination of LaRousse's Pokémon and basic Energy cards, show them to your opponent, and put them into your hand. Shuffle your deck afterward."
+ },
+ {
+  "id": "jpx-play019",
+  "name": "____'s Kyogre",
+  "set": "Japan Exclusive",
+  "number": "019/PLAY",
+  "date": "2005-02",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Hajime Kusajima",
+  "hp": 80,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Ancient Rain",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your Benched ____'s Pokémon. Discard all Energy attached to that Pokémon and remove all damage counters from it."
+   },
+   {
+    "name": "Over Wave",
+    "cost": [
+     "Water",
+     "Water",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "Does 10 damage to 2 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-play020",
+  "name": "____'s Groudon",
+  "set": "Japan Exclusive",
+  "number": "020/PLAY",
+  "date": "2005-02",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Masakazu Fukuda",
+  "hp": 80,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Ancient Sunlight",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your Benched ____'s Pokémon. Attach a basic Energy card from your hand to that Pokémon."
+   },
+   {
+    "name": "Rock Smash",
+    "cost": [
+     "Fighting",
+     "Fighting",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30+",
+    "text": "Flip a coin. If heads, this attack does 30 damage plus 30 more damage."
+   }
+  ]
+ },
+ {
+  "id": "jpx-play021",
+  "name": "____'s Rayquaza",
+  "set": "Japan Exclusive",
+  "number": "021/PLAY",
+  "date": "2005-02",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 80,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Colorless"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Ancient Wind",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your Benched ____'s Pokémon. Attach a basic Energy card from your discard pile to that Pokémon."
+   },
+   {
+    "name": "Fire Blast",
+    "cost": [
+     "Fire",
+     "Lightning",
+     "Colorless"
+    ],
+    "damage": 50,
+    "damage_text": "50",
+    "text": "Discard an Energy attached to ____'s Rayquaza."
+   }
+  ]
+ },
+ {
+  "id": "jpx-play030",
+  "name": "Ho-Oh ex",
+  "set": "Japan Exclusive",
+  "number": "030/PLAY",
+  "date": "2005-02",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic",
+   "ex"
+  ],
+  "artist": "Suwama Chiaki",
+  "hp": 100,
+  "types": [
+   "Fire"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Fire Veil",
+    "kind": "Poké-Body",
+    "text": "If Ho-Oh ex is your Active Pokémon and is damaged by an opponent's attack (even if Ho-Oh ex is Knocked Out), the Attacking Pokémon is now Burned."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Flare Up",
+    "cost": [
+     "Fire",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If heads, search your deck for up to 2 Fire Energy cards and attach them to Ho-Oh ex. Shuffle your deck afterward."
+   },
+   {
+    "name": "Holy Flame",
+    "cost": [
+     "Fire",
+     "Fire",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 70,
+    "damage_text": "70",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-play031",
+  "name": "Lugia ex",
+  "set": "Japan Exclusive",
+  "number": "031/PLAY",
+  "date": "2005-02",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic",
+   "ex"
+  ],
+  "artist": "Suwama Chiaki",
+  "hp": 100,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Wave Veil",
+    "kind": "Poké-Body",
+    "text": "As long as Lugia ex is on your Bench, prevent all effects of attacks, including damage, done to Lugia ex by your opponent's Pokémon."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Stream Reverse",
+    "cost": [
+     "Psychic"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "If Lugia ex has less Energy attached to it than the Defending Pokémon, search your discard pile for up to 2 Energy cards and attach them to Lugia ex."
+   },
+   {
+    "name": "Psyburn",
+    "cost": [
+     "Psychic",
+     "Psychic",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 70,
+    "damage_text": "70",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-play032",
+  "name": "Jirachi ex",
+  "set": "Japan Exclusive",
+  "number": "032/PLAY",
+  "date": "2005-02",
+  "play_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic",
+   "ex"
+  ],
+  "artist": "Suwama Chiaki",
+  "hp": 70,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Daydream",
+    "cost": [
+     "Metal"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Search your deck for any 1 card and put it into your hand. Jirachi ex is now Asleep. Shuffle your deck afterward."
+   },
+   {
+    "name": "Doom Desire",
+    "cost": [
+     "Metal",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Discard all Energy attached to Jirachi ex. At the end of your opponent's next turn, the Defending Pokémon is Knocked Out."
+   }
+  ]
+ },
+ {
+  "id": "jpx-ppf001",
+  "name": "PokéPark's Celebi",
+  "set": "Japan Exclusive",
+  "number": "001/009",
+  "date": "2005-03",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kanako Eo",
+  "hp": 60,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [],
+  "abilities": [
+   {
+    "name": "Natural Cure",
+    "kind": "Poké-Body",
+    "text": "When you attach a Grass Energy card from your hand to PokéPark's Celebi, remove all Special Conditions from PokéPark's Celebi."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Telekinesis",
+    "cost": [
+     "Grass",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ]
+ },
+ {
+  "id": "jpx-ppf002",
+  "name": "PokéPark's Torchic",
+  "set": "Japan Exclusive",
+  "number": "002/009",
+  "date": "2005-03",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kanako Eo",
+  "hp": 60,
+  "types": [
+   "Fire"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Scratch",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Flamethrower",
+    "cost": [
+     "Fire",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": "Discard a Fire Energy attached to PokéPark's Torchic."
+   }
+  ]
+ },
+ {
+  "id": "jpx-ppf003",
+  "name": "PokéPark's Mudkip",
+  "set": "Japan Exclusive",
+  "number": "003/009",
+  "date": "2005-03",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kanako Eo",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Grass"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Mud Slap",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Whirlpool",
+    "cost": [
+     "Water",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If heads, discard an Energy attached to the Defending Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-ppf004",
+  "name": "PokéPark's Pikachu",
+  "set": "Japan Exclusive",
+  "number": "004/009",
+  "date": "2005-03",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kanako Eo",
+  "hp": 50,
+  "types": [
+   "Lightning"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Quick Attack",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 10 more damage."
+   },
+   {
+    "name": "Thunderbolt",
+    "cost": [
+     "Lightning",
+     "Lightning",
+     "Colorless"
+    ],
+    "damage": 60,
+    "damage_text": "60",
+    "text": "Discard all Energy attached to PokéPark's Pikachu."
+   }
+  ]
+ },
+ {
+  "id": "jpx-ppf005",
+  "name": "PokéPark's Latias",
+  "set": "Japan Exclusive",
+  "number": "005/009",
+  "date": "2005-03",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kanako Eo",
+  "hp": 70,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Psywave",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10×",
+    "text": "Does 10 damage times the amount of Energy attached to the Defending Pokémon."
+   },
+   {
+    "name": "Mist Ball",
+    "cost": [
+     "Fire",
+     "Water",
+     "Colorless"
+    ],
+    "damage": 50,
+    "damage_text": "50",
+    "text": "Discard a Fire Energy and a Water Energy attached to PokéPark's Latias."
+   }
+  ]
+ },
+ {
+  "id": "jpx-ppf006",
+  "name": "PokéPark's Latios",
+  "set": "Japan Exclusive",
+  "number": "006/009",
+  "date": "2005-03",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kanako Eo",
+  "hp": 80,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Dragonbreath",
+    "cost": [
+     "Grass",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If tails, this attack does nothing. If heads, the Defending Pokémon is now Paralyzed."
+   },
+   {
+    "name": "Luster Purge",
+    "cost": [
+     "Lightning",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 60,
+    "damage_text": "60",
+    "text": "Discard 3 Energy attached to PokéPark's Latios."
+   }
+  ]
+ },
+ {
+  "id": "jpx-ppf007",
+  "name": "PokéPark's Whismur",
+  "set": "Japan Exclusive",
+  "number": "007/009",
+  "date": "2005-03",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kanako Eo",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Astonish",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 card from your opponent's hand without looking. Look at the card you chose, then have your opponent shuffle that card into his or her deck."
+   },
+   {
+    "name": "Hyper Voice",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-ppf008",
+  "name": "PokéPark's Munchlax",
+  "set": "Japan Exclusive",
+  "number": "008/009",
+  "date": "2005-03",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kanako Eo",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Defense Curl",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, prevent all damage done to PokéPark's Munchlax during your opponent's next turn."
+   },
+   {
+    "name": "Body Slam",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ]
+ },
+ {
+  "id": "jpx-ppf009",
+  "name": "PokéPark's Jirachi",
+  "set": "Japan Exclusive",
+  "number": "009/009",
+  "date": "2005-03",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kanako Eo",
+  "hp": 50,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Future Sight",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Look at the top 5 cards of either player's deck and put them back on top of that player's deck in any order."
+   },
+   {
+    "name": "Speed Star",
+    "cost": [
+     "Metal",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "This attack's damage isn't affected by Weakness, Resistance, Poké-Powers, Poké-Bodies, or any other effects on the Defending Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv001",
+  "name": "Ash's Grovyle",
+  "set": "Japan Exclusive",
+  "number": "001/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Masakazu Fukuda",
+  "hp": 70,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Water"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Quick Attack",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Flip a coin. If heads, this attack does 10 damage plus 20 more damage."
+   },
+   {
+    "name": "Sonic Boom",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "This attack's damage isn't affected by Weakness or Resistance."
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv002",
+  "name": "Rota's Mew",
+  "set": "Japan Exclusive",
+  "number": "002/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 60,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Call for Family",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Search your deck for a Basic Pokémon and put it onto your Bench. Shuffle your deck afterward."
+   },
+   {
+    "name": "Teleport Break",
+    "cost": [
+     "Psychic",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Switch Rota's Mew with 1 of your Benched Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv003",
+  "name": "Ilene's Mime Jr.",
+  "set": "Japan Exclusive",
+  "number": "003/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Masakazu Fukuda",
+  "hp": 50,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Mimic",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of the Defending Pokémon's attacks. Ilene's Mime Jr. copies that attack. This attack does nothing if Ilene's Mime Jr. doesn't have the Energy necessary to use that attack."
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv004",
+  "name": "Ash's Phanpy",
+  "set": "Japan Exclusive",
+  "number": "004/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 50,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Grass"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Fetch",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Draw a card."
+   },
+   {
+    "name": "Rush",
+    "cost": [
+     "Fighting",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If tails, Ash's Phanpy does 10 damage to itself."
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv005",
+  "name": "Rota's Bonsly",
+  "set": "Japan Exclusive",
+  "number": "005/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 50,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Fake Tears",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "During your opponent's next turn, any damage done to Rota's Bonsly by attacks is reduced by 20."
+   },
+   {
+    "name": "Flail",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Does 10 damage plus 10 more damage for each damage counter on Rota's Bonsly."
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv006",
+  "name": "Aaron's Pidgeot",
+  "set": "Japan Exclusive",
+  "number": "006/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 70,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Whirlwind",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": "Your opponent switches the Defending Pokémon with 1 of his or her Benched Pokémon."
+   },
+   {
+    "name": "Gust",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv007",
+  "name": "Ash's Swellow",
+  "set": "Japan Exclusive",
+  "number": "007/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Focus Energy",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "During your next turn, base damage of Ash's Swellow's Wing Attack attack is 40 instead of 20."
+   },
+   {
+    "name": "Wing Attack",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv008",
+  "name": "May's Munchlax",
+  "set": "Japan Exclusive",
+  "number": "008/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 60,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Rest",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Remove 1 damage counter from May's Munchlax."
+   },
+   {
+    "name": "Body Slam",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv009",
+  "name": "Kidd's Weavile",
+  "set": "Japan Exclusive",
+  "number": "009/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Masakazu Fukuda",
+  "hp": 70,
+  "types": [
+   "Darkness"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [
+   "Psychic"
+  ],
+  "abilities": [
+   {
+    "name": "Magic Condition",
+    "kind": "Poké-Body",
+    "text": "If you have 2 or more Kidd's Weavile in play, Kidd's Weavile has no Weakness."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Slash",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv010",
+  "name": "Kidd's Weavile",
+  "set": "Japan Exclusive",
+  "number": "010/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 70,
+  "types": [
+   "Darkness"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [
+   "Psychic"
+  ],
+  "abilities": [
+   {
+    "name": "Magic Float",
+    "kind": "Poké-Body",
+    "text": "If you have 2 or more Kidd's Weavile in play, Kidd's Weavile's Retreat Cost is 0."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Pursuit",
+    "cost": [
+     "Darkness",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "The Defending Pokémon can't retreat during your opponent's next turn."
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv011",
+  "name": "Brock's Forretress",
+  "set": "Japan Exclusive",
+  "number": "011/020",
+  "date": "2005-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Masakazu Fukuda",
+  "hp": 70,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 2,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Direct Hit",
+    "cost": [
+     "Metal",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   },
+   {
+    "name": "Tackle",
+    "cost": [
+     "Metal",
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 40,
+    "damage_text": "40",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-lv012",
+  "name": "Aura's Lucario",
+  "set": "Japan Exclusive",
+  "number": "012/020",
+  "date": "2005-07",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Mitsuhiro Arita",
+  "hp": 70,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Detect",
+    "cost": [
+     "Fighting"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, prevent all effects of attacks, including damage, done to Aura's Lucario during your opponent's next turn."
+   },
+   {
+    "name": "Quick Attack",
+    "cost": [
+     "Metal",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30+",
+    "text": "Flip a coin. If heads, this attack does 30 damage plus 20 more damage."
+   }
+  ],
+  "vs_mark": true
+ },
+ {
+  "id": "jpx-lv015",
+  "name": "Time Flower",
+  "set": "Japan Exclusive",
+  "number": "015/020",
+  "date": "2005-07",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Ryo Ueda",
+  "text": "Search your discard pile for up to 2 Pokémon cards with the VS mark, show them to your opponent, and put them into your hand."
+ },
+ {
+  "id": "jpx-lv019",
+  "name": "Aaron's Aura",
+  "set": "Japan Exclusive",
+  "number": "019/020",
+  "date": "2005-07",
+  "supertype": "Trainer",
+  "subtypes": [
+   "Supporter"
+  ],
+  "artist": "",
+  "text": "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. Search your deck for an Aura's Lucario (or Aura's Lucario ex) and a Metal Energy card, show them to your opponent, and put them into your hand. Shuffle your deck afterward."
+ },
+ {
+  "id": "jpx-gb006",
+  "name": "Legendary Lucario ex",
+  "set": "Japan Exclusive",
+  "number": "006/015",
+  "date": "2005-11",
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic",
+   "ex"
+  ],
+  "artist": "Ryo Ueda",
+  "hp": 100,
+  "types": [
+   "Metal"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [
+   "Grass"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Train",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Attach a Fighting Energy card or a Metal Energy card from your hand to Legendary Lucario ex."
+   },
+   {
+    "name": "Direct Hit",
+    "cost": [
+     "Fighting",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 30 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   },
+   {
+    "name": "Extra Claw",
+    "cost": [
+     "Metal",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 50,
+    "damage_text": "50+",
+    "text": "If the Defending Pokémon is a Pokémon-ex, this attack does 50 damage plus 20 more damage."
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm001",
+  "name": "Phantom's Beedrill",
+  "set": "Japan Exclusive",
+  "number": "001/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 70,
+  "types": [
+   "Grass"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fire"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Pin Missile",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10×",
+    "text": "Flip 3 coins. This attack does 10 damage times the number of heads."
+   },
+   {
+    "name": "Poison Sting",
+    "cost": [
+     "Grass",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "The Defending Pokémon is now Poisoned."
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm002",
+  "name": "May's Combusken",
+  "set": "Japan Exclusive",
+  "number": "002/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kagemaru Himeno",
+  "hp": 70,
+  "types": [
+   "Fire"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Water"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Scratch",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Flame Scorch",
+    "cost": [
+     "Fire",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "The Defending Pokémon is now Burned."
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm003",
+  "name": "Samiya's Mantyke",
+  "set": "Japan Exclusive",
+  "number": "003/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 50,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Bubble",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   },
+   {
+    "name": "Surf",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": ""
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm004",
+  "name": "Samiya's Buizel",
+  "set": "Japan Exclusive",
+  "number": "004/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Tail Slap",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Agility",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Flip a coin. If heads, prevent all effects of attacks, including damage, done to Samiya's Buizel during your opponent's next turn."
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm005",
+  "name": "Sea's Manaphy",
+  "set": "Japan Exclusive",
+  "number": "005/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kouki Saitou",
+  "hp": 60,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Water Gun",
+    "cost": [
+     "Water"
+    ],
+    "damage": 10,
+    "damage_text": "10+",
+    "text": "Does 10 damage plus 20 more damage for each Water Energy attached to Sea's Manaphy but not used to pay for this attack's Energy cost. You can't add more than 40 damage in this way."
+   },
+   {
+    "name": "Healing Light",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "Remove 1 damage counter from each of your Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm006",
+  "name": "Jack's Walrein",
+  "set": "Japan Exclusive",
+  "number": "006/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Masakazu Fukuda",
+  "hp": 80,
+  "types": [
+   "Water"
+  ],
+  "evolves_from": "",
+  "retreat": 3,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Aurora Beam",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": ""
+   },
+   {
+    "name": "Body Slam",
+    "cost": [
+     "Water",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Flip a coin. If heads, the Defending Pokémon is now Paralyzed."
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm007",
+  "name": "Dawn's Medicham",
+  "set": "Japan Exclusive",
+  "number": "007/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Kagemaru Himeno",
+  "hp": 70,
+  "types": [
+   "Psychic"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Psychic"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "High Jump Kick",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Psyboom",
+    "cost": [
+     "Psychic",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20+",
+    "text": "Does 20 damage plus 10 more damage for each Energy attached to the Defending Pokémon."
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm008",
+  "name": "Brock's Marshtomp",
+  "set": "Japan Exclusive",
+  "number": "008/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Masakazu Fukuda",
+  "hp": 70,
+  "types": [
+   "Fighting"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Grass"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Aqua Sonic",
+    "cost": [
+     "Water",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "This attack's damage isn't affected by Resistance."
+   },
+   {
+    "name": "Muddy Water",
+    "cost": [
+     "Colorless",
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 30,
+    "damage_text": "30",
+    "text": "Does 10 damage to 1 of your opponent's Benched Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm009",
+  "name": "Samiya's Fearow",
+  "set": "Japan Exclusive",
+  "number": "009/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Atsuko Nishida",
+  "hp": 50,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [
+   {
+    "name": "Big Wings",
+    "kind": "Poké-Body",
+    "text": "If Samiya's Fearow has no Energy attached to it, Samiya's Fearow's Retreat Cost is 0."
+   }
+  ],
+  "attacks": [
+   {
+    "name": "Sky Drop",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20",
+    "text": "The Defending Pokémon can't retreat during your opponent's next turn."
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm010",
+  "name": "Ash's Aipom",
+  "set": "Japan Exclusive",
+  "number": "010/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Tomoaki Imakuni",
+  "hp": 50,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Fighting"
+  ],
+  "resistances": [],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Fetch",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Draw a card."
+   },
+   {
+    "name": "Tail Smack",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 0,
+    "damage_text": "",
+    "text": "Choose 1 of your opponent's Pokémon. This attack does 20 damage to that Pokémon. (Don't apply Weakness and Resistance for Benched Pokémon.)"
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm011",
+  "name": "Phantom's Chatot",
+  "set": "Japan Exclusive",
+  "number": "011/019",
+  "date": "2006-07",
+  "vs_mark": true,
+  "supertype": "Pokémon",
+  "subtypes": [
+   "Basic"
+  ],
+  "artist": "Midori Harada",
+  "hp": 50,
+  "types": [
+   "Colorless"
+  ],
+  "evolves_from": "",
+  "retreat": 1,
+  "weaknesses": [
+   "Lightning"
+  ],
+  "resistances": [
+   "Fighting"
+  ],
+  "abilities": [],
+  "attacks": [
+   {
+    "name": "Peck",
+    "cost": [
+     "Colorless"
+    ],
+    "damage": 10,
+    "damage_text": "10",
+    "text": ""
+   },
+   {
+    "name": "Quick Attack",
+    "cost": [
+     "Colorless",
+     "Colorless"
+    ],
+    "damage": 20,
+    "damage_text": "20+",
+    "text": "Flip a coin. If heads, this attack does 20 damage plus 10 more damage."
+   }
+  ]
+ },
+ {
+  "id": "jpx-sm016",
+  "name": "Manaphy's Egg",
+  "set": "Japan Exclusive",
+  "number": "016/019",
+  "date": "2006-07",
+  "supertype": "Trainer",
+  "subtypes": [],
+  "artist": "Nakaoka",
+  "text": "Search your deck for a Sea's Manaphy and put it onto your Bench. Shuffle your deck afterward. If you do, you may move a Water Energy attached to 1 of your Pokémon to that Sea's Manaphy."
+ },
+ {
+  "id": "jpx-sm018",
+  "name": "Jackie's Capture",
+  "set": "Japan Exclusive",
+  "number": "018/019",
+  "date": "2006-07",
+  "supertype": "Trainer",
+  "subtypes": [
+   "Supporter"
+  ],
+  "artist": "",
+  "text": "You can play only one Supporter card each turn. When you play this card, put it next to your Active Pokémon. When your turn ends, discard this card. Search your deck for a Samiya's Pokémon and a basic Energy card, show them to your opponent, and put them into your hand. Shuffle your deck afterward."
+ }
+]

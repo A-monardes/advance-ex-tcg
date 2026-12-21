@@ -425,7 +425,7 @@ func _main_actions() -> Array:
 			if me.turns_taken > 1 and CardDB.is_basic_pokemon(id):
 				for s in me.slots():
 					var p := me.slot(s)
-					if CardDB.evolves_onto_baby(id, p.top()) and p.turn_played < turn_number \
+					if CardDB.evolves_onto_baby(id, p.top()) and p.turn_played < turn_number and p.flags.get("no_evolve", -1) < turn_number \
 							and not (s == -1 and Abilities.evolve_active_blocked(self, me)) \
 							and not (not PlayerState.is_active_slot(s) and Abilities.evolve_bench_blocked(self)):
 						out.append({"t": "evolve", "h": h, "tg": s})
@@ -433,7 +433,7 @@ func _main_actions() -> Array:
 			if me.turns_taken > 1:
 				for s in me.slots():
 					var p := me.slot(s)
-					if CardDB.evolves_onto(id, p.display_name()) and p.turn_played < turn_number \
+					if CardDB.evolves_onto(id, p.display_name()) and p.turn_played < turn_number and p.flags.get("no_evolve", -1) < turn_number \
 							and not (s == -1 and Abilities.evolve_active_blocked(self, me)) \
 							and not (not PlayerState.is_active_slot(s) and Abilities.evolve_bench_blocked(self)):
 						out.append({"t": "evolve", "h": h, "tg": s})
@@ -444,7 +444,7 @@ func _main_actions() -> Array:
 				for s in me.slots():
 					var p := me.slot(s)
 					if PlayerState.is_active_slot(s) and CardDB.evolves_onto(id, p.display_name()) \
-							and p.turn_played < turn_number:
+							and p.turn_played < turn_number and p.flags.get("no_evolve", -1) < turn_number:
 						out.append({"t": "evolve", "h": h, "tg": s})
 		elif CardDB.is_energy(id):
 			if not me.energy_attached:
@@ -1035,6 +1035,9 @@ func _begin_turn() -> void:
 	phase = "main"
 	Abilities.refresh(self)
 	log_msg("— Turn %d: Player %d —" % [turn_number, current + 1])
+	# Champions League (Japón): quien la jugó juega con la mano a la vista del rival
+	if stadium_name() == "Champions League" and stadium_owner >= 0 and stadium_owner != current:
+		reveal_cards(current, players[stadium_owner].hand.duplicate())
 	if turn_number == 1 and not rules.first_player_draws:
 		return
 	if me.deck.is_empty():
@@ -1132,6 +1135,10 @@ func _end_turn() -> void:
 			if ds != null and ds[1] == turn_number:
 				try_condition(p, ds[0])
 				p.flags.erase("delayed_status")
+			if p.flags.get("delayed_ko", -1) == turn_number:     # Doom Desire (Jirachi ex, Japón)
+				p.flags.erase("delayed_ko")
+				p.damage = p.max_hp()
+				log_msg("  Doom Desire: %s is Knocked Out!" % p.display_name())
 			var dc = p.flags.get("delayed_counters", null)
 			if dc != null and dc[1] == turn_number:
 				p.damage += 10 * int(dc[0])
@@ -1662,6 +1669,8 @@ func set_stadium(me: PlayerState, card_id: String) -> void:
 	discard_stadium()
 	stadium = card_id
 	stadium_owner = me.index
+	if CardDB.card_name(card_id) == "Champions League":
+		reveal_cards(other(me).index, me.hand.duplicate())
 	if CardDB.card_name(card_id) == "Giant Stump":
 		_bench_before_stump = rules.bench_size
 		rules.bench_size = mini(rules.bench_size, 3)
