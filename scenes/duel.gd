@@ -602,6 +602,7 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 	game.log_msg(intro_line)
 	game.log_msg("Rules: " + rules.name)
 	ai = SimpleAI.new(0, level)
+	ai.set_plan(Decks.plan_for_cards(theirs if human == 0 else mine), theirs if human == 0 else mine)
 	game.ask_first = true
 	game.start()
 	mode = "duel"

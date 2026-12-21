@@ -53,6 +53,33 @@ static func is_campaign(deck_name: String) -> bool:
 	return bool(_decks.get(deck_name, {}).get("campaign", false))
 
 
+## Plan de juego de un mazo predefinido para la IA: {"main": [atacantes], "support": [...],
+## "start": [...]} (nombres de cartas). Se busca por nombre o, si no, por la lista de cartas.
+static func plan_of(deck_name: String) -> Dictionary:
+	_load()
+	return _decks.get(deck_name, {}).get("plan", {}).duplicate(true)
+
+
+static func plan_for_cards(cards: Array) -> Dictionary:
+	_load()
+	var key := cards.duplicate()
+	key.sort()
+	for n in _decks:
+		var d: Dictionary = _decks[n]
+		if not d.has("plan"):
+			continue
+		var ids: Array = []
+		for e in d.get("cards", []):
+			for i in int(e[1]):
+				ids.append(e[0])
+		if ids.size() != key.size():
+			continue
+		ids.sort()
+		if ids == key:
+			return d["plan"].duplicate(true)
+	return {}
+
+
 static func campaign_names() -> Array:
 	_load()
 	return _decks.keys().filter(func(n): return bool(_decks[n].get("campaign", false)))

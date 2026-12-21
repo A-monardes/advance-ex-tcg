@@ -30,6 +30,48 @@ static var v2 := true
 ## evalúa la carrera de Premios. Por instancia, para medir contra la anterior (tests/ai_v3.gd).
 var v3 := true
 var v3_only := ""      # pruebas: activar una sola parte de v3
+## Plan del mazo (decks.json "plan"): qué Pokémon son los atacantes principales, cuáles se
+## quedan en la Banca por sus Poké-Powers/Bodies y cuáles conviene tener de Activo al empezar.
+var plan := {}
+var _main_line := {}      # nombre -> true: los atacantes del plan y sus evoluciones previas
+var _support := {}
+var _start := {}
+
+
+## Fija el plan y arma las líneas evolutivas con las cartas del mazo.
+func set_plan(p: Dictionary, deck: Array) -> void:
+	plan = p
+	_main_line = {}
+	_support = {}
+	_start = {}
+	for n in p.get("support", []):
+		_support[n] = true
+	for n in p.get("start", []):
+		_start[n] = true
+	var from := {}
+	for id in deck:
+		if CardDB.is_pokemon(id) and CardDB.evolves_from(id) != "":
+			from[CardDB.card_name(id)] = CardDB.evolves_from(id)
+	for n in p.get("main", []):
+		var cur: String = n
+		var guard := 0
+		while cur != "" and guard < 4:
+			_main_line[cur] = true
+			cur = from.get(cur, "")
+			guard += 1
+
+
+func _has_plan() -> bool:
+	return _f("plan") and not _main_line.is_empty()
+
+
+func _in_main(id_or_name: String) -> bool:
+	var n := CardDB.card_name(id_or_name) if CardDB.get_card(id_or_name).size() > 0 else id_or_name
+	return _main_line.has(n)
+
+
+func _is_support(id: String) -> bool:
+	return _support.has(CardDB.card_name(id))
 
 
 func _f(k: String) -> bool:
@@ -166,6 +208,10 @@ func _choose_lookahead(g: Game, lvl: int) -> Dictionary:
 		_helper = SimpleAI.new(rng.randi() + 1, 3)
 		_helper.v3 = v3
 		_helper.v3_only = v3_only
+		_helper.plan = plan
+		_helper._main_line = _main_line
+		_helper._support = _support
+		_helper._start = _start
 	var me := g.current
 	var actions := _legal(g)
 	var base: Dictionary = _choose_normal(g)
@@ -327,14 +373,27 @@ func _score_raw(g: Game, a: Dictionary) -> float:
 	var opp := g.other(me)
 	match a["t"]:
 		"setup_active", "setup_active2":
-			return float(CardDB.hp(me.hand[a["h"]])) - (50.0 if CardDB.is_ex(me.hand[a["h"]]) else 0.0) \
+			var sa: String = me.hand[a["h"]]
+			var sv := float(CardDB.hp(sa)) - (50.0 if CardDB.is_ex(sa) else 0.0) \
 					+ (10.0 if a["t"] == "setup_active2" else 0.0)
+			if _has_plan():
+				if _start.has(CardDB.card_name(sa)):
+					sv += 40.0
+				if _is_support(sa):
+					sv -= 40.0
+				elif _in_main(sa):
+					sv -= 15.0
+			return sv
 		"send_out":
 			var so := me.bench[a["b"]]
 			if _f("sendout"):
-				return 45.0 + _send_out_v3(g, me, opp, so)
+				return 45.0 + _send_out_v3(g, me, opp, so) - (30.0 if _has_plan() and _is_support(so.top()) else 0.0)
 			return 45.0 + _best_attack_damage(g, so) * 0.5 + so.hp_left() * 0.1
 		"setup_bench":
+			if _has_plan():
+				var sb: String = me.hand[a["h"]]
+				if _in_main(sb) or _is_support(sb):
+					return 8.0
 			return 5.0 if me.bench.size() < 3 else -1.0
 		"setup_done":
 			return 0.0
@@ -344,17 +403,32 @@ func _score_raw(g: Game, a: Dictionary) -> float:
 			if a.has("k"):
 				return 1.0 if a["k"] == me.prizes.size() else 0.0   # Premio: boca abajo da lo mismo
 			if a.has("i"):
-				return float(g.choice_options()[a["i"]].get("ai", 0.0))
+				var opt: Dictionary = g.choice_options()[a["i"]]
+				var ov := float(opt.get("ai", 0.0))
+				if _has_plan() and opt.has("id") and CardDB.is_pokemon(str(opt["id"])):
+					var pb := _plan_card_bonus(me, str(opt["id"]))
+					ov += pb if ov >= 0.0 else -pb
+				return ov
 			var p := me.bench[a["b"]]
 			if g.pending_choice_kind() == "switch" and me.index != g.current:
 				return -float(Energy.total(p)) * 20.0 - p.hp_left()   # el rival elige: el peor posible
 			# Mandar al frente al que pueda pegar más ya mismo (y aguante)
 			if _f("sendout") and g.pending_choice_kind() == "switch":
-				return _send_out_v3(g, me, opp, p)
+				return _send_out_v3(g, me, opp, p) - (30.0 if _has_plan() and _is_support(p.top()) else 0.0)
 			return _best_attack_damage(g, p) * 1.5 + Energy.total(p) * 8.0 + p.hp_left() * 0.5
 		"bench":
 			if CardDB.is_fossil(me.hand[a["h"]]):
+				if _has_plan() and _in_main(CardDB.card_name(me.hand[a["h"]])):
+					return 40.0
 				return 10.0 if me.bench.size() < 3 else -5.0
+			if _has_plan():
+				var bn: String = me.hand[a["h"]]
+				if _in_main(bn):
+					var have_line := me.all_in_play().filter(func(q): return _in_main(q.top())).size()
+					return 48.0 if me.bench.size() < 3 or have_line < 2 else 24.0
+				if _is_support(bn):
+					return 44.0 if me.bench.size() < 4 else 12.0
+				return 26.0 if me.bench.size() < 3 else 4.0
 			return 40.0 if me.bench.size() < 3 else 5.0
 		"evolve":
 			if _f("evolve"):
@@ -742,6 +816,11 @@ func main_attacker(g: Game, me: PlayerState) -> PokemonInPlay:
 	var bv := -1.0
 	for p in me.all_in_play():
 		var v := _potential(g, p, opp.active)
+		if _has_plan():
+			if _in_main(p.top()):
+				v = v * 1.4 + 25.0
+			elif _is_support(p.top()):
+				v *= 0.3
 		if v > bv:
 			bv = v
 			best = p
@@ -813,6 +892,8 @@ func _evolve_v3(g: Game, me: PlayerState, opp: PlayerState, a: Dictionary) -> fl
 	if p == null:
 		return 60.0
 	var bonus := 6.0 if p == main_attacker(g, me) else 0.0
+	if _has_plan() and _in_main(evo_id):
+		bonus += 8.0
 	if not me.is_active(p) or opp.active == null:
 		return 60.0 + bonus
 	# Evolucionar al Activo: ¿sigue cayendo el turno que viene? ¿le sirve para pegar ya?
@@ -915,3 +996,19 @@ func _wasted_heal(g: Game, me: PlayerState, p: Dictionary, amount: int) -> bool:
 	if _doomed(g, me, t, mini(amount, t.damage)):
 		return true
 	return _investment(t) < 12.0 and not t.is_ex()
+
+
+## Cuánto suma buscar esta carta según el plan: la línea del atacante principal primero (sobre
+## todo lo que evoluciona algo que ya está en juego), después los de apoyo.
+func _plan_card_bonus(me: PlayerState, id: String) -> float:
+	if _in_main(id):
+		var b := 2.0
+		var from := CardDB.evolves_from(id)
+		if from != "" and me.all_in_play().any(func(q): return CardDB.card_name(q.top()) == from):
+			b += 2.0
+		elif from == "" and not me.all_in_play().any(func(q): return _in_main(q.top())):
+			b += 1.5
+		return b
+	if _is_support(id) and not me.all_in_play().any(func(q): return CardDB.card_name(q.top()) == CardDB.card_name(id)):
+		return 1.0
+	return 0.0

@@ -9,6 +9,16 @@ func play(da: String, db: String, v3_side: int, lvl: int, sd: int) -> int:
 	ais[0].v3 = v3_side == 0
 	ais[1].v3 = v3_side == 1
 	ais[v3_side].v3_only = OS.get_environment("V3ONLY")
+	if OS.get_environment("PLANV2") != "":
+		# IA nueva con el plan de su mazo contra la anterior (v2, sin plan)
+		var dn2 := da if v3_side == 0 else db
+		ais[v3_side].set_plan(Decks.plan_of(dn2), Decks.get_deck(dn2))
+	elif OS.get_environment("PLAN") != "":
+		# Plan contra sin plan: los dos con la IA v3, solo uno conoce el plan de su mazo
+		ais[0].v3 = true
+		ais[1].v3 = true
+		var dn := da if v3_side == 0 else db
+		ais[v3_side].set_plan(Decks.plan_of(dn), Decks.get_deck(dn))
 	g.start()
 	var steps := 0
 	var lt := 0
