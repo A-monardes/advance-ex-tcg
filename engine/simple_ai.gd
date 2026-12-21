@@ -51,7 +51,7 @@ func set_plan(p: Dictionary, deck: Array) -> void:
 	var from := {}
 	for id in deck:
 		if CardDB.is_pokemon(id) and CardDB.evolves_from(id) != "":
-			from[CardDB.card_name(id)] = CardDB.evolves_from(id)
+			from[CardDB.card_name(id)] = CardDB.evolves_from(id).trim_suffix(" ex") if CardDB.evolves_from(id).ends_with(" ex") and not CardDB.card_name(id).begins_with("Rocket's") else CardDB.evolves_from(id)
 	for n in p.get("main", []):
 		var cur: String = n
 		var guard := 0
@@ -565,6 +565,50 @@ func _helps_cost(p: PokemonInPlay, id: String) -> bool:
 
 
 func _trainer_score(g: Game, me: PlayerState, a: Dictionary) -> float:
+	var base := _trainer_score_base(g, me, a)
+	if not _f("deck"):
+		return base
+	# No quedarse sin mazo: se pierde al no poder robar al empezar el turno
+	var take := _deck_take(g, me, CardDB.card_name(me.hand[a["h"]]))
+	if take <= 0:
+		return base
+	var left := me.deck.size() - take
+	if left <= 0:
+		return minf(base, -40.0)
+	if left <= 4:
+		return base - (5 - left) * 12.0
+	return base
+
+
+## Cuántas cartas saca del mazo un Entrenador (aproximado; las que se baraja de vuelta restan).
+func _deck_take(g: Game, me: PlayerState, name: String) -> int:
+	var hand := me.hand.size() - 1
+	match name:
+		"Professor Birch":
+			return maxi(0, 6 - hand)
+		"Steven's Advice":
+			return mini(g.other(me).all_in_play().size(), maxi(0, 7 - hand))
+		"TV Reporter", "Fieldworker", "Team Aqua Schemer", "Team Magma Schemer":
+			return 3
+		"Copycat":
+			return maxi(0, g.other(me).hand.size() - hand)
+		"Prof. Oak's Research", "Professor Oak's Research":
+			return 5 - hand
+		"Professor Rowan", "Rocket's Admin.":
+			return me.prizes.size() - hand
+		"Bill's Maintenance":
+			return 2
+		"Underground Expedition", "Oracle", "Desert Shaman":
+			return 2
+		"Scott", "Holon Mentor", "Celio's Network", "Pokémon Fan Club", "Lanette's Net Search", \
+				"Great Ball", "Poké Ball", "Dual Ball", "PokéNav", "Master Ball", "Friend Ball", \
+				"Professor Elm's Training Method", "Holon Researcher", "Holon Adventurer", "Energy Search", \
+				"Team Aqua Ball", "Team Magma Ball", "Rocket's Poké Ball", "Fast Ball", "Quick Ball":
+			return 1 if me.deck.size() > 0 else 0
+	return 0
+
+
+func _trainer_score_base(g: Game, me: PlayerState, a: Dictionary) -> float:
 	var id: String = me.hand[a["h"]]
 	var name := CardDB.card_name(id)
 	var p: Dictionary = a["p"]

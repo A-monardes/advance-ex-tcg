@@ -465,7 +465,7 @@
     ]
   },
   "Poltergeist": {
-    "description": "Gengar hides in the shadow of anyone who walks alone at night. It only wants someone to play with.",
+    "description": "Gengar ex peeks at the enemy's hand and hits harder for every Trainer inside. Misdreavus drops damage counters.",
     "format": "2004-05",
     "plan": {"main": ["Gengar ex"], "support": ["Misdreavus"], "start": []},
     "cards": [
@@ -479,7 +479,7 @@
     ]
   },
   "Psychic Link": {
-    "description": "Kirlia and Gardevoir share a single mind. Xatu sees the future and waits for it calmly.",
+    "description": "Gardevoir ex's Psystorm scales with every Energy in play. Plain Gardevoir heals and hits through Resistance.",
     "format": "2004-05",
     "plan": {"main": ["Gardevoir ex", "Gardevoir"], "support": ["Xatu"], "start": ["Wynaut", "Chimecho"]},
     "cards": [
@@ -492,7 +492,7 @@
     ]
   },
   "Moon and Sun": {
-    "description": "Lunatone and Solrock circle each other like the sky itself. Mewtwo ex watches them from afar.",
+    "description": "Mewtwo ex pulls Energy back from the discard and burns for 60. Grumpig hunts Pokémon-ex, and Lunatone draws when the enemy evolves.",
     "format": "2004-05",
     "plan": {"main": ["Mewtwo ex", "Grumpig"], "support": ["Lunatone", "Hypno"], "start": ["Solrock", "Lunatone"]},
     "cards": [
@@ -506,20 +506,20 @@
     ]
   },
   "Space Virus": {
-    "description": "A meteor fell near the Space Center. The creature inside changes its shape to meet any challenge.",
+    "description": "Deoxys ex switches Forms on the fly and overloads Psyburst. Starmie's Rainbow Star punishes decks with mixed Energy.",
     "format": "2004-05",
     "plan": {"main": ["Deoxys ex", "Starmie"], "support": [], "start": []},
     "cards": [
       ["ex5-49", 2], ["ex5-75", 2], ["ex6-110", 1], ["ex8-16", 4], ["ex8-98", 3],
       ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2],
-      ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex3-88", 2], ["ex4-72", 1],
-      ["ex5-92", 1], ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 2],
-      ["ex6-98", 1], ["ex7-83", 2], ["ex8-88", 1], ["ex8-89", 1], ["ex8-90", 1],
-      ["ex8-91", 2], ["ex9-84", 1], ["ex1-106", 2], ["ex1-107", 14], ["ex8-93", 2]
+      ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex3-88", 2], ["ex5-92", 1],
+      ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 3], ["ex6-98", 1],
+      ["ex7-83", 2], ["ex8-88", 1], ["ex8-89", 1], ["ex8-90", 1], ["ex8-91", 2],
+      ["ex9-84", 1], ["ex1-106", 2], ["ex1-107", 14], ["ex8-93", 2]
     ]
   },
   "Big Eggsplosion": {
-    "description": "Each of Exeggutor's heads dreams a different dream. Slowbro is content to dream none at all.",
+    "description": "Exeggutor refills your hand, then flips for 40 per Energy. Slowbro soaks up damage counters from the team.",
     "format": "2004-05",
     "plan": {"main": ["Exeggutor"], "support": ["Slowbro"], "start": ["Chimecho"]},
     "cards": [
@@ -532,7 +532,7 @@
     ]
   },
   "Eevee Party": {
-    "description": "When Eevee gather, every evolution comes to celebrate. Kecleon and Ditto blend right in.",
+    "description": "Eevee picks a side. Flareon's Flamethrower hits for 70, Jolteon discharges for big damage, and Ditto and Kecleon fill any gap.",
     "format": "2004-05",
     "plan": {"main": ["Jolteon", "Flareon"], "support": [], "start": []},
     "cards": [
@@ -546,7 +546,7 @@
     ]
   },
   "Mega Thunder": {
-    "description": "Storm clouds gather over the power plant. Raichu ex and Zapdos ex fly through the lightning.",
+    "description": "Elekid fetches Energy from the first turn. Raichu ex fires Mega Thunderbolt for 120, and Zapdos ex waits on the bench for its turn.",
     "format": "2004-05",
     "plan": {"main": ["Raichu ex"], "support": ["Elekid"], "start": ["Elekid"]},
     "cards": [
@@ -560,7 +560,7 @@
     ]
   },
   "Conductivity": {
-    "description": "Ampharos shines brighter with every spark it gathers. Its light reaches ships far out at sea.",
+    "description": "Every Energy the enemy attaches costs them a damage counter. Ampharos ex sets the trap, Raikou ex tackles for 70.",
     "format": "2004-05",
     "plan": {"main": ["Ampharos ex", "Raikou ex"], "support": [], "start": []},
     "cards": [
@@ -573,7 +573,7 @@
     ]
   },
   "Energy Bomb": {
-    "description": "The old power plant hums day and night. Electrode store its energy until the moment is right.",
+    "description": "Electrode ex blows itself up to hand out Energy. Manectric ex locks out Trainers with Disconnect. Short fuse, big boom.",
     "format": "2004-05",
     "plan": {"main": ["Electrode ex", "Manectric ex"], "support": [], "start": []},
     "cards": [
@@ -586,7 +586,7 @@
     ]
   },
   "Burn Down": {
-    "description": "Charizard ex can melt boulders with its breath. It only shows that fire to a true rival.",
+    "description": "Energy Flame turns every Energy into Fire. Charge up Charizard ex and let Burn Down hit for 200. Magby keeps the draws coming.",
     "format": "2004-05",
     "plan": {"main": ["Charizard ex"], "support": ["Magby"], "start": ["Magmar"]},
     "cards": [
@@ -599,7 +599,7 @@
     ]
   },
   "Blaze Kick": {
-    "description": "Blaziken's legs burst into flame when it fights. Camerupt ex and Torkoal keep its fire fed.",
+    "description": "Torchic, Numel and a lot of fire. Camerupt's Fire Spin hits for 100, and Camerupt ex's Eruption gambles on the top of the deck.",
     "format": "2004-05",
     "plan": {"main": ["Camerupt", "Camerupt ex"], "support": [], "start": ["Numel"]},
     "cards": [
@@ -612,20 +612,20 @@
     ]
   },
   "Fire Spin": {
-    "description": "Typhlosion ex and Arcanine run where the volcano's fire flows. Entei ex leads them.",
+    "description": "Typhlosion ex burns and traps with Ring of Fire, then erupts for 100. Entei ex's Bright Flame is the second wave.",
     "format": "2004-05",
     "plan": {"main": ["Typhlosion ex", "Entei ex"], "support": [], "start": []},
     "cards": [
       ["ex2-15", 2], ["ex2-51", 3], ["ex2-59", 4], ["ex2-65", 3], ["ex2-99", 2],
       ["ex4-91", 1], ["ex6-13", 1], ["ex6-76", 2], ["ex1-80", 1], ["ex1-87", 2],
-      ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2],
-      ["ex2-88", 2], ["ex3-82", 1], ["ex3-88", 2], ["ex4-72", 1], ["ex5-92", 1],
+      ["ex1-88", 2], ["ex1-89", 4], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2],
+      ["ex2-88", 2], ["ex3-82", 1], ["ex3-88", 3], ["ex4-72", 1], ["ex5-92", 1],
       ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 2], ["ex6-98", 1],
-      ["ex7-83", 2], ["ex9-84", 1], ["ex1-108", 14], ["ex3-85", 1]
+      ["ex1-108", 14], ["ex3-85", 1]
     ]
   },
   "Nine Tails": {
-    "description": "Ninetales is said to live a thousand years. Its nine tails hold the wisdom of every one of them.",
+    "description": "Ninetales ex's Intense Glare drags a benched Pokémon into Fire Blast. Magcargo ex digs Energy off your deck for Lava Flow.",
     "format": "2004-05",
     "plan": {"main": ["Ninetales ex", "Magcargo ex"], "support": [], "start": []},
     "cards": [
@@ -638,20 +638,20 @@
     ]
   },
   "Energy Trans": {
-    "description": "Venusaur ex soaks up the sunlight with the great flower on its back. The jungle blooms around it.",
+    "description": "Venusaur ex moves Grass Energy around as often as you like. Charge one attacker, Solarbeam for 90, then shift everything again.",
     "format": "2004-05",
     "plan": {"main": ["Venusaur ex"], "support": [], "start": ["Paras"]},
     "cards": [
       ["ex5-55", 2], ["ex6-112", 2], ["ex6-30", 2], ["ex6-35", 3], ["ex6-43", 1],
       ["ex6-55", 4], ["ex6-72", 2], ["ex1-80", 1], ["ex1-85", 1], ["ex1-86", 1],
-      ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1],
-      ["ex2-87", 2], ["ex2-88", 3], ["ex3-88", 2], ["ex4-72", 1], ["ex5-92", 1],
+      ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 4], ["ex1-90", 1], ["ex1-92", 1],
+      ["ex2-87", 2], ["ex2-88", 3], ["ex3-88", 3], ["ex4-72", 1], ["ex5-92", 1],
       ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 2], ["ex6-98", 1],
-      ["ex7-83", 2], ["ex9-84", 1], ["ex1-104", 14], ["ex3-86", 1]
+      ["ex1-104", 14], ["ex3-86", 1]
     ]
   },
   "Spore Cloud": {
-    "description": "The meadow fills with drifting cotton and spores. Anything that breathes it drifts into gentle sleep.",
+    "description": "Jumpluff punishes heavy Energy loads and sometimes refuses to go down. Venomoth's Sleep Poison does the rest.",
     "format": "2004-05",
     "plan": {"main": ["Jumpluff", "Venomoth"], "support": [], "start": ["Ledyba"]},
     "cards": [
@@ -664,7 +664,7 @@
     ]
   },
   "Fan Away": {
-    "description": "Shiftry's fans call the wind of the old forest. Pinsir and Heracross guard the trees.",
+    "description": "Shiftry pulls a fresh target forward and hits hard whenever a Stadium is out. Heracross draws Grass Energy against Pokémon-ex.",
     "format": "2004-05",
     "plan": {"main": ["Shiftry", "Heracross"], "support": ["Pinsir"], "start": []},
     "cards": [
@@ -677,7 +677,7 @@
     ]
   },
   "Wing Dust": {
-    "description": "Beautifly and Dustox scatter their dust under the moon. The meadow glitters until morning.",
+    "description": "Dustox shrugs off effects and poisons for double, Beautifly hits harder when hurt, and Masquerain softens incoming blows.",
     "format": "2004-05",
     "plan": {"main": ["Dustox", "Beautifly"], "support": ["Masquerain"], "start": ["Wurmple"]},
     "cards": [
@@ -691,7 +691,7 @@
     ]
   },
   "Venom Wing": {
-    "description": "Crobat ex flies so quietly that nothing hears it coming. Its friends wait in the swamp below.",
+    "description": "Crobat ex drops damage counters, confuses with Cross Attack, then Pester hits for 100. Arbok cuts the damage you take.",
     "format": "2004-05",
     "plan": {"main": ["Crobat ex"], "support": ["Arbok"], "start": []},
     "cards": [
@@ -705,7 +705,7 @@
     ]
   },
   "Forest Blade": {
-    "description": "The forest is Sceptile's kingdom. Its leaf blades cut cleanly through the thickest branches.",
+    "description": "Sceptile ex heals the team and slashes for 100. Plain Sceptile blocks Special Conditions, and Roselia speeds up Energy.",
     "format": "2004-05",
     "plan": {"main": ["Sceptile ex", "Sceptile"], "support": ["Roselia"], "start": []},
     "cards": [
@@ -719,7 +719,7 @@
     ]
   },
   "Block Dust": {
-    "description": "Vileplume ex's petals release a heavy pollen. Nothing works quite the same inside its garden.",
+    "description": "Vileplume ex in front means no Trainers for the enemy. Swalot swallows anything with less HP left than it has.",
     "format": "2004-05",
     "plan": {"main": ["Swalot", "Vileplume ex"], "support": [], "start": []},
     "cards": [
@@ -733,7 +733,7 @@
     ]
   },
   "Wonder Guard": {
-    "description": "When Nincada evolves, it leaves a shell behind. The shell becomes Shedinja and starts to move.",
+    "description": "Forretress spreads damage counters, Beedrill grows stronger for every Beedrill in play, and Shedinja gives up no Prizes.",
     "format": "2004-05",
     "plan": {"main": ["Forretress", "Beedrill"], "support": ["Scyther", "Shedinja"], "start": ["Weedle"]},
     "cards": [
@@ -747,7 +747,7 @@
     ]
   },
   "Royal Poison": {
-    "description": "Nidoking and Nidoqueen rule the thorny wastes. Cacturne ex guards the gates of their desert.",
+    "description": "Nidoking boosts the whole Nido family and snipes for 60. Cacturne ex blocks the enemy's Special Energy and rends damaged targets.",
     "format": "2004-05",
     "plan": {"main": ["Nidoking", "Cacturne ex"], "support": ["Cacturne"], "start": []},
     "cards": [
@@ -760,21 +760,20 @@
     ]
   },
   "Ancient Claws": {
-    "description": "Armaldo ex and Cradily ex ruled the ancient seas. Mr. Stone's lab has brought them back.",
+    "description": "Fossil Armaldo ex hits through Resistance for 80, plain Armaldo shuts off Supporters, and Lunatone keeps your hand full.",
     "format": "2004-05",
     "plan": {"main": ["Armaldo ex", "Armaldo"], "support": ["Lunatone", "Relicanth"], "start": ["Solrock", "Lunatone"]},
     "cards": [
       ["ex2-1", 1], ["ex2-13", 2], ["ex2-28", 2], ["ex2-3", 2], ["ex2-43", 2],
       ["ex2-8", 1], ["ex4-90", 1], ["ex5-24", 2], ["pop1-16", 2], ["ex1-80", 1],
-      ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1],
-      ["ex2-87", 1], ["ex2-88", 3], ["ex2-90", 4], ["ex2-92", 4], ["ex3-88", 2],
-      ["ex5-92", 1], ["ex6-100", 1], ["ex6-88", 1], ["ex6-92", 2], ["ex7-83", 2],
-      ["ex9-79", 1], ["ex9-84", 1], ["ex1-104", 5], ["ex1-105", 5], ["ex1-106", 2],
-      ["ex5-87", 1]
+      ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 4], ["ex1-90", 1], ["ex1-92", 1],
+      ["ex2-87", 1], ["ex2-88", 3], ["ex2-90", 4], ["ex2-92", 4], ["ex3-88", 3],
+      ["ex5-92", 1], ["ex6-100", 1], ["ex6-88", 1], ["ex6-92", 2], ["ex1-104", 5],
+      ["ex1-105", 5], ["ex1-106", 2], ["ex5-87", 1], ["ecard1-153", 1]
     ]
   },
   "Primal Lock": {
-    "description": "Aerodactyl ex's ancient roar silences the modern world. For a moment, the fossil age returns.",
+    "description": "Kabutops ex drains and slashes, Omastar backs it up, and Mantine heals between attacks.",
     "format": "2004-05",
     "plan": {"main": ["Kabutops ex"], "support": ["Mantine"], "start": []},
     "cards": [
@@ -788,7 +787,7 @@
     ]
   },
   "Crab Hammer": {
-    "description": "Kingler and Crawdaunt guard the beaches. Golduck watches over them from the nearby stream.",
+    "description": "Kingler searches its own Water Energy, then Hyper Pump grows with each one. Golduck confuses and punishes Special Energy.",
     "format": "2004-05",
     "plan": {"main": ["Golduck", "Kingler"], "support": [], "start": []},
     "cards": [
@@ -802,7 +801,7 @@
     ]
   },
   "Whale Song": {
-    "description": "Wailord ex is the largest Pokémon ever found. Pelipper nest on its back as it crosses the sea.",
+    "description": "Wailord ex is huge and knows it. It dives away to heal, then crushes with Dwindling Wave. Pelipper picks off small targets.",
     "format": "2004-05",
     "plan": {"main": ["Wailord ex"], "support": [], "start": ["Corsola", "Luvdisc"]},
     "cards": [
@@ -816,7 +815,7 @@
     ]
   },
   "Dragon Whirlpool": {
-    "description": "Kingdra rests on the ocean floor. When it rises, a great whirlpool forms above it.",
+    "description": "Kingdra ex fires Hydrocannon or reuses its old forms' attacks for free. Dark Octillery's Ink Blast backs it up.",
     "format": "2004-05",
     "plan": {"main": ["Kingdra ex", "Dark Octillery"], "support": ["Qwilfish", "Mantine"], "start": []},
     "cards": [
@@ -830,7 +829,7 @@
     ]
   },
   "Reflect Energy": {
-    "description": "Milotic ex is said to calm any quarrel. Its scales shine with every color of the rain.",
+    "description": "Milotic ex hits for 70 and passes Energy to the bench. Azumarill's Water Punch swings big when the coins agree.",
     "format": "2004-05",
     "plan": {"main": ["Milotic ex", "Azumarill"], "support": ["Azurill", "Rain Castform"], "start": ["Rain Castform"]},
     "cards": [
@@ -843,7 +842,7 @@
     ]
   },
   "Ice Age": {
-    "description": "Regice ex and Articuno ex bring the winter wherever they go. Snow falls even in summer.",
+    "description": "Regice ex freezes the enemy's Energy with Freeze Lock. Articuno ex jumps from the bench to the front with your Water Energy.",
     "format": "2004-05",
     "plan": {"main": ["Regice ex", "Articuno ex"], "support": [], "start": []},
     "cards": [
@@ -857,33 +856,33 @@
     ]
   },
   "Kanto Shores": {
-    "description": "Starmie, Dewgong and Cloyster live along the Kanto coast. The tide brings them together.",
+    "description": "Starmie snipes with Water Arrow and punishes rainbow Energy with Rainbow Star. The Kanto sea creatures keep it company.",
     "format": "2004-05",
     "plan": {"main": ["Starmie"], "support": [], "start": []},
     "cards": [
       ["ex5-49", 3], ["ex5-75", 4], ["ex5-79", 1], ["ex6-20", 2], ["ex6-3", 2],
       ["ex6-78", 3], ["ex6-79", 3], ["ex7-21", 1], ["ex1-80", 1], ["ex1-86", 1],
       ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1],
-      ["ex2-87", 2], ["ex3-88", 2], ["ex4-72", 1], ["ex5-89", 1], ["ex5-92", 1],
-      ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 2], ["ex6-98", 1],
-      ["ex7-83", 2], ["ex8-88", 1], ["ex8-90", 1], ["ex9-84", 1], ["ex1-106", 13]
+      ["ex2-87", 2], ["ex3-88", 2], ["ex5-89", 1], ["ex5-92", 1], ["ex6-100", 1],
+      ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 3], ["ex6-98", 1], ["ex7-83", 2],
+      ["ex8-88", 1], ["ex8-90", 1], ["ex9-84", 1], ["ex1-106", 13]
     ]
   },
   "Hydro Pump": {
-    "description": "Blastoise ex braces its shell and fires. Poliwrath and Tentacruel swim at its side.",
+    "description": "Blastoise ex's Energy Rain attaches Water Energy as often as you like. Then Hyper Whirlpool strips the enemy bare.",
     "format": "2004-05",
     "plan": {"main": ["Blastoise ex", "Poliwrath"], "support": [], "start": []},
     "cards": [
       ["ex4-46", 4], ["ex5-51", 1], ["ex5-77", 3], ["ex6-104", 2], ["ex6-11", 2],
       ["ex6-46", 2], ["ex6-50", 3], ["ex6-75", 3], ["ex1-80", 1], ["ex1-87", 2],
-      ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 1],
-      ["ex2-88", 3], ["ex3-88", 2], ["ex4-72", 1], ["ex5-92", 1], ["ex6-100", 1],
-      ["ex6-88", 1], ["ex6-92", 2], ["ex6-98", 1], ["ex7-83", 2], ["ex9-84", 1],
-      ["ex1-105", 2], ["ex1-106", 12], ["ex5-89", 1]
+      ["ex1-88", 2], ["ex1-89", 4], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 1],
+      ["ex2-88", 3], ["ex3-88", 3], ["ex4-72", 1], ["ex5-92", 1], ["ex6-100", 1],
+      ["ex6-88", 1], ["ex6-92", 2], ["ex6-98", 1], ["ex1-105", 2], ["ex1-106", 12],
+      ["ex5-89", 1]
     ]
   },
   "Red Tide": {
-    "description": "A red Gyarados was seen in the lake. Since then, the sea has not been calm.",
+    "description": "Sharpedo ex drags benched Pokémon out and bites with Darkness Blast. Gyarados ex surfaces when the Magikarp have had enough.",
     "format": "2004-05",
     "plan": {"main": ["Sharpedo ex", "Gyarados"], "support": [], "start": []},
     "cards": [
@@ -897,7 +896,7 @@
     ]
   },
   "Tidal Legends": {
-    "description": "Kyogre ex calls the rain and Suicune ex runs across it. The old legends of the sea are awake.",
+    "description": "Suicune ex reverses the stream for a big hit, Kyogre pumps Water Energy into Hydro Pump, and Kyogre ex waits its turn.",
     "format": "2004-05",
     "plan": {"main": ["Suicune ex", "Kyogre"], "support": [], "start": []},
     "cards": [
@@ -911,7 +910,7 @@
     ]
   },
   "Muddy Water": {
-    "description": "Swampert ex shapes the marsh with its strong arms. Quagsire and Whiscash make their homes there.",
+    "description": "Swampert ex pumps basic Energy into Hyper Pump. Plain Swampert's Water Cyclone moves Water Energy to whoever needs it.",
     "format": "2004-05",
     "plan": {"main": ["Swampert ex", "Swampert"], "support": [], "start": []},
     "cards": [
@@ -924,7 +923,7 @@
     ]
   },
   "Dragon Wave": {
-    "description": "Dragonite ex and Rayquaza ex fly above the clouds. Altaria's song follows them through the sky.",
+    "description": "Dragonite ex moves Energy freely between your Pokémon. Rayquaza ex recycles Energy and burns it all on Dragon Burst.",
     "format": "2004-05",
     "plan": {"main": ["Rayquaza ex", "Dragonite ex"], "support": [], "start": []},
     "cards": [
@@ -937,7 +936,7 @@
     ]
   },
   "Dragon Lift": {
-    "description": "Bagon dreamed of flying all its life. As Salamence ex, it finally rides the wind.",
+    "description": "Salamence ex makes retreating free and snipes for 40. When it's ready, Bright Flame hits for 120. Rayquaza flies backup.",
     "format": "2004-05",
     "plan": {"main": ["Salamence ex"], "support": [], "start": []},
     "cards": [
@@ -950,7 +949,7 @@
     ]
   },
   "Eon Flight": {
-    "description": "Latios and Latias fly faster than any jet. They never travel far from each other.",
+    "description": "Latias ex and Latios ex trade off at 100 damage a swing. Kecleon covers while the twins power up.",
     "format": "2004-05",
     "plan": {"main": ["Latias ex", "Latios ex"], "support": [], "start": []},
     "cards": [
@@ -964,7 +963,7 @@
     ]
   },
   "Slack Off": {
-    "description": "Slaking rests between every battle. When it fights, it gives everything it has.",
+    "description": "Slaking hits for 100 and shuts off Poké-Powers, then naps. Snorlax and Zangoose stall while it rests.",
     "format": "2004-05",
     "plan": {"main": ["Slaking"], "support": [], "start": []},
     "cards": [
@@ -978,7 +977,7 @@
     ]
   },
   "Sand Guard": {
-    "description": "Flygon's wings raise a sandstorm to guard the desert oasis. Few travelers ever find it.",
+    "description": "Flygon shaves damage with Sand Guard and slices for 60. While Tropius is Active, the enemy's Active Pokémon has no Resistance.",
     "format": "2004-05",
     "plan": {"main": ["Flygon", "Tropius"], "support": [], "start": []},
     "cards": [
@@ -991,7 +990,7 @@
     ]
   },
   "Drive Off": {
-    "description": "Dodrio and Swellow defend the skies of their route. Every bird there knows its place.",
+    "description": "Swellow snipes 20 at a time and dives for 40. Dodrio keeps running while asleep and hits back harder the more it's hurt.",
     "format": "2004-05",
     "plan": {"main": ["Swellow", "Dodrio"], "support": [], "start": ["Farfetch'd"]},
     "cards": [
@@ -999,13 +998,13 @@
       ["ex6-45", 1], ["ex6-73", 2], ["ex6-81", 2], ["ex8-49", 3], ["ex9-68", 4],
       ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2],
       ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 1], ["ex3-88", 2],
-      ["ex4-72", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1],
-      ["ex6-92", 2], ["ex6-98", 1], ["ex7-83", 2], ["ex8-90", 1], ["ex9-84", 1],
-      ["ex1-106", 5], ["ex1-108", 5], ["ex4-88", 2], ["ex8-89", 1]
+      ["ex5-92", 1], ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 3],
+      ["ex6-98", 1], ["ex7-83", 2], ["ex8-90", 1], ["ex9-84", 1], ["ex1-106", 5],
+      ["ex1-108", 5], ["ex4-88", 2], ["ex8-89", 1]
     ]
   },
   "Egg Surprise": {
-    "description": "Every Chansey carries a special egg. They share it with anyone who needs help.",
+    "description": "Chansey ex heals the team or crashes in with Double-edge. Latias ★ heals too, and saves its Shooting Star for Pokémon-ex.",
     "format": "2004-05",
     "plan": {"main": ["Chansey ex", "Latias ★"], "support": [], "start": ["Kangaskhan"]},
     "cards": [
@@ -1019,7 +1018,7 @@
     ]
   },
   "Sleepy Song": {
-    "description": "Wigglytuff ex's song lulls even the fiercest rival to sleep. Clefable ex keeps time.",
+    "description": "Clefable ex copies the enemy's best attack with Metronome. Delcatty pulls Energy back to your Active Pokémon.",
     "format": "2004-05",
     "plan": {"main": ["Delcatty", "Clefable ex"], "support": ["Igglybuff", "Wigglytuff", "Togetic"], "start": ["Igglybuff"]},
     "cards": [
@@ -1033,7 +1032,7 @@
     ]
   },
   "Pickup Crew": {
-    "description": "Linoone and its friends roam the city streets. They always find something worth keeping.",
+    "description": "Linoone grabs any two cards from the deck, then headbutts until the coin says stop. Persian poisons and confuses.",
     "format": "2004-05",
     "plan": {"main": ["Linoone"], "support": ["Persian"], "start": ["Dunsparce"]},
     "cards": [
@@ -1047,7 +1046,7 @@
     ]
   },
   "Uproar": {
-    "description": "Exploud's band plays in the town square every evening. Ditto and Kecleon join the chorus.",
+    "description": "Exploud draws three, paralyzes, and hits Pokémon-ex for 100 with Mega Throw. The rest of the band keeps the bench lively.",
     "format": "2004-05",
     "plan": {"main": ["Exploud"], "support": [], "start": ["Dunsparce", "Porygon"]},
     "cards": [
@@ -1061,7 +1060,7 @@
     ]
   },
   "Cross Chop": {
-    "description": "Machamp can throw a thousand punches in a minute. Hariyama ex stands firm beside it.",
+    "description": "Hariyama ex blocks the enemy's Stadiums and throws for 80. Machamp hits 30 harder whenever a Pokémon-ex is in play.",
     "format": "2004-05",
     "plan": {"main": ["Hariyama ex", "Machamp"], "support": [], "start": []},
     "cards": [
@@ -1074,7 +1073,7 @@
     ]
   },
   "Pure Power": {
-    "description": "Medicham ex meditates on the mountaintop until its strength overflows.",
+    "description": "Medicham ex spreads three damage counters any way you like and shuts off Poké-Powers while Active. Hitmonchan ex brawls on.",
     "format": "2004-05",
     "plan": {"main": ["Medicham ex", "Medicham"], "support": ["Nosepass"], "start": []},
     "cards": [
@@ -1087,20 +1086,20 @@
     ]
   },
   "Rock Tumble": {
-    "description": "Golem ex curls up and rolls down the mountainside. Rhydon follows through the dust.",
+    "description": "Golem ex shakes every bench, then hits for 120. While Rhydon is Active, your Benched Pokémon take no damage from attacks.",
     "format": "2004-05",
     "plan": {"main": ["Golem ex", "Rhydon"], "support": [], "start": []},
     "cards": [
       ["ex3-30", 3], ["ex3-5", 2], ["ex3-56", 4], ["ex3-91", 2], ["ex5-46", 2],
       ["ex5-70", 4], ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 2], ["ex1-88", 2],
-      ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 3],
-      ["ex3-88", 2], ["ex4-72", 1], ["ex5-85", 1], ["ex5-92", 1], ["ex6-100", 1],
-      ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 2], ["ex6-98", 1], ["ex7-83", 2],
-      ["ex9-84", 1], ["ex1-105", 13], ["ex5-91", 1]
+      ["ex1-89", 4], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 3],
+      ["ex3-88", 3], ["ex4-72", 1], ["ex5-85", 1], ["ex5-92", 1], ["ex6-100", 1],
+      ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 2], ["ex6-98", 1], ["ex1-105", 13],
+      ["ex5-91", 1]
     ]
   },
   "Magnitude": {
-    "description": "Groudon ex raised the land from the sea. Donphan and Dugtrio still feel its footsteps.",
+    "description": "Donphan spreads damage and hurls rocks for 50. Regirock ex heals between turns and hits harder when it's willing to get hurt.",
     "format": "2004-05",
     "plan": {"main": ["Donphan", "Regirock ex"], "support": ["Claydol"], "start": []},
     "cards": [
@@ -1113,21 +1112,21 @@
     ]
   },
   "Steel Fortress": {
-    "description": "Aggron ex and Registeel ex stand like a wall of iron. Skarmory patrols the skies above.",
+    "description": "Aggron's Double Lariat can hit for 140. Forretress, Skarmory and Registeel ex hold the fortress while it gets ready.",
     "format": "2004-05",
     "plan": {"main": ["Aggron"], "support": [], "start": ["Mawile"]},
     "cards": [
       ["ex1-1", 3], ["ex1-37", 3], ["ex2-56", 4], ["ex2-9", 1], ["ex2-95", 1],
       ["ex3-21", 2], ["ex3-28", 1], ["ex3-71", 2], ["ex5-99", 1], ["ex1-86", 1],
-      ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 1], ["ex1-90", 1], ["ex1-91", 1],
-      ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 3], ["ex3-88", 2], ["ex4-72", 1],
+      ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 4], ["ex1-90", 1], ["ex1-91", 1],
+      ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 3], ["ex3-88", 3], ["ex4-72", 1],
       ["ex5-86", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1],
-      ["ex6-92", 2], ["ex6-98", 1], ["ex7-83", 2], ["ex8-88", 1], ["ex8-90", 1],
-      ["ex9-84", 1], ["ex1-104", 4], ["ex1-105", 4], ["ex1-94", 4], ["ex5-89", 1]
+      ["ex6-92", 3], ["ex6-98", 1], ["ex1-104", 4], ["ex1-105", 4], ["ex1-94", 4],
+      ["ex5-89", 1]
     ]
   },
   "Comet Punch": {
-    "description": "Metagross ex links four minds into one. Its punches fall like meteors.",
+    "description": "Metagross pulls Metal Energy from the discard and blasts for 70. Jirachi and Steelix guard the way to Stage 2.",
     "format": "2004-05",
     "plan": {"main": ["Metagross"], "support": [], "start": []},
     "cards": [
@@ -1141,21 +1140,21 @@
     ]
   },
   "Sand Damage": {
-    "description": "Wherever Tyranitar walks, a sandstorm follows. Even the dark Tyranitar keep their distance.",
+    "description": "Dark Tyranitar in front puts a counter on every benched Pokémon each turn. Tyranitar ex crushes for 80. Kangaskhan draws.",
     "format": "2004-05",
     "plan": {"main": ["Tyranitar ex", "Dark Tyranitar"], "support": [], "start": ["Kangaskhan", "Porygon"]},
     "cards": [
       ["ex7-20", 3], ["ex7-41", 2], ["ex7-62", 4], ["pop1-17", 2], ["pop1-9", 2],
       ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 1],
       ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 4], ["ex3-88", 2],
-      ["ex4-72", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1],
-      ["ex6-92", 2], ["ex6-98", 1], ["ex7-83", 2], ["ex7-86", 1], ["ex9-84", 1],
-      ["ex1-105", 4], ["ex1-93", 4], ["ex7-94", 2], ["ex7-95", 2], ["ex7-87", 1],
-      ["ex6-6", 3], ["ex6-47", 3]
+      ["ex5-92", 1], ["ex6-100", 1], ["ex6-87", 1], ["ex6-88", 1], ["ex6-92", 3],
+      ["ex6-98", 1], ["ex7-83", 2], ["ex7-86", 1], ["ex9-84", 1], ["ex1-105", 4],
+      ["ex1-93", 4], ["ex7-94", 2], ["ex7-95", 2], ["ex7-87", 1], ["ex6-6", 3],
+      ["ex6-47", 3]
     ]
   },
   "Bad News": {
-    "description": "Absol comes down from the mountains to warn of danger. Mightyena's pack watches the night.",
+    "description": "Sneasel ex's Beat Up flips once per Pokémon you have. Sableye blocks Supporters and Mightyena softens hits.",
     "format": "2004-05",
     "plan": {"main": ["Sneasel ex", "Mightyena"], "support": ["Sableye", "Murkrow"], "start": []},
     "cards": [
@@ -1169,7 +1168,7 @@
     ]
   },
   "Rocket's Poison Gas": {
-    "description": "Team Rocket's labs breed Pokémon in dark rooms. Dark Crobat and Dark Weezing were raised there.",
+    "description": "Dark Crobat drains every Pokémon at once, Dark Arbok targets Pokémon-ex, and Dark Muk makes retreat expensive.",
     "format": "2004-05",
     "plan": {"main": ["Dark Crobat", "Dark Arbok"], "support": ["Dark Muk"], "start": ["Spinarak"]},
     "cards": [
@@ -1183,7 +1182,7 @@
     ]
   },
   "Rocket's Power Plant": {
-    "description": "Team Rocket has taken over the power plant. Dark Ampharos lights their secret base.",
+    "description": "Dark Ampharos zaps the enemy every time they evolve, then Shock Bolt hits for 70. Dark Electrode spreads Energy.",
     "format": "2004-05",
     "plan": {"main": ["Dark Ampharos", "Dark Electrode"], "support": [], "start": []},
     "cards": [
@@ -1197,7 +1196,7 @@
     ]
   },
   "Rocket's Tidal Wave": {
-    "description": "Team Rocket has stolen the legends of the sea. Dark Gyarados guards their submarine.",
+    "description": "Rocket's Suicune ex hunts Stage 2 Pokémon and ignores Special Conditions while it holds Darkness. Dark Golduck strips Energy away.",
     "format": "2004-05",
     "plan": {"main": ["Rocket's Suicune ex", "Dark Golduck"], "support": [], "start": []},
     "cards": [
@@ -1211,7 +1210,7 @@
     ]
   },
   "Rocket's Furnace": {
-    "description": "Team Rocket's forge burns with stolen fire. Dark Houndoom guards its gates.",
+    "description": "Rocket's Moltres ex recycles Fire Energy while Dark Houndoom breathes fire. It hits harder when you're outnumbered.",
     "format": "2004-05",
     "plan": {"main": ["Rocket's Moltres ex", "Dark Houndoom"], "support": [], "start": []},
     "cards": [
@@ -1225,7 +1224,7 @@
     ]
   },
   "Rocket's Quarry": {
-    "description": "Deep in the mine, Team Rocket digs for buried treasure. Dark Steelix bores through the rock.",
+    "description": "Dark Marowak discards a Pokémon from hand to hit for 70. Sandslash traps the Defender and shakes the ground.",
     "format": "2004-05",
     "plan": {"main": ["Dark Marowak", "Sandslash"], "support": [], "start": []},
     "cards": [
@@ -1239,7 +1238,7 @@
     ]
   },
   "Rocket's Dragons": {
-    "description": "Team Rocket's darkest experiment awakened Dark Dragonite. Dark Hypno keeps it calm.",
+    "description": "Dark Dragonite moves Darkness Energy freely and hits two at once. Dark Hypno borrows attacks from the rest of the team.",
     "format": "2004-05",
     "plan": {"main": ["Dark Dragonite", "Dark Hypno"], "support": [], "start": []},
     "cards": [
@@ -1253,7 +1252,7 @@
     ]
   },
   "Rocket's Elite": {
-    "description": "The Rocket boss keeps his rarest Pokémon close. Rocket's Mewtwo ex leads them.",
+    "description": "Rocket's Mewtwo ex swaps damage around and burns for 70. Rocket's Scizor ex turns Metal too with a Metal Energy.",
     "format": "2004-05",
     "plan": {"main": ["Rocket's Mewtwo ex", "Rocket's Scizor ex"], "support": [], "start": ["Rocket's Meowth"]},
     "cards": [
@@ -1267,61 +1266,59 @@
     ]
   },
   "Magma Hideout": {
-    "description": "Inside the volcano, Team Magma waits for the right moment. Groudon sleeps beneath their feet.",
+    "description": "Team Magma's Aggron throws away Energy to power Land Stream. The Magma grunts keep the bench crowded and ready.",
     "format": "2004-05",
     "plan": {"main": ["Team Magma's Aggron"], "support": [], "start": ["Team Magma's Zangoose"]},
     "cards": [
       ["ex4-23", 1], ["ex4-36", 2], ["ex4-37", 1], ["ex4-58", 4], ["ex4-66", 3],
       ["ex4-7", 3], ["ex4-9", 2], ["ex1-80", 1], ["ex1-87", 2], ["ex1-88", 2],
-      ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 1], ["ex2-88", 2],
-      ["ex3-88", 2], ["ex4-72", 1], ["ex4-73", 2], ["ex4-80", 2], ["ex4-81", 1],
+      ["ex1-89", 4], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 1], ["ex2-88", 2],
+      ["ex3-88", 3], ["ex4-72", 1], ["ex4-73", 2], ["ex4-80", 2], ["ex4-81", 1],
       ["ex4-82", 1], ["ex4-83", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-87", 1],
-      ["ex6-88", 1], ["ex6-92", 2], ["ex6-98", 1], ["ex7-83", 2], ["ex9-84", 1],
-      ["ex1-105", 9], ["ex4-87", 3]
+      ["ex6-88", 1], ["ex6-92", 2], ["ex6-98", 1], ["ex1-105", 9], ["ex4-87", 3]
     ]
   },
   "Overheat": {
-    "description": "Team Magma's furnaces never cool. Camerupt and Houndoom guard the lava pits.",
+    "description": "Team Magma's Houndoom gambles the top of your deck on Magma Spurt. Camerupt's Overheat refuels from the discard.",
     "format": "2004-05",
     "plan": {"main": ["Team Magma's Houndoom", "Team Magma's Camerupt"], "support": [], "start": ["Team Magma's Numel"]},
     "cards": [
       ["ex4-10", 3], ["ex4-12", 1], ["ex4-19", 3], ["ex4-22", 1], ["ex4-33", 1],
       ["ex4-35", 4], ["ex4-38", 1], ["ex4-60", 2], ["ex4-64", 4], ["ex1-80", 1],
-      ["ex1-87", 2], ["ex1-88", 1], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1],
+      ["ex1-87", 2], ["ex1-88", 1], ["ex1-89", 4], ["ex1-90", 1], ["ex1-92", 1],
       ["ex2-87", 1], ["ex3-88", 2], ["ex4-70", 2], ["ex4-73", 1], ["ex4-80", 3],
       ["ex4-81", 1], ["ex4-83", 1], ["ex4-84", 1], ["ex6-88", 1], ["ex6-92", 1],
-      ["ex7-83", 2], ["ex1-105", 4], ["ex1-108", 8], ["ex4-87", 4]
+      ["ex1-105", 4], ["ex1-108", 8], ["ex4-87", 4]
     ]
   },
   "Aqua Hideout": {
-    "description": "Team Aqua's hideout opens to the sea. Kyogre waits in the deep water below the dock.",
+    "description": "Team Aqua's Walrein returns Water Energy for a big Hydro Reverse. Four Team Aqua Pokémon in play and their Kyogre joins in.",
     "format": "2004-05",
     "plan": {"main": ["Team Aqua's Walrein", "Team Aqua's Kyogre"], "support": [], "start": ["Team Aqua's Seviper"]},
     "cards": [
       ["ex4-1", 1], ["ex4-15", 1], ["ex4-16", 2], ["ex4-17", 1], ["ex4-24", 1],
       ["ex4-25", 3], ["ex4-3", 2], ["ex4-5", 1], ["ex4-54", 2], ["ex4-57", 4],
-      ["ex4-6", 3], ["ex1-80", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2],
-      ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 1], ["ex2-88", 2], ["ex3-88", 2],
+      ["ex4-6", 3], ["ex1-80", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 4],
+      ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 1], ["ex2-88", 2], ["ex3-88", 3],
       ["ex4-71", 2], ["ex4-75", 2], ["ex4-77", 1], ["ex4-78", 1], ["ex6-100", 1],
-      ["ex6-88", 1], ["ex6-92", 2], ["ex7-83", 2], ["ex9-84", 1], ["ex1-106", 9],
-      ["ex4-86", 3]
+      ["ex6-88", 1], ["ex6-92", 2], ["ex1-106", 9], ["ex4-86", 3]
     ]
   },
   "Power Shift": {
-    "description": "Team Aqua's lightning squad charges up in the dark. Raikou ex and Zapdos ex fight beside them.",
+    "description": "Team Aqua's Manectric moves Energy between Team Aqua Pokémon. Zapdos ex jumps to the front straight from your hand.",
     "format": "2004-05",
     "plan": {"main": ["Zapdos ex", "Team Aqua's Manectric"], "support": [], "start": []},
     "cards": [
       ["ex4-14", 1], ["ex4-26", 2], ["ex4-28", 2], ["ex4-4", 3], ["ex4-49", 3],
       ["ex4-52", 4], ["ex4-92", 1], ["ex6-116", 2], ["ex1-80", 1], ["ex1-87", 2],
-      ["ex1-88", 1], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 1],
+      ["ex1-88", 1], ["ex1-89", 4], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 1],
       ["ex3-88", 2], ["ex4-69", 2], ["ex4-71", 1], ["ex4-75", 3], ["ex4-76", 1],
-      ["ex4-77", 1], ["ex4-79", 1], ["ex6-88", 1], ["ex6-92", 2], ["ex7-83", 2],
-      ["ex1-106", 2], ["ex1-109", 10], ["ex4-86", 4], ["ex4-78", 1]
+      ["ex4-77", 1], ["ex4-79", 1], ["ex6-88", 1], ["ex6-92", 2], ["ex1-106", 2],
+      ["ex1-109", 10], ["ex4-86", 4], ["ex4-78", 1]
     ]
   },
   "Shadow Curse": {
-    "description": "Gengar and Banette ex live where the light doesn't reach. Mirrors show them more clearly than eyes do.",
+    "description": "Gengar ex punishes every Trainer in the enemy's hand. Banette ex grows stronger with each Supporter you've played.",
     "format": "2005-06",
     "plan": {"main": ["Gengar ex", "Banette ex"], "support": [], "start": []},
     "cards": [
@@ -1335,7 +1332,7 @@
     ]
   },
   "Heal Dance": {
-    "description": "Gardevoir dances in the moonlight and every wound closes. Xatu watches over the dance.",
+    "description": "Gardevoir patches the team with Heal Dance and hits through Resistance for 60. Xatu confuses everything and punishes Trainers.",
     "format": "2005-06",
     "plan": {"main": ["Xatu", "Gardevoir"], "support": ["Wynaut"], "start": ["Chimecho"]},
     "cards": [
@@ -1348,7 +1345,7 @@
     ]
   },
   "Eclipse": {
-    "description": "When the moon covers the sun, Grumpig and Hypno sing the world into a gentle sleep.",
+    "description": "Wobbuffet's Shadow Tag drops seven damage counters at the end of the enemy's turn. Grumpig hunts Pokémon-ex.",
     "format": "2005-06",
     "plan": {"main": ["Grumpig", "Wobbuffet"], "support": ["Solrock"], "start": []},
     "cards": [
@@ -1362,7 +1359,7 @@
     ]
   },
   "Forme Change": {
-    "description": "Deoxys shifts between attack, defense and speed. No one has seen its true form.",
+    "description": "Deoxys ex swaps Forms to fit the moment and overloads Psyburst. Starmie snipes the bench with Water Arrow.",
     "format": "2005-06",
     "plan": {"main": ["Deoxys ex", "Starmie"], "support": [], "start": []},
     "cards": [
@@ -1376,7 +1373,7 @@
     ]
   },
   "Psychic Exchange": {
-    "description": "Slowking wears a crown of wisdom. Exeggutor's heads trade thoughts like old friends.",
+    "description": "Exeggutor refills your hand with up to eight cards, then flips for 40 per Energy. Slowbro and Slowking hold the middle.",
     "format": "2005-06",
     "plan": {"main": ["Exeggutor"], "support": [], "start": ["Chimecho"]},
     "cards": [
@@ -1389,7 +1386,7 @@
     ]
   },
   "Genetic Code": {
-    "description": "Mew is said to carry the genes of every Pokémon. Deep in the Mirage Forest, Celebi ex and the Unown guard that secret.",
+    "description": "Mew turns into the Defender's type to hit its Weakness. Mew ex peeks at the enemy's hand from the bench, and Unown shuffles forms.",
     "format": "2005-06",
     "plan": {"main": ["Mew", "Mew ex"], "support": ["Unown"], "start": []},
     "cards": [
@@ -1403,7 +1400,7 @@
     ]
   },
   "Prism Burst": {
-    "description": "Five Eeveelutions shine in five colors. Ho-Oh ex and Lugia ex answer the rainbow.",
+    "description": "Lugia ex needs Fire, Water and Lightning to fire Elemental Blast for 200. The whole Eevee family is here to help it get there.",
     "format": "2005-06",
     "plan": {"main": ["Lugia ex"], "support": [], "start": []},
     "cards": [
@@ -1418,7 +1415,7 @@
     ]
   },
   "Pika Bolt": {
-    "description": "Pikachu's cheeks spark when it is happy. Raichu ex and Pikachu ★ fill the field with light.",
+    "description": "Raichu searches Lightning Energy straight onto itself, then Thunder Reflection pushes it around. Zapdos ex jumps in from your hand.",
     "format": "2005-06",
     "plan": {"main": ["Zapdos ex", "Raichu"], "support": ["Elekid", "Pichu"], "start": ["Pichu"]},
     "cards": [
@@ -1432,7 +1429,7 @@
     ]
   },
   "Energy Connect": {
-    "description": "Ampharos links every light in the valley. Raikou ★ runs through the storm above.",
+    "description": "Ampharos moves Energy between your Pokémon as often as you like. Lanturn pulls Energy back from the discard.",
     "format": "2005-06",
     "plan": {"main": ["Ampharos", "Lanturn"], "support": [], "start": []},
     "cards": [
@@ -1445,7 +1442,7 @@
     ]
   },
   "Reactive Recharge": {
-    "description": "Magneton keep the circuits of the old plant alive. Electrode ex waits for its moment.",
+    "description": "Magneton saves its React Energy for the team when it's knocked out. Electrode ex blows up to hand out Energy.",
     "format": "2005-06",
     "plan": {"main": ["Magneton", "Electrode ex"], "support": [], "start": []},
     "cards": [
@@ -1458,7 +1455,7 @@
     ]
   },
   "Energy Flame": {
-    "description": "Charizard ex grows stronger the more fire it gathers. Moltres ex burns across the sky.",
+    "description": "Every Energy on Charizard ex counts as Fire. Charge it up and Burn Down hits for 200. Magby lights the way early.",
     "format": "2005-06",
     "plan": {"main": ["Charizard ex"], "support": ["Magby"], "start": []},
     "cards": [
@@ -1471,7 +1468,7 @@
     ]
   },
   "Eruption": {
-    "description": "Camerupt ex carries a volcano on its back. Blaziken leaps from the smoke when it erupts.",
+    "description": "Camerupt ex burns and erupts, gambling on the top card of each deck. Blaziken's Blaze Kick kicks in when the coin agrees.",
     "format": "2005-06",
     "plan": {"main": ["Camerupt ex", "Blaziken"], "support": [], "start": ["Torkoal", "Numel"]},
     "cards": [
@@ -1484,7 +1481,7 @@
     ]
   },
   "Bursting Up": {
-    "description": "Typhlosion ex bursts from the flames. Arcanine ex and Entei ★ gallop at its side.",
+    "description": "Typhlosion ex fires up on evolve, then Kindle hits for 80. Arcanine ex heals with every Fire Energy and burns for 100.",
     "format": "2005-06",
     "plan": {"main": ["Arcanine ex", "Typhlosion ex"], "support": [], "start": []},
     "cards": [
@@ -1498,7 +1495,7 @@
     ]
   },
   "Fox Fire": {
-    "description": "Ninetales lights ghostly flames in the night forest. Houndoom answers with a distant howl.",
+    "description": "Ninetales ex drags a benched target into Fire Blast. Houndoom paralyzes and finishes with Flamethrower.",
     "format": "2005-06",
     "plan": {"main": ["Ninetales ex", "Houndoom"], "support": [], "start": []},
     "cards": [
@@ -1512,7 +1509,7 @@
     ]
   },
   "Hard Plant": {
-    "description": "Venusaur's roots crack stone and lift whole forests. Life follows wherever it walks.",
+    "description": "Venusaur ex moves Grass Energy freely and Solarbeams for 90. Plain Venusaur's Hard Plant hits for 80 every other turn.",
     "format": "2005-06",
     "plan": {"main": ["Venusaur ex", "Venusaur"], "support": ["Tangela"], "start": ["Paras"]},
     "cards": [
@@ -1525,7 +1522,7 @@
     ]
   },
   "Johto Garden": {
-    "description": "Meganium's flowers heal the tired land. Celebi visits from the future to see them bloom.",
+    "description": "Meganium ex attaches Grass Energy and heals as it goes, then Power Poison hits for 90. Shuckle can't be hurt by Pokémon-ex.",
     "format": "2005-06",
     "plan": {"main": ["Meganium ex", "Meganium"], "support": ["Shuckle"], "start": []},
     "cards": [
@@ -1538,7 +1535,7 @@
     ]
   },
   "Miracle Powder": {
-    "description": "Jumpluff drifts wherever the wind takes it. Venomoth and Ledian follow its gentle path.",
+    "description": "Jumpluff punishes heavy Energy loads and sometimes refuses to fall. Venomoth puts the enemy to sleep with poison.",
     "format": "2005-06",
     "plan": {"main": ["Jumpluff", "Venomoth"], "support": [], "start": ["Ledyba"]},
     "cards": [
@@ -1551,7 +1548,7 @@
     ]
   },
   "Stadium Power": {
-    "description": "Shiftry rules the old forest stadium. Under the Power Tree, its fans call the storm.",
+    "description": "Shiftry switches in a fresh target and hits hard while a Stadium is out. Pinsir shrugs off Basic Pokémon.",
     "format": "2005-06",
     "plan": {"main": ["Shiftry"], "support": ["Pinsir"], "start": ["Heracross", "Seedot"]},
     "cards": [
@@ -1564,7 +1561,7 @@
     ]
   },
   "Dust Storm": {
-    "description": "Dustox ex's silver wind sweeps through the meadow. Beautifly sparkles in the light.",
+    "description": "Dustox ex blocks everything from Pokémon-ex. Illumise and Volbeat protect each other. Masquerain softens the rest.",
     "format": "2005-06",
     "plan": {"main": ["Dustox ex", "Beautifly"], "support": ["Illumise", "Volbeat", "Masquerain"], "start": ["Illumise"]},
     "cards": [
@@ -1578,7 +1575,7 @@
     ]
   },
   "Triple Poison": {
-    "description": "Crobat ex dives through the toxic swamp. Weezing and Muk make their home in the haze.",
+    "description": "Crobat ex drops damage counters before attacking, confuses with Cross Attack, and Pester hits for 100 on poisoned targets.",
     "format": "2005-06",
     "plan": {"main": ["Crobat ex"], "support": [], "start": ["Spinarak"]},
     "cards": [
@@ -1592,7 +1589,7 @@
     ]
   },
   "Green Essence": {
-    "description": "Sceptile draws its strength from the oldest trees. Breloom springs from the forest floor.",
+    "description": "Breloom poisons with Leaf Poison and punches for 70. Sceptile keeps Grass attackers immune to Special Conditions.",
     "format": "2005-06",
     "plan": {"main": ["Breloom", "Sceptile"], "support": ["Roselia", "Scyther"], "start": []},
     "cards": [
@@ -1606,7 +1603,7 @@
     ]
   },
   "Full Bloom": {
-    "description": "When Vileplume ex blooms, the whole garden falls still and listens.",
+    "description": "Three Bellossom in play make Full Bloom bloom. Green Dance searches the garden, and Swalot swallows the weak.",
     "format": "2005-06",
     "plan": {"main": ["Bellossom", "Swalot"], "support": [], "start": []},
     "cards": [
@@ -1620,7 +1617,7 @@
     ]
   },
   "Swords Dance": {
-    "description": "Ninjask moves so quickly it seems to vanish. The shell it leaves behind becomes Shedinja.",
+    "description": "Forretress punishes attackers, then Pops for 100. Beedrill hits harder for every other Beedrill in play.",
     "format": "2005-06",
     "plan": {"main": ["Forretress", "Beedrill"], "support": ["Scyther", "Shedinja"], "start": []},
     "cards": [
@@ -1634,7 +1631,7 @@
     ]
   },
   "Family Bonds": {
-    "description": "Nidoking and Nidoqueen protect their family with horn and venom. Cacturne ex guards the sands.",
+    "description": "Nidoqueen makes the family's retreat free and gets stronger for every Evolved Pokémon you have. Cacturne ex blocks Special Energy.",
     "format": "2005-06",
     "plan": {"main": ["Cacturne ex", "Nidoqueen"], "support": [], "start": []},
     "cards": [
@@ -1647,7 +1644,7 @@
     ]
   },
   "Root and Claw": {
-    "description": "Anorith and Lileep have slept in stone for millions of years. Armaldo ex leads them back to life.",
+    "description": "Armaldo ex drains and chops, tougher with React Energy. Armaldo δ trades Fossils for extra damage.",
     "format": "2005-06",
     "plan": {"main": ["Armaldo ex", "Armaldo δ"], "support": ["Solrock"], "start": []},
     "cards": [
@@ -1660,7 +1657,7 @@
     ]
   },
   "Fossil Excavation": {
-    "description": "Holon Fossils lie among the stone domes of Holon Lake. Kabutops and Omastar wake again from the stone.",
+    "description": "Kabutops recycles Energy and hits Pokémon-ex hard. Aerodactyl hides behind React Energy, and Lapras fetches help.",
     "format": "2005-06",
     "plan": {"main": ["Kabutops", "Aerodactyl"], "support": ["Lapras"], "start": []},
     "cards": [
@@ -1673,7 +1670,7 @@
     ]
   },
   "Splash Back": {
-    "description": "Kingler and Crawdaunt ex guard the reef. Dark Golduck watches from the deep.",
+    "description": "Once the enemy fills their bench, Crawdaunt ex splashes one back to hand. Kingler pumps Water Energy for big hits.",
     "format": "2005-06",
     "plan": {"main": ["Crawdaunt ex", "Kingler"], "support": [], "start": []},
     "cards": [
@@ -1687,7 +1684,7 @@
     ]
   },
   "Reactive Lift": {
-    "description": "Wailord rises from the deep like a living island. Pelipper and Luvdisc travel on its back.",
+    "description": "Wailord gets stronger for every Stage 1 on your bench and puts the enemy to sleep. React Energy lightens its load.",
     "format": "2005-06",
     "plan": {"main": ["Wailord", "Pelipper"], "support": ["Mantine"], "start": ["Corsola", "Luvdisc"]},
     "cards": [
@@ -1701,20 +1698,20 @@
     ]
   },
   "Suction Cups": {
-    "description": "Kingdra rests on the ocean floor. Octillery clings to the reef nearby.",
+    "description": "Kingdra erases your Active Pokémon's Weakness and hits through Resistance. With Octillery Active, the enemy can't retreat.",
     "format": "2005-06",
     "plan": {"main": ["Kingdra"], "support": ["Octillery", "Qwilfish"], "start": []},
     "cards": [
       ["ex10-10", 2], ["ex7-12", 3], ["ex7-27", 2], ["ex7-48", 3], ["ex7-58", 4],
-      ["ex7-73", 4], ["ex10-89", 2], ["ex10-94", 1], ["ex11-89", 1], ["ex5-92", 1],
-      ["ex6-100", 1], ["ex6-102", 1], ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2],
-      ["ex6-97", 2], ["ex6-98", 1], ["ex7-83", 2], ["ex8-85", 1], ["ex9-77", 1],
-      ["ex9-81", 2], ["ex9-82", 2], ["ex9-83", 3], ["ex9-84", 1], ["pop2-11", 2],
-      ["ex13-107", 11], ["ex13-108", 2], ["ex5-89", 1]
+      ["ex7-73", 4], ["ex10-89", 2], ["ex10-94", 1], ["ex5-92", 1], ["ex6-100", 1],
+      ["ex6-102", 1], ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 3], ["ex6-97", 2],
+      ["ex6-98", 1], ["ex7-83", 2], ["ex8-85", 1], ["ex9-77", 1], ["ex9-81", 2],
+      ["ex9-82", 2], ["ex9-83", 3], ["ex9-84", 1], ["pop2-11", 2], ["ex13-107", 11],
+      ["ex13-108", 2], ["ex5-89", 1]
     ]
   },
   "Swing Dance": {
-    "description": "Ludicolo's dance brings the rain. Milotic ex glides through it like a living rainbow.",
+    "description": "Milotic ex shuts off Technical Machines and hits for 70 while passing Energy back. Azumarill flips big damage.",
     "format": "2005-06",
     "plan": {"main": ["Milotic ex", "Azumarill"], "support": ["Azurill"], "start": ["Azurill"]},
     "cards": [
@@ -1727,7 +1724,7 @@
     ]
   },
   "Icy Aura": {
-    "description": "Walrein ex brings the blizzard. The Regice trio guards the frozen cave.",
+    "description": "Walrein ex chips a counter onto every enemy each turn and snipes for 40. Regice ex freezes their Energy.",
     "format": "2005-06",
     "plan": {"main": ["Walrein ex", "Regice ex"], "support": [], "start": []},
     "cards": [
@@ -1741,7 +1738,7 @@
     ]
   },
   "Aurora Beam": {
-    "description": "On cold nights, the Kanto coast glows with aurora light. Suicune ★ runs across the waves.",
+    "description": "Starmie snipes and punishes rainbow Energy. Suicune ★ switches out, then rides Cross Wind when you're ahead.",
     "format": "2005-06",
     "plan": {"main": ["Starmie", "Suicune ★"], "support": [], "start": []},
     "cards": [
@@ -1755,7 +1752,7 @@
     ]
   },
   "Energy Rain": {
-    "description": "Blastoise ex raises its cannons to the sky. The rain falls on friend and foe alike.",
+    "description": "Blastoise ex attaches Water Energy as often as you like. Hyper Whirlpool strips the enemy, and Poliwrath hunts Stage 2.",
     "format": "2005-06",
     "plan": {"main": ["Blastoise ex", "Poliwrath"], "support": [], "start": []},
     "cards": [
@@ -1768,7 +1765,7 @@
     ]
   },
   "Twister": {
-    "description": "Gyarados ex rises from the storm. Sharpedo ex and Huntail follow it through the waves.",
+    "description": "Sharpedo ex drags out a target and bites with Darkness Blast. Gyarados spreads damage when the Magikarp are hurt.",
     "format": "2005-06",
     "plan": {"main": ["Sharpedo ex", "Gyarados"], "support": [], "start": []},
     "cards": [
@@ -1782,7 +1779,7 @@
     ]
   },
   "Mark of Antiquity": {
-    "description": "The ancient markings on Kyogre ex's body glow as it wakes. The ocean rises with it.",
+    "description": "Kyogre ex stops Groudon ex and Rayquaza ex cold, then Super Tidal Wave rolls in. Kyogre pumps Water Energy.",
     "format": "2005-06",
     "plan": {"main": ["Kyogre ex", "Kyogre"], "support": ["Lapras"], "start": []},
     "cards": [
@@ -1796,7 +1793,7 @@
     ]
   },
   "Water Cyclone": {
-    "description": "Swampert spins a whirlpool through the marsh. Mudkip ★ plays in the current.",
+    "description": "Swampert moves Water Energy wherever it's needed and hits through Resistance. Whiscash shakes things up.",
     "format": "2005-06",
     "plan": {"main": ["Swampert", "Whiscash"], "support": [], "start": []},
     "cards": [
@@ -1809,7 +1806,7 @@
     ]
   },
   "Intimidating Fang": {
-    "description": "Feraligatr guards the river with its great jaws. Croconaw learns by its side.",
+    "description": "Feraligatr ex shuts off Poké-Powers and Bodies while Active, and bites harder the more damage the Defender has.",
     "format": "2005-06",
     "plan": {"main": ["Feraligatr ex", "Feraligatr"], "support": ["Lapras", "Mantine"], "start": []},
     "cards": [
@@ -1822,20 +1819,20 @@
     ]
   },
   "Bright Flame": {
-    "description": "For years, Bagon dreamed of flight. Now Salamence ex and Rayquaza ★ share the sky.",
+    "description": "Salamence ex makes retreating free and snipes for 40. When it's ready, Bright Flame burns for 120. Rayquaza helps.",
     "format": "2005-06",
     "plan": {"main": ["Salamence ex"], "support": [], "start": []},
     "cards": [
       ["ex8-1", 1], ["ex8-102", 1], ["ex8-103", 2], ["ex8-107", 1], ["ex8-22", 2],
       ["ex8-45", 3], ["ex8-52", 4], ["ex9-67", 3], ["ex9-90", 1], ["ex10-89", 2],
-      ["ex10-94", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-102", 1], ["ex6-88", 1],
-      ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex7-83", 2], ["ex9-77", 1],
-      ["ex9-81", 2], ["ex9-82", 2], ["ex9-83", 3], ["ex9-84", 1], ["pop2-11", 2],
-      ["ex13-106", 6], ["ex13-107", 6], ["ex13-108", 2], ["ex9-87", 2], ["ex8-89", 1]
+      ["ex10-94", 1], ["ex6-102", 1], ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2],
+      ["ex6-97", 2], ["ex9-77", 1], ["ex9-81", 2], ["ex9-82", 2], ["ex9-83", 3],
+      ["ex9-84", 1], ["pop2-11", 2], ["ex13-106", 6], ["ex13-107", 6],
+      ["ex13-108", 2], ["ex9-87", 2], ["ex8-89", 1], ["ex3-88", 2], ["ex1-89", 2]
     ]
   },
   "Shining Star": {
-    "description": "A shooting star crossed the sky and did not fall. Latios ★ was flying home.",
+    "description": "Latios ★ heals itself and saves its Shining Star for Stage 2 Pokémon. Rayquaza powers up with Fire and Lightning.",
     "format": "2005-06",
     "plan": {"main": ["Latios ★", "Rayquaza"], "support": ["Kecleon"], "start": []},
     "cards": [
@@ -1850,7 +1847,7 @@
     ]
   },
   "Lazy Aura": {
-    "description": "Slaking rests so deeply that the world around it slows. When it rises, it hits for 100.",
+    "description": "Slaking takes 30 less from Pokémon-ex and headbutts for 70, then naps. Miltank heals while Spinda draws on lucky flips.",
     "format": "2005-06",
     "plan": {"main": ["Slaking", "Miltank"], "support": ["Spinda"], "start": ["Spinda"]},
     "cards": [
@@ -1864,7 +1861,7 @@
     ]
   },
   "Emerge Charge": {
-    "description": "Flygon ex waits beneath the sand. Marowak and Gligar guard the desert with it.",
+    "description": "Flygon ex charges up the moment it evolves, then Dragon Claw hits for 100. Gligar retreats for free.",
     "format": "2005-06",
     "plan": {"main": ["Flygon ex"], "support": ["Gligar"], "start": []},
     "cards": [
@@ -1878,7 +1875,7 @@
     ]
   },
   "Quick Search": {
-    "description": "Pidgeot spots its target from high above the clouds. Dodrio and Swellow race to it.",
+    "description": "Pidgeot fetches any card from the deck every turn. Swellow snipes 20 at a time, and Dodrio hits back harder when hurt.",
     "format": "2005-06",
     "plan": {"main": ["Swellow", "Dodrio"], "support": ["Pidgeot"], "start": ["Farfetch'd"]},
     "cards": [
@@ -1891,21 +1888,21 @@
     ]
   },
   "Blissful Support": {
-    "description": "Blissey ex cares for every Pokémon on the bench. Latias ★ shines a healing light.",
+    "description": "Blissey ex heals and keeps the team alive. Latias ★ hunts Pokémon-ex, and Granbull up front cuts damage.",
     "format": "2005-06",
     "plan": {"main": ["Granbull", "Latias ★"], "support": [], "start": ["Kangaskhan"]},
     "cards": [
       ["ex10-101", 2], ["ex10-39", 3], ["ex10-74", 4], ["ex6-19", 4], ["ex6-37", 1],
       ["ex6-6", 2], ["ex8-105", 1], ["pop2-5", 2], ["ex10-89", 2], ["ex10-94", 1],
-      ["ex11-89", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-102", 1], ["ex6-87", 1],
-      ["ex6-88", 1], ["ex6-89", 1], ["ex6-91", 1], ["ex6-92", 2], ["ex6-95", 1],
-      ["ex6-97", 1], ["ex6-98", 1], ["ex7-83", 2], ["ex8-90", 1], ["ex9-77", 2],
-      ["ex9-81", 2], ["ex9-82", 2], ["ex9-84", 1], ["pop2-10", 1], ["pop2-11", 2],
-      ["ex13-106", 4], ["ex13-107", 5], ["ex9-87", 3]
+      ["ex5-92", 1], ["ex6-100", 1], ["ex6-102", 1], ["ex6-87", 1], ["ex6-88", 1],
+      ["ex6-89", 1], ["ex6-91", 1], ["ex6-92", 3], ["ex6-95", 1], ["ex6-97", 1],
+      ["ex6-98", 1], ["ex7-83", 2], ["ex8-90", 1], ["ex9-77", 2], ["ex9-81", 2],
+      ["ex9-82", 2], ["ex9-84", 1], ["pop2-10", 1], ["pop2-11", 2], ["ex13-106", 4],
+      ["ex13-107", 5], ["ex9-87", 3]
     ]
   },
   "Metronome": {
-    "description": "Clefable ex waves its finger and anything can happen. The fairies of Mt. Moon watch in wonder.",
+    "description": "Clefable ex copies the enemy's best attack. Cleffa refreshes your hand, and Togetic borrows attacks from their bench.",
     "format": "2005-06",
     "plan": {"main": ["Clefable ex", "Clefable"], "support": ["Cleffa", "Igglybuff", "Wigglytuff", "Togetic"], "start": ["Cleffa", "Igglybuff"]},
     "cards": [
@@ -1919,7 +1916,7 @@
     ]
   },
   "Thick Skin": {
-    "description": "Persian watches over the city from the rooftops. The alley crew trusts it with their treasures.",
+    "description": "Linoone paralyzes and claws. With Ursaring Active, enemy Basic Pokémon can't attack. Aipom and Dunsparce support from the bench.",
     "format": "2005-06",
     "plan": {"main": ["Linoone", "Ursaring"], "support": ["Aipom", "Dunsparce", "Persian"], "start": ["Dunsparce", "Meowth"]},
     "cards": [
@@ -1933,7 +1930,7 @@
     ]
   },
   "Mega Throw": {
-    "description": "Exploud's voice fills the valley. Its band of unusual Pokémon follows every note.",
+    "description": "Exploud draws three, paralyzes, and hits Pokémon-ex for 100. Smeargle swaps Energy types from the discard.",
     "format": "2005-06",
     "plan": {"main": ["Exploud"], "support": ["Smeargle", "Kecleon"], "start": []},
     "cards": [
@@ -1947,7 +1944,7 @@
     ]
   },
   "Brick Smash": {
-    "description": "Machamp trains by breaking bricks at dawn. Hariyama ex joins it in the ring.",
+    "description": "Hariyama ex blocks the enemy's Stadiums and throws for 80. Machamp hits harder whenever a Pokémon-ex is in play.",
     "format": "2005-06",
     "plan": {"main": ["Hariyama ex", "Machamp"], "support": [], "start": []},
     "cards": [
@@ -1960,20 +1957,20 @@
     ]
   },
   "Hitmon Dojo": {
-    "description": "Hitmonchan, Hitmonlee and Hitmontop train under one master. Medicham ex keeps the peace.",
+    "description": "Medicham ex spreads three damage counters any way you like and shuts off Poké-Powers while Active. The Hitmon team brawls on.",
     "format": "2005-06",
     "plan": {"main": ["Medicham ex", "Medicham"], "support": ["Nosepass"], "start": []},
     "cards": [
       ["ex10-24", 2], ["ex10-25", 1], ["ex10-26", 2], ["ex10-33", 2], ["ex5-42", 2],
       ["ex5-66", 4], ["ex8-42", 1], ["ex9-95", 2], ["ex10-89", 2], ["ex10-94", 1],
-      ["ex11-89", 1], ["ex5-91", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-102", 1],
-      ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex6-98", 1],
-      ["ex7-83", 2], ["ex9-75", 1], ["ex9-77", 1], ["ex9-81", 2], ["ex9-82", 2],
-      ["ex9-84", 1], ["pop2-11", 2], ["ex13-109", 2], ["ex13-110", 14], ["ex8-93", 2]
+      ["ex5-91", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-102", 1], ["ex6-88", 1],
+      ["ex6-89", 1], ["ex6-92", 3], ["ex6-97", 2], ["ex6-98", 1], ["ex7-83", 2],
+      ["ex9-75", 1], ["ex9-77", 1], ["ex9-81", 2], ["ex9-82", 2], ["ex9-84", 1],
+      ["pop2-11", 2], ["ex13-109", 2], ["ex13-110", 14], ["ex8-93", 2]
     ]
   },
   "Rock Hurl": {
-    "description": "Golem rolls down the mountain slopes. Groudon ★ splits the earth below.",
+    "description": "Golem recycles Fighting Energy and hits through Resistance for 70. While Rhydon is Active, your bench takes no damage.",
     "format": "2005-06",
     "plan": {"main": ["Golem", "Rhydon"], "support": [], "start": []},
     "cards": [
@@ -1986,7 +1983,7 @@
     ]
   },
   "Healing Stone": {
-    "description": "Regirock ex heals with stones older than any city. Donphan and Groudon shake the ground.",
+    "description": "Donphan double-spins for up to 100. Regirock ex heals between turns and hits harder when it's willing to take recoil.",
     "format": "2005-06",
     "plan": {"main": ["Donphan", "Regirock ex"], "support": ["Claydol"], "start": []},
     "cards": [
@@ -2000,7 +1997,7 @@
     ]
   },
   "Steel Wing": {
-    "description": "Registeel's iron body never rusts. Scizor ex and Steelix ex guard its kingdom of steel.",
+    "description": "Aggron snipes for 60 anywhere. Scizor ex shields itself with Steel Wing and slashes evolved Pokémon harder.",
     "format": "2005-06",
     "plan": {"main": ["Aggron", "Scizor ex"], "support": ["Scyther"], "start": ["Skarmory"]},
     "cards": [
@@ -2015,7 +2012,7 @@
     ]
   },
   "Super Connectivity": {
-    "description": "Metagross links four minds into one. Metagross ★ shines like a fallen star.",
+    "description": "Metagross pulls Metal Energy back from the discard and blasts for 70. Jirachi keeps the plan moving.",
     "format": "2005-06",
     "plan": {"main": ["Metagross"], "support": [], "start": []},
     "cards": [
@@ -2029,21 +2026,21 @@
     ]
   },
   "Losing Control": {
-    "description": "Tyranitar ex carves its own path through the mountains. Dark Tyranitar follows in its footsteps.",
+    "description": "Tyranitar ex can shatter Stadiums, strip Special Energy or risk it all on Losing Control for 120. Dark Tyranitar adds sandstorm.",
     "format": "2005-06",
     "plan": {"main": ["Tyranitar ex", "Dark Tyranitar"], "support": ["Aipom"], "start": ["Kangaskhan"]},
     "cards": [
       ["ex10-111", 2], ["ex10-70", 2], ["ex7-20", 2], ["ex7-41", 2], ["ex7-62", 4],
-      ["ex10-89", 2], ["ex10-94", 1], ["ex11-89", 1], ["ex5-92", 1], ["ex6-100", 1],
-      ["ex6-102", 1], ["ex6-87", 1], ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2],
-      ["ex6-97", 2], ["ex6-98", 1], ["ex7-83", 2], ["ex7-86", 1], ["ex9-77", 1],
-      ["ex9-81", 2], ["ex9-82", 1], ["ex9-83", 4], ["ex9-84", 1], ["pop2-11", 2],
-      ["ex13-110", 4], ["ex7-94", 2], ["ex7-95", 2], ["ex9-86", 4], ["ex7-87", 1],
-      ["ex6-6", 3], ["ex10-34", 3]
+      ["ex10-89", 2], ["ex10-94", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-102", 1],
+      ["ex6-87", 1], ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 3], ["ex6-97", 2],
+      ["ex6-98", 1], ["ex7-83", 2], ["ex7-86", 1], ["ex9-77", 1], ["ex9-81", 2],
+      ["ex9-82", 1], ["ex9-83", 4], ["ex9-84", 1], ["pop2-11", 2], ["ex13-110", 4],
+      ["ex7-94", 2], ["ex7-95", 2], ["ex9-86", 4], ["ex7-87", 1], ["ex6-6", 3],
+      ["ex10-34", 3]
     ]
   },
   "Driving Howl": {
-    "description": "Mightyena ex's howl echoes across the valley. Absol and Sableye wait in the shadows.",
+    "description": "Mightyena ex forces the enemy to swap Pokémon and hunts Stage 2s. Absol finds your Pokémon-ex, and Sableye blocks Supporters.",
     "format": "2005-06",
     "plan": {"main": ["Mightyena ex"], "support": ["Absol", "Sableye", "Murkrow"], "start": ["Absol"]},
     "cards": [
@@ -2057,7 +2054,7 @@
     ]
   },
   "Rocket's Smog": {
-    "description": "Team Rocket's lab seeps green fog into the night. Dark Crobat and Dark Weezing were born in it.",
+    "description": "Dark Crobat drains every Pokémon at once, Dark Arbok targets Pokémon-ex, and Dark Muk makes retreat expensive.",
     "format": "2005-06",
     "plan": {"main": ["Dark Crobat", "Dark Arbok"], "support": ["Dark Muk"], "start": ["Spinarak"]},
     "cards": [
@@ -2071,7 +2068,7 @@
     ]
   },
   "Rocket's Generator": {
-    "description": "Team Rocket powers its base with stolen lightning. Rocket's Raikou ex runs the generator.",
+    "description": "Dark Ampharos zaps the enemy every time they evolve, then Shock Bolt hits for 70. Dark Electrode spreads Energy.",
     "format": "2005-06",
     "plan": {"main": ["Dark Ampharos", "Dark Electrode"], "support": [], "start": []},
     "cards": [
@@ -2085,21 +2082,21 @@
     ]
   },
   "Rocket's Undertow": {
-    "description": "Team Rocket's submarine prowls the deep. Rocket's Suicune ex guards the hatch.",
+    "description": "Dark Octillery's Ink Blast grows with its Energy. Rocket's Suicune ex hunts Stage 2 Pokémon and ignores Special Conditions.",
     "format": "2005-06",
     "plan": {"main": ["Dark Octillery", "Rocket's Suicune ex"], "support": [], "start": []},
     "cards": [
       ["ex6-67", 3], ["ex7-105", 1], ["ex7-36", 1], ["ex7-73", 4], ["ex7-76", 2],
       ["ex7-8", 3], ["ex7-9", 1], ["ex7-96", 1], ["ex10-89", 2], ["ex10-94", 1],
-      ["ex11-89", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-102", 1], ["ex6-87", 1],
-      ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex6-98", 1],
-      ["ex7-83", 2], ["ex7-84", 1], ["ex7-88", 2], ["ex7-92", 1], ["ex9-77", 1],
-      ["ex9-81", 2], ["ex9-82", 2], ["ex9-84", 1], ["pop2-11", 2], ["ex13-107", 11],
-      ["ex7-94", 1], ["ex7-95", 2], ["ex7-87", 1]
+      ["ex5-92", 1], ["ex6-100", 1], ["ex6-102", 1], ["ex6-87", 1], ["ex6-88", 1],
+      ["ex6-89", 1], ["ex6-92", 3], ["ex6-97", 2], ["ex6-98", 1], ["ex7-83", 2],
+      ["ex7-84", 1], ["ex7-88", 2], ["ex7-92", 1], ["ex9-77", 1], ["ex9-81", 2],
+      ["ex9-82", 2], ["ex9-84", 1], ["pop2-11", 2], ["ex13-107", 11], ["ex7-94", 1],
+      ["ex7-95", 2], ["ex7-87", 1]
     ]
   },
   "Rocket's Inferno": {
-    "description": "Team Rocket's forge glows red through the night. Rocket's Entei ex and Moltres ex feed the fire.",
+    "description": "Dark Magcargo snipes for 40 or presses with its Energy. Dark Houndoom hits harder when you're outnumbered.",
     "format": "2005-06",
     "plan": {"main": ["Dark Magcargo", "Dark Houndoom"], "support": [], "start": ["Torkoal"]},
     "cards": [
@@ -2112,7 +2109,7 @@
     ]
   },
   "Rocket's Bunker": {
-    "description": "Team Rocket dug a bunker under the mountain. Dark Steelix guards its tunnels.",
+    "description": "Dark Marowak discards a Pokémon to hit for 70. Rocket's Hitmonchan ex strikes back whenever it's hit.",
     "format": "2005-06",
     "plan": {"main": ["Dark Marowak", "Rocket's Hitmonchan ex"], "support": [], "start": []},
     "cards": [
@@ -2126,7 +2123,7 @@
     ]
   },
   "Rocket's Dark Trance": {
-    "description": "Dark Dragonite rose from Team Rocket's darkest lab. Dark Hypno keeps it in a trance.",
+    "description": "Dark Raticate poisons and traps. Dark Hypno borrows attacks from your Dark Pokémon and punishes big benches.",
     "format": "2005-06",
     "plan": {"main": ["Dark Raticate", "Dark Hypno"], "support": [], "start": []},
     "cards": [
@@ -2139,7 +2136,7 @@
     ]
   },
   "Rocket's Night Cry": {
-    "description": "When Rocket's Persian ex cries in the night, the boss's finest Pokémon are ready.",
+    "description": "Rocket's Mewtwo ex swaps damage around and burns for 70. Rocket's Scizor ex digs up what it needs with Rotating Claws.",
     "format": "2005-06",
     "plan": {"main": ["Rocket's Mewtwo ex", "Rocket's Scizor ex"], "support": [], "start": ["Rocket's Meowth"]},
     "cards": [
@@ -2153,33 +2150,33 @@
     ]
   },
   "Delta Dragons": {
-    "description": "Holon's research tower woke a hidden power in Dragonite and Salamence. They now carry Lightning and Fire.",
+    "description": "Salamence δ recycles Fire Energy and blasts for 100. Shelgon δ shrugs off small hits while the dragons grow.",
     "format": "2005-06",
     "plan": {"main": ["Salamence δ", "Dragonair δ"], "support": ["Shelgon δ"], "start": []},
     "cards": [
       ["ex11-13", 1], ["ex11-14", 3], ["ex11-3", 1], ["ex11-41", 3], ["ex11-54", 2],
       ["ex11-58", 3], ["ex11-65", 4], ["ex11-8", 1], ["ex11-9", 1], ["ex10-89", 1],
-      ["ex10-94", 1], ["ex11-93", 1], ["ex13-87", 1], ["ex6-100", 1], ["ex6-102", 1],
-      ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex7-83", 2],
-      ["ex9-77", 1], ["ex9-81", 2], ["ex9-82", 2], ["ex9-83", 3], ["pop2-11", 2],
-      ["ex11-104", 1], ["ex13-106", 5], ["ex13-108", 7], ["ex9-88", 4]
+      ["ex10-94", 1], ["ex11-93", 1], ["ex13-87", 1], ["ex6-102", 1], ["ex6-88", 1],
+      ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex9-77", 1], ["ex9-81", 2],
+      ["ex9-82", 2], ["ex9-83", 3], ["pop2-11", 2], ["ex11-104", 1], ["ex13-106", 5],
+      ["ex13-108", 7], ["ex9-88", 4], ["ex3-88", 1], ["ex1-89", 2]
     ]
   },
   "Holon Flame": {
-    "description": "Fire burns in many of Holon's Delta Species. Tyranitar δ and Mewtwo δ were found near the tower, Kingdra δ by the lake.",
+    "description": "Tyranitar δ pulls Energy off the top of the deck and crushes. Kingdra δ hunts Pokémon-ex and burns for 80.",
     "format": "2005-06",
     "plan": {"main": ["Tyranitar δ", "Kingdra δ"], "support": [], "start": []},
     "cards": [
       ["ex11-12", 1], ["ex11-16", 3], ["ex11-51", 3], ["ex11-73", 4], ["ex13-10", 2],
       ["ex13-102", 1], ["ex13-50", 1], ["ex13-52", 1], ["ex13-66", 3], ["ex13-70", 2],
       ["ex10-89", 1], ["ex10-94", 1], ["ex11-91", 1], ["ex11-97", 1], ["ex6-102", 1],
-      ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex7-83", 2],
-      ["ex9-77", 1], ["ex9-81", 1], ["ex9-82", 1], ["ex9-83", 3], ["pop2-11", 2],
-      ["ex11-104", 2], ["ex13-106", 12], ["ex9-88", 3], ["ex11-96", 1]
+      ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex9-77", 1],
+      ["ex9-81", 1], ["ex9-82", 1], ["ex9-83", 3], ["pop2-11", 2], ["ex11-104", 2],
+      ["ex13-106", 12], ["ex9-88", 3], ["ex11-96", 1], ["ex1-89", 2]
     ]
   },
   "Delta Storm": {
-    "description": "Holon's tower brought out Metagross δ's dormant power. At Holon Lake, Gyarados δ and Pidgeot δ crackle with Lightning.",
+    "description": "Metagross δ arranges your deck and burns Energy for damage. Pidgeot δ digs up what you need with Rotating Claws.",
     "format": "2005-06",
     "plan": {"main": ["Metagross δ", "Pidgeot δ"], "support": ["Beldum δ"], "start": []},
     "cards": [
@@ -2187,40 +2184,39 @@
       ["ex13-43", 1], ["ex13-49", 1], ["ex13-69", 2], ["ex13-77", 3], ["ex13-8", 2],
       ["ex13-81", 2], ["ex10-89", 1], ["ex10-94", 1], ["ex11-94", 1], ["ex11-98", 2],
       ["ex6-102", 1], ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 1], ["ex6-97", 1],
-      ["ex7-83", 1], ["ex9-77", 1], ["ex9-81", 1], ["ex9-82", 2], ["ex9-83", 3],
-      ["pop2-11", 2], ["ex11-105", 2], ["ex13-108", 11], ["ex9-88", 4]
+      ["ex9-77", 1], ["ex9-81", 1], ["ex9-82", 2], ["ex9-83", 3], ["pop2-11", 2],
+      ["ex11-105", 2], ["ex13-108", 11], ["ex9-88", 4], ["ex1-89", 1]
     ]
   },
   "Delta Prism": {
-    "description": "Eevee adapt to wherever they live. In Holon, the tower's field made them adapt into something new.",
+    "description": "Vaporeon δ and Flareon δ search Holon Energy, then return it for a bigger hit. Espeon δ heals, Umbreon δ punishes.",
     "format": "2005-06",
     "plan": {"main": ["Vaporeon δ", "Flareon δ"], "support": ["Umbreon δ", "Espeon δ", "Chimecho δ"], "start": []},
     "cards": [
       ["ex11-17", 1], ["ex11-18", 3], ["ex11-4", 2], ["ex11-5", 2], ["ex11-68", 4],
       ["ex11-7", 1], ["ex13-37", 4], ["ex10-89", 2], ["ex10-94", 1], ["ex11-89", 1],
-      ["ex11-92", 1], ["ex13-85", 1], ["ex5-92", 1], ["ex6-100", 1], ["ex6-102", 1],
-      ["ex6-87", 1], ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2],
-      ["ex6-98", 1], ["ex7-83", 2], ["ex9-77", 1], ["ex9-81", 2], ["ex9-82", 1],
-      ["ex9-84", 1], ["pop2-11", 2], ["ex11-106", 2], ["ex13-106", 2],
+      ["ex11-92", 1], ["ex13-85", 1], ["ex6-102", 1], ["ex6-87", 1], ["ex6-88", 1],
+      ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex9-77", 1], ["ex9-81", 2],
+      ["ex9-82", 1], ["ex9-84", 1], ["pop2-11", 2], ["ex11-106", 2], ["ex13-106", 2],
       ["ex13-107", 2], ["ex13-108", 3], ["ex13-109", 2], ["ex9-86", 2], ["ex9-88", 3],
-      ["ex11-96", 1]
+      ["ex11-96", 1], ["ex3-88", 2], ["ex1-89", 3]
     ]
   },
   "Holon Bloom": {
-    "description": "Starmie δ and Azumarill δ swim in Holon's canals. South, at Holon Lake, Bellossom δ dances among the stone domes.",
+    "description": "Starmie δ finds Metal Energy and draws three. Vileplume δ poisons with pollen and reads the enemy's hand.",
     "format": "2005-06",
     "plan": {"main": ["Starmie δ", "Vileplume δ"], "support": [], "start": []},
     "cards": [
       ["ex11-15", 3], ["ex11-19", 2], ["ex11-76", 2], ["ex11-85", 4], ["ex13-12", 1],
       ["ex13-16", 1], ["ex13-17", 1], ["ex13-19", 2], ["ex13-42", 1], ["ex13-73", 3],
-      ["ex10-89", 1], ["ex10-94", 1], ["ex11-96", 1], ["ex6-100", 1], ["ex6-102", 1],
-      ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex7-83", 2],
-      ["ex9-77", 1], ["ex9-81", 2], ["ex9-82", 2], ["ex9-83", 2], ["pop2-11", 2],
-      ["ex11-106", 2], ["ex13-107", 11], ["ex13-109", 3], ["ex9-88", 2]
+      ["ex10-89", 1], ["ex10-94", 1], ["ex11-96", 1], ["ex6-102", 1], ["ex6-88", 1],
+      ["ex6-89", 1], ["ex6-92", 2], ["ex6-97", 2], ["ex9-77", 1], ["ex9-81", 2],
+      ["ex9-82", 2], ["ex9-83", 2], ["pop2-11", 2], ["ex11-106", 2], ["ex13-107", 11],
+      ["ex13-109", 3], ["ex9-88", 2], ["ex3-88", 1], ["ex1-89", 2]
     ]
   },
   "Holon Circuit": {
-    "description": "While studying Delta Species, Holon's researchers found Pokémon that can become Energy. They named them Holon's Pokémon.",
+    "description": "Raichu δ zaps every Pokémon with a Poké-Power and hits harder with Metal Energy. Holon's Pokémon double as Energy.",
     "format": "2005-06",
     "plan": {"main": ["Raichu δ", "Holon's Magneton"], "support": ["Deoxys δ", "Pichu δ"], "start": ["Holon's Castform"]},
     "cards": [
@@ -2234,20 +2230,20 @@
     ]
   },
   "Delta Swarm": {
-    "description": "Beedrill δ and Crobat δ buzz around Holon's orchards. Flygon δ glides over the tall grass by Holon Lake.",
+    "description": "Beedrill δ can sting itself out to hurt the enemy and slashes evolved Pokémon. Flygon δ supplies Energy every turn.",
     "format": "2005-06",
     "plan": {"main": ["Beedrill δ", "Flygon δ"], "support": [], "start": []},
     "cards": [
       ["ex11-1", 3], ["ex11-2", 2], ["ex11-87", 4], ["ex13-54", 1], ["ex13-7", 2],
-      ["ex13-84", 4], ["ex6-36", 2], ["ex8-31", 2], ["ex8-83", 3], ["ex10-89", 1],
-      ["ex10-94", 1], ["ex11-95", 1], ["ex6-102", 1], ["ex6-88", 1], ["ex6-89", 1],
-      ["ex6-92", 2], ["ex6-97", 2], ["ex7-83", 2], ["ex9-77", 1], ["ex9-81", 1],
-      ["ex9-82", 1], ["ex9-83", 3], ["pop2-11", 2], ["ex13-105", 12], ["ex9-88", 4],
-      ["ex11-96", 1]
+      ["ex13-84", 4], ["ex8-31", 2], ["ex8-83", 3], ["ex10-89", 1], ["ex10-94", 1],
+      ["ex11-95", 1], ["ex6-102", 1], ["ex6-88", 1], ["ex6-89", 1], ["ex6-92", 2],
+      ["ex6-97", 2], ["ex9-77", 1], ["ex9-81", 1], ["ex9-82", 1], ["ex9-83", 3],
+      ["pop2-11", 2], ["ex13-105", 12], ["ex9-88", 4], ["ex11-96", 1], ["ex11-46", 2],
+      ["ex1-89", 2]
     ]
   },
   "Delta Pack": {
-    "description": "Mightyena δ, Marowak δ and Sandslash δ roam the forests around Holon. Sharpedo δ hunts in the lake to the south.",
+    "description": "Sharpedo δ strips cards with Holon Energy and hits Fighting-resistant Pokémon hard. Sandslash δ adds a sandstorm.",
     "format": "2005-06",
     "plan": {"main": ["Sharpedo δ", "Sandslash δ"], "support": [], "start": []},
     "cards": [
@@ -2260,7 +2256,7 @@
     ]
   },
   "Dark Palm": {
-    "description": "Dusknoir guides lost spirits to the other side. Its open hand is cold and patient.",
+    "description": "Gengar curses back when it falls and spreads counters with Cursed Reaction. Banette ex feeds on used Supporters.",
     "format": "2006-07",
     "plan": {"main": ["Gengar", "Banette ex"], "support": ["Banette"], "start": []},
     "cards": [
@@ -2273,7 +2269,7 @@
     ]
   },
   "Imprison": {
-    "description": "Gardevoir heals with its dance. Gardevoir ex δ comes from the islands beyond the horizon, where dragons rule.",
+    "description": "Gardevoir ex δ locks Poké-Powers and Bodies one Imprison marker at a time, then Flame Ball hits for 80 and passes the Fire along.",
     "format": "2006-07",
     "plan": {"main": ["Gardevoir ex δ"], "support": [], "start": ["Chimecho"]},
     "cards": [
@@ -2287,7 +2283,7 @@
     ]
   },
   "Type Shift": {
-    "description": "Claydol ex can change the colors of the world around it. Lunatone and Solrock spin overhead.",
+    "description": "Claydol ex turns Fighting at will to hit Weaknesses, then Shadow Crush hits for 60. Grumpig hunts Pokémon-ex.",
     "format": "2006-07",
     "plan": {"main": ["Claydol ex", "Grumpig"], "support": ["Solrock"], "start": []},
     "cards": [
@@ -2300,7 +2296,7 @@
     ]
   },
   "Unown Puzzle": {
-    "description": "The walls of the ancient ruins are covered in Unown. Alakazam ★ is reading them slowly.",
+    "description": "Hypno stops the enemy from evolving their Active Pokémon. Jirachi ex shines against Stage 2s, and the Unown each bring a trick.",
     "format": "2006-07",
     "plan": {"main": ["Hypno", "Jirachi ex"], "support": ["Unown [A]", "Unown [B]", "Unown [C]", "Unown [D]", "Mime Jr.", "Unown"], "start": ["Mime Jr."]},
     "cards": [
@@ -2314,7 +2310,7 @@
     ]
   },
   "Forme Shift": {
-    "description": "Deoxys came from space and learned to change its shape. Starmie guides it through our world.",
+    "description": "Deoxys ex swaps Forms to fit the moment and overloads Psyburst. Starmie shrugs off damage while it holds Psychic Energy.",
     "format": "2006-07",
     "plan": {"main": ["Deoxys ex", "Starmie"], "support": [], "start": []},
     "cards": [
@@ -2328,7 +2324,7 @@
     ]
   },
   "Ominous Wind": {
-    "description": "Drifblim drifts over town on autumn evenings. Drapion waits quietly in the sand below.",
+    "description": "Drifblim recovers your fallen Pokémon and blows smoke over every bench. Drapion poisons with its claws for 50.",
     "format": "2006-07",
     "plan": {"main": ["Drifblim", "Drapion"], "support": [], "start": []},
     "cards": [
@@ -2341,7 +2337,7 @@
     ]
   },
   "Mythical Mew": {
-    "description": "Mew is said to live deep in the Mirage Forest. Celebi travels through time and Mewtwo ★ remembers them both.",
+    "description": "Mew takes the Defender's type to hit its Weakness. Mew ex peeks at the enemy's hand from the bench and crushes evolutions.",
     "format": "2006-07",
     "plan": {"main": ["Mew", "Mew ex"], "support": [], "start": []},
     "cards": [
@@ -2355,7 +2351,7 @@
     ]
   },
   "Evolution Rays": {
-    "description": "Espeon ★ shines a purple light and Eevee begins to change. Ho-Oh ex brings every color.",
+    "description": "Lugia ex needs Fire, Water and Lightning to fire Elemental Blast for 200. The Eevee family and Ho-Oh help it get there.",
     "format": "2006-07",
     "plan": {"main": ["Lugia ex"], "support": [], "start": []},
     "cards": [
@@ -2370,7 +2366,7 @@
     ]
   },
   "Volt Tackle": {
-    "description": "Electivire's arrival lights up the whole power grid. Pikachu ★ sparkles in the storm.",
+    "description": "Raichu pulls Lightning Energy from the discard, then Thunderbolt hits for 100. Pichu calls friends and Elekid speeds things up.",
     "format": "2006-07",
     "plan": {"main": ["Raichu"], "support": ["Elekid", "Pichu"], "start": ["Pichu"]},
     "cards": [
@@ -2383,7 +2379,7 @@
     ]
   },
   "Gleam Eyes": {
-    "description": "Luxray's golden eyes see through walls. Pachirisu carries messages through the storm.",
+    "description": "Luxray's Gleam Eyes pulls a Basic Pokémon out of the enemy's hand and into the fight. Lightning Star hits for 80.",
     "format": "2006-07",
     "plan": {"main": ["Luxray"], "support": [], "start": ["Plusle"]},
     "cards": [
@@ -2396,7 +2392,7 @@
     ]
   },
   "Static Flock": {
-    "description": "Mareep's wool gathers static on the hillsides. Ampharos and Jolteon ★ guide the flock.",
+    "description": "Ampharos moves Energy between your Pokémon as often as you like. Manectric recycles Lightning Energy from the discard.",
     "format": "2006-07",
     "plan": {"main": ["Ampharos", "Manectric"], "support": [], "start": []},
     "cards": [
@@ -2409,7 +2405,7 @@
     ]
   },
   "Magnetize": {
-    "description": "Magnezone came from Sinnoh. Every magnet in the land turns to face it.",
+    "description": "Magnezone frees retreat for Pokémon holding Metal Energy and hits harder for each one. Raichu's Thunderbolt hits for 100.",
     "format": "2006-07",
     "plan": {"main": ["Raichu", "Magnezone"], "support": [], "start": []},
     "cards": [
@@ -2422,7 +2418,7 @@
     ]
   },
   "Fire Fang": {
-    "description": "Charizard returned from a long journey. Charizard ★ came back with the dark flames of the frontier.",
+    "description": "Charizard ★ δ throws everything into Dark Swirl for 150. Moltres ex passes Fire Energy around and burns for 90.",
     "format": "2006-07",
     "plan": {"main": ["Charizard ★ δ", "Moltres ex"], "support": ["Magby"], "start": []},
     "cards": [
@@ -2435,7 +2431,7 @@
     ]
   },
   "Burn Away": {
-    "description": "Blaziken ex's flames burn away all doubt. Camerupt ex and Arbok keep the fire close.",
+    "description": "Blaziken ex drags out a target, then Burn Away hits for 100. Camerupt ex burns and erupts. Sunny Castform finds Holon Energy.",
     "format": "2006-07",
     "plan": {"main": ["Blaziken ex", "Camerupt ex"], "support": ["Sunny Castform"], "start": ["Torkoal", "Numel"]},
     "cards": [
@@ -2448,7 +2444,7 @@
     ]
   },
   "Flame Swirl": {
-    "description": "Arcanine ex can run a thousand miles in a single day. Entei ★ runs at its side.",
+    "description": "Typhlosion ex fires up on evolve, then Kindle hits for 80. Arcanine ex heals with every Fire Energy and burns for 100.",
     "format": "2006-07",
     "plan": {"main": ["Arcanine ex", "Typhlosion ex"], "support": [], "start": []},
     "cards": [
@@ -2461,7 +2457,7 @@
     ]
   },
   "Flare Up": {
-    "description": "Infernape's head burns brighter when it fights for others. Ninetales and Flareon ★ stand beside it.",
+    "description": "Infernape LV.X digs the top of your deck every turn, then Flare Up burns for 150 with eight Fire Energy from the discard.",
     "format": "2006-07",
     "plan": {"main": ["Infernape LV.X"], "support": [], "start": []},
     "cards": [
@@ -2474,7 +2470,7 @@
     ]
   },
   "Forest Murmurs": {
-    "description": "Torterra carries a small forest on its back. Some say Celebi ★ sleeps among its trees.",
+    "description": "Torterra LV.X pulls a new target forward when you're behind and dashes for 100. Celebi ★ might come back from the brink.",
     "format": "2006-07",
     "plan": {"main": ["Torterra LV.X", "Celebi ★"], "support": ["Tangela"], "start": []},
     "cards": [
@@ -2487,20 +2483,20 @@
     ]
   },
   "Solar Garden": {
-    "description": "Venusaur and Meganium ex bathe in the morning sun. Sunflora greets the day with a dance.",
+    "description": "Meganium ex attaches Grass Energy and heals as it goes, then Power Poison hits for 90. Venusaur's Hard Plant hits for 80.",
     "format": "2006-07",
     "plan": {"main": ["Meganium ex", "Venusaur"], "support": ["Shuckle"], "start": []},
     "cards": [
       ["ex10-106", 2], ["ex10-16", 1], ["ex10-35", 2], ["ex10-47", 1], ["ex10-51", 3],
       ["ex10-76", 2], ["ex10-9", 1], ["ex14-45", 4], ["pop2-6", 2], ["pop2-7", 3],
-      ["dp1-112", 1], ["ex10-82", 1], ["ex10-83", 1], ["ex10-88", 2], ["ex10-89", 2],
-      ["ex10-94", 1], ["ex11-102", 1], ["ex11-90", 2], ["ex14-73", 1], ["ex15-73", 2],
-      ["ex15-82", 2], ["ex16-83", 1], ["ex9-77", 1], ["ex9-81", 2], ["ex9-82", 2],
-      ["ex9-83", 3], ["ex9-84", 1], ["dp1-123", 12], ["ex3-86", 1]
+      ["ex10-82", 1], ["ex10-83", 1], ["ex10-88", 2], ["ex10-89", 2], ["ex10-94", 1],
+      ["ex11-102", 1], ["ex11-90", 2], ["ex14-73", 1], ["ex15-82", 2], ["ex9-77", 1],
+      ["ex9-81", 2], ["ex9-82", 2], ["ex9-83", 3], ["ex9-84", 1], ["dp1-123", 12],
+      ["ex3-86", 1], ["ex1-89", 2], ["ex3-88", 2]
     ]
   },
   "Attack Order": {
-    "description": "Vespiquen commands her hive with a single hum. Roserade guards the flowers they visit.",
+    "description": "Vespiquen hits 10 for every Grass Pokémon in play. Budew finds Trainers, and Pinsir calls in more Grass Pokémon.",
     "format": "2006-07",
     "plan": {"main": ["Vespiquen"], "support": ["Budew", "Pinsir", "Ledian δ"], "start": ["Yanma", "Pinsir"]},
     "cards": [
@@ -2514,7 +2510,7 @@
     ]
   },
   "Dark Eyes": {
-    "description": "Shiftry ex's eyes see through every trick. The forest grows quiet when it passes.",
+    "description": "Shiftry ex punishes every Poké-Power the enemy uses and slashes for 70. Plain Shiftry switches in a fresh target.",
     "format": "2006-07",
     "plan": {"main": ["Shiftry ex", "Shiftry"], "support": [], "start": ["Seedot"]},
     "cards": [
@@ -2527,7 +2523,7 @@
     ]
   },
   "Silk Road": {
-    "description": "Dustox ex and Beautifly glide over the meadow at dusk. Masquerain watches from the pond.",
+    "description": "Dustox ex blocks everything from Pokémon-ex. Illumise and Volbeat protect each other, and Masquerain softens the rest.",
     "format": "2006-07",
     "plan": {"main": ["Dustox ex", "Beautifly"], "support": ["Illumise", "Volbeat", "Masquerain"], "start": ["Illumise"]},
     "cards": [
@@ -2541,7 +2537,7 @@
     ]
   },
   "Poison Ring": {
-    "description": "Crobat ex circles high above the swamp. Weezing and Muk drift through the haze below.",
+    "description": "Crobat ex drops damage counters before attacking, confuses with Cross Attack, and Pester hits for 100 on poisoned targets.",
     "format": "2006-07",
     "plan": {"main": ["Crobat ex"], "support": [], "start": []},
     "cards": [
@@ -2555,7 +2551,7 @@
     ]
   },
   "Leaf Blade": {
-    "description": "Sceptile's leaves are sharper than any sword. Sceptile ex δ came from a remote island of glowing crystals.",
+    "description": "Sceptile ex δ taxes every Pokémon-ex and hits harder for each Prize the enemy has taken. Breloom powers up with Energy.",
     "format": "2006-07",
     "plan": {"main": ["Sceptile ex δ", "Breloom"], "support": [], "start": []},
     "cards": [
@@ -2568,21 +2564,20 @@
     ]
   },
   "Stun Spore Garden": {
-    "description": "Vileplume shakes its petals and the garden falls still. Victreebel waits beneath the leaves.",
+    "description": "Three Bellossom in play make Full Bloom bloom. Green Dance searches the garden, and Vileplume δ poisons with pollen.",
     "format": "2006-07",
     "plan": {"main": ["Bellossom", "Vileplume δ"], "support": [], "start": []},
     "cards": [
       ["ex10-3", 3], ["ex10-58", 3], ["ex10-64", 4], ["ex12-13", 1], ["ex12-47", 1],
-      ["ex12-49", 3], ["ex13-17", 1], ["ex14-11", 1], ["ex14-33", 3], ["dp1-112", 1],
-      ["ex10-82", 1], ["ex10-88", 2], ["ex10-89", 2], ["ex10-94", 1], ["ex11-102", 1],
-      ["ex11-89", 1], ["ex11-90", 2], ["ex14-73", 1], ["ex15-73", 2], ["ex15-80", 1],
-      ["ex15-82", 2], ["ex16-83", 1], ["ex9-77", 1], ["ex9-81", 2], ["ex9-82", 1],
-      ["ex9-83", 3], ["ex9-84", 1], ["dp1-123", 7], ["dp1-127", 2], ["ex8-94", 2],
-      ["ex9-88", 2], ["ex3-86", 1]
+      ["ex12-49", 3], ["ex13-17", 1], ["ex14-11", 1], ["ex14-33", 3], ["ex10-82", 1],
+      ["ex10-88", 2], ["ex10-89", 2], ["ex10-94", 1], ["ex11-102", 1], ["ex11-89", 1],
+      ["ex11-90", 2], ["ex14-73", 1], ["ex15-82", 2], ["ex9-77", 1], ["ex9-81", 2],
+      ["ex9-82", 1], ["ex9-83", 3], ["ex9-84", 1], ["dp1-123", 7], ["dp1-127", 2],
+      ["ex8-94", 2], ["ex9-88", 2], ["ex3-86", 1], ["ex1-89", 3], ["ex3-88", 2]
     ]
   },
   "Loose Shell": {
-    "description": "Ninjask sheds its shell in an instant. The empty shell rises as Shedinja.",
+    "description": "Forretress punishes attackers, then Pops for 100. Beedrill δ stings itself out to hurt the enemy, and Shedinja gives up no Prizes.",
     "format": "2006-07",
     "plan": {"main": ["Forretress", "Beedrill δ"], "support": ["Shedinja"], "start": []},
     "cards": [
@@ -2595,7 +2590,7 @@
     ]
   },
   "Dark Horn": {
-    "description": "On the furthest islands, an old hermit lives among red cliffs. Nidoking δ and Nidoqueen δ roam the same valley.",
+    "description": "Nidoking δ snipes for 30 and hits harder by discarding Pokémon from hand. Nidoqueen δ calls in the family.",
     "format": "2006-07",
     "plan": {"main": ["Nidoking δ", "Nidoqueen δ"], "support": [], "start": []},
     "cards": [
@@ -2608,7 +2603,7 @@
     ]
   },
   "Fossil Charge": {
-    "description": "Armaldo and Cradily march out of the ancient past. The old reef comes back to life.",
+    "description": "Armaldo ex drains and chops, tougher with React Energy. Plain Armaldo throws Fighting Energy like rocks.",
     "format": "2006-07",
     "plan": {"main": ["Armaldo ex", "Armaldo"], "support": [], "start": []},
     "cards": [
@@ -2621,20 +2616,20 @@
     ]
   },
   "Ancient Shell": {
-    "description": "Shells and claws stir at the dig site. Aerodactyl calls from the cliffs above.",
+    "description": "Kabutops takes less damage with Omanyte around, recycles Energy and hits Pokémon-ex hard. Aerodactyl dodges with React Energy.",
     "format": "2006-07",
     "plan": {"main": ["Kabutops", "Aerodactyl"], "support": ["Lapras"], "start": []},
     "cards": [
       ["ex12-1", 2], ["ex12-23", 1], ["ex12-36", 3], ["ex12-60", 3], ["ex12-7", 3],
       ["ex12-8", 4], ["ex13-30", 3], ["ex10-82", 1], ["ex10-88", 1], ["ex10-89", 1],
       ["ex10-94", 1], ["ex11-102", 1], ["ex11-90", 2], ["ex12-77", 1], ["ex12-79", 4],
-      ["ex13-86", 2], ["ex14-73", 1], ["ex15-73", 2], ["ex15-78", 1], ["ex15-82", 2],
-      ["ex16-83", 1], ["ex9-77", 1], ["ex9-81", 2], ["ex9-82", 2], ["ex9-83", 2],
-      ["ex9-84", 1], ["ex12-82", 2], ["dp1-125", 5], ["dp1-128", 5]
+      ["ex13-86", 2], ["ex14-73", 1], ["ex15-82", 2], ["ex9-77", 1], ["ex9-81", 2],
+      ["ex9-82", 2], ["ex9-83", 2], ["ex9-84", 1], ["ex12-82", 2], ["dp1-125", 5],
+      ["dp1-128", 5], ["ex1-89", 2], ["ex6-92", 1], ["ex3-88", 1]
     ]
   },
   "Brine": {
-    "description": "Empoleon rules the frozen sea. Floatzel and Manaphy swim through its kingdom.",
+    "description": "Floatzel's Water Gun grows with every Water Energy. Empoleon LV.X locks away cards from the enemy's hand and snipes for 80.",
     "format": "2006-07",
     "plan": {"main": ["Floatzel"], "support": ["Empoleon LV.X", "Mantyke", "Mantine δ"], "start": ["Mantyke", "Manaphy"]},
     "cards": [
@@ -2647,7 +2642,7 @@
     ]
   },
   "Pincer Pond": {
-    "description": "Kingler and Crawdaunt ex guard the pond. Latios ex and Palkia watch over it from afar.",
+    "description": "Once the enemy fills their bench, Crawdaunt ex splashes one back to hand. Kingler δ pinches harder with a Tool.",
     "format": "2006-07",
     "plan": {"main": ["Crawdaunt ex", "Kingler δ"], "support": ["Lapras"], "start": []},
     "cards": [
@@ -2661,7 +2656,7 @@
     ]
   },
   "Whale Watch": {
-    "description": "Wailord rises like an island in the open sea. Sailors once saw Mew riding on its back.",
+    "description": "Wailord gets stronger for every Stage 1 on your bench and puts the enemy to sleep. Pelipper hits through Resistance.",
     "format": "2006-07",
     "plan": {"main": ["Wailord", "Pelipper"], "support": ["Lapras"], "start": ["Corsola", "Luvdisc"]},
     "cards": [
@@ -2675,7 +2670,7 @@
     ]
   },
   "Protective Swirl": {
-    "description": "Kingdra ex δ hides in its own smoke off the rocky coast of the furthest islands. Octillery clings to the reef nearby.",
+    "description": "Kingdra ex δ pulls Energy back from the discard and swirls for 80. With Octillery Active, the enemy can't retreat.",
     "format": "2006-07",
     "plan": {"main": ["Kingdra ex δ", "Kingdra δ"], "support": ["Octillery"], "start": ["Remoraid"]},
     "cards": [
@@ -2688,7 +2683,7 @@
     ]
   },
   "Rain Splash": {
-    "description": "Ludicolo dances and the rain begins. Milotic ex shines with every color of the storm.",
+    "description": "Azumarill pumps big damage with three Energy. Milotic ex shuts off Technical Machines and hits for 70.",
     "format": "2006-07",
     "plan": {"main": ["Azumarill", "Milotic ex"], "support": ["Azurill"], "start": ["Azurill"]},
     "cards": [
@@ -2701,7 +2696,7 @@
     ]
   },
   "Glacia's Blizzard": {
-    "description": "Glacia of the Elite Four calls the blizzard. Walrein ex and the Regice trio answer.",
+    "description": "Walrein ex blocks the enemy's Trainers the turn it evolves, then Wreck smashes harder with a Stadium out.",
     "format": "2006-07",
     "plan": {"main": ["Walrein ex"], "support": [], "start": []},
     "cards": [
@@ -2715,7 +2710,7 @@
     ]
   },
   "Frozen Kiss": {
-    "description": "Jynx sings across the frozen bay. Suicune ★ runs over the ice.",
+    "description": "Cloyster δ shrugs off attacks from Pokémon-ex, and Dewgong δ paralyzes and surges with Water Energy.",
     "format": "2006-07",
     "plan": {"main": ["Dewgong δ", "Cloyster δ"], "support": [], "start": []},
     "cards": [
@@ -2729,7 +2724,7 @@
     ]
   },
   "Ultra Pump": {
-    "description": "Swampert ex shapes the marsh with its powerful arms. Quagsire floats peacefully nearby.",
+    "description": "Swampert ex recycles Energy and discards cards to Ultra Pump for big damage. Plain Swampert draws an extra card each turn.",
     "format": "2006-07",
     "plan": {"main": ["Swampert ex", "Swampert"], "support": [], "start": []},
     "cards": [
@@ -2742,7 +2737,7 @@
     ]
   },
   "Smash Turn": {
-    "description": "Blastoise guards the waterfall pool. Politoed ex calls the frogs of the falls to its side.",
+    "description": "Blastoise's Hydro Pump grows with every Water Energy, and gets meaner when it's hurt. Poliwrath hunts Stage 2s.",
     "format": "2006-07",
     "plan": {"main": ["Blastoise", "Poliwrath"], "support": [], "start": []},
     "cards": [
@@ -2755,7 +2750,7 @@
     ]
   },
   "Hydro Fangs": {
-    "description": "Gyarados rises above the waves. Vaporeon ★ melts into the water and disappears.",
+    "description": "Sharpedo ex drags out a target and bites with Darkness Blast. Gyarados spreads damage when the Magikarp are hurt.",
     "format": "2006-07",
     "plan": {"main": ["Sharpedo ex", "Gyarados"], "support": [], "start": []},
     "cards": [
@@ -2769,7 +2764,7 @@
     ]
   },
   "Primal Tide": {
-    "description": "Kyogre ex and Palkia meet where the sea reaches the edge of space.",
+    "description": "Latios ex δ makes the Eon twins retreat easily and blocks attacks with Ice Barrier. Kyogre pumps Water Energy.",
     "format": "2006-07",
     "plan": {"main": ["Kyogre", "Latios ex δ"], "support": ["Lapras"], "start": []},
     "cards": [
@@ -2783,7 +2778,7 @@
     ]
   },
   "Tsunami Fang": {
-    "description": "Feraligatr's tsunami crashes onto the shore. Sudowoodo watches from the riverbank.",
+    "description": "Feraligatr ex shuts off Poké-Powers and Bodies while Active, floods the bench, and bites harder on damaged targets.",
     "format": "2006-07",
     "plan": {"main": ["Feraligatr ex", "Feraligatr"], "support": ["Bonsly"], "start": []},
     "cards": [
@@ -2796,7 +2791,7 @@
     ]
   },
   "Salamence Sky": {
-    "description": "Salamence ex rules the sky and Rayquaza ★ shines above it. Blissey ex tends to the wounded.",
+    "description": "Salamence ex burns the top of your deck for Volcanic Flame: 150 damage. Blissey ex patches up the team.",
     "format": "2006-07",
     "plan": {"main": ["Salamence ex"], "support": [], "start": []},
     "cards": [
@@ -2809,7 +2804,7 @@
     ]
   },
   "Eon Duet": {
-    "description": "Latias ex δ and Latios ex δ fly between the floating island and the sea below. Latios ★ flies with them.",
+    "description": "Latias ex δ boosts its partners with Energy from hand and crushes for 90. Latios ★ saves its shine for Stage 2s.",
     "format": "2006-07",
     "plan": {"main": ["Latias ex δ", "Latios ★"], "support": ["Castform", "Kecleon"], "start": ["Castform"]},
     "cards": [
@@ -2823,7 +2818,7 @@
     ]
   },
   "Slack Attack": {
-    "description": "Slaking finally rises from its long rest. Lopunny bounds along beside it.",
+    "description": "Slaking hits for 100 and shuts off Poké-Powers, then naps. Spinda keeps the hand full on lucky flips while Snorlax waits.",
     "format": "2006-07",
     "plan": {"main": ["Slaking"], "support": ["Spinda"], "start": ["Spinda"]},
     "cards": [
@@ -2837,7 +2832,7 @@
     ]
   },
   "Sand Pit": {
-    "description": "Flygon ex waits at the bottom of the sand pit. Latias ★ heals those lost in the dunes.",
+    "description": "Flygon ex charges up the moment it evolves, then Dragon Claw hits for 100. Tauros calls two Basic Pokémon to the bench.",
     "format": "2006-07",
     "plan": {"main": ["Flygon ex"], "support": ["Gligar", "Tauros"], "start": ["Tauros", "Lickitung δ"]},
     "cards": [
@@ -2851,7 +2846,7 @@
     ]
   },
   "Brave Bird": {
-    "description": "Staraptor never retreats, even from rivals twice its size. Dodrio and Pidgeot fly with it.",
+    "description": "Staraptor gambles everything on Brave Heart: 100 damage, or 100 to itself. Dodrio and Pidgeot fill the sky.",
     "format": "2006-07",
     "plan": {"main": ["Staraptor"], "support": [], "start": ["Chatot"]},
     "cards": [
@@ -2864,7 +2859,7 @@
     ]
   },
   "Moon Kick": {
-    "description": "Clefable and Delcatty ex lead the dance on Mt. Moon. The fairies follow the starlight.",
+    "description": "Delcatty ex trims both hands to six and hits for 60. Granbull up front cuts damage, and Cleffa refreshes your hand.",
     "format": "2006-07",
     "plan": {"main": ["Delcatty ex", "Granbull"], "support": ["Cleffa", "Igglybuff"], "start": ["Cleffa"]},
     "cards": [
@@ -2878,7 +2873,7 @@
     ]
   },
   "High Hat": {
-    "description": "Purugly rules the back alleys with quiet authority. The city crew follows it everywhere.",
+    "description": "Purugly knocks a card from the enemy's hand and paralyzes. Linoone and Persian snipe and slam from the side.",
     "format": "2006-07",
     "plan": {"main": ["Purugly", "Linoone"], "support": ["Aipom", "Persian", "Dunsparce"], "start": ["Dunsparce"]},
     "cards": [
@@ -2892,7 +2887,7 @@
     ]
   },
   "Scavenge": {
-    "description": "Bibarel gathers everything that floats downstream. Its friends help build its riverside home.",
+    "description": "Exploud ex hurts every enemy Pokémon-ex between turns and punishes Poké-Powers. Bibarel naps it off.",
     "format": "2006-07",
     "plan": {"main": ["Exploud ex", "Bibarel"], "support": ["Smeargle", "Kecleon", "Fearow δ"], "start": ["Spearow", "Farfetch'd"]},
     "cards": [
@@ -2907,7 +2902,7 @@
     ]
   },
   "Aura Sphere": {
-    "description": "Lucario reads the aura of every living thing. The Hitmon masters spar in its dojo.",
+    "description": "Medicham ex spreads three counters and shuts off Poké-Powers. Plain Medicham turns its own damage into Force Palm.",
     "format": "2006-07",
     "plan": {"main": ["Medicham ex", "Medicham"], "support": [], "start": []},
     "cards": [
@@ -2920,7 +2915,7 @@
     ]
   },
   "Dynamic Punch": {
-    "description": "Machamp's four arms move like a storm. Hariyama ex stands firm in the ring.",
+    "description": "Machamp gets revenge for every fallen friend. Hariyama ex blocks the enemy's Stadiums and throws for 80.",
     "format": "2006-07",
     "plan": {"main": ["Machamp", "Hariyama ex"], "support": [], "start": []},
     "cards": [
@@ -2933,7 +2928,7 @@
     ]
   },
   "Earth Fissure": {
-    "description": "Rhyperior cracks the earth with its drill. Groudon ★ rises from the fissure.",
+    "description": "Rhyperior throws three cards off the enemy's deck the turn it evolves, then Rock Wrecker hits for 80. Golem backs it up.",
     "format": "2006-07",
     "plan": {"main": ["Rhyperior", "Golem"], "support": [], "start": []},
     "cards": [
@@ -2946,7 +2941,7 @@
     ]
   },
   "Ground Slash": {
-    "description": "Donphan rolls across the plains and the ground shakes. Regirock ex guards the ancient stones.",
+    "description": "Groudon ex hardens up with little Energy, then Power Blast hits for 100. Donphan double-spins for up to 100.",
     "format": "2006-07",
     "plan": {"main": ["Donphan", "Groudon ex"], "support": ["Nosepass"], "start": []},
     "cards": [
@@ -2960,7 +2955,7 @@
     ]
   },
   "Metal Gravity": {
-    "description": "Skarmory ex and Aggron ex hold the iron mountain. Dialga watches over the flow of time.",
+    "description": "With Aggron ex Active, enemy Basic Pokémon can't attack. Mega Burn hits for 100, and Split Bomb splits 30 two ways.",
     "format": "2006-07",
     "plan": {"main": ["Aggron ex", "Aggron"], "support": [], "start": ["Dialga", "Mawile", "Skarmory"]},
     "cards": [
@@ -2975,7 +2970,7 @@
     ]
   },
   "Steel Slash": {
-    "description": "Steelix coils through the mountain's iron veins. Scizor ex cuts with steel wings.",
+    "description": "Steelix ex charges in for 70 and can't be poisoned. Plain Steelix slashes for 100. Scizor ex hunts evolved Pokémon.",
     "format": "2006-07",
     "plan": {"main": ["Steelix ex", "Steelix"], "support": [], "start": ["Dialga"]},
     "cards": [
@@ -2989,7 +2984,7 @@
     ]
   },
   "Meteor Fist": {
-    "description": "Jirachi ex wakes once every thousand years to grant a wish. Metagross keeps watch while it sleeps.",
+    "description": "Metagross pulls Metal Energy back and blasts for 70. Metagross ex resets both hands to four cards.",
     "format": "2006-07",
     "plan": {"main": ["Metagross", "Metagross ex"], "support": [], "start": []},
     "cards": [
@@ -3003,7 +2998,7 @@
     ]
   },
   "Shatter": {
-    "description": "Tyranitar ex reshapes the mountains as it walks. Tyranitar δ, born near Holon's tower, follows its path.",
+    "description": "Tyranitar ex can shatter Stadiums, strip Special Energy or risk it all for 120. Tyranitar δ pulls Energy off the deck.",
     "format": "2006-07",
     "plan": {"main": ["Tyranitar ex", "Tyranitar δ"], "support": ["Aipom"], "start": ["Farfetch'd"]},
     "cards": [
@@ -3017,7 +3012,7 @@
     ]
   },
   "Cursed Eyes": {
-    "description": "Absol ex appears before every storm. Weavile and Skuntank prowl under Umbreon ★'s dark light.",
+    "description": "Mightyena ex forces the enemy to swap Pokémon and hunts Stage 2s. Absol finds your Pokémon-ex and Sableye blocks Supporters.",
     "format": "2006-07",
     "plan": {"main": ["Mightyena ex", "Mightyena"], "support": ["Absol", "Sableye", "Umbreon ★"], "start": ["Absol"]},
     "cards": [
@@ -3031,7 +3026,7 @@
     ]
   },
   "Delta Charge": {
-    "description": "Holon's tower woke a hidden power in Dragonite and Salamence. Rayquaza ex δ flew in from the islands where dragons rule.",
+    "description": "Salamence δ recycles Fire Energy and blasts for 100. Dragonair δ slams while the line grows.",
     "format": "2006-07",
     "plan": {"main": ["Salamence δ", "Dragonair δ"], "support": [], "start": []},
     "cards": [
@@ -3044,7 +3039,7 @@
     ]
   },
   "Dragon Roar": {
-    "description": "Beyond the horizon lie the islands where dragons rule. Dragonite ex δ roars among their pine forests.",
+    "description": "Dragonite ex δ blocks Trainers with Deafen, then Dragon Roar drops eight damage counters. Snorlax δ dozes on the bench.",
     "format": "2006-07",
     "plan": {"main": ["Dragonite ex δ"], "support": ["Snorlax δ"], "start": []},
     "cards": [
@@ -3057,20 +3052,20 @@
     ]
   },
   "Holon Inferno": {
-    "description": "Tyranitar δ grew up in the shadow of Holon's tower. At Holon Lake, Kingdra δ and Gyarados ★ burn with the same fire.",
+    "description": "Tyranitar δ pulls Energy off the top of the deck and crushes. Kingdra δ hunts Pokémon-ex and burns for 80.",
     "format": "2006-07",
     "plan": {"main": ["Tyranitar δ", "Kingdra δ"], "support": [], "start": []},
     "cards": [
       ["ex11-12", 1], ["ex11-16", 3], ["ex11-51", 3], ["ex11-73", 4], ["ex13-10", 2],
       ["ex13-102", 1], ["ex13-50", 1], ["ex13-52", 1], ["ex13-66", 3], ["ex13-70", 2],
       ["ex10-82", 1], ["ex10-88", 2], ["ex10-89", 1], ["ex10-94", 1], ["ex11-102", 1],
-      ["ex11-90", 2], ["ex11-91", 1], ["ex11-97", 1], ["ex14-73", 1], ["ex15-73", 2],
-      ["ex15-82", 2], ["ex9-77", 1], ["ex9-81", 1], ["ex9-82", 1], ["ex9-83", 3],
-      ["dp1-124", 12], ["ex11-104", 2], ["ex9-88", 3], ["ex11-96", 1]
+      ["ex11-90", 2], ["ex11-91", 1], ["ex11-97", 1], ["ex14-73", 1], ["ex15-82", 2],
+      ["ex9-77", 1], ["ex9-81", 1], ["ex9-82", 1], ["ex9-83", 3], ["dp1-124", 12],
+      ["ex11-104", 2], ["ex9-88", 3], ["ex11-96", 1], ["ex1-89", 2]
     ]
   },
   "Delta Thunder": {
-    "description": "At Holon Lake, Gyarados δ and Pidgeot δ crackle with Lightning. Metagross δ answers from the research tower.",
+    "description": "Metagross δ arranges your deck and burns Energy for damage. Pidgeot δ digs up what you need with Rotating Claws.",
     "format": "2006-07",
     "plan": {"main": ["Metagross δ", "Pidgeot δ"], "support": ["Beldum δ"], "start": []},
     "cards": [
@@ -3078,12 +3073,12 @@
       ["ex13-43", 1], ["ex13-49", 1], ["ex13-69", 2], ["ex13-77", 3], ["ex13-8", 2],
       ["ex13-81", 2], ["ex10-82", 1], ["ex10-88", 1], ["ex10-89", 1], ["ex10-94", 1],
       ["ex11-102", 1], ["ex11-90", 1], ["ex11-94", 1], ["ex11-98", 2], ["ex14-73", 1],
-      ["ex15-73", 1], ["ex15-82", 2], ["ex9-77", 1], ["ex9-81", 1], ["ex9-82", 2],
-      ["ex9-83", 3], ["dp1-126", 11], ["ex11-105", 2], ["ex9-88", 4]
+      ["ex15-82", 2], ["ex9-77", 1], ["ex9-81", 1], ["ex9-82", 2], ["ex9-83", 3],
+      ["dp1-126", 11], ["ex11-105", 2], ["ex9-88", 4], ["ex1-89", 1]
     ]
   },
   "Peal of Thunder": {
-    "description": "On a remote island of glowing crystals, Charizard δ breathes lightning. Feraligatr δ swims in from beyond the horizon.",
+    "description": "Charizard δ grabs Energy from the top five cards when it evolves, then Metal Burn hits for 120. Fearow δ finds support.",
     "format": "2006-07",
     "plan": {"main": ["Charizard δ"], "support": ["Fearow δ", "Mantine δ"], "start": ["Spearow"]},
     "cards": [
@@ -3097,7 +3092,7 @@
     ]
   },
   "Holon Eevees": {
-    "description": "Eevee adapt to wherever they live. Near Holon's research tower, they evolved into colors seen nowhere else.",
+    "description": "Vaporeon δ and Flareon δ search Holon Energy, then return it for a bigger hit. Espeon δ heals, Umbreon δ punishes.",
     "format": "2006-07",
     "plan": {"main": ["Vaporeon δ", "Flareon δ"], "support": ["Umbreon δ", "Espeon δ"], "start": []},
     "cards": [
@@ -3111,7 +3106,7 @@
     ]
   },
   "Delta Bouquet": {
-    "description": "Nearly every Pokémon at Holon Lake is a Delta Species. Bellossom δ dances among the stone domes as Togetic δ watches.",
+    "description": "Starmie δ finds Metal Energy and draws three. Vileplume δ poisons with pollen and reads the enemy's hand.",
     "format": "2006-07",
     "plan": {"main": ["Starmie δ", "Vileplume δ"], "support": [], "start": []},
     "cards": [
@@ -3124,7 +3119,7 @@
     ]
   },
   "Holon Dynamo": {
-    "description": "Holon's Pokémon can turn into Energy. From them, the researchers learned to make Holon Energy.",
+    "description": "Raichu δ zaps every Pokémon with a Poké-Power and hits harder with Metal Energy. Holon's Pokémon double as Energy.",
     "format": "2006-07",
     "plan": {"main": ["Raichu δ", "Holon's Magneton"], "support": ["Deoxys δ", "Pichu δ"], "start": ["Holon's Castform"]},
     "cards": [
@@ -3138,7 +3133,7 @@
     ]
   },
   "Psychic Mirage": {
-    "description": "On the islands beyond the horizon, red cliffs rise from the sea. Flygon ex δ and Ninetales δ shimmer in the heat.",
+    "description": "Flygon ex δ chips the enemy's bench every turn and hits for 80. Typhlosion δ moves damage counters where they hurt.",
     "format": "2006-07",
     "plan": {"main": ["Flygon ex δ", "Typhlosion δ"], "support": [], "start": []},
     "cards": [
@@ -3151,7 +3146,7 @@
     ]
   },
   "Delta Hunters": {
-    "description": "Mightyena δ and its pack roam the forests around Holon. Sharpedo δ and Exeggutor δ live by the lake to the south.",
+    "description": "Marowak δ spreads Energy-fueled damage and crushes Metal Pokémon. Sharpedo δ strips cards with Holon Energy.",
     "format": "2006-07",
     "plan": {"main": ["Sharpedo δ", "Marowak δ"], "support": [], "start": []},
     "cards": [
@@ -3165,7 +3160,7 @@
     ]
   },
   "Dragon Frontiers": {
-    "description": "On the furthest islands stands an ancient stone circle, a holy site of Holon. Gardevoir δ and Meganium δ burn nearby.",
+    "description": "Gardevoir ex δ locks Poké-Powers and Bodies with Imprison, then Flame Ball hits for 80. Meganium δ and Heracross δ back it up.",
     "format": "2006-07",
     "plan": {"main": ["Gardevoir ex δ"], "support": [], "start": ["Pinsir δ"]},
     "cards": [
@@ -3179,22 +3174,21 @@
     ]
   },
   "Psychic Mimic": {
-    "description": "Alakazam remembers everything it has ever seen. Mr. Mime shapes that memory into walls of air.",
+    "description": "Copycat combat. Alakazam's Psymimic borrows the foe's best attack, Mr. Mime walls off big hits, and Wobbuffet stalls while Abra grows.",
     "format": "2003-04",
     "plan": {"main": ["Alakazam"], "support": ["Mr. Mime"], "start": []},
     "cards": [
       ["ecard1-1", 3], ["ecard2-95", 1], ["ecard3-46", 4], ["ecard3-58", 3],
-      ["ecard3-69", 3], ["ex2-26", 2], ["ecard1-137", 1], ["ecard1-138", 2],
-      ["ecard1-143", 1], ["ecard1-148", 1], ["ecard1-149", 1], ["ecard2-130", 2],
-      ["ecard2-132", 1], ["ecard2-133", 1], ["ecard2-134", 1], ["ecard2-136", 1],
-      ["ecard3-132", 1], ["ecard3-136", 1], ["ecard3-138", 1], ["ex1-80", 1],
-      ["ex1-86", 1], ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1],
-      ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 2], ["ex3-88", 2], ["ex4-72", 2],
-      ["ex1-107", 12]
+      ["ecard3-69", 3], ["ecard1-137", 1], ["ecard1-138", 4], ["ecard1-143", 1],
+      ["ecard1-148", 3], ["ecard1-149", 1], ["ecard2-130", 4], ["ecard2-132", 1],
+      ["ecard2-133", 1], ["ecard2-134", 1], ["ecard2-136", 1], ["ecard3-132", 1],
+      ["ecard3-136", 1], ["ecard3-138", 1], ["ex1-80", 1], ["ex1-86", 1],
+      ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1],
+      ["ex4-72", 2], ["ex1-107", 12], ["ecard3-45", 2]
     ]
   },
   "Haunted Mansion": {
-    "description": "The old mansion has stood empty for a hundred years. On quiet nights, its ghosts still hold their parties.",
+    "description": "Lights out. Gengar's Chaos Move scatters damage counters, and Banette steals power from the shadows.",
     "format": "2003-04",
     "plan": {"main": ["Gengar", "Banette"], "support": [], "start": []},
     "cards": [
@@ -3208,7 +3202,7 @@
     ]
   },
   "Embrace": {
-    "description": "Gardevoir senses its trainer's feelings from far away. It will cross any distance to protect them.",
+    "description": "Slow start, huge finish. Gardevoir's Psy Shadow pumps Energy into Gardevoir ex, whose Psystorm grows with every Energy.",
     "format": "2003-04",
     "plan": {"main": ["Gardevoir ex", "Gardevoir"], "support": ["Xatu", "Wynaut"], "start": ["Wynaut"]},
     "cards": [
@@ -3222,7 +3216,7 @@
     ]
   },
   "Cosmic Duo": {
-    "description": "Lunatone and Solrock fell from the sky on the same night. Since then, the stars seem a little closer.",
+    "description": "Mewtwo ex up front, moon and sun behind. Lunatone draws, Hypno puts the enemy to sleep, Grumpig punishes heavy loads.",
     "format": "2003-04",
     "plan": {"main": ["Mewtwo ex", "Grumpig"], "support": ["Hypno", "Lunatone"], "start": ["Solrock", "Lunatone"]},
     "cards": [
@@ -3237,7 +3231,7 @@
     ]
   },
   "Thunderbolt": {
-    "description": "Pikachu store lightning in their cheeks. When many gather, the night sky glows over the forest.",
+    "description": "Elekid fetches Energy early, then Raichu ex unloads Mega Thunderbolt for 120. It costs every Energy it has.",
     "format": "2003-04",
     "plan": {"main": ["Raichu ex", "Raichu"], "support": ["Elekid"], "start": ["Elekid"]},
     "cards": [
@@ -3252,7 +3246,7 @@
     ]
   },
   "Lighthouse": {
-    "description": "They say the lighthouse keeper vanished one stormy night. Ampharos has kept the light burning ever since.",
+    "description": "Ampharos ex shocks the enemy whenever they attach Energy, and plain Ampharos bounces Energy to the bench.",
     "format": "2003-04",
     "plan": {"main": ["Ampharos", "Ampharos ex"], "support": [], "start": []},
     "cards": [
@@ -3266,7 +3260,7 @@
     ]
   },
   "Magnetic Field": {
-    "description": "Near the old power plant, compasses spin and the air hums. Magneton drift there like quiet clouds.",
+    "description": "Energy goes in, damage comes out. Magneton pulls Energy around the table while Raikou ex charges in with Lightning Tackle.",
     "format": "2003-04",
     "plan": {"main": ["Magneton", "Raikou ex"], "support": [], "start": []},
     "cards": [
@@ -3280,7 +3274,7 @@
     ]
   },
   "Evolution Prism": {
-    "description": "Eevee carries many futures inside it. A single stone decides which one it will live.",
+    "description": "One Eevee, three answers. Jolteon, Vaporeon or Flareon, chosen by the matchup. Rainbow Energy keeps every door open.",
     "format": "2003-04",
     "plan": {"main": ["Jolteon", "Vaporeon", "Flareon"], "support": ["Umbreon", "Ditto"], "start": []},
     "cards": [
@@ -3295,21 +3289,20 @@
     ]
   },
   "Charizard Blaze": {
-    "description": "Charizard flies over mountains in search of worthy rivals. Its flame burns brighter with every battle.",
+    "description": "Old-school fire. Charmander climbs to Charizard while Magmar and Entei hold the front. Then Flamethrower settles it.",
     "format": "2003-04",
     "plan": {"main": ["Charizard"], "support": [], "start": []},
     "cards": [
       ["ecard1-17", 1], ["ecard1-39", 3], ["ecard1-86", 3], ["ecard2-10", 2],
-      ["ecard3-21", 1], ["ex3-98", 4], ["ex3-99", 3], ["ecard1-137", 1],
-      ["ecard1-138", 2], ["ecard1-148", 1], ["ecard2-122", 1], ["ecard2-130", 2],
-      ["ecard2-134", 1], ["ecard3-130", 1], ["ecard3-138", 1], ["ex1-80", 1],
-      ["ex1-81", 1], ["ex1-86", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2],
-      ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 3], ["ex3-88", 2],
-      ["ex4-72", 2], ["ex1-108", 12], ["ex3-85", 1]
+      ["ecard3-21", 1], ["ecard1-137", 1], ["ecard1-138", 4], ["ecard1-148", 4],
+      ["ecard2-122", 1], ["ecard2-130", 4], ["ecard2-134", 1], ["ecard3-130", 1],
+      ["ecard3-138", 1], ["ex1-80", 1], ["ex1-81", 1], ["ex1-86", 1], ["ex1-87", 2],
+      ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1], ["ex4-72", 2],
+      ["ex1-108", 12], ["ecard1-97", 4], ["ecard1-73", 3], ["ecard2-131", 1]
     ]
   },
   "Firestarter": {
-    "description": "Torchic's small flame never goes out, even in the rain. One day it will become the fire that guides Blaziken.",
+    "description": "Blaziken's Firestarter feeds Fire Energy from the discard to the bench, and Camerupt's Fire Spin burns everything for 100.",
     "format": "2003-04",
     "plan": {"main": ["Blaziken", "Camerupt"], "support": [], "start": []},
     "cards": [
@@ -3322,7 +3315,7 @@
     ]
   },
   "Volcano": {
-    "description": "Villagers near the volcano leave offerings each spring. They say a great beast of fire sleeps inside.",
+    "description": "The ground is hot for a reason. Arcanine keeps the Energy flowing and Typhlosion ex's Split Blast erupts for 100.",
     "format": "2003-04",
     "plan": {"main": ["Typhlosion ex", "Arcanine"], "support": [], "start": []},
     "cards": [
@@ -3335,7 +3328,7 @@
     ]
   },
   "Will-o'-the-Wisp": {
-    "description": "Ghostly lights drift through the forest at night. Travelers who follow them find Ninetales waiting.",
+    "description": "Follow the lights at your own risk. Ninetales ex drags benched Pokémon into Fire Blast, and Magcargo ex digs Energy from your deck.",
     "format": "2003-04",
     "plan": {"main": ["Ninetales ex", "Magcargo ex"], "support": [], "start": []},
     "cards": [
@@ -3349,36 +3342,36 @@
     ]
   },
   "Egg Bomb": {
-    "description": "Exeggcute huddle together and share their thoughts. When they grow, the jungle grows with them.",
+    "description": "Exeggcute in, Exeggutor out. Super Eggsplosion flips coins for every Energy you dare to throw away. Risky. Loud. Fun.",
     "format": "2003-04",
     "plan": {"main": ["Exeggutor"], "support": [], "start": ["Exeggcute"]},
     "cards": [
       ["ecard2-112", 2], ["ecard2-12", 3], ["ecard2-77", 4], ["ecard3-105", 2],
-      ["ecard3-106", 3], ["ecard3-145", 1], ["ecard1-137", 1], ["ecard1-138", 2],
+      ["ecard3-106", 3], ["ecard3-145", 1], ["ecard1-137", 1], ["ecard1-138", 4],
       ["ecard1-143", 1], ["ecard1-148", 1], ["ecard1-149", 1], ["ecard1-155", 1],
-      ["ecard2-123", 1], ["ecard2-124", 1], ["ecard2-130", 2], ["ecard2-134", 1],
+      ["ecard2-123", 1], ["ecard2-124", 1], ["ecard2-130", 4], ["ecard2-134", 1],
       ["ecard2-136", 1], ["ecard3-138", 1], ["ex1-80", 1], ["ex1-86", 1],
       ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-91", 1],
-      ["ex1-92", 1], ["ex2-87", 2], ["ex3-88", 2], ["ex4-72", 2], ["ex1-104", 11],
-      ["ex1-106", 2], ["ex3-86", 1]
+      ["ex1-92", 1], ["ex4-72", 2], ["ex1-104", 11], ["ex1-106", 2],
+      ["ecard2-131", 1]
     ]
   },
   "Cotton Breeze": {
-    "description": "Each spring the town fills with floating cotton. Hoppip ride the wind until it carries them home.",
+    "description": "Light as air, harder to hit. Jumpluff's Fluff dodges follow-up attacks while Cotton Punch flips for damage. The bugs fill the bench.",
     "format": "2003-04",
     "plan": {"main": ["Jumpluff"], "support": [], "start": []},
     "cards": [
       ["ecard2-17", 3], ["ecard2-27", 1], ["ecard2-60", 3], ["ecard2-83", 4],
       ["ecard2-99", 3], ["ecard3-111", 1], ["ecard3-112", 2], ["ecard3-116", 1],
-      ["ecard1-137", 1], ["ecard1-138", 2], ["ecard1-148", 1], ["ecard1-154", 1],
-      ["ecard2-125", 1], ["ecard2-130", 2], ["ecard2-134", 1], ["ecard2-136", 1],
+      ["ecard1-137", 1], ["ecard1-138", 4], ["ecard1-148", 3], ["ecard1-154", 2],
+      ["ecard2-125", 1], ["ecard2-130", 4], ["ecard2-134", 1], ["ecard2-136", 1],
       ["ecard3-138", 1], ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 1], ["ex1-88", 2],
-      ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1], ["ex2-86", 1], ["ex2-87", 2],
-      ["ex2-88", 2], ["ex3-88", 2], ["ex4-72", 2], ["ex1-104", 12], ["ex3-86", 1]
+      ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1], ["ex4-72", 2], ["ex1-104", 12],
+      ["ecard2-131", 1]
     ]
   },
   "Leaf Storm": {
-    "description": "Shiftry lives in the oldest part of the forest. With a sweep of its fans, the wind obeys.",
+    "description": "Shiftry's Fan Away sends the enemy's Energy back to hand while Pinsir slices for 90. Fast, rude and very green.",
     "format": "2003-04",
     "plan": {"main": ["Shiftry", "Pinsir"], "support": [], "start": ["Heracross"]},
     "cards": [
@@ -3392,7 +3385,7 @@
     ]
   },
   "Silver Wind": {
-    "description": "On summer nights the meadow shimmers with wings. Beautifly and Dustox dance until dawn.",
+    "description": "Dust in the air. Dustox blocks effects, Beautifly paralyzes, and the Wurmple swarm decides which way to evolve.",
     "format": "2003-04",
     "plan": {"main": ["Beautifly", "Dustox"], "support": [], "start": ["Wurmple"]},
     "cards": [
@@ -3406,7 +3399,7 @@
     ]
   },
   "Toxic Cloud": {
-    "description": "Deep in the swamp, the air turns purple. Crobat flies through it as easily as through clear sky.",
+    "description": "Everything is poisoned. Crobat's Triple Poison ticks hard, Muk ex shuts off Poké-Powers, and Weezing fills in.",
     "format": "2003-04",
     "plan": {"main": ["Crobat", "Muk ex"], "support": ["Muk"], "start": []},
     "cards": [
@@ -3420,7 +3413,7 @@
     ]
   },
   "Jungle Strike": {
-    "description": "Sceptile moves from branch to branch without a sound. The forest protects those it trusts.",
+    "description": "Treecko grows up fast. Sceptile ex heals, poisons and slashes for 100, while Roselia slows the enemy down.",
     "format": "2003-04",
     "plan": {"main": ["Sceptile ex", "Sceptile"], "support": ["Roselia"], "start": []},
     "cards": [
@@ -3434,7 +3427,7 @@
     ]
   },
   "Flower Garden": {
-    "description": "The most beautiful garden in Hoenn grows wild and untended. Its flowers protect themselves.",
+    "description": "A garden that fights back. Vileplume ex's Block Dust stops the enemy's Trainers cold, and Swalot swallows whatever is left.",
     "format": "2003-04",
     "plan": {"main": ["Vileplume ex", "Swalot"], "support": [], "start": []},
     "cards": [
@@ -3448,21 +3441,20 @@
     ]
   },
   "Overgrowth": {
-    "description": "Ancient vines cover the ruins of an old city. Venusaur and Meganium watch over the new forest.",
+    "description": "Two Grass starters, both grown up. Meganium puts the enemy to sleep, Venusaur leeches and strikes again and again.",
     "format": "2003-04",
     "plan": {"main": ["Meganium", "Venusaur"], "support": [], "start": []},
     "cards": [
-      ["ecard1-100", 4], ["ecard1-53", 3], ["ecard1-67", 2], ["ecard1-71", 2],
-      ["ecard1-82", 2], ["ecard2-3", 1], ["ecard2-62", 3], ["ex4-39", 3],
-      ["ecard1-137", 1], ["ecard1-138", 2], ["ecard1-145", 1], ["ecard1-148", 1],
-      ["ecard2-130", 2], ["ecard2-134", 1], ["ecard2-136", 1], ["ecard3-138", 1],
-      ["ex1-86", 1], ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1],
-      ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 3], ["ex3-88", 2], ["ex4-72", 2],
-      ["ex1-104", 12], ["ex3-86", 1]
+      ["ecard1-100", 4], ["ecard1-53", 3], ["ecard1-67", 2], ["ecard1-71", 3],
+      ["ecard1-82", 2], ["ecard2-3", 1], ["ecard2-62", 3], ["ecard1-137", 1],
+      ["ecard1-138", 4], ["ecard1-145", 1], ["ecard1-148", 3], ["ecard2-130", 4],
+      ["ecard2-134", 1], ["ecard2-136", 1], ["ecard3-138", 1], ["ex1-86", 1],
+      ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1],
+      ["ex4-72", 2], ["ex1-104", 12], ["ecard1-94", 3], ["ecard2-131", 1]
     ]
   },
   "Bug Collection": {
-    "description": "A young collector spent a whole summer in the woods. These are the friends that followed them home.",
+    "description": "Shedinja's Wonder Guard laughs at most attacks, Forretress spins for damage, and the rest of the bug box keeps the bench full.",
     "format": "2003-04",
     "plan": {"main": ["Forretress", "Shedinja"], "support": ["Beedrill", "Shuckle"], "start": []},
     "cards": [
@@ -3477,7 +3469,7 @@
     ]
   },
   "Poison Kingdom": {
-    "description": "Nidoking and Nidoqueen rule the thorny plains together. Their family grows strong under their care.",
+    "description": "Royal family business. Nidoqueen helps the line evolve, Nidoking's Giant Horn crushes, and Cacturne poisons anyone who hits back.",
     "format": "2003-04",
     "plan": {"main": ["Nidoking", "Nidoqueen"], "support": ["Cacturne"], "start": ["Nidoran ♀"]},
     "cards": [
@@ -3491,7 +3483,7 @@
     ]
   },
   "Hoenn Fossils": {
-    "description": "In Mr. Stone's lab, creatures from an ancient sea open their eyes again after millions of years.",
+    "description": "Dig, revive, attack. Armaldo slashes, Cradily drains and holds, and Lunatone with Solrock keeps your hand stocked.",
     "format": "2003-04",
     "plan": {"main": ["Armaldo", "Cradily"], "support": ["Lunatone", "Relicanth"], "start": ["Solrock", "Lunatone"]},
     "cards": [
@@ -3504,7 +3496,7 @@
     ]
   },
   "Kanto Fossils": {
-    "description": "Miners in Mt. Moon found shells in the rock. Some of them were still waiting to wake up.",
+    "description": "Kabutops ex drains with Spiral Drain, Omastar's Pull Down undoes evolutions, and Aerodactyl ex rules the sky.",
     "format": "2003-04",
     "plan": {"main": ["Kabutops ex", "Omastar"], "support": [], "start": []},
     "cards": [
@@ -3518,7 +3510,7 @@
     ]
   },
   "Chaos Flash": {
-    "description": "When Golduck's eyes glow, the stream falls silent. Even the crabs stop to listen.",
+    "description": "Golduck's Chaos Flash confuses the field, then Kingler's Giant Claw snaps for 70. Crawdaunt adds a little extra mischief.",
     "format": "2003-04",
     "plan": {"main": ["Golduck", "Kingler"], "support": [], "start": []},
     "cards": [
@@ -3532,7 +3524,7 @@
     ]
   },
   "Deep Dive": {
-    "description": "Wailord's song travels across the whole ocean. Sailors say it sounds like a lullaby.",
+    "description": "Big whale, bigger plan. Wailord ex dives to heal and crushes with Dwindling Wave while Pelipper's Water Gun picks off the rest.",
     "format": "2003-04",
     "plan": {"main": ["Wailord ex", "Pelipper"], "support": [], "start": ["Corsola", "Luvdisc"]},
     "cards": [
@@ -3546,7 +3538,7 @@
     ]
   },
   "Sea Dragon": {
-    "description": "Old fishermen speak of a dragon sleeping under the whirlpool. When it wakes, the tide changes.",
+    "description": "Kingdra ex fires Hydrocannon or reuses old attacks for free. Plain Kingdra changes color with its Energy.",
     "format": "2003-04",
     "plan": {"main": ["Kingdra ex", "Kingdra"], "support": [], "start": []},
     "cards": [
@@ -3560,7 +3552,7 @@
     ]
   },
   "Rain Dance": {
-    "description": "Ludicolo dances whenever it hears music. In Hoenn, they say its dance calls the rain.",
+    "description": "When it rains, Ludicolo dances. Rain Dish heals between turns, and Milotic washes your whole team clean the moment it evolves.",
     "format": "2003-04",
     "plan": {"main": ["Ludicolo", "Milotic"], "support": ["Azurill"], "start": []},
     "cards": [
@@ -3573,7 +3565,7 @@
     ]
   },
   "Permafrost": {
-    "description": "Far inside the frozen cave, Regice has slept for ages. The ice around it never melts.",
+    "description": "Cold and slow on purpose. Regice ex freezes the enemy with Freeze Lock while Walrein's Sheer Cold keeps them stuck.",
     "format": "2003-04",
     "plan": {"main": ["Regice ex", "Walrein"], "support": [], "start": []},
     "cards": [
@@ -3587,22 +3579,22 @@
     ]
   },
   "Seafoam Islands": {
-    "description": "Two islands of ice and foam rest off the Kanto coast. Lapras carries travelers between them.",
+    "description": "An icy tour of Kanto. Starmie's Core Blast hits Special Energy users hard, and Lapras ex confuses anything too big to fight.",
     "format": "2003-04",
     "plan": {"main": ["Starmie", "Lapras ex"], "support": [], "start": ["Delibird"]},
     "cards": [
       ["ecard1-129", 2], ["ecard1-8", 1], ["ecard1-83", 2], ["ecard2-61", 1],
       ["ecard3-44", 3], ["ecard3-49", 1], ["ecard3-7", 1], ["ecard3-71", 1],
-      ["ecard3-94", 2], ["ex1-99", 1], ["ex5-75", 4], ["ecard1-137", 1],
-      ["ecard1-138", 2], ["ecard1-143", 1], ["ecard1-148", 1], ["ecard1-149", 1],
-      ["ecard2-130", 2], ["ecard2-134", 1], ["ecard2-136", 1], ["ecard3-135", 1],
-      ["ecard3-138", 1], ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 2], ["ex1-88", 2],
-      ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex3-88", 2],
-      ["ex4-72", 2], ["ex5-89", 1], ["ex1-106", 10], ["ex1-107", 2]
+      ["ecard3-94", 2], ["ex1-99", 1], ["ecard1-137", 1], ["ecard1-138", 4],
+      ["ecard1-143", 1], ["ecard1-148", 1], ["ecard1-149", 1], ["ecard2-130", 4],
+      ["ecard2-134", 1], ["ecard2-136", 1], ["ecard3-135", 1], ["ecard3-138", 1],
+      ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2],
+      ["ex1-90", 1], ["ex1-92", 1], ["ex4-72", 2], ["ex1-106", 10], ["ex1-107", 2],
+      ["ecard3-103", 4], ["ecard2-131", 1]
     ]
   },
   "Major Tsunami": {
-    "description": "Feraligatr guards the river where it was born. When it rises, the water rises with it.",
+    "description": "Feraligatr's Major Tsunami forces the enemy to shuffle their front line. Then Rending Jaws bites damaged targets for 70.",
     "format": "2003-04",
     "plan": {"main": ["Feraligatr", "Quagsire"], "support": ["Rain Castform"], "start": ["Rain Castform"]},
     "cards": [
@@ -3616,21 +3608,20 @@
     ]
   },
   "Hydro Cannon": {
-    "description": "Blastoise's cannons can put out a forest fire. Poliwrath swims upstream to join it.",
+    "description": "More Water Energy, more cannon. Blastoise fires Double Cannon, Poliwrath spins in close and Tentacruel tangles the defense.",
     "format": "2003-04",
     "plan": {"main": ["Blastoise", "Poliwrath"], "support": ["Tentacruel"], "start": []},
     "cards": [
-      ["ecard1-125", 4], ["ecard1-36", 3], ["ecard1-89", 2], ["ecard1-92", 2],
-      ["ecard2-38", 1], ["ecard3-26", 2], ["ex4-46", 4], ["ex5-77", 2],
-      ["ecard1-137", 1], ["ecard1-138", 2], ["ecard1-148", 1], ["ecard2-130", 2],
-      ["ecard2-134", 1], ["ecard3-138", 1], ["ex1-80", 1], ["ex1-86", 1],
-      ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1], ["ex1-92", 1],
-      ["ex2-87", 2], ["ex2-88", 3], ["ex3-88", 2], ["ex4-72", 2], ["ex1-105", 3],
-      ["ex1-106", 9], ["ex5-89", 1]
+      ["ecard1-125", 4], ["ecard1-36", 3], ["ecard1-89", 2], ["ecard1-92", 3],
+      ["ecard2-38", 1], ["ecard3-26", 2], ["ecard1-137", 1], ["ecard1-138", 4],
+      ["ecard1-148", 3], ["ecard2-130", 4], ["ecard2-134", 1], ["ecard3-138", 1],
+      ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2],
+      ["ex1-90", 1], ["ex1-92", 1], ["ex4-72", 2], ["ex1-105", 3], ["ex1-106", 9],
+      ["ecard1-131", 4], ["ecard2-113", 2], ["ecard2-131", 1]
     ]
   },
   "Raging Sea": {
-    "description": "Magikarp endure every current without complaint. One day, the sea learns what they became.",
+    "description": "Magikarp aren't jokes here. Gyarados roars for 80, Sharpedo's Rough Skin punishes every hit, and Clamperl fills the bench.",
     "format": "2003-04",
     "plan": {"main": ["Gyarados", "Sharpedo"], "support": [], "start": []},
     "cards": [
@@ -3644,7 +3635,7 @@
     ]
   },
   "Legendary Waters": {
-    "description": "Ancient texts tell of a beast that raised the oceans. Suicune runs across the waves to keep them pure.",
+    "description": "Kyogre ex raises the tide with Super Tidal Wave while Suicune ex reverses the flow. Slowbro holds the line in between.",
     "format": "2003-04",
     "plan": {"main": ["Kyogre ex", "Suicune ex"], "support": [], "start": []},
     "cards": [
@@ -3659,7 +3650,7 @@
     ]
   },
   "Mud Wave": {
-    "description": "Swampert is the gentle king of the marsh. Lanturn lights the way through the murky water.",
+    "description": "Swampert ex pumps Energy into Hyper Pump and wins the long game. Lanturn lights up the bench while Mudkip grows.",
     "format": "2003-04",
     "plan": {"main": ["Swampert ex", "Swampert"], "support": [], "start": []},
     "cards": [
@@ -3673,7 +3664,7 @@
     ]
   },
   "Dragon Dance": {
-    "description": "Dragons of every color gather on the Sky Pillar. Their dance is older than any human city.",
+    "description": "A colorful flock. Salamence's Intimidating Fang softens hits, Rayquaza ex burns through Energy with Dragon Burst. Rainbow helps.",
     "format": "2003-04",
     "plan": {"main": ["Salamence", "Rayquaza ex"], "support": [], "start": []},
     "cards": [
@@ -3687,7 +3678,7 @@
     ]
   },
   "Eon Twins": {
-    "description": "Latios and Latias can turn invisible in the light. Only those with a kind heart ever see them.",
+    "description": "Latias ex and Latios ex trade off at 100 damage a swing. Rainbow and Crystal Energy keep both twins fed.",
     "format": "2003-04",
     "plan": {"main": ["Latias ex", "Latios ex"], "support": [], "start": []},
     "cards": [
@@ -3702,7 +3693,7 @@
     ]
   },
   "Lazy Day": {
-    "description": "Slaking spends its days lying in the grass. When it finally rises, the ground trembles.",
+    "description": "Slaking hits for 100, then naps. While it's Active, no Poké-Powers for the enemy. Zangoose punishes evolved Pokémon.",
     "format": "2003-04",
     "plan": {"main": ["Slaking", "Zangoose"], "support": [], "start": []},
     "cards": [
@@ -3717,7 +3708,7 @@
     ]
   },
   "Sandstorm": {
-    "description": "In the desert, the dunes seem to sing at dusk. Flygon is the one singing.",
+    "description": "Flygon's Sand Guard dulls the enemy's attacks, Air Slash cuts for 60, and Sandslash shakes the whole field with Earthquake.",
     "format": "2003-04",
     "plan": {"main": ["Flygon", "Sandslash"], "support": [], "start": []},
     "cards": [
@@ -3731,37 +3722,36 @@
     ]
   },
   "Sky High": {
-    "description": "The birds of the route know every wind current by heart. They reach the clouds before anyone else.",
+    "description": "Swellow's Drive Off drags out a new target, Dodrio's Tri Attack flips for damage, and Pidgeot recycles the bench.",
     "format": "2003-04",
     "plan": {"main": ["Dodrio", "Swellow"], "support": ["Pidgeot"], "start": []},
     "cards": [
       ["ecard1-11", 1], ["ecard1-123", 2], ["ecard1-130", 2], ["ecard1-23", 1],
-      ["ecard1-88", 1], ["ecard3-55", 1], ["ex1-46", 2], ["ex1-72", 3], ["ex5-33", 3],
-      ["ex5-60", 4], ["ecard1-137", 1], ["ecard1-138", 2], ["ecard1-148", 1],
-      ["ecard2-130", 2], ["ecard2-134", 1], ["ecard2-136", 1], ["ecard3-138", 1],
-      ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 1],
-      ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex2-88", 1], ["ex3-88", 2],
-      ["ex4-72", 2], ["ecard3-142", 2], ["ex1-106", 5], ["ex1-108", 5], ["ex4-88", 2],
-      ["ecard3-137", 1]
+      ["ecard1-88", 1], ["ecard3-55", 1], ["ex1-46", 2], ["ex1-72", 3],
+      ["ecard1-137", 1], ["ecard1-138", 4], ["ecard1-148", 2], ["ecard2-130", 4],
+      ["ecard2-134", 1], ["ecard2-136", 1], ["ecard3-138", 1], ["ex1-80", 1],
+      ["ex1-86", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 1], ["ex1-90", 1],
+      ["ex1-92", 1], ["ex4-72", 2], ["ecard3-142", 2], ["ex1-106", 5], ["ex1-108", 5],
+      ["ecard3-137", 1], ["ecard2-46", 3], ["ecard2-73", 4], ["ecard2-144", 2]
     ]
   },
   "Lucky Eggs": {
-    "description": "Chansey share their eggs with anyone who is hurt. Kindness is their greatest strength.",
+    "description": "Healing is a strategy. Blissey cleans up damage, Chansey ex's Double-edge hits for 80, and everyone gets a second chance.",
     "format": "2003-04",
     "plan": {"main": ["Blissey", "Chansey ex"], "support": [], "start": []},
     "cards": [
       ["ecard2-6", 3], ["ecard2-69", 4], ["ecard2-88", 1], ["ecard2-90", 1],
       ["ecard2-94", 1], ["ecard3-101", 2], ["ecard3-61", 1], ["ex1-96", 1],
-      ["ecard1-137", 2], ["ecard1-138", 2], ["ecard1-143", 1], ["ecard1-145", 1],
+      ["ecard1-137", 2], ["ecard1-138", 4], ["ecard1-143", 1], ["ecard1-145", 1],
       ["ecard1-148", 1], ["ecard1-149", 2], ["ecard1-155", 1], ["ecard2-125", 1],
-      ["ecard2-130", 2], ["ecard2-134", 1], ["ecard2-136", 1], ["ecard3-138", 1],
+      ["ecard2-130", 4], ["ecard2-134", 1], ["ecard2-136", 1], ["ecard3-138", 1],
       ["ex1-80", 1], ["ex1-86", 1], ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 1],
-      ["ex1-90", 2], ["ex1-91", 1], ["ex1-92", 2], ["ex2-87", 2], ["ex3-88", 2],
-      ["ex4-72", 2], ["ex1-106", 4], ["ex1-108", 5], ["ex4-88", 3], ["ecard2-131", 1]
+      ["ex1-90", 2], ["ex1-91", 1], ["ex1-92", 2], ["ex4-72", 2], ["ex1-106", 4],
+      ["ex1-108", 5], ["ecard2-131", 1], ["ecard2-144", 3]
     ]
   },
   "Moonlight": {
-    "description": "On full moon nights, Clefairy gather on Mt. Moon to dance. Their song drifts down to the valley.",
+    "description": "Mt. Moon after dark. Wigglytuff ex sings everyone to sleep, Delcatty calls Energy, and Togetic gambles with Mini-Metronome.",
     "format": "2003-04",
     "plan": {"main": ["Wigglytuff ex", "Delcatty"], "support": ["Togetic", "Wigglytuff", "Igglybuff"], "start": ["Igglybuff"]},
     "cards": [
@@ -3776,22 +3766,22 @@
     ]
   },
   "City Pests": {
-    "description": "The city's back alleys have their own quiet community. Linoone finds treasures no one else notices.",
+    "description": "Back-alley scavengers. Linoone's Continuous Headbutt keeps going, Persian lunges, and Furret digs up whatever you need.",
     "format": "2003-04",
     "plan": {"main": ["Linoone", "Persian"], "support": ["Furret"], "start": []},
     "cards": [
       ["ecard1-128", 2], ["ecard2-107", 2], ["ecard2-48", 1], ["ecard2-67", 1],
       ["ecard3-109", 1], ["ecard3-110", 1], ["ecard3-42", 2], ["ecard3-89", 1],
-      ["ex1-38", 3], ["ex1-79", 4], ["ex4-42", 3], ["ecard1-137", 1],
-      ["ecard1-138", 2], ["ecard1-148", 1], ["ecard2-126", 1], ["ecard2-130", 2],
-      ["ecard2-134", 1], ["ecard3-121", 1], ["ecard3-124", 2], ["ecard3-128", 1],
-      ["ecard3-138", 1], ["ex1-86", 1], ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 1],
-      ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 2], ["ex3-88", 2], ["ex4-72", 2],
-      ["ex1-106", 6], ["ex1-108", 6], ["ecard3-137", 1]
+      ["ex1-38", 3], ["ex1-79", 4], ["ecard1-137", 1], ["ecard1-138", 4],
+      ["ecard1-148", 1], ["ecard2-126", 1], ["ecard2-130", 4], ["ecard2-134", 1],
+      ["ecard3-121", 1], ["ecard3-124", 2], ["ecard3-128", 1], ["ecard3-138", 1],
+      ["ex1-86", 1], ["ex1-87", 1], ["ex1-88", 2], ["ex1-89", 1], ["ex1-90", 1],
+      ["ex1-92", 1], ["ex4-72", 2], ["ex1-106", 6], ["ex1-108", 6], ["ecard3-137", 1],
+      ["ecard1-121", 3]
     ]
   },
   "Hyper Voice": {
-    "description": "Exploud's voice can be heard across the whole valley. Its friends harmonize as best they can.",
+    "description": "The loudest deck in Hoenn. Whismur grows into Exploud, whose Hyper Voice rattles the bench while Porygon2 and Noctowl help.",
     "format": "2003-04",
     "plan": {"main": ["Exploud"], "support": ["Porygon2", "Noctowl", "Dunsparce"], "start": []},
     "cards": [
@@ -3806,20 +3796,20 @@
     ]
   },
   "Overzealous": {
-    "description": "Machamp trains from sunrise to sunset. Its four arms never tire.",
+    "description": "Four arms, no rest. Machamp's Iron Fist hits harder the more you take, and Hariyama's Mega Throw is a brutal backup.",
     "format": "2003-04",
     "plan": {"main": ["Machamp", "Hariyama"], "support": [], "start": []},
     "cards": [
       ["ecard2-29", 1], ["ecard2-92", 3], ["ecard3-74", 4], ["ex1-57", 3],
-      ["ex1-8", 2], ["ex5-41", 3], ["ex5-9", 3], ["ecard1-137", 1], ["ecard1-138", 2],
-      ["ecard1-148", 1], ["ecard2-121", 1], ["ecard2-130", 2], ["ecard3-129", 1],
-      ["ecard3-138", 1], ["ex1-80", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2],
-      ["ex1-90", 1], ["ex1-92", 1], ["ex2-87", 1], ["ex2-88", 3], ["ex3-88", 2],
-      ["ex4-72", 2], ["ex4-74", 1], ["ex1-105", 13], ["ex5-91", 1]
+      ["ex1-8", 2], ["ecard1-137", 1], ["ecard1-138", 4], ["ecard1-148", 4],
+      ["ecard2-121", 1], ["ecard2-130", 3], ["ecard3-129", 1], ["ecard3-138", 1],
+      ["ex1-80", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 2], ["ex1-90", 1],
+      ["ex1-92", 1], ["ex4-72", 2], ["ex4-74", 1], ["ex1-105", 13], ["ecard1-85", 3],
+      ["ecard1-16", 3], ["ecard2-131", 1]
     ]
   },
   "Martial Arts Dojo": {
-    "description": "In the mountain dojo, Hitmonchan, Hitmonlee and Hitmontop train under one master.",
+    "description": "Every style, one dojo. Hitmonchan ex uppercuts, Medicham steadies the pace, and Boost Energy surprises the unready.",
     "format": "2003-04",
     "plan": {"main": ["Hitmonchan ex", "Medicham"], "support": [], "start": []},
     "cards": [
@@ -3834,7 +3824,7 @@
     ]
   },
   "Rock Slide": {
-    "description": "Golem live high in the mountains. When they roll down the slopes, the whole valley hears them.",
+    "description": "Down the mountain they roll. Golem ex's Double-edge hits for 120, plain Golem's Rock Body shrugs off damage.",
     "format": "2003-04",
     "plan": {"main": ["Golem ex", "Golem"], "support": [], "start": ["Nosepass"]},
     "cards": [
@@ -3847,7 +3837,7 @@
     ]
   },
   "Earthquake": {
-    "description": "The old legends say Groudon raised the continents. When it stirs, the ground remembers.",
+    "description": "Shake the field, then hit it. Donphan's Double Stab, Groudon ex's Crushing Mantle and Claydol in support. Bring stability.",
     "format": "2003-04",
     "plan": {"main": ["Donphan", "Groudon ex"], "support": ["Claydol"], "start": []},
     "cards": [
@@ -3861,7 +3851,7 @@
     ]
   },
   "Iron Wall": {
-    "description": "Aggron claims an entire mountain as its home. It guards every stone of it.",
+    "description": "Metal on metal. Aggron's Double Lariat flips for up to 140, Scizor snatches fresh targets off the bench, and Registeel ex holds the line.",
     "format": "2003-04",
     "plan": {"main": ["Aggron", "Scizor"], "support": [], "start": ["Mawile"]},
     "cards": [
@@ -3876,7 +3866,7 @@
     ]
   },
   "Meteor Mash": {
-    "description": "Beldum fell from the stars long ago. Metagross still looks up at night as if remembering.",
+    "description": "Beldum fell from the sky. Metagross links up with Metal Juncture, Metagross ex pounds, and Jirachi keeps your plans on track.",
     "format": "2003-04",
     "plan": {"main": ["Metagross", "Metagross ex"], "support": [], "start": ["Jirachi"]},
     "cards": [
@@ -3890,21 +3880,21 @@
     ]
   },
   "Dark Aura": {
-    "description": "Tyranitar walks alone through the mountains. The land shapes itself around its path.",
+    "description": "Tyranitar's Dark Aura turns all your Energy into Darkness. Then Stamp tramples, and Sneasel ex beats up the enemy.",
     "format": "2003-04",
     "plan": {"main": ["Tyranitar", "Sneasel ex"], "support": [], "start": []},
     "cards": [
       ["ecard1-116", 2], ["ecard1-29", 3], ["ecard1-90", 1], ["ecard2-110", 2],
       ["ecard2-56", 2], ["ecard2-89", 2], ["ex1-10", 2], ["ex1-103", 1],
-      ["ex1-64", 3], ["ecard1-137", 1], ["ecard1-138", 2], ["ecard1-148", 1],
-      ["ecard2-119", 1], ["ecard2-128", 1], ["ecard2-130", 2], ["ecard3-138", 1],
+      ["ex1-64", 3], ["ecard1-137", 1], ["ecard1-138", 4], ["ecard1-148", 1],
+      ["ecard2-119", 1], ["ecard2-128", 1], ["ecard2-130", 3], ["ecard3-138", 1],
       ["ex1-80", 1], ["ex1-87", 2], ["ex1-88", 2], ["ex1-89", 1], ["ex1-90", 1],
-      ["ex1-92", 1], ["ex2-87", 1], ["ex2-88", 4], ["ex3-88", 2], ["ex4-72", 2],
-      ["ex4-74", 1], ["ex1-105", 10], ["ex1-93", 4], ["ex5-91", 1]
+      ["ex1-92", 1], ["ex4-72", 2], ["ex4-74", 1], ["ex1-105", 10], ["ex1-93", 4],
+      ["ex1-86", 4], ["ecard2-131", 1]
     ]
   },
   "Night Howl": {
-    "description": "Absol appears before disasters to warn those nearby. Mightyena's howl follows close behind.",
+    "description": "Mightyena softens every hit. Absol trims the enemy's hand and hits harder when you're behind on Prizes.",
     "format": "2003-04",
     "plan": {"main": ["Mightyena", "Absol"], "support": [], "start": []},
     "cards": [
@@ -3919,7 +3909,7 @@
     ]
   },
   "Magma Strike": {
-    "description": "Team Magma dreams of a world with more land to walk on. Deep below them, Groudon answers their call.",
+    "description": "Team Magma moves the earth. Team Magma's Aggron crushes with Land Stream while Groudon rumbles in the background.",
     "format": "2003-04",
     "plan": {"main": ["Team Magma's Aggron"], "support": [], "start": ["Team Magma's Zangoose"]},
     "cards": [
@@ -3933,7 +3923,7 @@
     ]
   },
   "Magma Eruption": {
-    "description": "The volcano is Team Magma's home. They speak of Camerupt's eruptions the way others speak of sunrise.",
+    "description": "Team Magma's Houndoom spurts magma, Camerupt overheats, and the Numel swarm makes sure the volcano never cools.",
     "format": "2003-04",
     "plan": {"main": ["Team Magma's Houndoom", "Team Magma's Camerupt"], "support": [], "start": ["Team Magma's Numel"]},
     "cards": [
@@ -3947,7 +3937,7 @@
     ]
   },
   "Aqua Assault": {
-    "description": "Team Aqua believes all life began in the sea and should return to it. Kyogre stirs at their call.",
+    "description": "Team Aqua's Walrein returns Water Energy for a massive Hydro Reverse. Get four Team Aqua Pokémon out and their Kyogre wakes up.",
     "format": "2003-04",
     "plan": {"main": ["Team Aqua's Walrein", "Team Aqua's Kyogre"], "support": [], "start": []},
     "cards": [
@@ -3961,7 +3951,7 @@
     ]
   },
   "Aqua Ambush": {
-    "description": "Team Aqua's scouts move with the tide and strike with the storm. Lanturn lights their way through dark water.",
+    "description": "Strike from the shallows. Team Aqua's Manectric shifts Energy, Lanturn lights the way, and Seviper opens the trap.",
     "format": "2003-04",
     "plan": {"main": ["Team Aqua's Manectric", "Team Aqua's Lanturn"], "support": [], "start": ["Team Aqua's Seviper"]},
     "cards": [

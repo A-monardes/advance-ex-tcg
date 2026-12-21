@@ -228,7 +228,13 @@ static func evolves_onto(evo: String, base_name: String) -> bool:
 	var f := evolves_from(evo)
 	if base_name == "Buried Fossil":          # "evoluciona" con lo que evoluciona de Mysterious Fossil
 		base_name = "Mysterious Fossil"
-	return f != "" and evo_name(f) == evo_name(base_name)
+	if f == "":
+		return false
+	if evo_name(f) == evo_name(base_name):
+		return true
+	# "Evolves from Scyther or Scyther ex": las cartas que dicen "evoluciona de X ex" también
+	# evolucionan de X (Scizor ex, Blissey ex de Unseen Forces)
+	return f.ends_with(" ex") and evo_name(f.trim_suffix(" ex")) == evo_name(base_name)
 
 
 static func types(id: String) -> Array:
