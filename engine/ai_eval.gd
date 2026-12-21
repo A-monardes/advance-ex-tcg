@@ -211,3 +211,43 @@ static func _binom(n: int, k: int) -> float:
 	for i in k:
 		r = r * (n - i) / (i + 1)
 	return r
+
+
+## v3: la carrera de Premios. Cuántos turnos de ataque le faltan a cada uno para llevarse todos
+## sus Premios con lo que tiene en juego, eligiendo los KO que más Premios dan por turno (un ex
+## vale 2). Positivo si `me` va adelante.
+static var RACE_W := 25.0
+
+static func prize_race(g: Game, me_index: int) -> float:
+	var me: PlayerState = g.players[me_index]
+	var opp: PlayerState = g.players[1 - me_index]
+	var mine := turns_to_win(g, me, opp)
+	var theirs := turns_to_win(g, opp, me)
+	return clampf(theirs - mine, -6.0, 6.0) * RACE_W
+
+
+static func turns_to_win(g: Game, att: PlayerState, def: PlayerState) -> float:
+	var need := att.prizes.size()
+	if need <= 0:
+		return 0.0
+	var opts: Array = []
+	for t in def.all_in_play():
+		var dmg := 0
+		for a in att.all_in_play():
+			dmg = maxi(dmg, best_damage(g, a, t, 1))
+		if dmg <= 0:
+			continue
+		var turns := ceilf(float(t.hp_left()) / dmg)
+		var pz := 2 if t.is_ex() else 1
+		opts.append([turns / pz, turns, pz])
+	opts.sort_custom(func(x, y): return x[0] < y[0])
+	var total := 0.0
+	var got := 0
+	for o in opts:
+		if got >= need:
+			break
+		total += o[1]
+		got += o[2]
+	if got < need:
+		total += (need - got) * 2.0      # Pokémon que todavía no están en juego
+	return minf(total, 12.0)

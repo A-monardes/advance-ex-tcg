@@ -24,6 +24,16 @@ var sim_alternatives := 4   # alternativas a la jugada del Normal que se prueban
 var sim_margin := 30.0      # cuánto mejor tiene que ser otra jugada para cambiarla
 ## Puntajes nuevos de Entrenadores (auditoría de la IA). Se puede apagar para comparar.
 static var v2 := true
+## v3: juega con un plan. Un atacante principal donde concentrar Energías y evoluciones, no
+## invierte en un Pokémon que cae el turno que viene sin sacar nada a cambio, no gasta recursos
+## en salvar a un Activo que vale poco, busca los KO que más Premios dan (Pokémon Reversal) y
+## evalúa la carrera de Premios. Por instancia, para medir contra la anterior (tests/ai_v3.gd).
+var v3 := true
+var v3_only := ""      # pruebas: activar una sola parte de v3
+
+
+func _f(k: String) -> bool:
+	return v3 and (v3_only == "" or v3_only == k)
 
 ## Poké-Powers que conviene usar siempre que se pueda.
 const GOOD_POWERS := {
@@ -154,6 +164,8 @@ func _choose_easy(g: Game) -> Dictionary:
 func _choose_lookahead(g: Game, lvl: int) -> Dictionary:
 	if _helper == null:
 		_helper = SimpleAI.new(rng.randi() + 1, 3)
+		_helper.v3 = v3
+		_helper.v3_only = v3_only
 	var me := g.current
 	var actions := _legal(g)
 	var base: Dictionary = _choose_normal(g)
@@ -254,7 +266,10 @@ func _simulate(g: Game, a: Dictionary, me: int, rollout: bool, reply: bool = fal
 			_settle(c)
 			if c.phase == "main" and c.current == me:
 				_play_turn(c, me)
-	return AIEval.evaluate(c, me)
+	var ev := AIEval.evaluate(c, me)
+	if _f("race") and c.phase != "over":
+		ev += AIEval.prize_race(c, me)
+	return ev
 
 
 func _play_turn(c: Game, who: int) -> void:
@@ -316,6 +331,8 @@ func _score_raw(g: Game, a: Dictionary) -> float:
 					+ (10.0 if a["t"] == "setup_active2" else 0.0)
 		"send_out":
 			var so := me.bench[a["b"]]
+			if _f("sendout"):
+				return 45.0 + _send_out_v3(g, me, opp, so)
 			return 45.0 + _best_attack_damage(g, so) * 0.5 + so.hp_left() * 0.1
 		"setup_bench":
 			return 5.0 if me.bench.size() < 3 else -1.0
@@ -332,12 +349,16 @@ func _score_raw(g: Game, a: Dictionary) -> float:
 			if g.pending_choice_kind() == "switch" and me.index != g.current:
 				return -float(Energy.total(p)) * 20.0 - p.hp_left()   # el rival elige: el peor posible
 			# Mandar al frente al que pueda pegar más ya mismo (y aguante)
+			if _f("sendout") and g.pending_choice_kind() == "switch":
+				return _send_out_v3(g, me, opp, p)
 			return _best_attack_damage(g, p) * 1.5 + Energy.total(p) * 8.0 + p.hp_left() * 0.5
 		"bench":
 			if CardDB.is_fossil(me.hand[a["h"]]):
 				return 10.0 if me.bench.size() < 3 else -5.0
 			return 40.0 if me.bench.size() < 3 else 5.0
 		"evolve":
+			if _f("evolve"):
+				return _evolve_v3(g, me, opp, a)
 			return 60.0
 		"energy":
 			return _energy_score(g, me, a)
@@ -348,6 +369,8 @@ func _score_raw(g: Game, a: Dictionary) -> float:
 				return -10.0
 			return _power_score(g, me, opp, a)
 		"retreat":
+			if _f("retreat"):
+				return _retreat_v3(g, me, opp, a)
 			var target := me.bench[a["b"]]
 			var my_dmg := _best_attack_damage(g, me.active)
 			var stuck: bool = not g.can_attack(me.active) or my_dmg == 0
@@ -409,6 +432,8 @@ func _power_score(g: Game, me: PlayerState, opp: PlayerState, a: Dictionary) -> 
 
 
 func _energy_score(g: Game, me: PlayerState, a: Dictionary) -> float:
+	if _f("energy"):
+		return _energy_v3(g, me, a)
 	var p := me.slot(a["tg"])
 	var id: String = me.hand[a["h"]]
 	var temporary := CardDB.card_name(id) in ["Aqua Energy", "Magma Energy"]
@@ -495,12 +520,18 @@ func _trainer_score(g: Game, me: PlayerState, a: Dictionary) -> float:
 		"Poké Ball", "Dual Ball", "Team Aqua Ball", "Team Magma Ball", "PokéNav":
 			return 20.0
 		"Potion":
+			if _f("heal") and _wasted_heal(g, me, p, 20):
+				return -5.0
 			return 25.0 if me.slot(p["tg"]).damage >= 20 else -5.0
 		"Life Herb":
+			if _f("heal") and _wasted_heal(g, me, p, 60):
+				return -5.0
 			return 30.0 if me.slot(p["tg"]).damage >= 50 else -5.0
 		"Energy Removal 2":
 			return 25.0 if p["tg"] == -1 else 10.0
 		"Pokémon Reversal", "Warp Point":
+			if _f("gust"):
+				return _gust_score(g, me, name, p)
 			return 5.0
 		"Double Full Heal":
 			return 30.0
@@ -509,6 +540,9 @@ func _trainer_score(g: Game, me: PlayerState, a: Dictionary) -> float:
 		"Energy Restore", "Energy Recycle System":
 			return 10.0 if me.hand.filter(func(c): return CardDB.is_energy(c)).is_empty() else -5.0
 		"Mr. Briney's Compassion":
+			if _f("heal"):
+				var mb := me.slot(p["tg"])
+				return 20.0 + _investment(mb) * 0.3 if mb.hp_left() <= 30 and _investment(mb) >= 30.0 else -10.0
 			return 20.0 if me.slot(p["tg"]).hp_left() <= 30 else -10.0
 		"Copycat":
 			return 45.0 if g.other(me).hand.size() >= me.hand.size() + 3 else -5.0
@@ -562,6 +596,8 @@ func _trainer_score_v2(g: Game, me: PlayerState, id: String, name: String, p: Di
 		"Moo-Moo Milk":
 			return 20.0 if tgt != null and tgt.damage >= 30 else -5.0
 		"Hyper Potion", "Night Pokémon Center":
+			if _f("heal") and _wasted_heal(g, me, p, 60):
+				return -5.0
 			return 20.0 if tgt != null and tgt.damage >= 50 else -10.0
 		"Full Heal":
 			return 25.0
@@ -647,7 +683,7 @@ func _attack_value(g: Game, me: PlayerState, opp: PlayerState, a: Dictionary) ->
 			"snipe":
 				var t := opp.slot(a["tg"])
 				if t != null:
-					value += op["n"] * weight + (100.0 if t.hp_left() <= op["n"] else 0.0)
+					value += op["n"] * weight + (100.0 * (_prizes_of(t) if _f("attack") else 1) if t.hp_left() <= op["n"] else 0.0)
 			"spread": value += op["n"] * 0.5
 			"self_damage": value -= op["n"] * 0.5
 			"discard_self":
@@ -667,4 +703,215 @@ func _attack_value(g: Game, me: PlayerState, opp: PlayerState, a: Dictionary) ->
 			dmg -= 30
 	if dmg > 0 and dmg >= d.hp_left():
 		value += 100.0 * (2 if d.is_ex() else 1)
+		if _f("attack") and opp.prizes.size() <= _prizes_of(d):
+			value += 1000.0          # gana la partida
+	elif _f("attack") and dmg > 0 and me.active != null:
+		# Lo deja a tiro de un KO el turno que viene
+		if d.hp_left() - dmg <= AIEval.best_damage(g, me.active, d, 1):
+			value += 15.0 * _prizes_of(d)
 	return dmg + value
+
+
+# ---------------------------------------------------------------------------
+# v3: plan de juego
+# ---------------------------------------------------------------------------
+
+func _prizes_of(p: PokemonInPlay) -> int:
+	return 2 if p.is_ex() else 1
+
+
+## Cuánto "vale" lo que se puso en un Pokémon: Energías, Fases y los Premios que da si cae.
+func _investment(p: PokemonInPlay) -> float:
+	return Energy.total(p) * 12.0 + (p.cards.size() - 1) * 15.0 + (20.0 if p.is_ex() else 0.0) + (8.0 if p.tool != "" else 0.0)
+
+
+## ¿El rival lo noquea el turno que viene? (su Activo, con 1 Energía más)
+func _doomed(g: Game, me: PlayerState, p: PokemonInPlay, extra_hp: int = 0) -> bool:
+	var opp := g.other(me)
+	if opp.active == null or p == null or not me.is_active(p):
+		return false
+	return AIEval.best_damage(g, opp.active, p, 1) >= p.hp_left() + extra_hp
+
+
+## El atacante principal: el Pokémon propio con más potencial contra el Activo del rival
+## (su mejor ataque, descontando las Energías que le faltan). Ahí se concentran Energías y
+## evoluciones, en lugar de repartirlas.
+func main_attacker(g: Game, me: PlayerState) -> PokemonInPlay:
+	var opp := g.other(me)
+	var best: PokemonInPlay = null
+	var bv := -1.0
+	for p in me.all_in_play():
+		var v := _potential(g, p, opp.active)
+		if v > bv:
+			bv = v
+			best = p
+	return best
+
+
+func _potential(g: Game, p: PokemonInPlay, d: PokemonInPlay) -> float:
+	var best := 0.0
+	var have := Energy.total(p)
+	for atk in p.attacks():
+		var cost: int = atk.get("cost", []).size()
+		var dmg := AIEval.attack_estimate(g, p, atk, d) if d != null else float(atk.get("damage", 0))
+		var missing := maxi(0, cost - have)
+		best = maxf(best, dmg / (1.0 + missing * 0.35))
+	best += (p.cards.size() - 1) * 10.0
+	return best + p.hp_left() * 0.15
+
+
+func _energy_v3(g: Game, me: PlayerState, a: Dictionary) -> float:
+	var p := me.slot(a["tg"])
+	var id: String = me.hand[a["h"]]
+	var temporary := CardDB.card_name(id) in ["Aqua Energy", "Magma Energy"]
+	var opp := g.other(me)
+	var before := _usable_attacks(g, p)
+	var dmg_before := AIEval.best_damage(g, p, opp.active, 0) if opp.active != null else 0
+	p.energy.append(id)
+	var after := _usable_attacks(g, p)
+	var useful := _helps_cost(p, id)
+	var dmg_after := AIEval.best_damage(g, p, opp.active, 0) if opp.active != null else 0
+	p.energy.pop_back()
+	if temporary:
+		return 60.0 if a["tg"] == -1 and after > before else -20.0
+	var is_main := p == main_attacker(g, me)
+	if a["tg"] == -1:
+		var enables := dmg_after > dmg_before
+		if opp.active != null and dmg_after >= opp.active.hp_left() and dmg_before < opp.active.hp_left():
+			return 90.0 + rng.randf()          # con esta Energía noquea ya
+		if _doomed(g, me, p):
+			# Va a caer el turno que viene: solo vale si le deja pegar ahora
+			if enables:
+				return 45.0 + rng.randf()
+			return (12.0 if is_main else 4.0) + rng.randf()
+		if _best_attack_damage(g, p) == 0:
+			if after > before:
+				return 70.0 + (10.0 if is_main else 0.0) + rng.randf()
+			if useful:
+				return 52.0 + (10.0 if is_main else 0.0) + rng.randf()
+		else:
+			if enables:
+				return 50.0 + (8.0 if is_main else 0.0) + rng.randf()
+			if useful:
+				return 38.0 + (12.0 if is_main else 0.0) + rng.randf()
+		return 5.0 + rng.randf()
+	# Banca: el atacante principal primero; los demás, solo si les sirve
+	if is_main and (after > before or useful):
+		return 62.0 + rng.randf()
+	var big := 4.0 if p.is_evolved() or p.is_ex() else 0.0
+	var active_ready := me.active != null and _best_attack_damage(g, me.active) > 0
+	if after > before:
+		return (36.0 if active_ready else 28.0) + big + rng.randf()
+	if useful:
+		return (22.0 if active_ready else 16.0) + big + rng.randf()
+	return 5.0 + rng.randf()
+
+
+func _evolve_v3(g: Game, me: PlayerState, opp: PlayerState, a: Dictionary) -> float:
+	var p := me.slot(a["tg"])
+	var evo_id: String = me.hand[a["h"]]
+	if p == null:
+		return 60.0
+	var bonus := 6.0 if p == main_attacker(g, me) else 0.0
+	if not me.is_active(p) or opp.active == null:
+		return 60.0 + bonus
+	# Evolucionar al Activo: ¿sigue cayendo el turno que viene? ¿le sirve para pegar ya?
+	var new_hp := int(CardDB.hp(evo_id)) + p.hp_bonus - p.damage
+	if new_hp > AIEval.best_damage(g, opp.active, p, 1):
+		return 62.0 + bonus
+	# Cae igual: si pasa a ser ex le regala 2 Premios
+	if CardDB.is_ex(evo_id) and not p.is_ex():
+		return -15.0
+	for atk in CardDB.get_card(evo_id).get("attacks", []):
+		if Energy.can_pay(p, atk.get("cost", [])) and int(atk.get("damage", 0)) > 0:
+			return 40.0 + bonus
+	# Mejor guardarla para otro de la Banca que pueda recibirla
+	var other := me.bench.any(func(b): return CardDB.evolves_onto(evo_id, CardDB.card_name(b.top())))
+	return 8.0 if other else 22.0
+
+
+func _retreat_v3(g: Game, me: PlayerState, opp: PlayerState, a: Dictionary) -> float:
+	var target := me.bench[a["b"]]
+	var act := me.active
+	var my_dmg := _best_attack_damage(g, act)
+	var stuck: bool = not g.can_attack(act) or my_dmg == 0
+	if opp.active != null and g.can_attack(act) and my_dmg >= opp.active.hp_left():
+		return -10.0          # mejor atacar: lo noquea
+	var lose := Abilities.retreat_cost(g, me, act) * 12.0       # Energías que se descartan
+	if opp.active == null:
+		return -10.0
+	var t_now := AIEval.best_damage(g, target, opp.active, 0)
+	var t_next := AIEval.best_damage(g, target, opp.active, 1)
+	var t_dies := AIEval.best_damage(g, opp.active, target, 1) >= target.hp_left()
+	# El que entra noquea ya al Defensor
+	if t_now >= opp.active.hp_left() and t_now > my_dmg:
+		return 60.0 * _prizes_of(opp.active) - lose * 0.3
+	# Trabado (dormido, paralizado, sin ataques) y el de la Banca sí puede pegar
+	if stuck and t_now > 0 and not t_dies:
+		return 30.0 - lose * 0.3
+	if _doomed(g, me, act):
+		# Va a caer: cambiarlo por uno que pegue más y aguante el golpe (no por uno que cae igual)
+		if t_dies:
+			return -15.0
+		if t_next > my_dmg:
+			return 25.0 - lose * 0.2
+		return -10.0
+	if act.hp_left() <= 20 and t_now > 0 and target.hp_left() > 40:
+		return 20.0 - lose * 0.3
+	return -10.0
+
+
+## Al mandar un Pokémon al frente: el que noquee al Defensor el turno que viene; si no, el que
+## pegue más y aguante. Un Pokémon caro que va a caer sin pegar se cuida (mejor sacrificar a uno
+## barato mientras se carga el principal en la Banca).
+func _send_out_v3(g: Game, me: PlayerState, opp: PlayerState, p: PokemonInPlay) -> float:
+	var d := opp.active
+	var dmg_next := AIEval.best_damage(g, p, d, 1) if d != null else _best_attack_damage(g, p)
+	var v := dmg_next * 0.8 + p.hp_left() * 0.2
+	if d == null:
+		return v
+	if dmg_next >= d.hp_left():
+		v += 80.0 * _prizes_of(d)
+	if AIEval.best_damage(g, d, p, 1) >= p.hp_left():
+		v -= _investment(p) * 0.8 + 25.0 * (_prizes_of(p) - 1)
+		if dmg_next == 0:
+			v -= 10.0
+	return v
+
+
+## Pokémon Reversal: traer al frente al que se noquea ya (mejor si da 2 Premios o gana la
+## partida); si no, a uno que quede trabado. Depende de una moneda.
+func _gust_score(g: Game, me: PlayerState, name: String, p: Dictionary) -> float:
+	var opp := g.other(me)
+	if me.active == null or opp.active == null or not g.can_attack(me.active):
+		return -5.0
+	if name != "Pokémon Reversal" or not p.has("b"):
+		return -5.0
+	var b := int(p["b"])
+	if b < 0 or b >= opp.bench.size():
+		return -5.0
+	var t := opp.bench[b]
+	var extra := 0 if me.energy_attached else 1
+	var dmg := AIEval.best_damage(g, me.active, t, extra)
+	var cur_ko := AIEval.best_damage(g, me.active, opp.active, extra) >= opp.active.hp_left()
+	if dmg >= t.hp_left():
+		var gain := 50.0 * _prizes_of(t)
+		if cur_ko:
+			gain -= 50.0 * _prizes_of(opp.active)     # ya noqueaba al Activo
+		if opp.prizes.size() <= _prizes_of(t):
+			gain += 200.0
+		return 5.0 + maxf(0.0, gain) * 0.6 if gain > 0.0 else -5.0
+	var stuck := Energy.total(t) < Abilities.retreat_cost(g, opp, t) and AIEval.best_damage(g, t, me.active, 1) == 0
+	return 12.0 if stuck and not cur_ko else -5.0
+
+
+## Curar a un Activo que igual cae el turno que viene, o a uno que no vale nada, es tirar la carta.
+func _wasted_heal(g: Game, me: PlayerState, p: Dictionary, amount: int) -> bool:
+	if not p.has("tg"):
+		return false
+	var t := me.slot(int(p["tg"]))
+	if t == null:
+		return false
+	if _doomed(g, me, t, mini(amount, t.damage)):
+		return true
+	return _investment(t) < 12.0 and not t.is_ex()
