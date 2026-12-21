@@ -18,6 +18,9 @@ signal listo(id: String)
 
 const DIR := "user://arte3"      # arte3: el recorte e-card cambió (ahora conserva el marco amarillo)
 const OWN_DIR := "res://mundo/propios/arte"
+## Arte de las cartas exclusivas de Japón (no hay de dónde bajarlo). Carpeta aparte porque la
+## exportación web deja afuera mundo/propios/arte/ (se baja) pero estas tienen que ir adentro.
+const OWN_DIR_JP := "res://mundo/propios/arte_jp"
 const OWN_CARDS := "res://mundo/propios/cartas"
 const SOURCES := [
 	"https://assets.pokemon.com/assets/cms2/img/cards/web/{SET}/{SET}_EN_{N}.png",
@@ -121,10 +124,11 @@ func image(id: String) -> Image:
 
 ## El arte propio de esta carta (recortado o la carta entera), sin mirar la gemela.
 func _own(id: String) -> Image:
-	for ext in ["png", "jpg", "webp"]:
-		var own := "%s/%s.%s" % [OWN_DIR, id, ext]
-		if ImgLoad.exists(own):
-			return ImgLoad.load(own)
+	for d in [OWN_DIR, OWN_DIR_JP]:
+		for ext in ["png", "jpg", "webp"]:
+			var own := "%s/%s.%s" % [d, id, ext]
+			if ImgLoad.exists(own):
+				return ImgLoad.load(own)
 	for ext in ["png", "jpg", "webp"]:
 		var whole := "%s/%s.%s" % [OWN_CARDS, id, ext]
 		if ImgLoad.exists(whole):
@@ -134,7 +138,7 @@ func _own(id: String) -> Image:
 
 
 func _has_own(id: String) -> bool:
-	for base in [OWN_DIR, OWN_CARDS]:
+	for base in [OWN_DIR, OWN_DIR_JP, OWN_CARDS]:
 		for ext in ["png", "jpg", "webp"]:
 			if ImgLoad.exists("%s/%s.%s" % [base, id, ext]):
 				return true
