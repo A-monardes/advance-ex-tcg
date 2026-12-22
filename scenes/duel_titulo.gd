@@ -249,7 +249,8 @@ func _dm_cell(i: int, r: Rect2, sel: bool, src: Rect2) -> void:
 		d.draw_texture(tex[0 if sel else 1], r.position)
 	else:
 		var tsz: Vector2 = tex[0].get_size()
-		var s := Rect2(src.position, Vector2(minf(src.size.x, tsz.x), minf(src.size.y, tsz.y - src.position.y)))
+		var sp := src.position if tsz.y > src.size.y else Vector2.ZERO     # imagen ya del alto de la celda: entera
+		var s := Rect2(sp, Vector2(minf(src.size.x, tsz.x), minf(src.size.y, tsz.y - sp.y)))
 		d.draw_texture_rect_region(tex[0 if sel else 1], Rect2(r.position, s.size), s)
 	# Placa con el nombre y una línea corta
 	var py := r.end.y - 22

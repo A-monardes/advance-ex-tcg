@@ -64,12 +64,19 @@ func prize_of(sid: String) -> String:
 
 
 ## Los mazos que podés llevar a esa temporada (prearmados y tuyos, legales en el formato).
+## Se calcula una vez por temporada (validar cientos de mazos en cada cuadro trababa el menú);
+## open() vacía el caché por si el jugador editó sus mazos.
+var _decks_cache := {}
+
 func my_decks(i: int = season) -> Array:
+	if _decks_cache.has(i):
+		return _decks_cache[i]
 	var r := RuleSet.from_season(i)
 	var out: Array = []
 	for n in Decks.user_names() + Decks.preset_names():
 		if not n in out and Game.validate_deck(Decks.get_deck(n), r).is_empty():
 			out.append(n)
+	_decks_cache[i] = out
 	return out
 
 
@@ -213,6 +220,7 @@ func after_game(won: bool, draw: bool) -> void:
 # ─── entrar y jugar ───────────────────────────────────────────────────────
 
 func open() -> void:
+	_decks_cache.clear()
 	confirm_retire = false
 	t0 = Clock.ms()
 	if not run.is_empty() and run["status"] == "playing":
@@ -618,7 +626,7 @@ func _draw_bracket(t) -> void:
 	var champ: bool = run["status"] == "champion"
 	var fy: float = lv_y[2][0]
 	_dome_ball(Vector2(120, fy + 1), champ)
-	trophy(Vector2(120, fy - 22), 1.0, true)
+	icon(Rect2(110, fy - 34, 20, 20), prize_of(run["season"]))      # el premio sobre la final
 	d._text(Vector2(120 - d._text_w("FINAL") / 2, fy + 6), "FINAL", Color("#407050"))
 	# marcador de tu serie
 	if playing:
