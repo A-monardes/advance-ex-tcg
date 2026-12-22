@@ -3963,5 +3963,367 @@
       ["ex4-76", 1], ["ex4-79", 1], ["ex1-106", 5], ["ex1-109", 7], ["ex4-86", 4],
       ["ex4-78", 1]
     ]
+  },
+  "Inferno Kick": {
+    "description": "2004 meta: Blaziken with Delcatty drawing cards and Rayquaza ex for the big hits. Jirachi and Rare Candy speed it up.",
+    "campaign": false,
+    "format": "2003-04",
+    "plan": {"main": ["Blaziken", "Rayquaza ex"], "support": ["Delcatty"], "start": ["Jirachi", "Skitty"]},
+    "cards": [
+      ["ex1-74", 4], ["ex1-28", 1], ["ex1-3", 4], ["ex1-71", 3], ["ex1-5", 3],
+      ["ex3-97", 3], ["ex5-8", 2], ["ecard2-130", 4], ["ecard3-138", 3], ["ecard1-138", 3],
+      ["ex5-92", 3], ["ecard1-145", 2], ["ex1-92", 4], ["ex2-88", 3], ["ex1-108", 10],
+      ["ex1-95", 4], ["ex2-93", 4]
+    ]
+  },
+  "Magma Uprising": {
+    "description": "2004 meta: Team Magma's Groudon and Zangoose powered by Magma Energy, with Claydol and Camerupt behind them.",
+    "campaign": false,
+    "format": "2003-04",
+    "plan": {"main": ["Team Magma's Groudon", "Team Magma's Zangoose"], "support": ["Team Magma's Claydol"], "start": ["Team Magma's Zangoose"]},
+    "cards": [
+      ["ex4-9", 4], ["ex4-23", 3], ["ex4-64", 2], ["ex4-19", 2], ["ex4-32", 2],
+      ["ex4-8", 2], ["ex5-92", 4], ["ex4-82", 4], ["ecard1-138", 4], ["ex3-87", 4],
+      ["ecard3-140", 1], ["ex4-73", 1], ["ex3-88", 1], ["ex4-80", 4], ["ex1-92", 1],
+      ["ex4-74", 2], ["ex5-88", 2], ["ex1-105", 7], ["ex4-87", 4], ["ex1-93", 4],
+      ["ex1-108", 1], ["ex1-107", 1]
+    ]
+  },
+  "Mud Fortress": {
+    "description": "2004 meta: Swampert ex and Swampert fed by 17 Water Energy, with Fast Ball and Dual Ball to set up quickly.",
+    "campaign": false,
+    "format": "2003-04",
+    "plan": {"main": ["Swampert ex", "Swampert"], "support": [], "start": ["Mudkip"]},
+    "cards": [
+      ["ex1-59", 4], ["ex1-40", 3], ["ex4-95", 3], ["ex1-13", 2], ["ecard3-140", 4],
+      ["ex3-88", 3], ["ex5-92", 3], ["ecard1-138", 3], ["ecard3-121", 1], ["ex4-72", 4],
+      ["ecard3-124", 4], ["ex2-88", 4], ["ex1-88", 2], ["ex5-89", 3], ["ex1-106", 17]
+    ]
+  },
+  "Mind Current": {
+    "description": "2004 meta: Gardevoir ex and Gardevoir with Boost Energy, Magneton and Delcatty, plus Dunsparce to dig for cards.",
+    "campaign": false,
+    "format": "2003-04",
+    "plan": {"main": ["Gardevoir ex", "Gardevoir", "Magneton"], "support": ["Delcatty"], "start": ["Dunsparce"]},
+    "cards": [
+      ["ex2-74", 3], ["ex1-68", 1], ["ex1-35", 1], ["ex1-34", 1], ["ex2-96", 2],
+      ["ex1-7", 2], ["ex2-60", 4], ["ex1-44", 1], ["ex2-79", 1], ["ex1-5", 2],
+      ["ex3-63", 1], ["ex3-62", 1], ["ex3-17", 2], ["ex1-101", 1], ["ecard3-51", 1],
+      ["ex5-32", 1], ["ex5-92", 4], ["ecard1-138", 2], ["ecard3-138", 2], ["ecard1-148", 2],
+      ["ecard3-123", 2], ["ex2-88", 4], ["ecard3-126", 2], ["ex4-85", 1], ["ex1-92", 1],
+      ["ex1-107", 9], ["ecard2-145", 4], ["ex1-109", 2]
+    ]
+  },
+  "Ancient Shadows": {
+    "description": "2004 meta: Cradily and Linoone attack while Gengar moves damage counters around from the Bench.",
+    "campaign": false,
+    "format": "2003-04",
+    "plan": {"main": ["Cradily", "Linoone"], "support": ["Gengar"], "start": ["Zigzagoon"]},
+    "cards": [
+      ["ex2-85", 4], ["ex1-38", 4], ["ex2-42", 3], ["ex2-3", 4], ["ecard1-109", 3],
+      ["ecard1-80", 1], ["ecard1-48", 3], ["ex3-67", 1], ["ex3-11", 1], ["ex5-92", 4],
+      ["ecard3-140", 4], ["ecard1-138", 4], ["ecard3-123", 1], ["ecard2-136", 1], ["ex2-92", 4],
+      ["ex2-88", 4], ["ecard3-126", 1], ["ex5-85", 1], ["ex5-88", 2], ["ex1-107", 5],
+      ["ex4-88", 4], ["ecard2-147", 1]
+    ]
+  },
+  "Deep Steel": {
+    "description": "2004 meta: Gorebyss and Metagross with Rainbow Energy, Master Ball and Dunsparce to find what they need.",
+    "campaign": false,
+    "format": "2003-04",
+    "plan": {"main": ["Gorebyss", "Metagross"], "support": ["Medicham"], "start": ["Dunsparce"]},
+    "cards": [
+      ["ex5-58", 4], ["ex5-18", 4], ["ex2-60", 4], ["ex5-54", 3], ["ex5-44", 2],
+      ["ex5-11", 3], ["ex3-37", 1], ["ex5-10", 1], ["ecard3-140", 4], ["ex5-92", 4],
+      ["ecard1-138", 4], ["ecard1-143", 4], ["ecard1-152", 4], ["ex2-88", 3], ["ex4-88", 4],
+      ["ecard2-144", 4], ["ex1-94", 4], ["ex1-107", 3]
+    ]
+  },
+  "Aqua Surge": {
+    "description": "2004 meta: Team Aqua's Kyogre, Manectric and Seviper, quick to set up with Fast Ball and Mr. Briney's Compassion.",
+    "campaign": false,
+    "format": "2003-04",
+    "plan": {"main": ["Team Aqua's Kyogre", "Team Aqua's Manectric"], "support": [], "start": ["Team Aqua's Electrike"]},
+    "cards": [
+      ["ex4-53", 4], ["ex4-4", 4], ["ex4-3", 4], ["ex4-17", 3], ["ecard3-51", 1],
+      ["ex3-87", 4], ["ecard1-138", 4], ["ex4-77", 4], ["ex5-92", 4], ["ecard3-124", 4],
+      ["ex4-85", 2], ["ex1-92", 1], ["ex5-88", 2], ["ex1-106", 8], ["ex1-109", 5],
+      ["ex1-93", 4], ["ex1-104", 2]
+    ]
+  },
+  "Dark Sky Raid": {
+    "description": "2005 meta: Rocket's Sneasel ex and Dark Dragonite with Dark Metal and R Energy, plus Dark Electrode.",
+    "campaign": false,
+    "format": "2004-05",
+    "plan": {"main": ["Rocket's Sneasel ex", "Dark Dragonite"], "support": [], "start": ["Rocket's Sneasel ex"]},
+    "cards": [
+      ["ex7-103", 4], ["ex7-53", 3], ["ex7-31", 3], ["ex7-15", 3], ["ex6-85", 2],
+      ["ex7-4", 2], ["ex7-102", 1], ["ex7-83", 4], ["ex7-86", 4], ["ex5-92", 4],
+      ["ex9-77", 4], ["ex3-87", 2], ["ex7-89", 4], ["ex5-88", 4], ["ex1-95", 4],
+      ["ex7-94", 4], ["ex9-86", 4], ["ex7-95", 4]
+    ]
+  },
+  "Mind Fist": {
+    "description": "2005 meta: Medicham ex with Jirachi, Energy Removal 2 and Pow! Hand Extension to keep the opponent off balance.",
+    "campaign": false,
+    "format": "2004-05",
+    "plan": {"main": ["Medicham ex"], "support": [], "start": ["Meditite"]},
+    "cards": [
+      ["ex9-55", 4], ["ex9-95", 4], ["ex8-9", 4], ["ex2-26", 1], ["ex7-86", 4],
+      ["ex3-88", 4], ["ex9-85", 3], ["ex5-92", 2], ["ex9-84", 1], ["ex1-80", 4],
+      ["ex7-85", 4], ["ex7-92", 4], ["ex5-89", 3], ["ex4-78", 1], ["ex5-91", 1],
+      ["ex9-106", 8], ["ex9-105", 4], ["ex1-94", 4]
+    ]
+  },
+  "Royal Wings": {
+    "description": "2005 meta: Nidoqueen powered by Double Rainbow Energy, with Pidgeot searching the deck.",
+    "campaign": false,
+    "format": "2004-05",
+    "plan": {"main": ["Nidoqueen"], "support": ["Pidgeot"], "start": ["Pidgey"]},
+    "cards": [
+      ["ex6-70", 4], ["ex6-40", 3], ["ex6-9", 4], ["ex6-73", 3], ["ex6-45", 2],
+      ["ex6-10", 3], ["ex5-61", 1], ["ex5-12", 1], ["ex7-83", 4], ["ex6-88", 4],
+      ["ex7-86", 2], ["ex5-92", 2], ["ex3-87", 1], ["ex9-83", 4], ["ex6-92", 3],
+      ["ex5-88", 4], ["ex9-101", 6], ["ex9-87", 4], ["ex8-94", 3], ["ex9-106", 2]
+    ]
+  },
+  "Tyrant Storm": {
+    "description": "2005 meta: Dark Tyranitar with Pidgeot and Electrode ex to power it up fast.",
+    "campaign": false,
+    "format": "2004-05",
+    "plan": {"main": ["Dark Tyranitar"], "support": ["Pidgeot"], "start": ["Voltorb"]},
+    "cards": [
+      ["ex7-63", 3], ["ex7-41", 2], ["ex7-19", 3], ["ex6-73", 2], ["ex6-10", 4],
+      ["ex9-71", 2], ["ex6-107", 2], ["ex8-9", 2], ["ex3-88", 4], ["ex7-86", 4],
+      ["ex9-77", 4], ["ex7-85", 4], ["ex9-83", 4], ["ex4-85", 4], ["ex5-87", 4],
+      ["ex9-86", 4], ["ex8-94", 4], ["ex8-95", 4]
+    ]
+  },
+  "Sumo Slam": {
+    "description": "2005 meta: Hariyama ex with Jirachi and Energy Removal 2. Straightforward and tough.",
+    "campaign": false,
+    "format": "2004-05",
+    "plan": {"main": ["Hariyama ex"], "support": [], "start": ["Makuhita"]},
+    "cards": [
+      ["ex1-58", 4], ["ex8-100", 4], ["ex8-9", 3], ["ex9-85", 3], ["ex3-88", 3],
+      ["ex5-92", 3], ["ex7-86", 3], ["ex9-84", 1], ["ex6-89", 4], ["ex6-101", 3],
+      ["ex7-92", 3], ["ex9-76", 2], ["ex7-84", 1], ["ex8-85", 2], ["ex8-92", 2],
+      ["ex9-75", 3], ["ex9-106", 13], ["ex9-88", 3]
+    ]
+  },
+  "Rain Parade": {
+    "description": "2005 meta: Ludicolo and Magcargo with Dunsparce and Celio's Network.",
+    "campaign": false,
+    "format": "2004-05",
+    "plan": {"main": ["Ludicolo"], "support": ["Magcargo"], "start": ["Dunsparce"]},
+    "cards": [
+      ["ex8-35", 4], ["ex2-46", 2], ["ex8-10", 3], ["ex8-19", 1], ["ex2-60", 4],
+      ["ex8-74", 2], ["ex8-20", 2], ["ex5-70", 2], ["ex5-46", 1], ["ex8-9", 1],
+      ["ex6-88", 3], ["ex7-86", 3], ["ex5-92", 2], ["ex3-87", 1], ["ex7-83", 1],
+      ["ex9-83", 3], ["ex7-85", 1], ["ex7-84", 1], ["ex1-92", 1], ["ex6-100", 1],
+      ["ex7-92", 1], ["ex4-74", 1], ["ex5-85", 1], ["ex9-75", 1], ["ex5-88", 1],
+      ["ex9-103", 11], ["ex4-88", 3], ["ex8-95", 2]
+    ]
+  },
+  "Iron Will": {
+    "description": "2005 meta: Metagross ex and Metagross with Pidgeot and Bellossom in support.",
+    "campaign": false,
+    "format": "2004-05",
+    "plan": {"main": ["Metagross ex", "Metagross"], "support": ["Pidgeot", "Bellossom"], "start": ["Dunsparce"]},
+    "cards": [
+      ["ex5-29", 2], ["ex5-54", 2], ["ex8-40", 3], ["ex8-11", 2], ["ex5-11", 1],
+      ["ex5-95", 2], ["ex2-60", 3], ["ex6-73", 2], ["ex6-45", 1], ["ex6-10", 2],
+      ["ex5-68", 1], ["ex5-16", 1], ["ex8-9", 1], ["ex6-88", 4], ["ex5-92", 4],
+      ["ex3-88", 3], ["ex7-86", 2], ["ex9-83", 4], ["ex4-85", 1], ["ex6-102", 1],
+      ["ex5-85", 1], ["ex8-92", 1], ["ex5-89", 1], ["ex5-91", 1], ["ex9-105", 7],
+      ["ex9-88", 4], ["ex8-95", 2], ["ex1-95", 1]
+    ]
+  },
+  "Shadow Quake": {
+    "description": "2006 meta: Dark Tyranitar with Electrode ex, Holon energy and Cursed Stone.",
+    "campaign": false,
+    "format": "2005-06",
+    "plan": {"main": ["Dark Tyranitar"], "support": [], "start": ["Larvitar"]},
+    "cards": [
+      ["ex11-73", 4], ["ex7-41", 4], ["ex12-68", 2], ["ex6-107", 4], ["ex8-9", 1],
+      ["ex5-8", 1], ["ex12-20", 1], ["ex12-25", 1], ["ex11-70", 1], ["ex7-19", 3],
+      ["ex7-86", 4], ["ex11-93", 2], ["ex11-97", 1], ["ex3-87", 1], ["ex13-85", 1],
+      ["ex5-92", 1], ["ex11-98", 4], ["ex7-85", 4], ["ex7-84", 1], ["ex6-100", 1],
+      ["ex7-89", 1], ["ex5-85", 1], ["ex10-90", 2], ["ex12-72", 2], ["ex8-95", 4],
+      ["ex13-94", 4], ["ex8-94", 4]
+    ]
+  },
+  "Tidal Box": {
+    "description": "2006 meta: Blastoise ex and a toolbox of ex Pokémon, powered by Holon's Castform and Pidgeot.",
+    "campaign": false,
+    "format": "2005-06",
+    "plan": {"main": ["Blastoise ex", "Lugia ex", "Regirock ex", "Latias ★"], "support": ["Pidgeot"], "start": ["Pidgey"]},
+    "cards": [
+      ["ex13-44", 3], ["ex6-73", 2], ["ex6-45", 1], ["ex6-10", 4], ["ex6-83", 2],
+      ["ex6-50", 1], ["ex6-104", 2], ["ex8-9", 2], ["ex6-47", 1], ["ex11-25", 1],
+      ["ex13-37", 1], ["ex10-105", 1], ["ex8-105", 1], ["ex5-98", 1], ["ex12-8", 1],
+      ["ex10-34", 1], ["ex11-93", 4], ["ex5-92", 2], ["ex7-86", 2], ["ex10-89", 1],
+      ["ex13-85", 1], ["ex13-90", 4], ["ex11-98", 4], ["ex10-93", 3], ["ex7-84", 3],
+      ["ex7-92", 2], ["ex8-91", 4], ["ex13-107", 5]
+    ]
+  },
+  "Blaze Rush": {
+    "description": "2006 meta: Arcanine ex with Energy Removal 2, Pokémon Reversal and Cursed Stone.",
+    "campaign": false,
+    "format": "2005-06",
+    "plan": {"main": ["Arcanine ex"], "support": [], "start": ["Growlithe"]},
+    "cards": [
+      ["ex12-55", 4], ["ex12-83", 4], ["ex10-60", 1], ["ex10-7", 1], ["ex12-25", 1],
+      ["ex8-36", 1], ["ex7-86", 4], ["ex10-86", 3], ["ex10-89", 3], ["ex11-93", 2],
+      ["ex5-92", 2], ["ex13-85", 1], ["ex11-97", 1], ["ex11-92", 1], ["ex10-82", 4],
+      ["ex11-98", 4], ["ex10-88", 2], ["ex12-72", 3], ["ex9-75", 2], ["ex13-106", 12],
+      ["ex12-82", 4]
+    ]
+  },
+  "Thunder Mew": {
+    "description": "2006 meta: Manectric ex and Mew ex with Holon's Magneton, Master Ball and Energy Removal 2.",
+    "campaign": false,
+    "format": "2005-06",
+    "plan": {"main": ["Manectric ex", "Mew ex"], "support": [], "start": ["Electrike"]},
+    "cards": [
+      ["ex8-59", 4], ["ex8-101", 4], ["ex12-88", 4], ["ex11-22", 2], ["ex12-25", 1],
+      ["ex12-20", 1], ["ex12-8", 1], ["ex10-105", 1], ["ex7-86", 4], ["ex13-85", 2],
+      ["ex11-97", 1], ["ex9-84", 1], ["ex11-93", 1], ["ex10-89", 1], ["ex11-98", 4],
+      ["ex11-99", 4], ["ex11-89", 4], ["ex10-82", 4], ["ex12-72", 2], ["ex13-108", 10],
+      ["ex13-96", 4]
+    ]
+  },
+  "Fire Web": {
+    "description": "2006 meta: Flareon ex and Ariados, with Super Scoop Up and Battle Frontier.",
+    "campaign": false,
+    "format": "2005-06",
+    "plan": {"main": ["Flareon ex", "Ariados"], "support": [], "start": ["Spinarak"]},
+    "cards": [
+      ["ex10-75", 4], ["ex10-2", 4], ["ex11-69", 4], ["ex11-108", 3], ["ex10-102", 1],
+      ["ex12-8", 1], ["ex11-21", 1], ["ex12-88", 1], ["ex10-89", 4], ["ex7-86", 4],
+      ["ex5-92", 4], ["ex9-84", 1], ["ex11-89", 4], ["ex11-100", 4], ["ex7-85", 2],
+      ["ex9-75", 4], ["ex12-75", 1], ["ex13-105", 7], ["ex13-96", 4], ["ex13-106", 2]
+    ]
+  },
+  "Delta Bloom": {
+    "description": "2006 meta: δ Exeggutor and δ Raichu powered by Holon's Castform and Holon's Magnemite.",
+    "campaign": false,
+    "format": "2005-06",
+    "plan": {"main": ["Raichu", "Exeggutor"], "support": [], "start": ["Pikachu"]},
+    "cards": [
+      ["ex13-65", 4], ["ex13-41", 3], ["ex13-79", 4], ["ex13-15", 3], ["ex13-44", 4],
+      ["ex11-70", 2], ["ex11-93", 4], ["ex7-86", 2], ["ex11-95", 2], ["ex9-84", 1],
+      ["ex13-85", 1], ["ex11-97", 1], ["ex5-92", 1], ["ex11-98", 4], ["ex7-84", 3],
+      ["ex10-93", 1], ["ex10-83", 2], ["ex10-90", 1], ["ex9-75", 3], ["ex12-72", 2],
+      ["ex13-95", 4], ["ex8-95", 4], ["ex9-87", 4]
+    ]
+  },
+  "Smog Flame": {
+    "description": "2006 meta: Weezing and Typhlosion with Pidgeot, Cursed Stone and Holon support.",
+    "campaign": false,
+    "format": "2005-06",
+    "plan": {"main": ["Typhlosion", "Weezing"], "support": ["Pidgeot"], "start": ["Koffing"]},
+    "cards": [
+      ["ex7-61", 3], ["ex8-51", 3], ["ex10-54", 3], ["ex10-45", 1], ["ex10-17", 3],
+      ["ex6-73", 2], ["ex6-45", 1], ["ex6-10", 2], ["ex8-9", 1], ["ex7-86", 3],
+      ["ex11-93", 2], ["ex6-88", 2], ["ex11-97", 1], ["ex3-87", 1], ["ex13-85", 1],
+      ["ex5-92", 1], ["ex11-98", 4], ["ex7-85", 4], ["ex13-90", 3], ["ex7-84", 2],
+      ["ex11-102", 2], ["ex5-88", 2], ["ex12-72", 2], ["ex13-106", 7], ["ex8-95", 4]
+    ]
+  },
+  "Sand Spirits": {
+    "description": "2007 meta: Flygon ex with Jolteon ex and Vaporeon ex, powered by Holon's Castform.",
+    "campaign": false,
+    "format": "2006-07",
+    "plan": {"main": ["Flygon ex", "Flygon", "Jolteon ex", "Vaporeon ex"], "support": [], "start": ["Trapinch"]},
+    "cards": [
+      ["ex13-84", 4], ["ex15-42", 2], ["ex15-92", 3], ["ex13-7", 2], ["ex13-44", 4],
+      ["ex11-68", 3], ["ex11-109", 2], ["ex11-110", 1], ["ex14-61", 1], ["ex14-18", 1],
+      ["ex16-92", 1], ["dp1-43", 1], ["ex11-71", 1], ["ex15-79", 2], ["ex15-73", 2],
+      ["ex15-75", 2], ["ex13-85", 2], ["ex11-97", 1], ["ex11-95", 1], ["ex12-73", 1],
+      ["ex11-98", 4], ["ex13-90", 4], ["ex14-85", 2], ["dp1-116", 1], ["ex14-76", 1],
+      ["ex12-76", 1], ["dp1-127", 6], ["dp1-126", 4]
+    ]
+  },
+  "Emperor Tide": {
+    "description": "2007 meta: Empoleon with Cessation Crystal and Cursed Stone.",
+    "campaign": false,
+    "format": "2006-07",
+    "plan": {"main": ["Empoleon"], "support": [], "start": ["Piplup"]},
+    "cards": [
+      ["dp1-93", 4], ["dp1-58", 3], ["dp1-4", 4], ["ex10-37", 2], ["dp1-76", 1],
+      ["dp1-5", 1], ["ex11-22", 1], ["ex14-73", 4], ["ex13-85", 2], ["ex15-75", 2],
+      ["ex11-97", 2], ["ex14-72", 2], ["ex11-91", 1], ["ex16-83", 1], ["ex3-87", 1],
+      ["ex11-98", 4], ["ex13-90", 3], ["ex14-74", 3], ["ex12-72", 4], ["dp1-125", 11],
+      ["ex15-89", 3], ["ex14-88", 1]
+    ]
+  },
+  "Blazing Ape": {
+    "description": "2007 meta: Infernape and Infernape LV.X with Delcatty drawing cards.",
+    "campaign": false,
+    "format": "2006-07",
+    "plan": {"main": ["Infernape LV.X", "Infernape"], "support": ["Delcatty"], "start": ["Skitty"]},
+    "cards": [
+      ["dp1-76", 4], ["dp1-56", 2], ["dp1-5", 3], ["dp1-121", 1], ["ex16-62", 3],
+      ["ex16-8", 2], ["ex14-91", 1], ["ex8-9", 1], ["ex16-101", 1], ["ex15-82", 2],
+      ["ex15-75", 2], ["ex14-73", 2], ["ex15-79", 2], ["ex15-73", 2], ["ex11-97", 1],
+      ["ex11-91", 1], ["ex13-85", 1], ["ex11-98", 4], ["ex13-90", 4], ["ex14-85", 3],
+      ["dp1-116", 1], ["dp1-109", 1], ["ex15-81", 1], ["dp1-124", 11], ["ex14-88", 4]
+    ]
+  },
+  "Forest Lock": {
+    "description": "2007 meta: Torterra LV.X and Sceptile ex with Unown, Wobbuffet and Crystal Beach.",
+    "campaign": false,
+    "format": "2006-07",
+    "plan": {"main": ["Torterra LV.X", "Torterra", "Sceptile ex"], "support": ["Unown", "Wobbuffet"], "start": ["Wynaut"]},
+    "cards": [
+      ["ex10-M", 2], ["ex10-E", 2], ["ex14-68", 2], ["ex14-19", 2], ["ex14-96", 2],
+      ["dp1-103", 2], ["dp1-49", 2], ["dp1-17", 2], ["dp1-122", 2], ["ex12-71", 2],
+      ["ex12-28", 2], ["ex16-50", 1], ["ex14-17", 1], ["ex14-99", 1], ["dp1-37", 1],
+      ["ex10-32", 1], ["dp1-69", 1], ["ex12-59", 1], ["ex3-87", 2], ["ex14-72", 2],
+      ["ex15-75", 2], ["ex14-73", 2], ["ex11-97", 1], ["ex16-81", 1], ["ex15-80", 1],
+      ["ex11-91", 1], ["ex13-85", 1], ["ex11-98", 4], ["ex14-85", 2], ["ex10-85", 2],
+      ["ex14-75", 2], ["dp1-127", 8]
+    ]
+  },
+  "Stone Drill": {
+    "description": "2007 meta: Rhyperior with Holon Circle, Super Scoop Up and almost no Energy.",
+    "campaign": false,
+    "format": "2006-07",
+    "plan": {"main": ["Rhyperior"], "support": [], "start": ["Rhyhorn"]},
+    "cards": [
+      ["ex9-62", 4], ["dp1-60", 4], ["dp1-12", 4], ["dp1-69", 2], ["ex8-9", 2],
+      ["ex11-83", 1], ["ex11-28", 1], ["ex10-34", 1], ["pop5-16", 1], ["ex11-70", 1],
+      ["ex3-87", 4], ["ex15-73", 4], ["ex15-75", 3], ["ex11-97", 1], ["ex16-81", 1],
+      ["ex11-91", 1], ["ex14-73", 1], ["ex12-73", 1], ["ex13-85", 1], ["ex11-98", 4],
+      ["ex16-78", 4], ["dp1-115", 4], ["ex14-85", 3], ["ex10-85", 1], ["ex14-79", 4],
+      ["ex15-89", 2]
+    ]
+  },
+  "Rage Bear": {
+    "description": "2007 meta: Ursaring and Houndoom with Boost Energy and Energy Removal 2.",
+    "campaign": false,
+    "format": "2006-07",
+    "plan": {"main": ["Ursaring", "Houndoom"], "support": [], "start": ["Teddiursa"]},
+    "cards": [
+      ["ex10-77", 4], ["ex10-18", 4], ["ex10-60", 2], ["ex10-7", 2], ["ex11-70", 2],
+      ["ex10-34", 1], ["ex10-86", 4], ["ex15-73", 4], ["ex14-73", 4], ["ex3-87", 1],
+      ["ex15-78", 4], ["ex16-74", 4], ["ex14-78", 4], ["ex14-85", 2], ["dp1-116", 2],
+      ["ex14-81", 1], ["ex10-92", 1], ["ex12-72", 3], ["ex14-88", 4], ["ex15-87", 4],
+      ["ex15-89", 3]
+    ]
+  },
+  "Magnet Tide": {
+    "description": "2007 meta: Magnezone and Swampert ex with Delcatty drawing cards.",
+    "campaign": false,
+    "format": "2006-07",
+    "plan": {"main": ["Magnezone", "Swampert ex"], "support": ["Delcatty"], "start": ["Skitty"]},
+    "cards": [
+      ["ex11-74", 3], ["ex16-16", 3], ["dp1-8", 3], ["ex16-62", 2], ["ex16-8", 2],
+      ["ex14-57", 2], ["ex14-38", 2], ["ex14-98", 2], ["ex8-9", 2], ["ex15-75", 4],
+      ["ex15-79", 3], ["ex15-73", 2], ["ex11-97", 1], ["ex13-85", 1], ["ex11-91", 1],
+      ["ex11-98", 4], ["ex14-85", 4], ["ex13-90", 2], ["dp1-116", 1], ["ex12-81", 4],
+      ["ex16-88", 4], ["dp1-130", 4], ["ex14-88", 2], ["dp1-125", 1], ["ex15-89", 1]
+    ]
   }
 }

@@ -140,8 +140,12 @@ func _init(seed_value: int = 0, lvl: int = 3) -> void:
 
 ## Las jugadas legales sin las de "jugarla sin tomar nada" (pick ""): solo sirven para mirar
 ## el mazo, y la IA no las necesita.
+## Jugadas que la IA considera. Nunca baja a la Banca un Pokémon Holon's que se une como
+## Energía (Castform, Magnemite, Voltorb, Electrode, Magneton): se guarda para eso.
 func _legal(g: Game) -> Array:
-	return g.legal_actions().filter(func(a): return not (a.get("p") is Dictionary and str(a["p"].get("pick", "-")) == ""))
+	var me: PlayerState = g.players[g.actor()]
+	return g.legal_actions().filter(func(a): return not (a.get("p") is Dictionary and str(a["p"].get("pick", "-")) == "") \
+			and not (a["t"] == "bench" and CardDB.is_holon_energy(me.hand[a["h"]])))
 
 
 func choose(g: Game) -> Dictionary:
@@ -374,6 +378,8 @@ func _score_raw(g: Game, a: Dictionary) -> float:
 	match a["t"]:
 		"setup_active", "setup_active2":
 			var sa: String = me.hand[a["h"]]
+			if CardDB.is_holon_energy(sa):
+				return -200.0 + CardDB.hp(sa)       # Holon's: es Energía; de Activo solo si no hay otro Básico
 			var sv := float(CardDB.hp(sa)) - (50.0 if CardDB.is_ex(sa) else 0.0) \
 					+ (10.0 if a["t"] == "setup_active2" else 0.0)
 			if _has_plan():
@@ -390,6 +396,8 @@ func _score_raw(g: Game, a: Dictionary) -> float:
 				return 45.0 + _send_out_v3(g, me, opp, so) - (30.0 if _has_plan() and _is_support(so.top()) else 0.0)
 			return 45.0 + _best_attack_damage(g, so) * 0.5 + so.hp_left() * 0.1
 		"setup_bench":
+			if CardDB.is_holon_energy(me.hand[a["h"]]):
+				return -5.0          # Holon's: se guarda en la mano para unirlo como Energía
 			if _has_plan():
 				var sb: String = me.hand[a["h"]]
 				if _in_main(sb) or _is_support(sb):
@@ -417,6 +425,8 @@ func _score_raw(g: Game, a: Dictionary) -> float:
 				return _send_out_v3(g, me, opp, p) - (30.0 if _has_plan() and _is_support(p.top()) else 0.0)
 			return _best_attack_damage(g, p) * 1.5 + Energy.total(p) * 8.0 + p.hp_left() * 0.5
 		"bench":
+			if CardDB.is_holon_energy(me.hand[a["h"]]):
+				return -5.0          # Holon's: se guarda en la mano para unirlo como Energía
 			if CardDB.is_fossil(me.hand[a["h"]]):
 				if _has_plan() and _in_main(CardDB.card_name(me.hand[a["h"]])):
 					return 40.0

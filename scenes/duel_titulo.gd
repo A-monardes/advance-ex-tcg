@@ -119,20 +119,31 @@ func _title_input(k: int, accept: bool) -> void:
 				d.cuenta.open(), "blinds")
 
 
-## Submenú DUEL: ladder, duelo online con código y duelo libre contra la máquina.
+## Submenú DUEL: ladder, duelo online con código y, en la tercera columna partida en dos, el
+## torneo contra la máquina (arriba) y el duelo libre (abajo). duel_row: 0 ladder · 1 online ·
+## 2 duelo libre · 3 torneo.
 const DUEL_MENU := [
 	["LADDER", "Ranked/Random", "ladder"],
 	["ONLINE", "Duel a friend", "online"],
 	["FREE DUEL", "Play vs CPU", "duel"],
+	["TOURNAMENT", "vs CPU", "torneo"],
 ]
-const DUEL_MENU_COLS := [Color("#7848b8"), Color("#3870d8"), Color("#38b048")]
+const DUEL_MENU_COLS := [Color("#7848b8"), Color("#3870d8"), Color("#38b048"), Color("#d89000")]
+const DM_HALF := 54.0           # alto de cada mitad de la tercera columna
 
 
 func _duel_menu_input(k: int, accept: bool) -> void:
 	match k:
 		KEY_LEFT, KEY_RIGHT:
-			d.duel_row = (d.duel_row + (1 if k == KEY_RIGHT else 2)) % 3
+			var col := mini(d.duel_row, 2)
+			col = (col + (1 if k == KEY_RIGHT else 2)) % 3
+			d.duel_row = (_dm_sub if col == 2 else col)
 			d.snd.play("move")
+		KEY_UP, KEY_DOWN:
+			if d.duel_row >= 2:       # la columna partida: torneo arriba, duelo libre abajo
+				d.duel_row = 3 if k == KEY_UP else 2
+				_dm_sub = d.duel_row
+				d.snd.play("move")
 		KEY_X, KEY_ESCAPE, KEY_BACKSPACE:
 			d._go(func(): d.title_view = "", "blinds")
 			d.snd.play("back")
@@ -155,6 +166,10 @@ func _duel_menu_input(k: int, accept: bool) -> void:
 			d._go(func():
 				d.title_view = "ladder"
 				d.ladder.open(), "blinds")
+		"torneo":
+			d._go(func():
+				d.title_view = "torneo"
+				d.torneo.open(), "blinds")
 
 
 ## Tres columnas con una imagen cada una (mundo/propios/menu_duelo/ladder|online|libre.png,
@@ -163,8 +178,9 @@ func _duel_menu_input(k: int, accept: bool) -> void:
 const DM_W := 72.0
 const DM_H := 112.0
 const DM_X := [8.0, 84.0, 160.0]
-const DM_FILES := ["ladder", "online", "libre"]
+const DM_FILES := ["ladder", "online", "libre", "torneo"]     # torneo: 72x32 (va arriba de la placa)
 const DM_SOON := [0]        # columnas que todavía no se pueden usar (el ladder)
+var _dm_sub := 2            # en la columna partida, la última elegida (2 libre · 3 torneo)
 var _dm_tex := {}       # i -> [a color, apagada] (o [] si no hay imagen)
 
 
@@ -198,36 +214,60 @@ func _dm_art(i: int) -> Array:
 func _draw_duel_menu() -> void:
 	_pb_bg([Color("#283878"), Color("#304088")])
 	_pb_title(8, "DUEL")
-	for i in 3:
+	for i in 2:
 		var sel: bool = i == d.duel_row
 		var r := Rect2(DM_X[i], 22.0 if sel else 26.0, DM_W, DM_H)
 		d.raton.row(Rect2(DM_X[i], 22.0, DM_W, DM_H + 4), func(): d.duel_row = i)
-		var col: Color = DUEL_MENU_COLS[i] if not i in DM_SOON else Color("#707078")
-		d.draw_rect(r.grow(2), PB_INK)
-		d.draw_rect(r.grow(1), col if sel else Color("#3c3c50"))
-		var tex := _dm_art(i)
-		if tex.is_empty():
-			_pb_bg([col.lightened(0.15), col] if sel else [col.darkened(0.45), col.darkened(0.55)], r)
-			_duel_menu_icon(r.get_center() - Vector2(0, 12), i, sel)
-		else:
-			d.draw_texture(tex[0 if sel else 1], r.position)
-		# Placa con el nombre y una línea corta
-		var py := r.end.y - 22
-		d.draw_rect(Rect2(r.position.x, py, DM_W, 22), Color("#f8f8f8") if sel else Color("#b0b0b8"))
-		d.draw_rect(Rect2(r.position.x, py, DM_W, 2), col if sel else Color("#60606e"))
-		var t: String = DUEL_MENU[i][0]
-		var sub: String = DUEL_MENU[i][1]
-		d._text(Vector2(roundf(r.get_center().x - d._text_w(t) / 2.0), py + 1), t, PB_INK if sel else Color("#585860"))
-		d._text_fit(Vector2(roundf(r.get_center().x - minf(d._text_w(sub), DM_W - 4) / 2.0), py + 11), sub,
-				Color("#707080") if sel else Color("#787880"), DM_W - 4)
+		_dm_cell(i, r, sel, Rect2())
+	# La tercera columna partida: el torneo arriba y el duelo libre abajo, mitad de alto cada uno
+	for i in [3, 2]:
+		var sel: bool = i == d.duel_row
+		var r := Rect2(DM_X[2], 26.0 if i == 3 else 26.0 + DM_HALF + 4, DM_W, DM_HALF)
 		if sel:
-			_pb_corners(r.grow(1))
-		if i in DM_SOON:       # cartel de "COMING SOON" cruzado
-			var cy := r.position.y + 44
-			d.draw_rect(Rect2(r.position.x, cy, DM_W, 13), Color("#202020"))
-			d.draw_rect(Rect2(r.position.x, cy + 1, DM_W, 11), Color("#f8d800") if sel else Color("#a89020"))
-			var cs := "COMING SOON"
-			d.imagenes._draw_tiny(Vector2(roundf(r.get_center().x - cs.length() * 2.0), cy + 4), cs, Color("#202020"))
+			r.position.y -= 2
+		d.raton.row(Rect2(DM_X[2], r.position.y, DM_W, DM_HALF + 2), func():
+			d.duel_row = i
+			_dm_sub = i)
+		# el duelo libre usa su imagen de siempre (72x112) recortada; el torneo, la suya de 72x32
+		_dm_cell(i, r, sel, Rect2(0, 20, DM_W, DM_HALF - 22) if i == 2 else Rect2(0, 0, DM_W, DM_HALF - 22))
+
+
+## Una opción del menú DUEL: imagen (o color con dibujito), placa con el nombre y, elegida,
+## a color con las esquinas rojas. `src`: la parte de la imagen que se ve (vacío: toda).
+func _dm_cell(i: int, r: Rect2, sel: bool, src: Rect2) -> void:
+	var col: Color = DUEL_MENU_COLS[i] if not i in DM_SOON else Color("#707078")
+	d.draw_rect(r.grow(2), PB_INK)
+	d.draw_rect(r.grow(1), col if sel else Color("#3c3c50"))
+	var tex := _dm_art(i)
+	if tex.is_empty():
+		_pb_bg([col.lightened(0.15), col] if sel else [col.darkened(0.45), col.darkened(0.55)], r)
+		if i == 3:
+			d.torneo.trophy(Vector2(r.get_center().x, r.position.y + 15), 1.0, sel)
+		else:
+			_duel_menu_icon(r.get_center() - Vector2(0, 12 if r.size.y > 80 else 10), i, sel)
+	elif src.size == Vector2.ZERO:
+		d.draw_texture(tex[0 if sel else 1], r.position)
+	else:
+		var tsz: Vector2 = tex[0].get_size()
+		var s := Rect2(src.position, Vector2(minf(src.size.x, tsz.x), minf(src.size.y, tsz.y - src.position.y)))
+		d.draw_texture_rect_region(tex[0 if sel else 1], Rect2(r.position, s.size), s)
+	# Placa con el nombre y una línea corta
+	var py := r.end.y - 22
+	d.draw_rect(Rect2(r.position.x, py, DM_W, 22), Color("#f8f8f8") if sel else Color("#b0b0b8"))
+	d.draw_rect(Rect2(r.position.x, py, DM_W, 2), col if sel else Color("#60606e"))
+	var t: String = DUEL_MENU[i][0]
+	var sub: String = DUEL_MENU[i][1]
+	d._text(Vector2(roundf(r.get_center().x - d._text_w(t) / 2.0), py + 1), t, PB_INK if sel else Color("#585860"))
+	d._text_fit(Vector2(roundf(r.get_center().x - minf(d._text_w(sub), DM_W - 4) / 2.0), py + 11), sub,
+			Color("#707080") if sel else Color("#787880"), DM_W - 4)
+	if sel:
+		_pb_corners(r.grow(1))
+	if i in DM_SOON:       # cartel de "COMING SOON" cruzado
+		var cy := r.position.y + 44
+		d.draw_rect(Rect2(r.position.x, cy, DM_W, 13), Color("#202020"))
+		d.draw_rect(Rect2(r.position.x, cy + 1, DM_W, 11), Color("#f8d800") if sel else Color("#a89020"))
+		var cs := "COMING SOON"
+		d.imagenes._draw_tiny(Vector2(roundf(r.get_center().x - cs.length() * 2.0), cy + 4), cs, Color("#202020"))
 
 
 ## El dibujito de cada opción: una Poké Ball (ladder), dos que se enfrentan (online) y una
@@ -886,6 +926,12 @@ func _draw_title() -> void:
 	if d.title_view == "format":
 		d.fmt_menu.draw()
 		return
+	if d.title_view == "torneo":
+		d.torneo.draw()
+		if d.title_msg != "":
+			d.draw_rect(Rect2(0, 146, d.W, 14), PB_INK)
+			d._text_scroll(Vector2(6, 149), d.title_msg, Color("#f8a090"), 228, "title_msg")
+		return
 	if d.title_view == "duel":
 		_draw_duel_setup()
 	elif d.title_view == "tutorial":
@@ -943,7 +989,8 @@ func _draw_title() -> void:
 		else:
 			_bar(d.ladder.keys_text(), "ladder_keys")
 	elif d.title_view == "duel_menu":
-		_bar("Ladder: coming soon! · ◀▶ select · X back" if d.duel_row in DM_SOON else "◀▶ select · Z accept · X back")
+		_bar("Ladder: coming soon! · ◀▶ select · X back" if d.duel_row in DM_SOON
+				else ("▲▼◀▶ select · Z accept · X back" if d.duel_row >= 2 else "◀▶ select · Z accept · X back"))
 	elif d.title_view == "account":
 		if not d.cuenta._buttons():
 			_bar(d.cuenta.keys_text())

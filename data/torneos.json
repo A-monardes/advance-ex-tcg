@@ -1,0 +1,193 @@
+{
+ "_ayuda": "Torneos contra la IA (DUEL > TOURNAMENT), uno por temporada. Cada temporada: 7 rivales (mazo de data/decks.json, nombre, ícono de mundo/propios/iconos/ y fuerza 1-5: en los cruces que no juega el jugador gana más seguido el más fuerte) y el premio: el id del ícono que se desbloquea (mundo/propios/iconos/<premio>.png).",
+ "temporadas": {
+  "2003-04": {
+   "premio": "torneo_2003",
+   "rivales": [
+    {
+     "mazo": "Magma Uprising",
+     "nombre": "Jordan",
+     "icono": "absol",
+     "fuerza": 5
+    },
+    {
+     "mazo": "Inferno Kick",
+     "nombre": "Mia",
+     "icono": "torchic",
+     "fuerza": 4
+    },
+    {
+     "mazo": "Mud Fortress",
+     "nombre": "Sofia",
+     "icono": "marshtomp",
+     "fuerza": 4
+    },
+    {
+     "mazo": "Mind Current",
+     "nombre": "Kaito",
+     "icono": "gardevoir",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Ancient Shadows",
+     "nombre": "Ravi",
+     "icono": "armaldo",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Deep Steel",
+     "nombre": "Leo",
+     "icono": "deoxys",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Aqua Surge",
+     "nombre": "Dana",
+     "icono": "latias",
+     "fuerza": 3
+    }
+   ]
+  },
+  "2004-05": {
+   "premio": "torneo_2004",
+   "rivales": [
+    {
+     "mazo": "Dark Sky Raid",
+     "nombre": "Nico",
+     "icono": "absol",
+     "fuerza": 5
+    },
+    {
+     "mazo": "Mind Fist",
+     "nombre": "Hana",
+     "icono": "charizard",
+     "fuerza": 4
+    },
+    {
+     "mazo": "Royal Wings",
+     "nombre": "Theo",
+     "icono": "bulbasaur",
+     "fuerza": 4
+    },
+    {
+     "mazo": "Tyrant Storm",
+     "nombre": "Lucas",
+     "icono": "rayquaza",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Sumo Slam",
+     "nombre": "Aiko",
+     "icono": "torchic",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Rain Parade",
+     "nombre": "Marco",
+     "icono": "treecko",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Iron Will",
+     "nombre": "Yuki",
+     "icono": "deoxys",
+     "fuerza": 3
+    }
+   ]
+  },
+  "2005-06": {
+   "premio": "torneo_2005",
+   "rivales": [
+    {
+     "mazo": "Shadow Quake",
+     "nombre": "Elena",
+     "icono": "rayquaza",
+     "fuerza": 5
+    },
+    {
+     "mazo": "Tidal Box",
+     "nombre": "Sam",
+     "icono": "marshtomp",
+     "fuerza": 4
+    },
+    {
+     "mazo": "Blaze Rush",
+     "nombre": "Iris",
+     "icono": "charizard",
+     "fuerza": 4
+    },
+    {
+     "mazo": "Thunder Mew",
+     "nombre": "Owen",
+     "icono": "mew",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Fire Web",
+     "nombre": "Rin",
+     "icono": "torchic",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Delta Bloom",
+     "nombre": "Tomas",
+     "icono": "celebi",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Smog Flame",
+     "nombre": "Noa",
+     "icono": "jirachi",
+     "fuerza": 3
+    }
+   ]
+  },
+  "2006-07": {
+   "premio": "torneo_2006",
+   "rivales": [
+    {
+     "mazo": "Sand Spirits",
+     "nombre": "Felix",
+     "icono": "latios",
+     "fuerza": 5
+    },
+    {
+     "mazo": "Emperor Tide",
+     "nombre": "Clara",
+     "icono": "marshtomp",
+     "fuerza": 4
+    },
+    {
+     "mazo": "Blazing Ape",
+     "nombre": "Ken",
+     "icono": "charizard",
+     "fuerza": 4
+    },
+    {
+     "mazo": "Forest Lock",
+     "nombre": "Lena",
+     "icono": "treecko",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Stone Drill",
+     "nombre": "Bruno",
+     "icono": "armaldo",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Rage Bear",
+     "nombre": "Emi",
+     "icono": "absol",
+     "fuerza": 3
+    },
+    {
+     "mazo": "Magnet Tide",
+     "nombre": "Victor",
+     "icono": "jirachi",
+     "fuerza": 3
+    }
+   ]
+  }
+ }
+}

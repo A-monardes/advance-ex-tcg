@@ -646,12 +646,15 @@ func _do(action: String) -> void:
 			_set_msg("Signed out. Your things stay on this device.", true)
 
 
-## Los íconos que tienen imagen.
+## Los íconos que tienen imagen, más los que ganaste en los torneos (scenes/torneo.gd).
 func _icon_ids() -> Array:
 	var out := []
 	for it in ICONS:
 		if icon_tex(it[0], 30) != null:
 			out.append(it[0])
+	for p in d.torneo.prizes:
+		if icon_tex(p, 30) != null:
+			out.append(p)
 	return out
 
 
@@ -659,6 +662,9 @@ func _icon_name(id: String) -> String:
 	for it in ICONS:
 		if it[0] == id:
 			return it[1]
+	if id.begins_with("torneo_"):
+		var y := int(id.trim_prefix("torneo_"))
+		return "%d-%02d Champion" % [y, (y + 1) % 100]
 	return id
 
 

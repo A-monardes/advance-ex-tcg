@@ -179,6 +179,9 @@ var season_idx := 0            # temporada elegida (RuleSet.SEASONS): sets legal
 var format_upto := -1          # momento de la temporada (RuleSet.from_point): -1 = Mundial
 var jp_exclusive := false      # formatos personalizados: con las cartas exclusivas de Japón
 var fmt_menu                   # pantalla para elegir el formato (scenes/format_menu.gd)
+var torneo                     # torneo contra la IA (scenes/torneo.gd)
+var torneo_on := false         # el duelo en curso es una partida del torneo
+var rules_override: RuleSet = null   # reglas fijas para el duelo que arranca (torneo)
 var doubles_mode := false      # duelo libre en batalla doble (2 contra 2)
 
 var game: Game
@@ -355,6 +358,7 @@ func _ready() -> void:
 	raton = load("res://scenes/raton.gd").new(self)
 	cuenta.start()
 	fmt_menu = load("res://scenes/format_menu.gd").new(self)
+	torneo = load("res://scenes/torneo.gd").new(self)
 	campaign = CampaignScript.new(self)
 	snd = SoundScript.new()
 	add_child(snd)
@@ -494,6 +498,7 @@ func _toggle_fullscreen() -> void:
 func _start_duel() -> void:
 	var names := deck_names()
 	campaign_rival = ""
+	torneo_on = false
 	reverse_ids = {}
 	_pending_names = {"me": names[my_deck], "rival": names[opp_deck]}
 	_pending_icons = {"me": cuenta.avatar, "rival": "cpu"}
@@ -587,7 +592,10 @@ func _begin_duel(mine: Array[String], theirs: Array[String], level: int, intro_l
 		_net_close()
 		human = 0
 	var rules := format_rules() if campaign_rival == "" else RuleSet.from_season(season_idx)
-	if doubles_mode and campaign_rival == "":
+	if rules_override != null:          # torneo: el formato de su temporada, sin dobles
+		rules = rules_override
+		rules_override = null
+	elif doubles_mode and campaign_rival == "":
 		rules = RuleSet.make_doubles(rules)
 	var in_tutorial: bool = tutorial != null and tutorial.active
 	if in_tutorial:
@@ -1839,6 +1847,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if title_view == "format":
 			fmt_menu.input(k, accept and not event.echo, k in [KEY_X, KEY_ESCAPE, KEY_BACKSPACE] and not event.echo)
 			return
+		if title_view == "torneo":
+			torneo.input(k, accept and not event.echo, k in [KEY_X, KEY_ESCAPE, KEY_BACKSPACE] and not event.echo)
+			return
 		if not info_lines.is_empty():      # la ficha de una carta (desde la lista de un mazo)
 			fichas._info_keys(k, accept, back, event.echo)
 			return
@@ -1960,6 +1971,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				_go(func():
 					mode = "campaign"
 					campaign.after_duel(won))
+			elif torneo_on:
+				var won_t: bool = game.winner == human
+				var draw_t: bool = game.winner == 2
+				torneo_on = false
+				_go(func():
+					mode = "title"
+					title_view = "torneo"
+					snd.music("title")
+					torneo.after_game(won_t, draw_t))
 			else:
 				_net_close()
 				_go(func(): mode = "title")
