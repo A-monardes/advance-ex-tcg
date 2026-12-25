@@ -176,6 +176,10 @@ func _start_attack_anim_raw(action: Dictionary, coins_shown: int = 0) -> void:
 	var to: Vector2 = d._art_rect(def.index).get_center()
 	var tg: int = action.get("tg", -2)
 	var bench_only := false
+	# Con daño impreso (Aqua Jet, Lava Burn, Spike Whip…) el golpe va al Activo y el de la Banca
+	# es un extra: no cambia el objetivo de la animación (antes se perdía la mini pelea).
+	if str(atk.get("damage_text", "")) != "":
+		tg = -2
 	if tg >= 0 and tg < def.bench.size():
 		target = def.bench[tg]
 		to = d._bench_rect(def.index, tg).get_center()

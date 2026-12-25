@@ -18,6 +18,7 @@ const DATA := "res://data/torneos.json"
 const ROUND_NAMES := ["QUARTERFINAL", "SEMIFINAL", "FINAL"]
 const ROUND_LEVEL := [4, 5, 5]          # Difícil, Experta, Experta
 const LEVEL_NAMES := {4: "Hard", 5: "Expert"}
+const C_SEL_TXT := Color("#c83020")     # la opción que ya estaba elegida, en las listas
 const GOLD := Color("#f8d000")
 const GOLD_DK := Color("#a06800")
 const HOT := Color("#e83030")
@@ -67,6 +68,7 @@ func prize_of(sid: String) -> String:
 ## Se calcula una vez por temporada (validar cientos de mazos en cada cuadro trababa el menú);
 ## open() vacía el caché por si el jugador editó sus mazos.
 var _decks_cache := {}
+var popup := ""          # ventana abierta en la inscripción: "" | "deck" | "season"
 
 func my_decks(i: int = season) -> Array:
 	if _decks_cache.has(i):
@@ -221,6 +223,7 @@ func after_game(won: bool, draw: bool) -> void:
 
 func open() -> void:
 	_decks_cache.clear()
+	popup = ""
 	confirm_retire = false
 	t0 = Clock.ms()
 	if not run.is_empty() and run["status"] == "playing":
@@ -292,41 +295,71 @@ func _back_to_menu() -> void:
 	d._go(func(): d.title_view = "duel_menu", "blinds")
 
 
+## Inscripción: igual que el Duelo Libre. Las flechas pasan de casilla en casilla
+## (0 tu mazo · 1 la temporada · 2 empezar) y Z abre la lista para elegir.
 func _entry_input(k: int, accept: bool, back: bool) -> void:
+	var mine := my_decks()
+	if popup != "":
+		_popup_input(k, accept, back, mine)
+		return
 	if back:
 		_back_to_menu()
 		return
-	var mine := my_decks()
 	match k:
-		KEY_UP:
-			row = maxi(0, row - 1)
-			d.snd.play("move")
-		KEY_DOWN:
-			row = mini(2, row + 1)
-			d.snd.play("move")
-		KEY_LEFT, KEY_RIGHT:
-			var s := 1 if k == KEY_RIGHT else -1
-			if row == 0:
-				season = (season + s + RuleSet.SEASONS.size()) % RuleSet.SEASONS.size()
-				deck_i = 0
-				_save()
+		KEY_LEFT:
+			if row > 0:
+				row -= 1
 				d.snd.play("move")
-			elif row == 1 and not mine.is_empty():
-				deck_i = (deck_i + s + mine.size()) % mine.size()
+		KEY_RIGHT:
+			if row < 2:
+				row += 1
 				d.snd.play("move")
 	if not accept:
 		return
-	if row < 2:
-		row += 1
+	match row:
+		0:
+			if mine.is_empty():
+				d.snd.play("error")
+				return
+			popup = "deck"
+			d.popup_cursor = clampi(deck_i, 0, mine.size() - 1)
+			d.popup_scroll = clampi(d.popup_cursor - 2, 0, maxi(0, mine.size() - d.titulo.FD_LIST_ROWS))
+			d.snd.play("ok")
+		1:
+			popup = "season"
+			d.popup_cursor = season
+			d.snd.play("ok")
+		2:
+			if rivals().size() < 7 or mine.is_empty():
+				d.snd.play("error")
+				return
+			_start(str(mine[clampi(deck_i, 0, mine.size() - 1)]))
+			screen = "bracket"
+			row = 0
+			t0 = Clock.ms()
+			d.snd.play("ok")
+
+
+func _popup_input(k: int, accept: bool, back: bool, mine: Array) -> void:
+	if back:
+		popup = ""
+		d.snd.play("back")
+		return
+	var n: int = mine.size() if popup == "deck" else RuleSet.SEASONS.size()
+	if k == KEY_UP or k == KEY_DOWN:
+		d.popup_cursor = (d.popup_cursor + (1 if k == KEY_DOWN else -1) + n) % n
+		if popup == "deck":
+			d.popup_scroll = clampi(d.popup_scroll, d.popup_cursor - d.titulo.FD_LIST_ROWS + 1, d.popup_cursor)
 		d.snd.play("move")
+	if not accept:
 		return
-	if rivals().size() < 7 or mine.is_empty():
-		d.snd.play("error")
-		return
-	_start(str(mine[clampi(deck_i, 0, mine.size() - 1)]))
-	screen = "bracket"
-	row = 0
-	t0 = Clock.ms()
+	if popup == "deck":
+		deck_i = d.popup_cursor
+	elif d.popup_cursor != season:
+		season = d.popup_cursor
+		deck_i = 0
+		_save()
+	popup = ""
 	d.snd.play("ok")
 
 
@@ -427,64 +460,88 @@ func trophy(c: Vector2, s: float, lit: bool) -> void:
 			R.call(-6 + ph * 10, -8, 2, 8, Color(1, 1, 1, 0.7))
 
 
+## Inscripción con la grilla del Duelo Libre: tu mazo y de qué se trata a la izquierda,
+## la temporada (con el logo de su Mundial) al medio, el premio y el botón a la derecha.
 func _draw_entry(t) -> void:
 	t._pb_bg([Color("#283878"), Color("#304088")])
-	_rays(Vector2(d.W / 2.0, 60), [Color(1, 1, 1, 0.035), Color(0, 0, 0, 0)], 18, 0.12)
-	t._pb_title(6, "TOURNAMENT")
-	# Temporada
-	var box := Rect2(4, 16, 112, 80)
-	var a: Rect2 = t._pb_box(box, "SEASON", row == 0)
-	var logo: Texture2D = d.fmt_menu._logo(str(int(season_id().left(4)) + 1))      # el logo de su Mundial
-	if logo != null:
-		var sz: Vector2 = logo.get_size()
-		var sc: float = minf(96.0 / sz.x, 44.0 / sz.y)
-		d.draw_texture_rect(logo, Rect2(a.position.x + (a.size.x - sz.x * sc) / 2, a.position.y + 1, sz.x * sc, sz.y * sc), false)
-	var sid := season_id()
-	d._text(Vector2(a.position.x, a.position.y + 48), "◀", Color("#202020"))
-	d._text(Vector2(a.position.x + (a.size.x - d._text_w(sid)) / 2, a.position.y + 48), sid, Color("#202020"))
-	d._text(Vector2(a.end.x - 6, a.position.y + 48), "▶", Color("#202020"))
-	d.raton.row(box, func(): row = 0)
-	if row == 0:
-		t._pb_corners(box)
-	# Mazo
+	t._pb_title(8, "TOURNAMENT")
+	var open_: bool = popup == ""
 	var mine := my_decks()
-	var dbox := Rect2(120, 16, 116, 40)
-	var b: Rect2 = t._pb_box(dbox, "YOUR DECK", row == 1)
+	var r := RuleSet.from_season(season)
+	var sid := season_id()
+	# Tu mazo
+	var dbox := Rect2(4, 20, 104, 42)
 	if mine.is_empty():
-		d._text_fit(Vector2(b.position.x + 2, b.position.y + 2), "No legal deck", HOT, b.size.x - 4)
+		var inn: Rect2 = t._fd_box_sel(dbox, "YOUR DECK", open_ and row == 0)
+		d._text_fit(Vector2(inn.position.x + 2, inn.position.y + 1), "No legal deck", HOT, inn.size.x - 4)
 	else:
-		var dn: String = mine[clampi(deck_i, 0, mine.size() - 1)]
-		d._text_fit(Vector2(b.position.x + 2, b.position.y + 2), "◀ " + dn, d.C_TEXT, b.size.x - 12)
-		d._text(Vector2(b.end.x - 6, b.position.y + 2), "▶", d.C_TEXT)
-		d._text(Vector2(b.position.x + 2, b.position.y + 13), "LEGAL · %d/%d" % [deck_i + 1, mine.size()], Color("#389048"))
-	d.raton.row(dbox, func(): row = 1)
-	if row == 1:
-		t._pb_corners(dbox)
-	# Premio
-	var c: Rect2 = t._pb_box(Rect2(120, 58, 116, 38), "PRIZE")
-	var pz := prize_of(sid)
-	var ir := Rect2(c.position.x + 3, c.position.y + 3, 18, 18)
-	icon(ir, pz)
-	var got := has_prize(pz)
-	d._text(Vector2(ir.end.x + 6, c.position.y + 1), "Season icon", d.C_TEXT)
-	d._text(Vector2(ir.end.x + 6, c.position.y + 11), "WON!" if got else "to unlock", GOLD_DK if got else d.C_DIM)
-	# Rondas
-	var e: Rect2 = t._pb_box(Rect2(4, 99, 160, 44), "ABOUT")
-	var about := ["8 players face the season's", "top decks. Best of 3, single", "elimination. Win it all!"]
+		t._fd_deck_cell(dbox, "YOUR DECK", str(mine[clampi(deck_i, 0, mine.size() - 1)]), r, open_ and row == 0, 0)
+	# De qué se trata
+	var e: Rect2 = t._pb_box(Rect2(4, 64, 104, 78), "ABOUT")
+	var about := ["8 players face the", "season's top decks.", "Best of 3, single", "elimination.", "Win it all!"]
 	for i in about.size():
 		d._text(Vector2(e.position.x + 3, e.position.y + 1 + i * 10), about[i], d.C_TEXT)
-	# Botón
-	var btn := Rect2(168, 103, 68, 36)
-	var on := row == 2
-	var pulse := 0.5 + 0.5 * sin(Clock.ms() / 160.0) if on else 0.0
-	d.draw_rect(btn.grow(1), Color("#202020"))
-	d.draw_rect(btn, HOT.lerp(Color("#ff7050"), pulse) if on else Color("#904038"))
-	d.draw_rect(Rect2(btn.position.x, btn.position.y, btn.size.x, 3), Color(1, 1, 1, 0.35))
-	d._text(Vector2(btn.get_center().x - d._text_w("START!") / 2, btn.position.y + 12), "START!", Color("#f8f8f8"))
-	d.raton.row(btn, func(): row = 2)
-	if on:
-		t._pb_corners(btn)
-	_bar("▲▼ choose · ◀▶ change · Z accept · X back")
+	# La temporada, en vertical como el formato del Duelo Libre
+	var sin_: Rect2 = t._fd_box_sel(Rect2(112, 20, 60, 122), "SEASON", open_ and row == 1)
+	var cx := sin_.get_center().x
+	var wn := str(RuleSet.SEASONS[season]["worlds"]).to_upper()
+	d.imagenes._draw_tiny(Vector2(roundf(cx - wn.length() * 2.0), sin_.position.y + 2), wn, d.C_TEXT)
+	var logo: Texture2D = d.fmt_menu._logo(str(int(sid.left(4)) + 1))
+	var lb := Rect2(sin_.position.x + 1, sin_.position.y + 10, sin_.size.x - 2, sin_.size.y - 22)
+	if logo != null:
+		var sc := minf(lb.size.x / logo.get_width(), lb.size.y / logo.get_height())
+		var sz := Vector2(logo.get_width(), logo.get_height()) * sc
+		d.draw_texture_rect(logo, Rect2(lb.position + (lb.size - sz) / 2.0, sz), false)
+	d.imagenes._draw_tiny(Vector2(roundf(cx - sid.length() * 2.0), sin_.end.y - 8), sid, d.C_DIM)
+	# El premio
+	var c: Rect2 = t._pb_box(Rect2(176, 20, 56, 74), "PRIZE")
+	var pz := prize_of(sid)
+	var isz := 44.0
+	var ir := Rect2(floorf(c.get_center().x - isz / 2), c.position.y + 2, isz, isz)
+	icon(ir, pz)
+	var got := has_prize(pz)
+	var lbl := "WON!" if got else "TO UNLOCK"
+	d.imagenes._draw_tiny(Vector2(roundf(c.get_center().x - (lbl.length() * 4 - 1) / 2.0), ir.end.y + 3), lbl,
+			Color("#388850") if got else d.C_DIM)
+	# Empezar
+	t._fd_start_button(Rect2(176, 98, 56, 44), open_ and row == 2, "START", not open_)
+	if open_:
+		d.raton.row(dbox, func(): row = 0)
+		d.raton.row(Rect2(112, 20, 60, 122), func(): row = 1)
+		d.raton.row(Rect2(176, 98, 56, 44), func(): row = 2)
+	# Ventanas para elegir
+	if popup == "deck":
+		t._fd_deck_window(mine, r, "YOUR DECK")
+	elif popup == "season":
+		_season_window(t)
+	var hint := "◀▶ move · Z select · X back" if open_ else "▲▼ choose · Z select · X back"
+	_bar(hint)
+
+
+## Lista de temporadas: a la izquierda los nombres, a la derecha el logo del Mundial elegido.
+func _season_window(t) -> void:
+	var win := Rect2(20, 28, d.W - 40, 96)
+	t._fd_window(win, "SEASON")
+	d.raton.modal()
+	var lw := 110.0
+	for i in RuleSet.SEASONS.size():
+		var y = win.position.y + 17 + i * 13
+		d.raton.row(Rect2(win.position.x + 4, y - 2, lw, 13), func(): d.popup_cursor = i)
+		if i == d.popup_cursor:
+			d.draw_rect(Rect2(win.position.x + 4, y - 2, lw, 13), Color("#f8f0a0"))
+			t._pb_corners(Rect2(win.position.x + 4, y - 2, lw, 13))
+		var won := has_prize(prize_of(season_id(i)))
+		d._text(Vector2(win.position.x + 12, y), season_id(i), C_SEL_TXT if i == season else d.C_TEXT)
+		if won:
+			d.imagenes._draw_tiny(Vector2(win.position.x + 70, y + 2), "WON!", Color("#388850"))
+	var side := Rect2(win.position.x + lw + 8, win.position.y + 15, win.end.x - 6 - (win.position.x + lw + 8), win.size.y - 20)
+	var logo: Texture2D = d.fmt_menu._logo(str(int(season_id(d.popup_cursor).left(4)) + 1))
+	if logo != null:
+		var sc := minf(side.size.x / logo.get_width(), (side.size.y - 10) / logo.get_height())
+		var sz := Vector2(logo.get_width(), logo.get_height()) * sc
+		d.draw_texture_rect(logo, Rect2(side.position + Vector2((side.size.x - sz.x) / 2.0, 0), sz), false)
+	var wn := str(RuleSet.SEASONS[d.popup_cursor]["worlds"]).to_upper()
+	d.imagenes._draw_tiny(Vector2(roundf(side.get_center().x - wn.length() * 2.0), side.end.y - 6), wn, d.C_DIM)
 
 
 func _name_of(who: int) -> String:
@@ -562,8 +619,11 @@ func _draw_bracket(t) -> void:
 	var pan := Rect2(70, 20, 100, 123)
 	d.draw_rect(pan.grow(1), Color("#a0d0a8"))
 	d.draw_rect(pan, DOME_PANEL)
-	trophy(Vector2(120, 92), 2.6, false)
-	d.draw_rect(pan, Color(DOME_PANEL, 0.9))
+	# Marca de agua: el emblema de la Battle Frontier (si no está, el panel queda liso)
+	var bf: Texture2D = d.pokedex._img("res://mundo/propios/torneo/battle_frontier_logo.png")
+	if bf != null:
+		var bs := 72.0
+		d.draw_texture_rect(bf, Rect2(120 - bs / 2, 82 - bs / 2, bs, bs), false, Color(1, 1, 1, 0.22))
 	_dome_banner("%s TOURNAMENT" % run["season"])
 	# casilleros
 	var opp: int = opponent() if playing else -99

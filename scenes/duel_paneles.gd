@@ -1041,6 +1041,10 @@ func _menu_card_id() -> String:
 	if d.menu_items.is_empty() or d.cursor >= d.menu_items.size():
 		return ""
 	var a: Dictionary = d.menu_items[d.cursor].get("action", {})
+	var gh: int = int(d.menu_items[d.cursor].get("card_h", -1))      # búsqueda agrupada: la carta que se juega
+	if a.is_empty() and gh >= 0:
+		var hand0 = d.game.players[d.game.actor()].hand
+		return hand0[gh] if gh < hand0.size() else ""
 	if a.get("t", "") in ["trainer", "energy", "bench", "evolve"]:
 		var hand = d.game.players[d.game.actor()].hand
 		if a["h"] < hand.size():
@@ -1906,7 +1910,20 @@ func _menu_title() -> String:
 func _menu_targets() -> Array:
 	if d.game == null or d.game.actor() != d.human or d.menu_items.is_empty() or d.cursor >= d.menu_items.size():
 		return []
-	var a: Dictionary = d.menu_items[d.cursor].get("action", {})
+	var item: Dictionary = d.menu_items[d.cursor]
+	var vs: Array = item.get("tr_variants", [])
+	if vs.size() > 1:
+		# La carta se elige después de jugarla: se marcan todos los objetivos posibles, no solo el primero
+		var out: Array = []
+		for v in vs:
+			for tg in _targets_of(v):
+				if not out.has(tg):
+					out.append(tg)
+		return out
+	return _targets_of(item.get("action", {}))
+
+
+func _targets_of(a: Dictionary) -> Array:
 	if a.is_empty():
 		return []
 	var me = d.game.actor()
@@ -2076,8 +2093,9 @@ func _draw_target_highlight() -> void:
 			var tri = PackedVector2Array([Vector2(x - 4, y + dd_ * 5), Vector2(x + 4, y + dd_ * 5), Vector2(x, y)])
 			d.draw_colored_polygon(tri, d.C_ACCENT)
 			d.draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), d.C_TEXT, 1.0)
-	# Flecha animada de origen a destino
-	if src_rect.size != Vector2.ZERO and dst_rect.size != Vector2.ZERO:
+	# Flecha animada de origen a destino (con varios destinos posibles, solo se iluminan)
+	var n_dst := valid.filter(func(t): return t[2] == "target").size()
+	if src_rect.size != Vector2.ZERO and dst_rect.size != Vector2.ZERO and n_dst == 1:
 		# Del centro del origen al borde del destino (así no tapa el nombre)
 		var a := src_rect.get_center()
 		var b = d.anim_cartas._edge_point(dst_rect, a) + (a - dst_rect.get_center()).normalized()

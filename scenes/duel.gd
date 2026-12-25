@@ -1449,7 +1449,7 @@ func _rebuild_menu() -> void:
 					a2["p"].erase("pick")
 					var gpile := gk.get_slice("|", 0)
 					groups[gk] = {"label": game.describe(a2) + (" · search deck" if gpile == "deck" else " · discard pile"),
-							"deck_group": {}, "pile": gpile}
+							"deck_group": {}, "pile": gpile, "card_h": int(a["h"]) if a.has("h") else -1}
 					menu_items.append(groups[gk])
 				groups[gk]["deck_group"][a["p"]["pick"]] = a
 				continue
@@ -1460,9 +1460,9 @@ func _rebuild_menu() -> void:
 				var tk := "tr|%d" % int(a["h"])
 				if groups.has(tk):
 					groups[tk]["tr_variants"].append(a)
-					groups[tk]["label"] = CardDB.card_name(game.players[human].hand[int(a["h"])])
+					groups[tk]["label"] = CardDB.card_name(hid) + _pile_suffix(hid)
 					continue
-				groups[tk] = {"label": _label(a), "action": a, "tr_variants": [a]}
+				groups[tk] = {"label": _label(a) + _pile_suffix(hid), "action": a, "tr_variants": [a]}
 				menu_items.append(groups[tk])
 				continue
 			menu_items.append({"label": _label(a), "action": a})
@@ -1775,6 +1775,17 @@ func _deck_pick_key(a: Dictionary) -> String:
 	var a2: Dictionary = a.duplicate(true)
 	a2["p"].erase("pick")
 	return pile + "|" + str(a2)
+
+
+## Para el menú de Entrenadores: todas las cartas que buscan en el mazo dicen "search deck"
+## (y las que toman del descarte, "discard pile"), no solo las que eligen la carta en el menú.
+func _pile_suffix(id: String) -> String:
+	var tx := str(CardDB.get_card(id).get("text", "")).to_lower()
+	if "search your deck" in tx:
+		return " · search deck"
+	if "from your discard pile" in tx:
+		return " · discard pile"
+	return ""
 
 
 func _label(a: Dictionary) -> String:

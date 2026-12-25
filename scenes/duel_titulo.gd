@@ -708,9 +708,9 @@ func _fd_window(r: Rect2, title: String) -> void:
 	_pb_box(r, title, true)
 
 
-func _fd_deck_window(names: Array, r: RuleSet) -> void:
+func _fd_deck_window(names: Array, r: RuleSet, title: String = "") -> void:
 	var win = Rect2(10, 14, d.W - 20, 128)
-	_fd_window(win, "YOUR DECK" if d.free_popup == "deck_me" else "OPPONENT'S DECK")
+	_fd_window(win, title if title != "" else ("YOUR DECK" if d.free_popup == "deck_me" else "OPPONENT'S DECK"))
 	var lw := 150.0
 	d.raton.modal()
 	for i in range(d.popup_scroll, mini(d.popup_scroll + FD_LIST_ROWS, names.size())):
