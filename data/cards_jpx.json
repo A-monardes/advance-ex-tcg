@@ -604,7 +604,7 @@
  },
  {
   "id": "jpx-vs010",
-  "name": "Alto Mare's Pidgeot",
+  "name": "Alto Mare's Pidgeotto",
   "set": "Japan Exclusive",
   "number": "010/018",
   "date": "2002-07",
@@ -4083,7 +4083,7 @@
   "artist": "Kouki Saitou",
   "hp": 70,
   "types": [
-   "Fighting"
+   "Fire"
   ],
   "evolves_from": "",
   "retreat": 2,

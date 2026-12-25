@@ -38,7 +38,9 @@ func _attack_style(action: Dictionary) -> String:
 		return "bench"
 	if MiniBattle.leaves_status(txt) or MiniBattle.heals_self(txt, CardDB.card_name(att.active.top())):
 		return ""                  # estados y curarse: la mini pelea de siempre
-	if low.contains("damage") or low.contains("knocked out") or low.contains("discard") and low.contains("defending"):
+	# Daño al rival (no al propio Pokémon: Make a Wish se pone un contador, Teary Eyes se protege)
+	var hurts := RegEx.create_from_string("does \\d+ damage|damage counters?[^.]*? on (the defending|your opponent|each|that)|damage to (each|that|the defending|1 of your opponent)")
+	if hurts.search(low) != null or low.contains("knocked out") or low.contains("discard") and low.contains("defending"):
 		return ""                  # le hace algo al rival: se ve el golpe
 	return "effect"
 
@@ -214,7 +216,7 @@ func _start_attack_anim_raw(action: Dictionary, coins_shown: int = 0) -> void:
 	# (tiene prioridad sobre la animación especial de rivales).
 	var hits_active: bool = d.mode == "duel" and target != null and target == def.active \
 			and (str(atk.get("damage_text", "")) != "" or MiniBattle.places_counters(str(atk.get("text", ""))) \
-				or MiniBattle.snipes(str(atk.get("text", ""))))     # los ataques que son solo efectos, en la mesa
+				or MiniBattle.snipes(str(atk.get("text", ""))) or MiniBattle.spreads(str(atk.get("text", ""))))     # los ataques que son solo efectos, en la mesa
 	# En la mini pelea también se ven los ataques que solo dejan un estado al Activo rival
 	var status_only: bool = d.mode == "duel" and target != null and target == def.active \
 			and str(atk.get("damage_text", "")) == "" and MiniBattle.leaves_status(str(atk.get("text", "")))

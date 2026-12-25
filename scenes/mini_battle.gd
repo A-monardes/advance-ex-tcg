@@ -192,14 +192,21 @@ static func heals_self(text: String, mon_name: String) -> bool:
 ## ¿El ataque pone contadores de daño en el Pokémon Defensor (sin hacerle "daño": no aplica
 ## Debilidad ni Resistencia)? Se ve como un golpe igual.
 static func places_counters(text: String) -> bool:
-	var rx := RegEx.create_from_string("(?i)damage counters? on (the Defending Pok.mon|your opponent's Active Pok.mon|each of your opponent's Pok.mon)")
+	var rx := RegEx.create_from_string("(?i)damage counters?[^.]*? on (the Defending Pok.mon|your opponent's Active Pok.mon|each of your opponent's Pok.mon)")
+	return rx.search(text) != null
+
+
+## ¿El ataque le hace daño a todos los del rival (Spinning Tail, Aqua Shower) o a cada Defensor?
+## El Activo siempre recibe: se ve el golpe en la mini pelea y la Banca después.
+static func spreads(text: String) -> bool:
+	var rx := RegEx.create_from_string("(?i)does \\d+ damage to each (of your opponent's Pok.mon|Defending Pok.mon)")
 	return rx.search(text) != null
 
 
 ## ¿El ataque le pega al Pokémon que se elija (Linear Attack, Enraged Linear Attack...)? Si se
 ## eligió al Activo, se ve como cualquier golpe al Activo.
 static func snipes(text: String) -> bool:
-	var rx := RegEx.create_from_string("(?i)choose 1 of your opponent's Pok.mon\\. This attack does .*damage.* to that Pok.mon")
+	var rx := RegEx.create_from_string("(?i)choose 1 of your opponent's Pok.mon[^.]*\\. This attack does .*damage.* to that Pok.mon")
 	return rx.search(text) != null
 
 

@@ -1,5 +1,5 @@
 {
- "_ayuda": "Torneos contra la IA (DUEL > TOURNAMENT), uno por temporada. Cada temporada: 7 rivales (mazo de data/decks.json, nombre, ícono de mundo/propios/iconos/ y fuerza 1-5: en los cruces que no juega el jugador gana más seguido el más fuerte) y el premio: el id del ícono que se desbloquea (mundo/propios/iconos/<premio>.png).",
+ "_ayuda": "Torneos contra la IA (DUEL > TOURNAMENT), uno por temporada. Cada temporada: 7 rivales (mazo de data/decks.json, nombre, ícono de mundo/propios/iconos/ y fuerza 1-5: en los cruces que no juega el jugador gana más seguido el más fuerte) y el premio: el id del ícono que se desbloquea (mundo/propios/iconos/<premio>.png). \"ash\": rival sorpresa (20% de los torneos reemplaza a tu rival de cuartos; IA Experta; puede llevar sus cartas exclusivas de Japón).",
  "temporadas": {
   "2003-04": {
    "premio": "torneo_2003",
@@ -46,7 +46,13 @@
      "icono": "latias",
      "fuerza": 3
     }
-   ]
+   ],
+   "ash": {
+    "mazo": "Ash · Forest Bond",
+    "nombre": "Ash",
+    "icono": "ash_pikachu",
+    "fuerza": 3
+   }
   },
   "2004-05": {
    "premio": "torneo_2004",
@@ -93,7 +99,13 @@
      "icono": "deoxys",
      "fuerza": 3
     }
-   ]
+   ],
+   "ash": {
+    "mazo": "Ash · Blazing Spirit",
+    "nombre": "Ash",
+    "icono": "ash_pikachu",
+    "fuerza": 3
+   }
   },
   "2005-06": {
    "premio": "torneo_2005",
@@ -140,7 +152,13 @@
      "icono": "jirachi",
      "fuerza": 3
     }
-   ]
+   ],
+   "ash": {
+    "mazo": "Ash · Thunder Partners",
+    "nombre": "Ash",
+    "icono": "ash_pikachu",
+    "fuerza": 3
+   }
   },
   "2006-07": {
    "premio": "torneo_2006",
@@ -187,7 +205,13 @@
      "icono": "jirachi",
      "fuerza": 3
     }
-   ]
+   ],
+   "ash": {
+    "mazo": "Ash · Tidal Journey",
+    "nombre": "Ash",
+    "icono": "ash_pikachu",
+    "fuerza": 3
+   }
   }
  }
 }

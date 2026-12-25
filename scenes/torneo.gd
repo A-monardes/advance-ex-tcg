@@ -60,6 +60,21 @@ func rivals(sid: String = "") -> Array:
 	return data.get(sid if sid != "" else season_id(), {}).get("rivales", [])
 
 
+## Ash: rival sorpresa. Con ASH_CHANCE de probabilidad reemplaza a tu rival de cuartos, con su
+## mazo de esa temporada (lleva sus cartas exclusivas de Japón) y la IA en Experto desde el vamos.
+const ASH := 7               # su número en el cuadro (los rivales de la temporada van de 0 a 6)
+const ASH_CHANCE := 0.2
+const ASH_LEVEL := 5
+
+
+## Los datos de un rival del cuadro (incluido Ash).
+func rival(who: int, sid: String = "") -> Dictionary:
+	var s_: String = sid if sid != "" else str(run.get("season", season_id()))
+	if who == ASH:
+		return data.get(s_, {}).get("ash", {})
+	return data.get(s_, {}).get("rivales", [])[who]
+
+
 func prize_of(sid: String) -> String:
 	return str(data.get(sid, {}).get("premio", ""))
 
@@ -129,6 +144,9 @@ func _start(deck: String) -> void:
 	var me := randi() % 4
 	slots[0] = slots[me]
 	slots[me] = -1
+	# Sorpresa: Ash toma el lugar de tu rival de cuartos
+	if not season_data().get("ash", {}).is_empty() and randf() < ASH_CHANCE:
+		slots[me ^ 1] = ASH
 	run = {"season": season_id(), "deck": deck, "slots": slots, "round": 0, "score": [0, 0],
 		"winners": [[], [], []], "scores": {}, "status": "playing"}
 	_save()
@@ -160,7 +178,7 @@ func opponent() -> int:
 func _strength(who: int) -> float:
 	if who < 0:
 		return 3.0
-	return float(rivals(run["season"])[who].get("fuerza", 3))
+	return float(rival(who).get("fuerza", 3))
 
 
 ## Termina una ronda: el partido tuyo ya se sabe; los otros se resuelven (gana más seguido el
@@ -256,7 +274,7 @@ func _play() -> void:
 ## Arranca el duelo del partido que viene (al terminar la presentación).
 func _launch() -> void:
 	var o := opponent()
-	var rv: Dictionary = rivals(run["season"])[o]
+	var rv: Dictionary = rival(o)
 	var r: int = run["round"]
 	d.torneo_on = true
 	d.rules_override = RuleSet.from_season(_season_index(run["season"]))
@@ -264,7 +282,7 @@ func _launch() -> void:
 	d._pending_icons = {"me": d.cuenta.avatar, "rival": str(rv.get("icono", ""))}
 	var game_n: int = run["score"][0] + run["score"][1] + 1
 	d._go(func():
-		d._begin_duel(Decks.get_deck(str(run["deck"])), Decks.get_deck(str(rv["mazo"])), ROUND_LEVEL[r],
+		d._begin_duel(Decks.get_deck(str(run["deck"])), Decks.get_deck(str(rv["mazo"])), ASH_LEVEL if o == ASH else ROUND_LEVEL[r],
 				"Tournament %s · %s, game %d: %s (%s)." % [run["season"], ROUND_NAMES[r].capitalize(), game_n, rv["nombre"], rv["mazo"]])
 		d._start_entry(str(rv["nombre"]), str(rv["mazo"])), "battle" if d.animations_on else "bands")
 
@@ -547,13 +565,13 @@ func _season_window(t) -> void:
 func _name_of(who: int) -> String:
 	if who == -1:
 		return "You"
-	return str(rivals(run["season"])[who]["nombre"])
+	return str(rival(who)["nombre"])
 
 
 func _icon_of(who: int) -> String:
 	if who == -1:
 		return d.cuenta.avatar
-	return str(rivals(run["season"])[who].get("icono", ""))
+	return str(rival(who).get("icono", ""))
 
 
 ## Cuadro estilo Domo de Batalla (Esmeralda): 4 a cada lado, la final en el centro.
@@ -648,7 +666,7 @@ func _draw_bracket(t) -> void:
 		icon(Rect2(box.position.x + 4, box.position.y + 5, 17, 17), _icon_of(who))
 		var tc: Color = Color("#607060") if out else Color("#203020")
 		d._text_fit(Vector2(box.position.x + 24, box.position.y + 3), _name_of(who), tc, 42)
-		var deck: String = run["deck"] if who == -1 else str(rivals(run["season"])[who]["mazo"])
+		var deck: String = run["deck"] if who == -1 else str(rival(who)["mazo"])
 		d._text_fit(Vector2(box.position.x + 24, box.position.y + 14), deck, Color("#486850") if not out else Color("#809080"), 42)
 	# líneas: el esqueleto completo; cada tramo se pinta naranja si ese jugador ganó el cruce
 	var seg := func(x1: float, y1: float, x2: float, y2: float, col: Color):
@@ -772,7 +790,7 @@ func _platform(c: Vector2) -> void:
 func _draw_vs(t) -> void:
 	var el := (Clock.ms() - t0) / 1000.0
 	var o := opponent()
-	var rv: Dictionary = rivals(run["season"])[o]
+	var rv: Dictionary = rival(o)
 	var cur: int = run["round"]
 	var k := 1.0 - pow(1.0 - clampf(el / 0.4, 0, 1), 3)          # entrada con freno
 	var shake := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * (2.0 if el > 0.45 and el < 0.65 else 0.0)
