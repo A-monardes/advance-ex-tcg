@@ -145,7 +145,27 @@ func _init(seed_value: int = 0, lvl: int = 3) -> void:
 func _legal(g: Game) -> Array:
 	var me: PlayerState = g.players[g.actor()]
 	return g.legal_actions().filter(func(a): return not (a.get("p") is Dictionary and str(a["p"].get("pick", "-")) == "") \
-			and not (a["t"] == "bench" and CardDB.is_holon_energy(me.hand[a["h"]])))
+			and not (a["t"] == "bench" and CardDB.is_holon_energy(me.hand[a["h"]]) and not _need_holon_bench(me)) \
+			and not (a["t"] == "energy" and CardDB.card_name(me.hand[a["h"]]) == "Boost Energy" and not _boost_ok(g, me, a)))
+
+
+## Un Holon's a la Banca solo si es el único Básico que queda y la Banca está vacía
+## (si no, perder al Activo es perder la partida).
+func _need_holon_bench(me: PlayerState) -> bool:
+	return me.bench.is_empty() and not me.hand.any(func(c): return CardDB.is_basic_pokemon(c) and not CardDB.is_holon_energy(c))
+
+
+## Boost Energy se descarta al final del turno: solo vale al Activo y si con ella ataca ya
+## (algo que antes no podía pagar). Si no, se tira por nada.
+func _boost_ok(g: Game, me: PlayerState, a: Dictionary) -> bool:
+	var t: PokemonInPlay = me.slot(a["tg"])
+	if t == null or t != me.active:
+		return false
+	var before := _usable_attacks(g, t)
+	t.energy.append(me.hand[a["h"]])
+	var after := _usable_attacks(g, t)
+	t.energy.pop_back()
+	return after > before
 
 
 func choose(g: Game) -> Dictionary:
@@ -259,11 +279,26 @@ func _choose_lookahead(g: Game, lvl: int) -> Dictionary:
 	for i in range(1, cands.size()):
 		if values[i] > values[best_i]:
 			best_i = i
-	if best_i != 0 and values[best_i] > values[0] + sim_margin:
+	if best_i != 0 and values[best_i] > values[0] + _switch_margin(g, base, cands[best_i]):
 		if debug_dev:
 			print("  [IA] cambia %s (%.0f) por %s (%.0f)" % [_desc(g, base), values[0], _desc(g, cands[best_i]), values[best_i]])
 		return cands[best_i]
 	return base
+
+
+## Cuánto mejor tiene que salir otra jugada en la simulación para cambiar la del Normal. Las
+## simulaciones tienen ruido (monedas, robos): para dejar de atacar, o para sacarle la Energía
+## del turno al atacante principal, se pide bastante más (si no, cambiaba jugadas buenas por
+## diferencias de azar: retirarse a un Pokémon sin Energía teniendo un ataque listo).
+func _switch_margin(g: Game, base: Dictionary, cand: Dictionary) -> float:
+	var me: PlayerState = g.players[g.actor()]
+	if base["t"] == "attack" and cand["t"] in ["retreat", "end", "trainer"]:
+		return maxf(sim_margin, 45.0)
+	if base["t"] == "energy" and cand["t"] == "energy" and _has_plan():
+		var main := main_attacker(g, me)
+		if main != null and me.slot(base["tg"]) == main and me.slot(cand["tg"]) != main:
+			return maxf(sim_margin, 45.0)
+	return sim_margin
 
 
 static var debug_dev := false
@@ -426,7 +461,7 @@ func _score_raw(g: Game, a: Dictionary) -> float:
 			return _best_attack_damage(g, p) * 1.5 + Energy.total(p) * 8.0 + p.hp_left() * 0.5
 		"bench":
 			if CardDB.is_holon_energy(me.hand[a["h"]]):
-				return -5.0          # Holon's: se guarda en la mano para unirlo como Energía
+				return 30.0 if _need_holon_bench(me) else -5.0      # Holon's: se guarda para unirlo como Energía
 			if CardDB.is_fossil(me.hand[a["h"]]):
 				if _has_plan() and _in_main(CardDB.card_name(me.hand[a["h"]])):
 					return 40.0
@@ -503,6 +538,25 @@ func _power_score(g: Game, me: PlayerState, opp: PlayerState, a: Dictionary) -> 
 			if x.hp_left() <= n * 10:
 				return base + 30.0
 			return base + (5.0 if PlayerState.is_active_slot(t) else 0.0) - x.hp_left() * 0.02
+		"Energy Rain":
+			# Une un Agua de la mano y le hace 10 de daño: al atacante principal o a quien le sirva
+			var t: PokemonInPlay = me.slot(prm.get("tg", -1))
+			if t == null or t.hp_left() <= 10:
+				return -50.0
+			var main := main_attacker(g, me) if _has_plan() else null
+			var helps := _helps_cost(t, CardDB.find("Water Energy"))
+			return base + (25.0 if t == main else 0.0) + (10.0 if helps else -15.0)
+		"Extra Energy Bomb":
+			# Electrode ex se descarta (el rival toma 2 Premios) y une 5 Energías del descarte a
+			# los que no son ex: conviene si hay Energías y a quién dárselas, y si no se pierde
+			var n_e := me.discard.filter(func(e): return CardDB.is_energy(e)).size()
+			if n_e < 3 or opp.prizes.size() <= 2:
+				return -40.0
+			var needy := me.all_in_play().filter(func(q): return not q.is_ex() and _usable_attacks(g, q) == 0 \
+					and q.attacks().size() > 0)
+			if needy.is_empty():
+				return -20.0
+			return mini(n_e, 5) * 10.0 - 30.0 + (15.0 if _has_plan() and needy.any(func(q): return _in_main(q.top())) else 0.0)
 		"Psychic Trace":
 			# Barajar la mano y robar tantas como tiene el rival: solo si se gana en cartas
 			return (opp.hand.size() - me.hand.size()) * 6.0 - 3.0
@@ -820,7 +874,12 @@ func _attack_value(g: Game, me: PlayerState, opp: PlayerState, a: Dictionary) ->
 				else:
 					value -= 6.0
 			"heal_self": value += 5.0 * op["n"] if me.active.damage > 0 else 0.0
-			"attach": value += 15.0
+			"attach":
+				# Solo vale si hay Energía para unir (Spiral Growth con el descarte vacío no hace nada)
+				value += 15.0 if _attach_available(me, op) > 0 else -15.0
+			"until_tails_attach":
+				var nb := me.discard.filter(func(e): return CardDB.is_basic_energy(e)).size()
+				value += minf(nb, 2) * 12.0 if nb > 0 else -15.0
 			"bench_search", "search_hand": value += 10.0
 	var d := opp.active
 	if dmg > 0 and not est:
@@ -838,6 +897,19 @@ func _attack_value(g: Game, me: PlayerState, opp: PlayerState, a: Dictionary) ->
 		if d.hp_left() - dmg <= AIEval.best_damage(g, me.active, d, 1):
 			value += 15.0 * _prizes_of(d)
 	return dmg + value
+
+
+## Cuántas Energías hay para unir con un ataque "attach" (de la pila que dice el efecto).
+func _attach_available(me: PlayerState, op: Dictionary) -> int:
+	var pile: Array
+	match str(op.get("from", "")):
+		"discard": pile = me.discard
+		"deck": pile = me.deck
+		"hand": pile = me.hand
+		_: return 1
+	var et := str(op.get("etype", ""))
+	return pile.filter(func(e): return CardDB.is_energy(e) and (et == "" or (et == "basic" and CardDB.is_basic_energy(e)) \
+			or (CardDB.is_basic_energy(e) and CardDB.basic_energy_type(e) == et))).size()
 
 
 # ---------------------------------------------------------------------------

@@ -4143,7 +4143,7 @@
     "description": "2006 meta: Dark Tyranitar with Electrode ex, Holon energy and Cursed Stone.",
     "campaign": false,
     "format": "2005-06",
-    "plan": {"main": ["Dark Tyranitar"], "support": [], "start": ["Larvitar"]},
+    "plan": {"main": ["Dark Tyranitar"], "support": [], "start": ["Larvitar δ"]},
     "cards": [
       ["ex11-73", 4], ["ex7-41", 4], ["ex12-68", 2], ["ex6-107", 4], ["ex8-9", 1],
       ["ex5-8", 1], ["ex12-20", 1], ["ex12-25", 1], ["ex11-70", 1], ["ex7-19", 3],
@@ -4157,7 +4157,7 @@
     "description": "2006 meta: Blastoise ex and a toolbox of ex Pokémon, powered by Holon's Castform and Pidgeot.",
     "campaign": false,
     "format": "2005-06",
-    "plan": {"main": ["Blastoise ex", "Lugia ex", "Regirock ex", "Latias ★"], "support": ["Pidgeot"], "start": ["Pidgey"]},
+    "plan": {"main": ["Blastoise ex", "Lugia ex"], "support": ["Pidgeot"], "start": ["Pidgey"]},
     "cards": [
       ["ex13-44", 3], ["ex6-73", 2], ["ex6-45", 1], ["ex6-10", 4], ["ex6-83", 2],
       ["ex6-50", 1], ["ex6-104", 2], ["ex8-9", 2], ["ex6-47", 1], ["ex11-25", 1],
@@ -4209,7 +4209,7 @@
     "description": "2006 meta: δ Exeggutor and δ Raichu powered by Holon's Castform and Holon's Magnemite.",
     "campaign": false,
     "format": "2005-06",
-    "plan": {"main": ["Raichu", "Exeggutor"], "support": [], "start": ["Pikachu"]},
+    "plan": {"main": ["Raichu δ", "Exeggutor δ"], "support": [], "start": ["Pikachu δ"]},
     "cards": [
       ["ex13-65", 4], ["ex13-41", 3], ["ex13-79", 4], ["ex13-15", 3], ["ex13-44", 4],
       ["ex11-70", 2], ["ex11-93", 4], ["ex7-86", 2], ["ex11-95", 2], ["ex9-84", 1],
@@ -4235,7 +4235,7 @@
     "description": "2007 meta: Flygon ex with Jolteon ex and Vaporeon ex, powered by Holon's Castform.",
     "campaign": false,
     "format": "2006-07",
-    "plan": {"main": ["Flygon ex", "Flygon", "Jolteon ex", "Vaporeon ex"], "support": [], "start": ["Trapinch"]},
+    "plan": {"main": ["Flygon ex δ", "Flygon δ", "Jolteon ex", "Vaporeon ex"], "support": [], "start": ["Trapinch δ"]},
     "cards": [
       ["ex13-84", 4], ["ex15-42", 2], ["ex15-92", 3], ["ex13-7", 2], ["ex13-44", 4],
       ["ex11-68", 3], ["ex11-109", 2], ["ex11-110", 1], ["ex14-61", 1], ["ex14-18", 1],
@@ -4275,7 +4275,7 @@
     "description": "2007 meta: Torterra LV.X and Sceptile ex with Unown, Wobbuffet and Crystal Beach.",
     "campaign": false,
     "format": "2006-07",
-    "plan": {"main": ["Torterra LV.X", "Torterra", "Sceptile ex"], "support": ["Unown", "Wobbuffet"], "start": ["Wynaut"]},
+    "plan": {"main": ["Sceptile ex δ", "Torterra"], "support": ["Wobbuffet", "Unown"], "start": ["Wynaut"]},
     "cards": [
       ["ex10-M", 2], ["ex10-E", 2], ["ex14-68", 2], ["ex14-19", 2], ["ex14-96", 2],
       ["dp1-103", 2], ["dp1-49", 2], ["dp1-17", 2], ["dp1-122", 2], ["ex12-71", 2],

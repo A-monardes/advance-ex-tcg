@@ -111,7 +111,12 @@ func test_decks_are_legal() -> void:
 		# Cada mazo predefinido tiene que poder jugarse en al menos una temporada
 		var some := false
 		for i in RuleSet.SEASONS.size():
-			if RuleSet.from_season(i).illegal_cards(Decks.get_deck(n)).is_empty():
+			var r := RuleSet.from_season(i)
+			# Los de Ash (rival sorpresa del torneo) llevan sus cartas exclusivas de Japón
+			if Decks.get_deck(n).any(func(c): return c.begins_with("jpx-")):
+				r.jp_exclusive = true
+				r.legal_sets = r.legal_sets + ["jpx"]
+			if r.illegal_cards(Decks.get_deck(n)).is_empty():
 				some = true
 		check(some, "%s no es legal en ninguna temporada" % n)
 
